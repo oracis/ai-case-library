@@ -1,0 +1,222 @@
+Skip to content
+Agent
+Generator
+Discover
+Text to music
+Remixer
+MCP
+API
+Pricing
+Agent
+Generator
+Discover
+Text to music
+Remixer
+MCP
+API
+Pricing
+Start Free Now
+EN
+English
+Deutsch
+AI Music & Song Generator
+AI Music Generatorfor Royalty‑Free Music
+Loudly’s AI music generator creates original, royalty-free and commercially licensed music in seconds, from instrumentals to full songs with vocals.
+Generate MusicHear examples
+Distributed by Loudly to
+01Try it
+Try the AI Music Generator
+Describe a song in your own words with Text to music, our AI song generator, or pick a genre, tempo and key in the AI Music Generator. Songs with vocals or instrumental music, ready in seconds.
+Text to musicAI Music Generator
+AI Music Generator
+ModelVEGA 2New
+VEGA 2 NewHigher-quality instrumental musicGenre
+AmbientDrum 'n' BassEDMEpic ScoreHip HopHouseLo FiReggaetonSynthwaveTechnoTrap Double TempoTrap Half TempoDowntempoRockZenSubgenreoptional
+Dark Trap Half TempoElectro Trap Half TempoPop Trap Half Tempo
+For this genre, choose subgenres directly in the generator.
++Duration+Instruments+Genre blend+Energy+Structure+Tempo+KeyAudio clip
+Generate AI music now
+Duration
+Set how long your track should be, from 30 seconds to 30 minutes.
+2:00
+Min. 0:30, max. 30:00
+RemoveApply
+Instruments
+Choose which instruments play in your track. Up to 7 layers in total.
+4/7 layersRandom
+Drums−1+
+Synth−1+
+Bass−1+
+Vocals−0+
+Keys−0+
+FX−0+
+Tonal Percussion−0+
+Brass/Woodwind−0+
+Percussion−1+
+RemoveApply
+Genre blend
+Blend in a second genre, for example house elements in a trap beat.AmbientDrum 'n' BassEDMEpic ScoreHip HopHouseLo FiReggaetonSynthwaveTechnoTrap Double TempoTrap Half TempoDowntempoRockZen
+RemoveApply
+Energy
+How calm or driving should your track sound?
+LowOriginalHigh
+RemoveApply
+Structure
+Choose the arc: where your track stays calm and where it peaks.
+Build-up with dropFull startCalm startWave
+RemoveApply
+Tempo
+Set the tempo of your track in BPM.
+75 BPM
+Recommended for Trap Half Tempo: 60–90 BPM
+RemoveApply
+Key
+Choose minor or major and the root note so your track fits with your other tracks.
+MinorMajor
+CC#/DbDD#/EbEFF#/GbGG#/AbABbB
+RemoveApply
+Audio clip
+Upload your own audio clip as a reference. Loudly uses it to guide the style and sound of your new track.Upload a clip in the generator
+Describe your music or song
+0/1000RandomizeOptimize
+Your lyrics
+0/3000Generate lyrics
+MANTA 1
+VEGA 2Enhanced quality instrumental musicMANTA 1High fidelity music with vocals and lyrics supportMANTA 2 NEWMore natural and expressive musicInstrumental
+ Lyrics
+
+Voice
+FemaleMale
+Create song
+02Platform
+One platform, fromfirst idea to release
+Loudly is a music creation platform, not just a generator. Create a track, shape it, master it and release it to streaming services, without switching tools.
+01Create
+Make it
+Write a prompt and get a song with vocals or an instrumental track in seconds. Or talk it through with an AI music agent.
+AI Music Agent
+AI Song Generator
+AI Music Generator
+02Shape
+Change it
+Turn one idea into many. Remix it, split it into stems or build samples for your own productions.
+AI Song Remixer
+Stem Splitter
+AI Sample Generator
+03Mix & Master
+Polish it
+Balance the mix, add effects and give your track a loud, clean sound that holds up on any playlist.
+AI Mastering
+AI Mixing Agent
+AI FX Agent
+04Release
+Share it
+Loudly delivers your song to Spotify, Apple Music, TikTok, YouTube and more. You keep making music.
+Spotify
+Apple Music
+TikTok
+YouTube
+Amazon Music
+Deezer
+Start creating
+03Made with Loudly
+AI generated musicfor every genre
+Press play to hear what a simple idea can become. From lo‑fi beats to cinematic scores and AI songs with vocals, Loudly’s AI music generator and AI song maker create high‑quality tracks for every creator.
+04How it works
+How to makemusic with AI
+Three steps from an idea to a finished track. Create instrumental music, or use it as an AI song maker for full songs with vocals. No instruments or studio needed.
+01
+Start with a prompt or song formula
+Describe your idea with text to music, or choose your genre, subgenre, key, BPM, duration, energy, instruments and structure.
+02
+Generate original tracks
+Loudly creates unique AI‑generated music in seconds, giving you multiple directions to explore.
+03
+Refine, download and use it
+Download WAV or MP3, export stems and samples, add FX, master the track or create remix variations. Then use it in your video, podcast, game, campaign or release.
+Make your first song
+05Prompt guide
+How to write a promptfor the AI Song Generator
+GenreMoodTopicInstrumentsStructureVoice
+An upbeatindie pop songabout the first day of spring, with bright jangly guitars and handclaps, a catchy sing-along chorus and warm female vocals.
+Name a genre or subgenre, like synthwave or acoustic ballad.
+Only have a rough idea? Press Optimize to turn a few words into a detailed prompt.
+Write your prompt
+AVEGA 2 · Instrumental
+AI Music Generator forinstrumental tracks
+Loudly’s AI music generator creates instrumental tracks in seconds. Pick a genre, set tempo, key and energy, and use it as an AI beat maker or background music generator for videos, podcasts and games.
+Open the AI music generator
+Velvet StudyLo-fi
+Lobby NoirDeep House
+Crown of FireCinematic
+Desert VoltageTrap
+BMANTA 1 & 2 · Vocals and lyrics
+AI Song Generatorfor full songs
+The AI song generator turns text to music: describe your song, add your own lyrics or let AI write them, and choose a voice. Loudly’s AI song maker gives you a complete song with sung vocals.
+Open the AI song generator
+Concrete ThroneHip Hop
+Crimson CurtainDark Cabaret
+Glam NoirDramatic Pop
+Ash CathedralDark Cinematic
+06Use cases
+Music for videos,podcasts, games and ads
+Every project needs a different sound. Describe what you need and get original music that fits, instead of searching stock libraries for a track that almost works.
+YouTube videos
+Intros, background music and transitions made for your edit, not the same library track viewers know from other channels.
+TikTok and Reels
+Short, catchy hooks for fast cuts. Give every post its own sound instead of reusing the same few trends across your feed.
+Spotify releases
+Create an original song with the AI song maker, polish it with AI mastering and release it to Spotify and other stores through Loudly.
+Ads and campaigns
+Your brief is already a prompt. Match the campaign’s mood, length and audience, and pitch three directions instead of one.
+Games and apps
+Describe moments, not tracks: a calm menu, rising tension, a victory. Similar prompts give you loops and themes that fit together.
+Podcasts
+Intros, outros and stings that share one sound, because they all come from variations of the same idea.
+07License
+Original music clearedfor commercial use
+Loudly is built for real projects, not just experiments. Every track you create is original and, with a paid plan, ready to publish.
+Create it, then publish it
+No extra permissions, no hidden sync fees and no unclear usage rights between your prompt and your upload. Copyright-safe by design.
+Start creating
+Commercial licenseIncluded with every paid planRoyalty-free
+UsageVideos, podcasts, ads, games, films and social posts
+DownloadsWAV and MP3, plus stems and samples
+DistributionSpotify, Apple Music and more via Loudly
+TrainingEthically trained AI
+Your track, your release. No sign-off needed.
+Your next track isone sentence away.
+Instrumental or with vocals: describe it and hear it in seconds. Free to start.A summer love song with warm female vocalsStart creating
+08Questions
+AI Music Generator FAQ
+Everything you need to know about Loudly’s AI music and song generator.
+What is Loudly?
+Loudly is a music creation platform. You create songs and instrumental music with AI, then remix, split, master and release them, all in one place. Loudly also delivers your music to Spotify, Apple Music and other streaming services.
+What is an AI Music Generator?
+An AI music generator creates original music from a short text description. You describe the genre, mood, instruments or story in plain words, and the AI composes a new track instead of picking one from a stock library. Loudly creates both instrumental music and full songs with vocals.
+What is the difference between an AI music generator and an AI song generator?
+An AI music generator is the umbrella term for tools that create music from a description, often instrumentals like beats or background music. An AI song generator, also called an AI song maker, creates complete songs with lyrics and sung vocals. Loudly does both: VEGA 2 for instrumentals, MANTA 1 and MANTA 2 for songs.
+Is Loudly’s AI Music Generator free?
+Yes, you can start creating music with Loudly for free. Paid plans cover higher usage, downloads and the commercial license, so the free plan is where you find out whether the results fit your work before you commit.
+Can the AI Music Generator make songs with vocals and lyrics?
+Yes. With MANTA 1 and MANTA 2, Loudly works as an AI song generator: add your own lyrics or have them generated, pick a male or female voice and get a complete song. VEGA 2 creates instrumentals only, and the Instrumental switch removes the vocals from any idea.
+Which AI Music Generator model should I choose?
+Choose VEGA 2 for instrumental music such as beats, background music and scores. For songs with vocals and lyrics, choose MANTA: MANTA 1 is a reliable choice for demos, hooks and full tracks with a clear vocal line, while MANTA 2, Loudly’s newest model, gives more natural voices and more expressive performances.
+How do I turn text into a song?
+Describe the song in your own words: genre, mood, what it is about and who sings it. Choose MANTA 1 or MANTA 2, add lyrics if you have them, and press Create. Loudly’s text to music AI turns your words into a finished song in about 60 seconds.
+Can I make beats and background music without vocals?
+Yes. Choose VEGA 2 and describe the beat or mood you need, such as a lo‑fi hip hop beat or calm background music for a video. That makes Loudly an AI beat maker and background music generator in one.
+What should I write in the prompt?
+Cover the genre, the mood, what the music is about, two or three key instruments and, for songs, who sings it. “An upbeat indie pop song about the first day of spring with bright guitars and warm female vocals” works. “Happy music” does not.
+Can I remix and master my tracks?
+Yes. Create new versions with the AI Song Remixer, split them into parts with the Stem Splitter and give them a release-ready sound with AI Mastering. Every tool works with the music you create on Loudly.
+Can I use the music commercially?
+Yes, with a paid plan. Every track includes a commercial license and is royalty-free, so you can use it in videos, podcasts, ads, games and social posts. You can also monetize it on YouTube and other platforms, following each platform’s own policies.
+Is the generated music copyright-safe?
+A generator is only as safe as the material it learned from and the license it gives you. Loudly trains on rights-conscious principles instead of scraped recordings, and paid plans include commercial licensing, so you can publish without wondering who else has a claim.
+Which formats can I download?
+You can download your tracks as MP3 or WAV, for instrumental music and songs alike. Songs can also be exported as stems and samples, so you can rearrange or reuse parts in your own production.
+How do I release my song on Spotify or Apple Music?
+Through Loudly. Open Releases, create a new release with your song, and Loudly handles the submission to Spotify, Apple Music and other stores. For release, take your track through AI mastering first.
+––
+0:00 / 0:00

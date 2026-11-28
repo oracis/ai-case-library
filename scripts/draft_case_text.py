@@ -46,6 +46,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import ai_verify  # noqa: E402  —— 复用它的 LLM 配置链与 llm()
+import article_evidence as AE  # noqa: E402  文章证据通道（公众号原文逐字引文）
 import atomicio   # noqa: E402  原子写盘：半截 stage 会让「续跑」重花 AI 额度
 import candidate_store as CSt  # noqa: E402  候选池唯一读写入口
 import fetch_tm_md as F  # noqa: E402  档案完整性判据（残片不许当素材用）
@@ -593,6 +594,43 @@ def hn_facts_card(slug, ev, md):
     return "\n".join(lines)
 
 
+def article_facts_card(item, cand):
+    """文章证据通道的事实卡：与 hn_facts_card 同规格，收入约束更硬。
+
+    素材不是 TrustMRR 缓存，也不是创始人自述，而是**公众号作者转述 + 可查官网**。
+    所以：① 引文逐字来自已固化的原文快照；② 「收入未披露」写成约束；
+    ③ 作者的收入估算只能以「作者估算」身份出现，不得被模型改写成事实。
+    """
+    name = item.get("name") or cand.get("name") or "未命名"
+    lines = [
+        "== 文章证据事实卡（公众号转述 + 可查官网；不是 TrustMRR 快照）==",
+        "⚠ 这是二手转述与公开页面，不是支付网关直读；下列数字都带文章口径，"
+        "正文引用时必须写「作者文章口径」，不许写成已核实事实。",
+        "产品名：%s" % name,
+        "文章链接：%s" % item.get("article_url"),
+        "官网：%s" % (item.get("official_url") or "本轮抓取失败，未取得官网原文"),
+        "来源类型：%s；核实等级（代码封顶）：%s；登记日：%s"
+        % ("/".join(item.get("source_kinds") or []), item.get("verification"),
+           item.get("checked_at")),
+        "",
+        "-- 收入（不同口径不可混用）--",
+        "收入未披露。这是**事实**，不是待补的空格。",
+        "⚠ 正文不得出现任何金额、ARR/MRR/年收入推算、增速、付费用户数；"
+        "「作者估算」必须明确写成「作者估算、未获支付侧证实」。",
+        "",
+        "-- 文章逐字引文（只许引用这里出现的事实）--",
+    ]
+    for fact in item.get("article_facts") or []:
+        lines.append("[%s] %s" % (fact.get("topic", "事实"), fact.get("quote", "")))
+    if item.get("official_facts"):
+        lines += ["", "-- 官网逐字引文（只许引用这里出现的事实）--"]
+        for fact in item["official_facts"]:
+            lines.append("[%s] %s" % (fact.get("topic", "事实"), fact.get("quote", "")))
+    # 台账 note 里有「AI 等级误标」这类内部裁定黑话，绝不喂给模型，
+    # 否则会像 11-05 的「素材批注」一样被照抄进正文。
+    return "\n".join(lines)
+
+
 def load_json(path, default):
     if not os.path.exists(path):
         return default
@@ -624,14 +662,17 @@ def save_stage(obj):
     atomicio.write_json(STAGE, obj, indent=2)
 
 
-def draft_one(cid, slug, summ, retries=2, ev=None):
-    """起草一条。`ev` 非空时走 HN 证据通道，不读 TrustMRR 素材目录。
+def draft_one(cid, slug, summ, retries=2, ev=None, article_ev=None):
+    """起草一条。`ev` 走 HN 证据通道，`article_ev` 走文章证据通道。
 
-    HN 候选没有 `summary.json` 键，也没有 `tmp/tm_md/<slug>.md`，
-    按老路径一律落到「无素材」——那不是素材丢了，是这条证据本来就不在
-    TrustMRR 里（PRD #166）。
+    这两类候选都没有 `summary.json` / `tmp/tm_md/<slug>.md`，按老路径一律
+    落到「无素材」——那不是素材丢了，是这条证据本来就不在 TrustMRR 里。
     """
-    if ev:
+    if article_ev:
+        s = {}
+        md = ""
+        card = article_facts_card(article_ev, {"id": cid, "name": article_ev.get("name")})
+    elif ev:
         s = {}
         md = ""
         tp = str(ev.get("text_path") or "").strip()
@@ -737,8 +778,20 @@ def revalidate_stage(stage, summ, tm_dir=None, reporter=print, cands=None):
         tm_dir = TM_DIR
     bad = skipped = 0
     by_id = {c.get("id"): c for c in (cands or [])}
+    article_items = AE.load_items()
     for cid, v in stage.items():
         slug = v.get("_slug") or cid
+        # 文章证据通道：与起草时同一张卡，否则数字守卫拿不到引文里的数。
+        if cid in article_items:
+            card_src = extract_numbers(
+                article_facts_card(article_items[cid], by_id.get(cid) or {}))
+            problems = validate(v, card_src, {})
+            v["_problems"] = problems
+            v["_needs_human"] = bool(problems)
+            if problems:
+                bad += 1
+                reporter("  ⚠ %-34s %s" % (cid[:34], "；".join(problems)[:80]))
+            continue
         # HN 证据通道（11-14）：起草时喂给模型的是 hn_facts_card(ev)，不是
         # TrustMRR 的 facts_card(summary, md)。旧实现只认 summary/.md ⇒ 10 条
         # HN 草稿全被判「素材缺失」跳过回套，人工改完正文后 _needs_human 仍是
@@ -799,6 +852,7 @@ def main():
     cands = CSt.load_candidates()
     summ = load_json(os.path.join(TM_DIR, "summary.json"), {})
     stage = load_json(STAGE, {})
+    article_items = AE.load_items()
 
     # 守卫升级后不必重跑 LLM：把新规则回套到已有草稿即可。
     # （口径守卫就是这么加的 —— 重跑要一小时，回套只要一秒。）
@@ -833,7 +887,8 @@ def main():
         cand = by_id.get(cid) or {}
         ev = (cand.get("hn_evidence")
               if str(cand.get("harvest_source") or "") == "hn_evidence" else None)
-        data, err = draft_one(cid, slug, summ, ev=ev)
+        article_ev = article_items.get(cid)
+        data, err = draft_one(cid, slug, summ, ev=ev, article_ev=article_ev)
         if err:
             fail += 1
             print("  [%d/%d] ✗ %-32s %s" % (i, len(targets), cid[:32], err))
