@@ -89012,5 +89012,220 @@
       "threshold": 70.0,
       "scored_at": "2026-11-28"
     }
+  },
+  {
+    "id": "vocal-cut",
+    "name": "Vocal Cut",
+    "name_en": "Vocal Cut",
+    "origin": "未核实",
+    "one_liner": "Vocal Cut 是 2026 年 6 月上线的 AI 工具，作者文章口径称其月访问 4 万，收入未披露。",
+    "category": "AI 工具",
+    "industry": "",
+    "status": "curated",
+    "verification": "founder",
+    "caliber": "undisclosed",
+    "metrics": {
+      "headline": "收入未核实（全站免费，未见付费入口）",
+      "visitors": 40000,
+      "metric_note": "文章口径（均待核实）：2026 年 6 月上线、5 个月排到美国赛道第三、进 Google AI Overview、月访问约 4 万、3 个月约 1000 条外链、一个 8000 搜索量的词吃到约 200 流量。注意第三方目录 SimilarLabs 标其上线日为 2026-11-18，与文章「6 月上线」冲突，需核实后再写。",
+      "caliber": "undisclosed"
+    },
+    "models": [],
+    "replicability": {
+      "tech": 2,
+      "distribution": 3,
+      "capital": 1,
+      "timing": 4
+    },
+    "verdict": "它卖的不是工具本身，而是搜索流量的早期占位——新站熬过三个月冷启动后，靠模板词吃长尾搜索。",
+    "what_it_does": "Vocal Cut 是一个 AI 驱动的在线工具，于 2026 年 6 月上线。作者文章口径称，上线 5 个月后它在美国同类赛道中排名第三，并进入 Google AI Overview。产品形态为网页工具，内页结构简单，由工具框与内容模板组成。作者文章口径称其月访问量在两个月内涨至 4 万。收入情况未披露。",
+    "how_it_makes_money": "收入未披露。作者文章口径未提供定价档位或客单价。具体定价档位未公开。",
+    "why_it_works": [
+      "作者文章口径：上线 5 个月进入美国同类赛道前三。机制：Google AI Overview 的曝光为工具带来自然流量入口，降低获客成本。",
+      "作者文章口径：一个月 8000 搜索量的词吃到约 200。机制：模板化内页覆盖核心需求词，以低竞争长尾词获取稳定搜索流量。",
+      "作者文章口径：三个月约 1000 条外链，平均每天 10 条。机制：持续外链建设支撑搜索排名，配合新站三个月冷启动期后流量指数级增长。"
+    ],
+    "playbook": [
+      "用模板化页面覆盖核心需求词，每个词搜索量不必大，但需稳定。",
+      "新站预留三个月冷启动期，不追求上线即爆发。",
+      "保持每天约 10 条外链的持续建设节奏。"
+    ],
+    "signals": [],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "Vocal Cut 5 个月进美国赛道第三",
+        "truth": "原文称其 5 个月排到美国赛道第三，但未提供具体数据来源，需核实。",
+        "source": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw"
+      },
+      {
+        "claim": "Vocal Cut 6 月上线",
+        "truth": "原文称其今年 6 月上线，但 SimilarLabs 标其上线日为 2026-11-18，存在冲突，需核实。",
+        "source": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw"
+      }
+    ],
+    "sources": [
+      {
+        "label": "公众号文章",
+        "url": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw",
+        "kind": "secondary"
+      }
+    ],
+    "published_from": "vocal-cut",
+    "verified_at": "2026-11-28",
+    "updated_at": "2026-11-28",
+    "tags": [],
+    "tier": "backup",
+    "tier_reason": "只有创始人自报，且没有一手来源",
+    "quality_score": 30,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "loudly",
+    "name": "Loudly",
+    "name_en": "Loudly",
+    "origin": "德国 · 柏林（文章口径，待核）",
+    "one_liner": "Loudly 是柏林 AI 音乐生成器，收入未披露；作者估算年收入 360–400 万美元，未获支付侧证实。",
+    "category": "AI 工具",
+    "industry": "",
+    "status": "curated",
+    "verification": "founder",
+    "caliber": "undisclosed",
+    "metrics": {
+      "headline": "收入未核实（文章引第三方估年收入数百万美元，待核实）",
+      "visitors": 200000,
+      "metric_note": "文章口径（均待核实）：月访问 20 多万、定价 24 美元/月并有 8 美元锚定档、第三方估年收入 360–400 万美元、付费转化 1–2%、约 6000 付费用户（文章自己标注「待核实」）；有自研模型与授权数据集。不得据估算写收入事实。",
+      "caliber": "undisclosed"
+    },
+    "models": [
+      "订阅制"
+    ],
+    "replicability": {
+      "tech": 3,
+      "distribution": 4,
+      "capital": 2,
+      "timing": 3
+    },
+    "verdict": "它是反面样本：自研模型、授权数据与约 30 人团队构成壁垒，个人前期难以复制；作者也把有壁垒的方向列为「先放一放」。",
+    "what_it_does": "作者文章口径：Loudly 是德国柏林公司，团队约 30 人（文章转述，未获独立复核），主打 AI 音乐生成。官网称其可在数秒内生成原创、免版税且可商用的音乐，涵盖器乐到带人声的完整歌曲。文章指出其域名是后来购买的老域名，并提到其流量由约 1200 个关键词和约 8000 品牌词流量构成，20 多万访问量由上百个页面堆积而成。",
+    "how_it_makes_money": "收入未披露。文章作者估算其年收入 360–400 万美元，付费转化率 1–2%，约 6000 个付费用户。定价页显示主打 24 美元/月，旁设 8 美元档位做锚定。作者认为光靠网站做不到 400 万，推测还有 API 收入。",
+    "why_it_works": [
+      "作者文章口径：Loudly 用训练数据授权规避商用版权风险。机制：这条护城河依赖版权与数据积累，不是个人站靠内页模板能复制的。",
+      "作者文章口径：定价页主打 24 美元/月，旁设 8 美元锚定档。机制：价格锚定是通用手法，但它建在已有产品与授权数据之上，单独照搬挡不住竞争。",
+      "作者文章口径：约 1200 个关键词、20 多万访问靠上百个页面堆积。机制：长尾 SEO 是体力活，但作者明确说有自研模型这类壁垒的方向，个人前期不值得做。"
+    ],
+    "playbook": [
+      "先判断壁垒：有自研模型或授权数据门槛的方向，个人前期先放一放。",
+      "不要把它当成可照抄的定价案例：价格锚定有效，但前提是有对应产品与版权资产。",
+      "把选择范围收敛到几个没壁垒的小功能上，再用最小版本验证需求。"
+    ],
+    "signals": [],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "年收入 360–400 万美元，约 6000 付费用户",
+        "truth": "该数据为文章作者引用的第三方估算值，且明确标注'待核实'，并非已验证的财务事实",
+        "source": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Loudly 官网",
+        "url": "https://loudly.com/",
+        "kind": "official"
+      },
+      {
+        "label": "孟健 AI 编程 公众号文章",
+        "url": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw",
+        "kind": "secondary"
+      }
+    ],
+    "published_from": "loudly",
+    "verified_at": "2026-11-28",
+    "updated_at": "2026-11-28",
+    "tags": [],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official），按默认政策进精品池",
+    "quality_score": 35,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "vocal-remover",
+    "name": "Vocal Remover",
+    "name_en": "Vocal Remover",
+    "origin": "未核实",
+    "one_liner": "Vocal Remover 是免费工具，月访问约 1071 万，靠订阅更好版本变现，收入未公开",
+    "category": "AI 工具",
+    "industry": "",
+    "status": "curated",
+    "verification": "founder",
+    "caliber": "undisclosed",
+    "metrics": {
+      "headline": "收入未核实（文章作者估百万美元级，无支付侧证据）",
+      "visitors": 10710000,
+      "metric_note": "文章口径（均待核实）：月访问约 1071 万（AITDK）、域名 2016 年注册、个人开发者、完全免费、首页称约 10 秒出结果；开发者公开服务器成本约 1500 美元/月；付费入口在 vocalremover.org/next/，作者据此估算百万美元级收入 —— 该估算无支付网关或官方披露支撑，不得当事实引用。",
+      "caliber": "undisclosed"
+    },
+    "models": [
+      "Freemium",
+      "订阅制"
+    ],
+    "replicability": {
+      "tech": 2,
+      "distribution": 3,
+      "capital": 1,
+      "timing": 3
+    },
+    "verdict": "它卖的不是免费工具，而是用免费流量养出的付费转化——用户以为买的是音质，实际买的是无干扰的访问权。",
+    "what_it_does": "Vocal Remover 是一个在线音频处理工具，用户上传歌曲后，将人声与伴奏分离，生成卡拉 OK 版本。该网站于 2016 年注册域名，由一个人独立运营。产品完全免费，无需注册，也没有付费墙。官网称处理过程大约需要 10 秒。其收入情况未公开披露。",
+    "how_it_makes_money": "网站提供免费基础功能，同时在站内放置一个使用新算法的「更好的版本」，仅对订阅用户开放。免费功能照常运行，付费入口通过一个小条展示。具体定价档位未公开。",
+    "why_it_works": [
+      "月访问约 1071 万（作者文章口径）：庞大的免费流量池是付费转化的基础，无需额外获客成本",
+      "完全免费、不用注册（作者文章口径）：降低使用门槛，让流量自然积累，形成网络效应",
+      "付费入口克制，仅放一个小条（作者文章口径）：不破坏免费体验，避免流量流失，同时精准触达有进阶需求的用户"
+    ],
+    "playbook": [
+      "用免费核心功能获取大规模流量，再在站内设置低干扰的付费升级入口",
+      "保持免费功能完整可用，不因付费功能而限制基础体验",
+      "通过小条提示而非弹窗或付费墙引导用户，维持流量稳定性"
+    ],
+    "signals": [],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "百万美元级收入",
+        "truth": "原文仅为作者基于流量和转化率的估算，无支付网关或官方披露支撑",
+        "source": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw"
+      }
+    ],
+    "sources": [
+      {
+        "label": "官网",
+        "url": "https://vocalremover.org/",
+        "kind": "official"
+      },
+      {
+        "label": "公众号文章",
+        "url": "https://mp.weixin.qq.com/s/8Ml0F4k2RxQFhjVQNlB9Yw",
+        "kind": "secondary"
+      }
+    ],
+    "published_from": "vocal-remover",
+    "verified_at": "2026-11-28",
+    "updated_at": "2026-11-28",
+    "tags": [],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official），按默认政策进精品池",
+    "quality_score": 40,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
   }
 ]
