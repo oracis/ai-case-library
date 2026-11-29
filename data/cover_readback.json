@@ -479,6 +479,15 @@
    "state": "ok"
   }
  },
+ "search1api": {
+  "tencentcloud": {
+   "at": "2026-11-29 11:23:57",
+   "evidence": "线上文章 2796699 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/e1af5cb6d448bf620a126ea01a45a182.jpg",
+   "remote_id": "2796699",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "stan": {
   "aliyun": {
    "at": "2026-11-25 10:59:55",
