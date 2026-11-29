@@ -42,10 +42,13 @@
   },
   "roster-for-slack": {
     "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100001046",
-    "file": ""
+    "published_at": "2026-11-29 10:45",
+    "status": "published",
+    "appmsgid": "2247485071",
+    "file": "",
+    "publish_type": "发表",
+    "sent_via": "wechat_fifo --go",
+    "note": "2026-11-29 发表；群发后 appmsgid 由 100001046 变为 2247485071，按标题认亲补账"
   },
   "chatsell-co": {
     "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人",

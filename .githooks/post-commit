@@ -1,0 +1,45 @@
+#!/bin/sh
+# post-commit：提交后 ① 自动把当前分支推到远端（2026-11-28）
+#              ② 自动同步 main/data 两分支到远端最新（2026-11-29）。
+# 逃生开关：AI_SKIP_AUTOPUSH=1 git commit ... 只提交、不推、不同步。
+#           GIT_SYNC_AUTO=0 只跳过同步（仍推送）。
+# push / sync 失败都不会撤销 commit，只打印 WARN；离线提交请显式设逃生开关。
+set -u
+
+if [ "${AI_SKIP_AUTOPUSH:-}" = "1" ]; then
+    echo "[post-commit] 跳过自动推送与同步（AI_SKIP_AUTOPUSH=1）"
+    exit 0
+fi
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || exit 0
+remote=$(git config --get "branch.$branch.remote" 2>/dev/null || true)
+if [ -z "$remote" ]; then
+    remote=origin
+fi
+if ! git remote get-url "$remote" >/dev/null 2>&1; then
+    echo "[post-commit] WARN 远端 $remote 不存在，跳过推送"
+    exit 0
+fi
+
+if git push --quiet "$remote" "HEAD:refs/heads/$branch"; then
+    echo "[post-commit] 已自动推送 $branch → $remote"
+else
+    echo "[post-commit] WARN 自动推送失败（commit 已保留）：$branch → $remote" >&2
+fi
+
+# 提交后即时同步 main/data 到远端最新（同步即全检，2026-11-29）。
+# 脚本自带逃生开关 GIT_SYNC_AUTO=0；失败只 WARN，不影响本次提交/推送结果。
+PY="${PYTHON:-python}"
+if ! command -v "$PY" >/dev/null 2>&1; then
+    if command -v py >/dev/null 2>&1; then
+        PY="py -3"
+    else
+        echo "[post-commit] WARN 未找到 python，跳过自动同步" >&2
+        exit 0
+    fi
+fi
+SYNC="$(git rev-parse --show-toplevel)/scripts/git_sync_auto.py"
+if [ -f "$SYNC" ]; then
+    $PY -X utf8 "$SYNC" || echo "[post-commit] WARN 自动同步未完全成功（commit 已保留）" >&2
+fi
+exit 0

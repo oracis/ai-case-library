@@ -1,28 +1,4 @@
 {
-  "2026-11-10": [
-    "elyx-ai",
-    "framenet",
-    "francopass",
-    "homestyler",
-    "launch-club",
-    "leadbomb",
-    "pushoff-ranked-pushups",
-    "seo-skills-by-penra",
-    "seyyah-mobile",
-    "stacker-peptide-tracker",
-    "store-stock-checker",
-    "stud-finder-wall-detector-tool",
-    "super",
-    "usehite",
-    "zescale"
-  ],
-  "2026-11-13": [
-    "elyx-ai",
-    "framenet",
-    "native-templates",
-    "sportii-app",
-    "usehite"
-  ],
   "2026-11-17": [
     "elyx-ai",
     "framenet",
@@ -69,5 +45,12 @@
     "stud-finder-wall-detector-tool",
     "super",
     "usehite"
+  ],
+  "2026-11-29": [
+    "elyx-ai",
+    "framenet",
+    "native-templates",
+    "sportii-app",
+    "submitsaas"
   ]
 }

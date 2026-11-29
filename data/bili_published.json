@@ -396,9 +396,17 @@
     "id": "wagiff-app",
     "at": "2026-11-27 10:15",
     "article_id": "54107760",
-    "verified_at": "2026-11-27 10:15",
     "title": "Wagiff：中东北非男性的戒断社区",
+    "verified_at": "2026-11-27 10:15",
     "evidence": "published_reconcile",
     "note": "｜草稿同步(2026-10-14 13:32): title 认领 aid=343836｜11-28 对账：线上已发表 54107760（公开页 2026年11月27日 10:15 + 标题/正文命中），原记 draft 是昨天 toast 假成功遗留 ⇒ 改 published，不再重发"
+  },
+  {
+    "id": "white-glove-content",
+    "at": "2026-11-29 10:00",
+    "article_id": "54137336",
+    "title": "White Glove：社媒内容外包代运营",
+    "note": "｜草稿同步(2026-10-14 13:33): title 认领 aid=343875｜11-20 对账：台账原记 draft（草稿 id 343875），线上已发表 54137336 ⇒ 改 published｜11-29 对账：公开页确认今日 10:00 发表，时点由草稿 10-14 修正为真值",
+    "verified_at": "2026-11-29 10:00"
   }
 ]

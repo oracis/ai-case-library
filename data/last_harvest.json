@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-11-28 08:39:30",
-  "added": 48,
+  "ran_at": "2026-11-29 08:13:51",
+  "added": 50,
   "by_source": {
-    "hn": 40,
-    "trustmrr": 8
+    "hn": 39,
+    "trustmrr": 11
   },
   "inbox_total": 400,
-  "archived_this_run": 48,
-  "archive_total": 2749,
+  "archived_this_run": 50,
+  "archive_total": 2799,
   "top": [
     {
-      "name": "Shredr",
-      "headline": "近 30 天收入 $563",
+      "name": "Designeer",
+      "headline": "MRR $493",
+      "heat": 0,
+      "category": "开发者工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/designeer"
+    },
+    {
+      "name": "AI Keyboard - Orki",
+      "headline": "MRR $1,055，TrustMRR 第 1725 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/shredr"
+      "url": "https://trustmrr.com/startup/ai-keyboard-orki"
     },
     {
-      "name": "1UI",
-      "headline": "累计收入 $1,041（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Looksmaxxing - PSL Face Rating",
+      "headline": "MRR $6,341，TrustMRR 第 616 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/1uidev"
+      "url": "https://trustmrr.com/startup/looksmaxxing-psl-face-rating"
     },
     {
-      "name": "Oakgen.ai",
-      "headline": "近 30 天收入 $10,310",
+      "name": "LeadStal",
+      "headline": "近 30 天收入 $559",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/unnamed-company-63"
+    },
+    {
+      "name": "Playr: Ai Soccer Coach",
+      "headline": "近 30 天收入 $1,580",
+      "heat": 0,
+      "category": "移动应用",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/playr-ai-soccer-coach"
+    },
+    {
+      "name": "Wireflow AI",
+      "headline": "近 30 天收入 $8,928",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/oakgen-llc"
+      "url": "https://trustmrr.com/startup/wireflow-ai"
     },
     {
-      "name": "A 52 KB WebAssembly engine that runs Qwen3.5-2B in a browser tab",
-      "headline": "未获取",
-      "heat": 16,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://tesseracted.com/experiments-llm-os/"
+      "name": "1FoodMenu",
+      "headline": "近 30 天收入 $129",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/1foodmenu"
     },
     {
-      "name": "Glossbeam",
+      "name": "I made a tiny live replica of SFO",
       "headline": "未获取",
-      "heat": 7,
+      "heat": 449,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/YasserShkeir/glossbeam-open"
-    },
-    {
-      "name": "WikiVectors",
-      "headline": "未获取",
-      "heat": 5,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://wikivectors.com/"
-    },
-    {
-      "name": "unLAB.run",
-      "headline": "未获取",
-      "heat": 4,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://unlab.run"
-    },
-    {
-      "name": "Plain-Auth an open-source authentication library for Go",
-      "headline": "未获取",
-      "heat": 4,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/Plain-Org/plain-auth"
+      "url": "https://tinysfo.com/"
     }
   ]
 }

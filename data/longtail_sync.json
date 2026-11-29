@@ -1202,5 +1202,31 @@
   },
   "via": "cdp-9228",
   "ts": "2026-11-27 11:33:20"
+ },
+ "nitra-2026-11-29-1": {
+  "case": "nitra",
+  "title": "Nitra：用金融通道切入诊所后台的合规工程账",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1737898",
+    "url": "https://developer.aliyun.com/article/new?edit=1737898#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-11-29 11:14:01"
+ },
+ "search1api-2026-11-29-1": {
+  "case": "search1api",
+  "title": "Agent 联网的搜索、爬取、摄取三层：按量计费基础设施的工程取舍",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "354197",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=354197"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-11-29 11:21:12"
  }
 }
