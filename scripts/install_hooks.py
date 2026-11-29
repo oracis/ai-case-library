@@ -6,8 +6,15 @@
     python scripts/install_hooks.py --check    # 只验收，不写配置
 
 `core.hooksPath` 存在 `.git/config` 里，是本地配置、不随 push 走，所以每个 clone
-都要跑一次。装好后 pre-commit 查脚本散失，post-commit 在提交后自动推当前分支；
-临时只提交不推用 `AI_SKIP_AUTOPUSH=1 git commit ...`。
+都要跑一次。装好后：
+  - pre-commit  查脚本散失（PRD #138）；
+  - post-commit 提交后自动推当前分支（2026-11-28），并自动同步 main/data 两分支
+                到远端最新（同步即全检，2026-11-29，调 scripts/git_sync_auto.py）。
+
+逃生开关：
+  - `AI_SKIP_AUTOPUSH=1 git commit ...` 只提交、不推、不同步；
+  - `GIT_SYNC_AUTO=0 git commit ...` 推送但跳过自动同步。
+另有每日 09:00 受管定时任务保底（钩子只在提交时触发，不提交则靠定时）。
 """
 import argparse
 import os
@@ -50,7 +57,15 @@ def main():
             print("[hooks] FAIL core.hooksPath=%s，期望 .githooks" % (cur or "(未设置)"),
                   file=sys.stderr)
             return 1
-        print("[hooks] OK core.hooksPath=.githooks，pre-commit / post-commit 就绪")
+        absent = [n for n in ("pre-commit", "post-commit")
+                  if not os.path.isfile(os.path.join(HOOKS, n))]
+        if not os.path.isfile(os.path.join(ROOT, "scripts", "git_sync_auto.py")):
+            absent.append("scripts/git_sync_auto.py")
+        if absent:
+            print("[hooks] FAIL 缺少自动同步依赖：" + ", ".join(absent), file=sys.stderr)
+            return 1
+        print("[hooks] OK core.hooksPath=.githooks，pre-commit / post-commit 就绪，"
+              "post-commit 自动同步脚本到位")
         return 0
 
     subprocess.run(["git", "config", "core.hooksPath", ".githooks"],
@@ -65,7 +80,8 @@ def main():
     if cur != ".githooks":
         print("[hooks] FAIL 写入后回读为 %s" % (cur or "(未设置)"), file=sys.stderr)
         return 1
-    print("[hooks] 已配置 core.hooksPath=.githooks，提交时跑 pre-commit，提交后跑 post-commit 自动推")
+    print("[hooks] 已配置 core.hooksPath=.githooks，提交时跑 pre-commit，"
+          "提交后跑 post-commit 自动推 + 自动同步 main/data")
     return 0
 
 
