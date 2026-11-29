@@ -452,6 +452,15 @@
    "state": "ok"
   }
  },
+ "nitra": {
+  "aliyun": {
+   "at": "2026-11-29 11:17:28",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_34c1c491d2ad41458521c2e9f0a32679.png",
+   "remote_id": "1791469",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "pdfai": {
   "tencentcloud": {
    "at": "2026-11-27 11:28:19",
