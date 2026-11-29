@@ -524,5 +524,12 @@
     "note_id": "6b0a4319000000002b0182bc",
     "title": "Static.run：静态网站免费托管",
     "note": "2026-11-28 10:57 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口"
+  },
+  {
+    "id": "roster-for-slack",
+    "at": "2026-11-29 10:51",
+    "note_id": "6b0b8c2c0000000018029aae",
+    "title": "Roster：Slack团队自动排班",
+    "note": "2026-11-29 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）"
   }
 ]
