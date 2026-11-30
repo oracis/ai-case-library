@@ -24,7 +24,8 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "note": "｜publish模式自动发表，新 appmsgid=2247485072",
-    "verified_at": "2026-11-30 10:11"
+    "verified_at": "2026-11-30 10:11",
+    "url": "https://mp.weixin.qq.com/s/mrs34zyq_k8eKFYTQFos3Q"
   },
   "roster-for-slack": {
     "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。",
@@ -34,7 +35,8 @@
     "file": "",
     "publish_type": "发表",
     "sent_via": "wechat_fifo --go",
-    "note": "2026-11-29 发表；群发后 appmsgid 由 100001046 变为 2247485071，按标题认亲补账"
+    "note": "2026-11-29 发表；群发后 appmsgid 由 100001046 变为 2247485071，按标题认亲补账",
+    "url": "https://mp.weixin.qq.com/s/m2bodBZc7djr0fr7W9NpUg"
   },
   "uplinked-b-v": {
     "title": "UpLinked：领英上自动加客户",
@@ -180,7 +182,8 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "note": "｜publish模式自动发表，新 appmsgid=2247485069",
-    "verified_at": "2026-11-27 11:18"
+    "verified_at": "2026-11-27 11:18",
+    "url": "https://mp.weixin.qq.com/s/HJi272VvoVaWaYvLG8Tz1w"
   },
   "ai-voice-calls": {
     "title": "AI voice calls：AI语音平台，支持50+语言",
@@ -221,7 +224,8 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "note": "｜publish模式自动发表，新 appmsgid=2247485066",
-    "verified_at": "2026-11-24 01:01"
+    "verified_at": "2026-11-24 01:01",
+    "url": "https://mp.weixin.qq.com/s/q77saCNTba5b-DjuZFoOFw"
   },
   "wagiff-app": {
     "title": "Wagiff App：中东北非地区男性用户戒除不良习惯的社交应用",
@@ -234,7 +238,8 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "note": "｜publish模式自动发表，新 appmsgid=2247485065",
-    "verified_at": "2026-11-23 14:29"
+    "verified_at": "2026-11-23 14:29",
+    "url": "https://mp.weixin.qq.com/s/owJSBb2vnC0BNoAt65ra-A"
   },
   "homy": {
     "title": "Homy：Mac 文件搜索优化工具，小众市场潜力待挖掘",
@@ -247,7 +252,8 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "note": "｜publish模式自动发表，新 appmsgid=2247485064",
-    "verified_at": "2026-11-22 13:43"
+    "verified_at": "2026-11-22 13:43",
+    "url": "https://mp.weixin.qq.com/s/501pDLz36Me2SA7TraryuA"
   },
   "macwall": {
     "title": "MacWall：为 Mac 用户提供 4K 电影感动态壁纸的订阅产品",
@@ -309,28 +315,32 @@
     "published_at": "2026-11-16 09:38",
     "status": "published",
     "appmsgid": "2247485058",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/BBR-d6E6bAXhKuYdArrD5w"
   },
   "publbee": {
     "title": "Publbee：KDP 作者的 AI 工具箱",
     "published_at": "2026-11-15 11:52",
     "status": "published",
     "appmsgid": "2247485057",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/E9s0E6o0pkXr01cWxKepBQ"
   },
   "quotedeck": {
     "title": "QuoteDeck：为保险代理提供专业报价工具",
     "published_at": "2026-11-14 12:38",
     "status": "published",
     "appmsgid": "2247485056",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/wAm9-t_2fCKQB9QgwDwoFA"
   },
   "stealth-rdp": {
     "title": "Stealth RDP：跨美欧的 Windows/Linux VPS 托管服务",
     "published_at": "2026-11-13 07:35",
     "status": "published",
     "appmsgid": "2247485055",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/wc3SVZFVH-29tZmPhtKV9w"
   },
   "ext-ep-005-supertux": {
     "title": "游戏厅：SuperTux",
@@ -414,21 +424,24 @@
     "published_at": "2026-11-02 20:33",
     "status": "published",
     "appmsgid": "2247484987",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/JtlTQEEfrfLXqolMx1gjeA"
   },
   "cod-dex": {
     "title": "Codédex：把学编程包装成「冒险旅程」的互动课程平台，免费 250+ 小时内容引流，Club 订阅 /月变现",
     "published_at": "2026-11-01 20:05",
     "status": "published",
     "appmsgid": "2247484986",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/0X9HtkbOr09i7cQG9hSfiA"
   },
   "chessigma": {
     "title": "Chessigma：「免费版 Chess.com」拿下 100 万+ 用户，576 个订阅",
     "published_at": "2026-11-01 19:59",
     "status": "published",
     "appmsgid": "2247484985",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/n4V-GebZv2poxBMMQ7hR2A"
   },
   "ext-ep-003-freedoom": {
     "title": "游戏厅：Freedoom",
@@ -441,21 +454,24 @@
     "sent_via": "reconcile",
     "send_reason": "线上已发表但本地漏登，按标题唯一命中补账",
     "note": "｜11-28 对账：创作中心已发表列表唯一命中 + 公开页标题/正文命中（页面时间 2026-10-31 23:03），本地漏登补账，不再重发",
-    "verified_at": "2026-11-28 11:00"
+    "verified_at": "2026-11-28 11:00",
+    "url": "https://mp.weixin.qq.com/s/2sNJBuoxyLEPSBIlhbVrnQ"
   },
   "pieter-levels": {
     "title": "Pieter Levels 的产品矩阵",
     "published_at": "2026-10-30 13:29",
     "status": "published",
     "appmsgid": "2247484767",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/dZTs3NJYfhggVC8XVG4zPg"
   },
   "kibu": {
     "title": "Kibu：专给智障与发育障碍（I/DD）服务机构做的内容、合规与电子病历系统",
     "published_at": "2026-10-29 12:10",
     "status": "published",
     "appmsgid": "2247484766",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/UTsxaZ1MjlJHzC-nhjXBTA"
   },
   "agentsguild": {
     "title": "AgentsGuild：卖给游戏开发者的 AI 技能工具包，靠一次性付费赚钱",
@@ -470,14 +486,16 @@
     "published_at": "2026-10-25 22:44",
     "status": "published",
     "appmsgid": "2247484751",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/Kd8uLR9GxQejpK0oZn4rmw"
   },
   "mcdpoints": {
     "title": "用麦当劳官方接口查了一下，我的积分正在悄悄过期",
     "published_at": "2026-10-25 11:16",
     "status": "published",
     "appmsgid": "2247484750",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/BeIyHtnhcQBOVlvTx1Cj0A"
   },
   "ai-prank-call": {
     "title": "AI Prank Call：AI 语音恶作剧服务，32 活跃订阅数",
@@ -492,42 +510,48 @@
     "published_at": "2026-10-24 21:54",
     "status": "published",
     "appmsgid": "2247484627",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/EvHeEOjqdiwGrvVej24Enw"
   },
   "marc-lou-portfolio": {
     "title": "Marc Lou 的产品矩阵：三年发 25 个产品、12 个赚钱、1 个大成——靠「组合」而不是「单品」活着",
     "published_at": "2026-10-23 15:54",
     "status": "published",
     "appmsgid": "2247484626",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/Vd2PdMj3L7P03dAvcnE-Hw"
   },
   "outrank": {
     "title": "Outrank：从 AI 博客生成器到自动化 SEO 引擎",
     "published_at": "2026-10-22 11:47",
     "status": "published",
     "appmsgid": "2247484559",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/a2-trpCVStzA_1Hu1LfeAg"
   },
   "startclaw": {
     "title": "StartClaw：零配置跑 AI 助手",
     "published_at": "2026-10-21 12:47",
     "status": "published",
     "appmsgid": "2247484558",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/nYYpERGZNEhEizxgW223KQ"
   },
   "coral": {
     "title": "Coral：托管你的开源 AI 助手",
     "published_at": "2026-10-20 22:32",
     "status": "published",
     "appmsgid": "2247484557",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/AiMRYL_DRkSjZFO9Xn1Faw"
   },
   "visualizee-ai": {
     "title": "Visualizee.ai：建筑与室内设计的效果图渲染工具",
     "published_at": "2026-10-16 20:18",
     "status": "published",
     "appmsgid": "2247484219",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/XiQeUcoXQ0dMm3hRYS4Y4w"
   },
   "bustem": {
     "title": "Bustem：帮电商品牌全网打假",
@@ -542,35 +566,40 @@
     "published_at": "2026-10-16 08:02",
     "status": "published",
     "appmsgid": "2247484556",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/xjra4N8nkbOzTuYkfDoosA"
   },
   "speel-co": {
     "title": "$65K MRR 是真的，但它已经停止增长了",
     "published_at": "2026-10-02 14:35",
     "status": "published",
     "appmsgid": "2247484103",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/ymn7hPcKTqmGpi6mo5ohtA"
   },
   "genius-ai": {
     "title": "Genius AI（原 GlossGenius）：给美发店、美甲店、理疗诊所做的一体化后台：预约、收银、发短信",
     "published_at": "2026-10-02 01:32",
     "status": "published",
     "appmsgid": "2247483979",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/sGfvnkIho5G0tmzbuCtRQg"
   },
   "sierra": {
     "title": "Sierra：企业级 AI 客服代理，只在问题被真正解决时才收钱",
     "published_at": "2026-10-02 01:23",
     "status": "published",
     "appmsgid": "2247483961",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/8jZsOALs31JqKpauDjy0PQ"
   },
   "gojiberryai": {
     "title": "GojiberryAI：面向 B2B 团队的 AI GTM 平台：找高意向线索，把购买信号变成对话",
     "published_at": "2026-10-02 01:14",
     "status": "published",
     "appmsgid": "2247483960",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/fwkF9veWl3Q9Q2d9b6JyHw"
   },
   "1lookup": {
     "title": "1Lookup：一个 API 做电话、邮箱、IP 的实时数据校验",
@@ -585,14 +614,16 @@
     "published_at": "2026-10-02 01:02",
     "status": "published",
     "appmsgid": "2247483931",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/eo_oKeWJniZOM-TOWMiIJA"
   },
   "magicslides-app": {
     "title": "MagicSlides.app：AI 一键生成演示文稿",
     "published_at": "2026-10-02 00:56",
     "status": "published",
     "appmsgid": "2247483886",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/baoQMm31rIfVbJhcxPOy-g"
   },
   "trustmrr": {
     "title": "TrustMRR：把「验证收入」本身做成了产品：连 Stripe 才能上榜的创业公司收入数据库 + 交易市场",
@@ -610,28 +641,32 @@
     "published_at": "2026-09-22 00:10",
     "status": "published",
     "appmsgid": "2247484068",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/wTAs8boWsKNTnE9EuKCOrg"
   },
   "storyshort-ai": {
     "title": "StoryShort.ai：自动生成无露脸短视频，靠 TikTok 图文轮播拿到 100+ 付费用户",
     "published_at": "2026-09-21 23:25",
     "status": "published",
     "appmsgid": "2247484555",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/lclpKyg8HYSfhcVlABl07w"
   },
   "checkvibe": {
     "title": "CheckVibe：扫描 vibe-coded 应用的安全漏洞——转换率翻三倍靠的不是产品，是付费墙的写法",
     "published_at": "2026-09-21 23:19",
     "status": "published",
     "appmsgid": "2247484554",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/_sl9UK4kCPjnm3NtbMkZxQ"
   },
   "lancer-app": {
     "title": "Lancer.app：AI 替自由职业者干完接单最烦的那一段：找活、筛活、写提案、投出去",
     "published_at": "2026-09-21 23:03",
     "status": "published",
     "appmsgid": "2247484100",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/dbT0IdLFDvqyguAc5pTp-g"
   },
   "aeo-engine": {
     "title": "AEO Engine",
@@ -646,21 +681,24 @@
     "published_at": "2026-09-21 22:39",
     "status": "published",
     "appmsgid": "2247484066",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/T9lq_M4tVO9ruapFChz3iQ"
   },
   "postiz": {
     "title": "Postiz：社媒一键多平台排期发布，靠 agent 营销把 MRR 从 1.7 万推到 20 万",
     "published_at": "2026-09-21 22:10",
     "status": "published",
     "appmsgid": "2247484065",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/aAVsEWCkO66buEJBsNZ_Uw"
   },
   "rezi": {
     "title": "Rezi：AI 简历生成器——最不酷的需求，却是验证收入最高的 AI 产品",
     "published_at": "2026-09-21 22:04",
     "status": "published",
     "appmsgid": "2247484064",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/QChnBwzoXsefawriwWSCag"
   },
   "chatbase": {
     "title": "「年入 $20M」和「累计 $20M」，差了一整个量级",
@@ -675,14 +713,16 @@
     "published_at": "2026-09-21 21:53",
     "status": "published",
     "appmsgid": "2247484042",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/7EGmKPtBxJ0Iba9uAl0mHQ"
   },
   "nitra": {
     "title": "中文媒体把这家美国医疗公司的客户数，写多了 10 倍",
     "published_at": "2026-09-21 21:48",
     "status": "published",
     "appmsgid": "2247484041",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/Yz79npoF-tya0klQMgQnHw"
   },
   "autoreels-ai": {
     "title": "AutoReels.AI：AI 自动生成短视频",
@@ -697,7 +737,8 @@
     "published_at": "2026-09-21 20:41",
     "status": "published",
     "appmsgid": "2247483775",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/cvS0bE9xKnEdn5GO2wmZeA"
   },
   "upvoty": {
     "title": "用户反馈投票板把散落的反馈变成可执行的优先级，Upvoty",
