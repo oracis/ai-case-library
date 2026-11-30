@@ -684,5 +684,61 @@
     "status": "published",
     "appmsgid": "2247483775",
     "file": ""
+  },
+  "upvoty": {
+    "title": "用户反馈投票板把散落的反馈变成可执行的优先级，Upvoty",
+    "published_at": "2026-11-06 13:48",
+    "status": "published",
+    "appmsgid": "100001373",
+    "published_appmsgid": "2247485022",
+    "file": "upvoty.html",
+    "publish_type": 101,
+    "url": "https://mp.weixin.qq.com/s/ayeyx1Qra5MAuC6RiJoBgw",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247485022，草稿镜像=100001373）",
+    "verified_at": "2026-11-30 14:03"
+  },
+  "ep-004-quake": {
+    "title": "游戏厅：Quake",
+    "published_at": "2026-10-31 23:18",
+    "status": "published",
+    "appmsgid": "100001208",
+    "published_appmsgid": "2247484937",
+    "file": "article.html",
+    "publish_type": 1,
+    "url": "https://mp.weixin.qq.com/s/HFlha-HnOECaNfS9qYjndQ",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484937，草稿镜像=100001208）",
+    "verified_at": "2026-11-30 14:03"
+  },
+  "ep-002-2048": {
+    "title": "游戏厅：2048",
+    "published_at": "2026-10-31 22:56",
+    "status": "published",
+    "appmsgid": "100001186",
+    "published_appmsgid": "2247484935",
+    "file": "article.html",
+    "publish_type": 1,
+    "url": "https://mp.weixin.qq.com/s/pzsl1Ly97gtBEFi8FCPwkw",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484935，草稿镜像=100001186）",
+    "verified_at": "2026-11-30 14:03"
+  },
+  "ep-001-super-mario-bros": {
+    "title": "游戏厅：Super Mario Bros",
+    "published_at": "2026-10-31 22:47",
+    "status": "published",
+    "appmsgid": "100001164",
+    "published_appmsgid": "2247484934",
+    "file": "article.html",
+    "publish_type": 1,
+    "url": "https://mp.weixin.qq.com/s/5Uaek_jjxRtbFm2ux9kKlg",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484934，草稿镜像=100001164）",
+    "verified_at": "2026-11-30 14:03"
   }
 }
