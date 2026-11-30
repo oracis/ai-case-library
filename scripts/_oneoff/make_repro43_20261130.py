@@ -81,14 +81,16 @@ M.HOOK.update({
 
 # ---------------------------------------------------------------- 展示层口径纠正
 # 母版 revenue_block() 只看 metrics.mrr，不看 caliber / note，导致 3 条把非 MRR
-# 的数标成「月经常性收入」。这里只在**展示层**纠正标签、不动库数据（口径裁定归代码）：
-#   · ryn-vpn        caliber=last_30d，展示成 MRR 是错的
-#   · build-concierge caliber=arr，ARR÷12 折算值不是独立 MRR
+# 的数标成「月经常性收入」。这里只在**展示层**纠正标签、不动库数据（口径裁定归代码）。
+# 每条数值/标签必须能对上官网公开页的「关键数字」栏（2026-11-30 抽查结论）：
+#   · ryn-vpn         caliber=last_30d：公开页主指标是近 30 天 $6,641，
+#                     $5,371 才是 MRR（被上一版误标成「近 30 天」，已纠正）
+#   · build-concierge caliber=arr：公开页主指标 ARR $2.0M，
+#                     $166,964 是 ARR÷12 的月折算（被上一版误标成 ARR，已纠正）
 #   · campfire       caliber=mrr 但 note 明说「撑不到 MRR」，只是聚合站转述
-# 原值仍出现在风险栏（经 risk_of 的 note/corrections 路径），读者能看到两种读法。
 DISPLAY_FIX = {
-    "ryn-vpn": ("近 30 天 $5,371", "流水（非经常性）"),
-    "build-concierge": ("ARR $166,964（折算）", "年化运行率折算值，不是独立 MRR"),
+    "ryn-vpn": ("近 30 天 $6,641", "流水（非经常性）"),
+    "build-concierge": ("ARR $2.0M", "年化运行率 · 月均 $166,964 折算，不是独立 MRR"),
     "campfire": ("$500,000（口径待核）", "聚合站转述，未标时点、未定义经常性"),
 }
 _orig_revenue_block = M.revenue_block
@@ -101,6 +103,18 @@ def _revenue_block_fixed(c):
 
 
 M.revenue_block = _revenue_block_fixed
+
+# 四维是 5 分制 4 维（满分 20）：官网公开页写「合计 14/20」。
+# 母版 make_repro31.py:268 写死 `/16`，原 31 条每维 ≤4 没暴露；43 条里 stan 18、
+# nitra/campfire 17 出现「17/16」。只在展示层改分母，不动判据（仍每维 ≥3）。
+_orig_card = M.card
+
+
+def _card_fixed(c, idx):
+    return re.sub(r"四维 (\d+)/16", r"四维 \1/20", _orig_card(c, idx))
+
+
+M.card = _card_fixed
 
 # CSS 从母版源码提取（唯一来源，避免两份 CSS 漂移）；f-string 的 {{ }} 还原为 { }
 _src = open(M.__file__, encoding="utf-8").read()
@@ -185,7 +199,7 @@ def build():
 <section class="card counter">
   <div class="card-head">
     <div class="num">{COUNT}</div>
-    <div class="head-main"><h3>{html.escape(M.clean_name(c.get('name')))}</h3><div class="meta">营销工具 · 核验 {html.escape(vtxt)} · 四维 {total}/16</div></div>
+    <div class="head-main"><h3>{html.escape(M.clean_name(c.get('name')))}</h3><div class="meta">营销工具 · 核验 {html.escape(vtxt)} · 四维 {total}/20</div></div>
     <div class="rev"><div class="rev-num">{html.escape(rev)}</div><div class="rev-label">流传的 MRR<span class="badge {vcls}">{html.escape(vtxt)}</span></div></div>
   </div>
   <p class="what">{html.escape(M.trim(c.get('what_it_does'), 220))}</p>
