@@ -1386,12 +1386,46 @@
     }
   },
   "ep-001-super-mario-bros": {
+    "wechat": {
+      "at": "2026-10-31 22:47",
+      "attempt": 0,
+      "draft_id": "100001164",
+      "published_at": "2026-10-31 22:47",
+      "remote_id": "2247484934",
+      "state": "published",
+      "title": "游戏厅：Super Mario Bros",
+      "url": "https://mp.weixin.qq.com/s/5Uaek_jjxRtbFm2ux9kKlg"
+    },
     "zhihu": {
       "at": "2026-11-25 09:35",
       "attempt": 0,
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-10-30 17:37:59' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "state": "deleted",
       "title": "游戏厅 #1：Super Mario Bros"
+    }
+  },
+  "ep-002-2048": {
+    "wechat": {
+      "at": "2026-10-31 22:56",
+      "attempt": 0,
+      "draft_id": "100001186",
+      "published_at": "2026-10-31 22:56",
+      "remote_id": "2247484935",
+      "state": "published",
+      "title": "游戏厅：2048",
+      "url": "https://mp.weixin.qq.com/s/pzsl1Ly97gtBEFi8FCPwkw"
+    }
+  },
+  "ep-004-quake": {
+    "wechat": {
+      "at": "2026-10-31 23:18",
+      "attempt": 0,
+      "draft_id": "100001208",
+      "published_at": "2026-10-31 23:18",
+      "remote_id": "2247484937",
+      "state": "published",
+      "title": "游戏厅：Quake",
+      "url": "https://mp.weixin.qq.com/s/HFlha-HnOECaNfS9qYjndQ"
     }
   },
   "ext-ep-001-super-mario-bros": {
@@ -4729,6 +4763,16 @@
       "error": "ui_publish_unverified:已发表列表/草稿箱双读均未命中 ‖ 11-10 收尾：点发布后两侧列表均无同标题（静默扣稿/审核队列），按三态不写 published_at，不重发",
       "state": "draft_saved",
       "title": ""
+    },
+    "wechat": {
+      "at": "2026-11-06 13:48",
+      "attempt": 0,
+      "draft_id": "100001373",
+      "published_at": "2026-11-06 13:48",
+      "remote_id": "2247485022",
+      "state": "published",
+      "title": "用户反馈投票板把散落的反馈变成可执行的优先级，Upvoty",
+      "url": "https://mp.weixin.qq.com/s/ayeyx1Qra5MAuC6RiJoBgw"
     },
     "xhs": {
       "at": "2026-11-03 13:40",
