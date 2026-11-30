@@ -88,7 +88,9 @@ M.HOOK.update({
 # case.ydtgo.top/case/<id>.html 的「关键数字」栏 + metrics.note（2026-11-30 全量 43 条扫描）：
 #   · ryn-vpn         caliber=last_30d：公开页主指标近 30 天 $6,641，$5,371 是 MRR
 #   · build-concierge caliber=arr：公开页主指标 ARR $2.0M，$166,964 是 ARR÷12 折算
-#   · campfire       caliber=mrr 但 note 明说「撑不到 MRR」，只是聚合站转述
+#   · campfire       #262 复核：库 note 记「月收入 ¥336万 / 口径待核」，但 11-30 回源
+#                     howtomakemi.com/cases/campfire/ 现写「月收入 ¥28万 · ARR ÷ 12」
+#                     ⇒ ¥336万 = ARR≈$500K，不是月收入；仍只是聚合站转述，无一手链接
 #   · genius-ai      metrics.arr=$200M（官方通稿），$70 亿是支付流水不是收入
 #   · nitra          metrics.arr=$33M（2025），$150M 只是 2026 目标
 #   · fyxer/rosie    metrics.arr 是第三方转述的 ARR，不能当当期收入
@@ -97,7 +99,7 @@ M.HOOK.update({
 DISPLAY_FIX = {
     "ryn-vpn": ("近 30 天 $6,641", "流水（非经常性）"),
     "build-concierge": ("ARR $2.0M", "年化运行率 · 月均 $166,964 折算，不是独立 MRR"),
-    "campfire": ("$500,000（口径待核）", "聚合站转述，未标时点、未定义经常性"),
+    "campfire": ("ARR ≈$500K（¥336万）", "年化运行率 · 页面『月收入 ¥28万』实为 ARR÷12，聚合站转述"),
     "genius-ai": ("ARR 约 $200M", "年化收入（官方通稿）；$70 亿支付流水不是收入"),
     "nitra": ("ARR $33M（2025）", "年化运行率；2026 目标 $150M 未计入"),
     "fyxer": ("ARR ≈$17.0M（2025-08）", "年化运行率 · 聚合站转述，非当期收入"),
