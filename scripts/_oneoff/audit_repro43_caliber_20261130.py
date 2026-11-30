@@ -52,7 +52,7 @@ def tokens(s):
     """$17.0M / $440K / $1,345 -> 17000000 / 440000 / 1345"""
     out = []
     for raw in re.findall(r"\$[\d,]+(?:\.\d+)?\s*[KMB]?", s or ""):
-        t = raw.replace(",", "").replace(" ", "")
+        t = raw.lstrip("$").replace(",", "").replace(" ", "")
         mult = {"K": 1e3, "M": 1e6, "B": 1e9}.get(t[-1].upper(), 1)
         if mult != 1:
             t = t[:-1]
@@ -67,6 +67,84 @@ def close(a, b):
     return abs(a - b) <= max(2.0, 0.03 * max(abs(a), abs(b)))
 
 
+def check_one(c, main_txt):
+    """返回 (rev, label, problems, info)；抽成函数便于负例注入验证。"""
+    m = c.get("metrics") or {}
+    note = m.get("metric_note") or ""
+    rev, label = M.revenue_block(c)
+    corrections = " ".join(str(x.get("truth") or "")
+                           for x in (c.get("corrections") or []) if isinstance(x, dict))
+    hay = " %s | %s | %s | %s " % (main_txt, note, m.get("headline") or "", corrections)
+    numbers = [m[k] for k in ("mrr", "last_30d_revenue", "arr", "annual_revenue")
+               if isinstance(m.get(k), (int, float)) and m[k]]
+    problems = []
+
+    # 1) 金额必须可溯源
+    shown = tokens(rev)
+    if shown and not all(any(close(v, ref) for ref in numbers + tokens(hay))
+                         for v in shown):
+        problems.append("金额 %s 在 metrics / 公开页 / note 都找不到同值" % rev)
+
+    # 2) 标签与证据同口径
+    contradiction = re.search(r"撑不到 MRR|不是独立观测的 MRR|非 MRR|折算值|不是独立 MRR", note)
+    if rev.startswith("MRR"):
+        if not m.get("mrr") or c.get("caliber") not in (None, "mrr"):
+            problems.append("标 MRR 但 metrics.mrr / caliber=mrr 不成立")
+        if m.get("caliber") not in (None, "mrr"):
+            problems.append("标 MRR 但 metrics.caliber=%s" % m["caliber"])
+        if contradiction:
+            problems.append("note 明说不是 MRR：%s" % contradiction.group(0))
+    elif rev.startswith("近 30 天"):
+        if not m.get("last_30d_revenue"):
+            problems.append("标近 30 天但没有 last_30d_revenue")
+    elif "ARR" in rev or "年化" in rev or "营收" in rev:
+        if not m.get("arr") and not m.get("annual_revenue") and not re.search(r"ARR|营收", hay):
+            problems.append("标年化/营收但指标与 note 都没写")
+    elif "口径待核" in rev:
+        # campfire 类：公开页 headline 自己把月收入写成 MRR，必须只认 note 的核验结论。
+        # ① 三条否定证据要齐；② 金额要由 note 的 ¥金额 + 汇率独立算出，不能只靠
+        # metrics.mrr 自证（那是被否定的字段）；③ 标签不许出现肯定式 MRR/经常性收入。
+        need = (r"口径待核", r"撑不到 MRR", r"未标统计时点",
+                r"未定义[「\"]?经常性", r"仅见聚合站转述")
+        missing_ev = [p for p in need if not re.search(p, note)]
+        if missing_ev:
+            problems.append("写口径待核但 note 缺证据：%s" % "、".join(missing_ev))
+        yen = re.search(r"¥([\d,.]+)万", note)
+        rate = re.search(r"汇率\s*([\d.]+)", note)
+        derived = None
+        if yen and rate:
+            try:
+                derived = float(yen.group(1).replace(",", "")) * 10000 / float(rate.group(1))
+            except ValueError:
+                pass
+        if derived is None or not any(close(v, derived) for v in shown):
+            problems.append("口径待核金额 %s 与 note 的 ¥金额÷汇率 %.0f 对不上" % (rev, derived or 0))
+        banned = [p for p in ("MRR", "月经常性收入", "经常性收入") if p in label]
+        if banned:
+            problems.append("口径待核标签出现肯定式口径：%s" % "、".join(banned))
+        if "转述" not in label or not re.search(r"未标时点|未定义经常性", label):
+            problems.append("口径待核标签没写清转述/未标时点/未定义经常性")
+    elif rev in ("未披露", "未采信"):
+        if rev == "未披露" and numbers:
+            problems.append("写未披露，但 metrics 有金额 %s" % numbers)
+        if rev == "未采信" and not re.search(r"不自洽|不符|不能自洽", note + hay):
+            problems.append("写未采信，但 note 没有不自洽理由")
+    else:
+        problems.append("无法识别的金额展示：%s" % rev)
+
+    # 3) 公开页 headline 与库 caliber 不一致 ≠ 展示错；只记 INFO
+    info = ""
+    if main_txt.startswith("近 30 天") and rev.startswith("MRR"):
+        info = " [INFO 公开页 headline 用近 30 天，库 caliber=mrr，展示按库口径]"
+    elif main_txt.startswith(("ARR", "约 $", "$")) and rev in ("未披露", "未采信"):
+        info = " [INFO 公开页 headline 有挂牌/年化数，本条按 note 不采信]"
+    elif "口径待核" in rev and c.get("caliber") == "mrr":
+        info = " [INFO 库 caliber=mrr，但 note 已否定 MRR，展示按 note 去标签]"
+    elif c.get("id") == "campfire" and rev.startswith("ARR"):
+        info = " [INFO 11-30 回源：来源页写『月收入 ¥28万 · ARR÷12』，库 note 仍记 ¥336万月收入，待回源]"
+    return rev, label, problems, info
+
+
 def main():
     data = CS.load_cases()
     cases = data["cases"] if isinstance(data, dict) else data
@@ -78,62 +156,15 @@ def main():
         print("FAIL 四维全绿 %d 条 != 预期 %d 条，库已变化" % (len(picked), EXPECTED))
         return 2
 
-    fails, warns, missing = [], [], []
+    fails, missing = [], []
     for i, c in enumerate(picked, 1):
         cid = c.get("id")
-        m = c.get("metrics") or {}
-        note = m.get("metric_note") or ""
-        rev, label = M.revenue_block(c)
         main_txt = public_main(cid)
         if main_txt is None:
             missing.append(cid)
             print("%2d %-46s NO-PUBLIC-PAGE" % (i, cid))
             continue
-        corrections = " ".join(str(x.get("truth") or "")
-                               for x in (c.get("corrections") or []) if isinstance(x, dict))
-        hay = " %s | %s | %s | %s " % (main_txt, note, m.get("headline") or "", corrections)
-        numbers = [m[k] for k in ("mrr", "last_30d_revenue", "arr", "annual_revenue")
-                   if isinstance(m.get(k), (int, float)) and m[k]]
-        problems = []
-
-        # 1) 金额必须可溯源
-        shown = tokens(rev)
-        if shown and not all(any(close(v, ref) for ref in numbers + tokens(hay))
-                             for v in shown):
-            problems.append("金额 %s 在 metrics / 公开页 / note 都找不到同值" % rev)
-
-        # 2) 标签与证据同口径
-        contradiction = re.search(r"撑不到 MRR|不是独立观测的 MRR|非 MRR|折算值|不是独立 MRR", note)
-        if rev.startswith("MRR"):
-            if not m.get("mrr") or c.get("caliber") not in (None, "mrr"):
-                problems.append("标 MRR 但 metrics.mrr / caliber=mrr 不成立")
-            if m.get("caliber") not in (None, "mrr"):
-                problems.append("标 MRR 但 metrics.caliber=%s" % m["caliber"])
-            if contradiction:
-                problems.append("note 明说不是 MRR：%s" % contradiction.group(0))
-        elif rev.startswith("近 30 天"):
-            if not m.get("last_30d_revenue"):
-                problems.append("标近 30 天但没有 last_30d_revenue")
-        elif "ARR" in rev or "年化" in rev or "营收" in rev:
-            if not m.get("arr") and not m.get("annual_revenue") and not re.search(r"ARR|营收", hay):
-                problems.append("标年化/营收但指标与 note 都没写")
-        elif "口径待核" in rev:
-            if not re.search(r"口径待核|撑不到 MRR|未定义经常性", note):
-                problems.append("写口径待核但 note 没有对应证据")
-        elif rev in ("未披露", "未采信"):
-            if rev == "未披露" and numbers:
-                problems.append("写未披露，但 metrics 有金额 %s" % numbers)
-            if rev == "未采信" and not re.search(r"不自洽|不符|不能自洽", note + hay):
-                problems.append("写未采信，但 note 没有不自洽理由")
-        else:
-            problems.append("无法识别的金额展示：%s" % rev)
-
-        # 3) 公开页 headline 与库 caliber 不一致 ≠ 展示错；只记 INFO
-        info = ""
-        if main_txt.startswith("近 30 天") and rev.startswith("MRR"):
-            info = " [INFO 公开页 headline 用近 30 天，库 caliber=mrr，展示按库口径]"
-        elif main_txt.startswith(("ARR", "约 $", "$")) and rev in ("未披露", "未采信"):
-            info = " [INFO 公开页 headline 有挂牌/年化数，本条按 note 不采信]"
+        rev, label, problems, info = check_one(c, main_txt)
 
         if problems:
             fails.append((cid, problems))
