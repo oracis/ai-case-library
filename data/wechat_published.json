@@ -166,7 +166,8 @@
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
     "note": "｜publish模式自动发表，新 appmsgid=2247485070",
-    "verified_at": "2026-11-28 10:49"
+    "verified_at": "2026-11-28 10:49",
+    "url": "https://mp.weixin.qq.com/s/XGm87M5fIoanwjtV1vBN_A"
   },
   "demopolish": {
     "title": "DemoPolish：Demopolish帮助软件和SaaS创始人60秒内制作专业演示视频",
@@ -192,7 +193,8 @@
     "sync_note": "远端已发表列表里存在，本地由 sync 回写",
     "published_appmsgid": "2247485068",
     "verified_at": "2026-11-27 11:35",
-    "note": "｜2026-11-27 修复：整本重刷把 published 洗回 draft，按远端已发表列表(appmsg_id=2247485068)回填"
+    "note": "｜2026-11-27 修复：整本重刷把 published 洗回 draft，按远端已发表列表(appmsg_id=2247485068)回填",
+    "url": "https://mp.weixin.qq.com/s/sd3gEPJ0_576ZDwh5svPAg"
   },
   "betting-tips": {
     "title": "Betting Tips：为足球、篮球、网球、美式足球和棒球爱好者提供每日专家投注建议",
@@ -205,7 +207,8 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "verified_at": "2026-11-25 09:10",
-    "note": "｜11-25 补账：群发后 appmsgid=2247485067；同日修正 JSON 侧仍为 draft 的漂移"
+    "note": "｜11-25 补账：群发后 appmsgid=2247485067；同日修正 JSON 侧仍为 draft 的漂移",
+    "url": "https://mp.weixin.qq.com/s/KX8cqGFaSC63eQrsJSkvMA"
   },
   "fastwrite-io": {
     "title": "fastwrite.io：AI写作工具SaaS，辅助学生学术写作",
@@ -459,7 +462,8 @@
     "published_at": "2026-10-27 13:24",
     "status": "published",
     "appmsgid": "2247484764",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/jbu9kcY445FWkkiekO25gA"
   },
   "公众号-31个可复制的AI产品-推文": {
     "title": "我核了 255 个海外 AI 产品的收入，只有 31 个值得抄",
@@ -480,7 +484,8 @@
     "published_at": "2026-10-25 00:43",
     "status": "published",
     "appmsgid": "2247484763",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/ag7B4hBrS5Y7_kpxF6MHfg"
   },
   "downconvert-sketchup-files": {
     "title": "DOWNCONVERT SKETCHUP FILES：SketchUp 文件版本转换工具",
@@ -529,7 +534,8 @@
     "published_at": "2026-10-16 08:35",
     "status": "published",
     "appmsgid": "2247484765",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/nusCBJoruailFRGk0bWHVg"
   },
   "meerkats-ai": {
     "title": "Meerkats：替营销公司跑获客",
@@ -571,7 +577,8 @@
     "published_at": "2026-10-02 01:09",
     "status": "published",
     "appmsgid": "2247483959",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/bYy69zp_ctmZOUL-vaAaBg"
   },
   "stan": {
     "title": "Stan：帮创作者「靠自己活着和工作」的平台",
@@ -631,7 +638,8 @@
     "published_at": "2026-09-21 22:57",
     "status": "published",
     "appmsgid": "2247484099",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/IzQYdjYD8M3HkNad76sjzQ"
   },
   "shipfast": {
     "title": "被吹爆的 ShipFast，近 30 天收入只剩约 $3,000",
@@ -659,7 +667,8 @@
     "published_at": "2026-09-21 21:59",
     "status": "published",
     "appmsgid": "2247484043",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/fbreag1qrcvCV6bFRc9-bg"
   },
   "viktor": {
     "title": "Viktor：住进 Slack / Teams 的 AI 同事，你 @ 它，它把活干完再贴回来",
@@ -680,7 +689,8 @@
     "published_at": "2026-09-21 21:09",
     "status": "published",
     "appmsgid": "2247483885",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/O_Hxu3TAFeBDX2E_PeBVXA"
   },
   "insect-bite-id": {
     "title": "Insect Bite ID：用 AI 识别虫咬类型",
