@@ -555,10 +555,12 @@ class TestFetchPublishedRealShape(unittest.TestCase):
 
 
 class TestMatchPublishedByTitle(unittest.TestCase):
-    """⚠ 已发表侧**只能靠标题认亲**。
+    """老台账没存真 id 时，标题兜底仍可用（#247 前的行为）。
 
     实测：本地台账记的是草稿 id（如 100000162），已发表列表里是新 id
-    （2247484064）—— 群发后服务端换id，所以 id 匹配注定miss。
+    （2247484064）—— 群发后服务端换 id，草稿镜像 id 匹配注定 miss。
+    #247 补账后新增 published_appmsgid 真 id 优先（见下一测试类），
+    这里保留无真 id 场景的回归。
     """
 
     def setUp(self):
@@ -577,6 +579,66 @@ class TestMatchPublishedByTitle(unittest.TestCase):
         m = S.match_remote({}, pub, self.local, self.cases, matcher)
         self.assertEqual(m["pub_by_cid"], {})
         self.assertEqual(len(m["pub_orphan"]), 1)
+
+
+class TestMatchPublishedByRealId(unittest.TestCase):
+    """#250 缺口：已发表认亲要用 published_appmsgid 真 id，不只靠标题。
+
+    背景：#247 给 12 条补了 published_appmsgid（2247485xxx），但原 match_remote
+    已发表分支只看 appmsgid 草稿镜像（1000xxxxx）—— 群发后必然作废，
+    于是又退到标题。标题在后台被改短（wx-100000267）或撞车就会认错/认不出，
+    补的真 id 等于白写。这里守住真 id 优先。
+    """
+
+    def setUp(self):
+        self.local = {
+            "macwall": {"title": "标题-macwall", "appmsgid": "100000478",
+                        "published_appmsgid": "2247485063"},
+            "other":   {"title": "标题-other", "appmsgid": "200000001",
+                        "published_appmsgid": "2247485999"},
+        }
+        self.cases = {"macwall": case("macwall", "标题-macwall"),
+                      "other": case("other", "标题-other")}
+
+    def test_真id命中_标题被后台改短也认得出(self):
+        pub = [{"appmsg_id": 2247485063, "title": "把「我知道要发内容，但没时间写」做成订阅"}]
+        m = S.match_remote({}, pub, self.local, self.cases, matcher)
+        self.assertEqual(list(m["pub_by_cid"].keys()), ["macwall"])
+        self.assertEqual(m["pub_by_cid"]["macwall"]["appmsg_id"], 2247485063)
+        self.assertEqual(m["pub_orphan"], [])
+
+    def test_真id优先于草稿镜像id(self):
+        # 构造冲突：线上 id 恰好等于 other 的草稿镜像 id，且标题指向 other；
+        # 但真 id 属于 macwall ⇒ 必须认 macwall（真 id 优先于镜像 + 标题）。
+        local = dict(self.local)
+        local["other"] = {"title": "标题-other", "appmsgid": "2247485063",
+                          "published_appmsgid": "2247485999"}
+        pub = [{"appmsg_id": 2247485063, "title": "标题-other"}]
+        m = S.match_remote({}, pub, local, self.cases, matcher)
+        self.assertEqual(list(m["pub_by_cid"].keys()), ["macwall"])
+
+    def test_多条挂同一真id视为歧义_退标题兜底(self):
+        local = dict(self.local)
+        local["other"] = {"title": "标题-other", "appmsgid": "200000001",
+                          "published_appmsgid": "2247485063"}   # 撞车
+        pub = [{"appmsg_id": 2247485063, "title": "标题-other"}]
+        m = S.match_remote({}, pub, local, self.cases, matcher)
+        self.assertEqual(list(m["pub_by_cid"].keys()), ["other"])  # 退标题，不瞎认
+
+    def test_真id认不出时草稿镜像仍可兜底(self):
+        # 老场景：本地只有草稿镜像 id 对得上（无 published_appmsgid）
+        local = {"legacy": {"title": "后台改过的标题", "appmsgid": "100000162"}}
+        cases = {"legacy": case("legacy", "原标题")}
+        pub = [{"appmsg_id": 100000162, "title": "后台改过的标题"}]
+        m = S.match_remote({}, pub, local, cases, matcher)
+        self.assertEqual(list(m["pub_by_cid"].keys()), ["legacy"])
+
+    def test_真id字段是数字类型也能认(self):
+        # 线上 appmsg_id 是 int，台账补登写的是 str(=str(...))，两边都归一化
+        local = {"macwall": {"title": "X", "published_appmsgid": 2247485063}}
+        pub = [{"appmsg_id": 2247485063, "title": "线上标题"}]
+        m = S.match_remote({}, pub, local, {"macwall": case("macwall", "X")}, matcher)
+        self.assertEqual(list(m["pub_by_cid"].keys()), ["macwall"])
 
 
 if __name__ == "__main__":

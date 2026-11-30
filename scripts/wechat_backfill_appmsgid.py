@@ -5,9 +5,10 @@
 ## 为什么这件单独做（`wechat_sync.apply_fixes` 不管）
 
 `wechat_sync.apply_fixes` 的注释写得很清楚：「只改 status，不动 title/appmsgid」。
-它能判「这条其实发过了」，但补 id 得自己按已发表列表认亲 —— 而已发表侧
-**不能靠 id 认**：群发之后 appmsgid 会变成新的（本地记的常是草稿 id
-100000xxx，线上是 2247xxxxxx），只能靠标题。
+它能判「这条其实发过了」，但补 id 得自己按已发表列表认亲 —— 本脚本处理的
+正是**台账没有真 id** 的条目：群发后 appmsgid 变成新的（本地记的常是草稿 id
+100000xxx，线上是 2247xxxxxx），没 `published_appmsgid` 可依，只能靠标题。
+（#247 起已有 published_appmsgid 的条目由 wechat_sync.match_remote 按真 id 认。）
 
 ## 判据
 
