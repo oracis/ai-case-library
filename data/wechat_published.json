@@ -1,24 +1,4 @@
 {
-  "ai-voice-calls": {
-    "title": "AI voice calls：AI语音平台，支持50+语言",
-    "published_at": "2026-11-26 19:26",
-    "status": "published",
-    "appmsgid": "2247485068",
-    "file": "",
-    "group_sent": true,
-    "synced_at": "2026-11-26 19:26",
-    "sync_note": "远端已发表列表里存在，本地由 sync 回写",
-    "published_appmsgid": "2247485068",
-    "verified_at": "2026-11-27 11:35",
-    "note": "｜2026-11-27 修复：整本重刷把 published 洗回 draft，按远端已发表列表(appmsg_id=2247485068)回填"
-  },
-  "verse": {
-    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100001090",
-    "file": ""
-  },
   "ai-smart-decor": {
     "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果",
     "published_at": "",
@@ -35,10 +15,16 @@
   },
   "static-run": {
     "title": "Static.run：静态网站托管服务，免费易用",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-11-30 10:11",
+    "status": "published",
     "appmsgid": "100001057",
-    "file": ""
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485072",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485072",
+    "verified_at": "2026-11-30 10:11"
   },
   "roster-for-slack": {
     "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。",
@@ -49,19 +35,6 @@
     "publish_type": "发表",
     "sent_via": "wechat_fifo --go",
     "note": "2026-11-29 发表；群发后 appmsgid 由 100001046 变为 2247485071，按标题认亲补账"
-  },
-  "chatsell-co": {
-    "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人",
-    "published_at": "2026-11-28 10:49",
-    "status": "published",
-    "appmsgid": "100001035",
-    "file": "",
-    "publish_type": "publish",
-    "published_appmsgid": "2247485070",
-    "sent_via": "send",
-    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
-    "note": "｜publish模式自动发表，新 appmsgid=2247485070",
-    "verified_at": "2026-11-28 10:49"
   },
   "uplinked-b-v": {
     "title": "UpLinked：领英上自动加客户",
@@ -175,6 +148,26 @@
     "appmsgid": "100000514",
     "file": ""
   },
+  "verse": {
+    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
+    "published_at": "",
+    "status": "draft",
+    "appmsgid": "100001090",
+    "file": ""
+  },
+  "chatsell-co": {
+    "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人",
+    "published_at": "2026-11-28 10:49",
+    "status": "published",
+    "appmsgid": "100001035",
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485070",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485070",
+    "verified_at": "2026-11-28 10:49"
+  },
   "demopolish": {
     "title": "DemoPolish：Demopolish帮助软件和SaaS创始人60秒内制作专业演示视频",
     "published_at": "2026-11-27 11:18",
@@ -187,6 +180,19 @@
     "send_reason": "已发表列表出现新记录，标题一致",
     "note": "｜publish模式自动发表，新 appmsgid=2247485069",
     "verified_at": "2026-11-27 11:18"
+  },
+  "ai-voice-calls": {
+    "title": "AI voice calls：AI语音平台，支持50+语言",
+    "published_at": "2026-11-26 19:26",
+    "status": "published",
+    "appmsgid": "2247485068",
+    "file": "",
+    "group_sent": true,
+    "synced_at": "2026-11-26 19:26",
+    "sync_note": "远端已发表列表里存在，本地由 sync 回写",
+    "published_appmsgid": "2247485068",
+    "verified_at": "2026-11-27 11:35",
+    "note": "｜2026-11-27 修复：整本重刷把 published 洗回 draft，按远端已发表列表(appmsg_id=2247485068)回填"
   },
   "betting-tips": {
     "title": "Betting Tips：为足球、篮球、网球、美式足球和棒球爱好者提供每日专家投注建议",
@@ -372,6 +378,19 @@
     "status": "published",
     "appmsgid": "2247484985",
     "file": ""
+  },
+  "ext-ep-003-freedoom": {
+    "title": "游戏厅：Freedoom",
+    "published_at": "2026-10-31 23:03",
+    "status": "published",
+    "appmsgid": "2247484936",
+    "published_appmsgid": "2247484936",
+    "file": "",
+    "publish_type": "publish",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但本地漏登，按标题唯一命中补账",
+    "note": "｜11-28 对账：创作中心已发表列表唯一命中 + 公开页标题/正文命中（页面时间 2026-10-31 23:03），本地漏登补账，不再重发",
+    "verified_at": "2026-11-28 11:00"
   },
   "pieter-levels": {
     "title": "Pieter Levels 的产品矩阵",
@@ -617,18 +636,5 @@
     "status": "published",
     "appmsgid": "2247483775",
     "file": ""
-  },
-  "ext-ep-003-freedoom": {
-    "title": "游戏厅：Freedoom",
-    "published_at": "2026-10-31 23:03",
-    "status": "published",
-    "appmsgid": "2247484936",
-    "published_appmsgid": "2247484936",
-    "file": "",
-    "publish_type": "publish",
-    "sent_via": "reconcile",
-    "send_reason": "线上已发表但本地漏登，按标题唯一命中补账",
-    "note": "｜11-28 对账：创作中心已发表列表唯一命中 + 公开页标题/正文命中（页面时间 2026-10-31 23:03），本地漏登补账，不再重发",
-    "verified_at": "2026-11-28 11:00"
   }
 }

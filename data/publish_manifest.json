@@ -115,6 +115,16 @@
     }
   },
   "aeo-checker": {
+    "bilibili2": {
+      "at": "2026-11-29 11:35",
+      "attempt": 0,
+      "draft_id": "",
+      "note": "",
+      "remote_id": "54138367",
+      "state": "published",
+      "title": "AEO Checker：为营销人员提供网站SEO AEO检查",
+      "url": ""
+    },
     "toutiao": {
       "at": "2026-10-19 22:46",
       "attempt": 0,
@@ -125,12 +135,13 @@
   },
   "aeo-engine": {
     "bilibili": {
-      "at": "2026-10-15 21:37",
+      "at": "2026-11-30 10:01 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342370",
-      "note": "｜草稿同步(2026-10-15 21:37): title 认领 aid=342370",
-      "remote_id": "342370",
-      "state": "draft",
+      "note": "草稿箱→发布（send-draft）",
+      "published_at": "2026-11-30 10:01",
+      "remote_id": "54149941",
+      "state": "published",
       "title": "AEO Engine：让品牌出现在 AI 答案里",
       "url": ""
     },
@@ -589,6 +600,11 @@
       "title": "Boothie：给自拍换相机和胶片风格",
       "url": ""
     },
+    "csdn": {
+      "remote_id": "171649107",
+      "state": "published",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171649107"
+    },
     "toutiao": {
       "at": "2026-10-15 22:30",
       "attempt": 2,
@@ -1009,6 +1025,11 @@
       "title": "Cometly：把广告和收入对上号",
       "url": ""
     },
+    "csdn": {
+      "remote_id": "171434354",
+      "state": "published",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171434354"
+    },
     "toutiao": {
       "at": "2026-10-13 23:41",
       "attempt": 1,
@@ -1129,7 +1150,7 @@
       "url": ""
     },
     "bilibili2": {
-      "at": "2026-11-22 11:28 草稿箱→发布（send-draft）",
+      "at": "2026-11-22 11:28",
       "attempt": 0,
       "draft_id": "",
       "note": "草稿箱→发布（send-draft）",
@@ -1464,7 +1485,7 @@
       "at": "2026-11-21 09:03 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "",
-      "note": "草稿箱→发布（send-draft）",
+      "note": "｜更新草稿 aid=347520（draft/add 回读校验通过）｜更新草稿 aid=347520（draft/add 回读校验通过）",
       "published_at": "2026-11-21 09:03",
       "remote_id": "54014011",
       "state": "published",
@@ -1535,7 +1556,7 @@
       "at": "2026-11-23 14:50 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "347713",
-      "note": "草稿箱→发布（send-draft）",
+      "note": "｜更新草稿 aid=347713（draft/add 回读校验通过）｜更新草稿 aid=347713（draft/add 回读校验通过）｜11-20 对账：草稿 id 347713 已不在线上草稿箱（发布后消失），不再记",
       "published_at": "2026-11-23 14:50",
       "remote_id": "54045110",
       "state": "published",
@@ -2143,7 +2164,7 @@
   },
   "ext-ep-014-the-battle-for-wesnoth": {
     "bilibili2": {
-      "at": "2026-11-21 09:13 草稿箱→发布（send-draft）",
+      "at": "2026-11-21 09:13",
       "attempt": 0,
       "draft_id": "",
       "note": "草稿箱→发布（send-draft）",
@@ -2165,7 +2186,7 @@
   },
   "ext-ep-015-openrct2": {
     "bilibili2": {
-      "at": "2026-11-24 01:55 草稿箱→发布（send-draft）",
+      "at": "2026-11-24 01:55",
       "attempt": 0,
       "draft_id": "",
       "note": "草稿箱→发布（send-draft）",
@@ -3252,7 +3273,7 @@
       "at": "2026-11-24 01:05 草稿箱→发布（send-draft）",
       "attempt": 1,
       "draft_id": "343833",
-      "note": "草稿箱→发布（send-draft）",
+      "note": "｜草稿同步(2026-10-14 13:30): title 认领 aid=343833｜11-20 对账：草稿 id 343833 已不在线上草稿箱（发布后消失），不再记",
       "published_at": "2026-11-24 01:05",
       "remote_id": "54053402",
       "state": "published",
@@ -3566,7 +3587,7 @@
       "at": "2026-10-14 13:31",
       "attempt": 1,
       "draft_id": "343834",
-      "note": "｜草稿同步(2026-10-14 13:31): title 认领 aid=343834；11-25 补账：按空间 API publish_time 真值重登",
+      "note": "｜草稿同步(2026-10-14 13:31): title 认领 aid=343834｜11-20 对账：台账原记 draft（草稿 id 343834），线上已发表 54071707 ⇒ 改 published",
       "published_at": "2026-11-25 07:22",
       "remote_id": "54071707",
       "state": "published",
@@ -3719,7 +3740,7 @@
       "url": ""
     },
     "bilibili2": {
-      "at": "2026-11-26 17:07 草稿箱→发布（send-draft）",
+      "at": "2026-11-26 17:07",
       "attempt": 0,
       "draft_id": "",
       "note": "草稿箱→发布（send-draft）",
@@ -4111,6 +4132,17 @@
       "title": "Static.run：静态网站托管服务，免费易用",
       "url": ""
     },
+    "bilibili2": {
+      "at": "2026-11-30 10:18 草稿箱→发布（send-draft）",
+      "attempt": 0,
+      "draft_id": "",
+      "note": "草稿箱→发布（send-draft）",
+      "published_at": "2026-11-30 10:18",
+      "remote_id": "54150402",
+      "state": "published",
+      "title": "Static.run：静态网站托管服务，免费易用",
+      "url": ""
+    },
     "toutiao": {
       "at": "2026-10-25 00:29",
       "attempt": 0,
@@ -4140,7 +4172,7 @@
       "at": "2026-11-26 17:11 草稿箱→发布（send-draft）",
       "attempt": 1,
       "draft_id": "343835",
-      "note": "草稿箱→发布（send-draft）",
+      "note": "｜草稿同步(2026-10-14 13:32): title 认领 aid=343835｜11-20 对账：草稿 id 343835 已不在线上草稿箱（发布后消失），不再记",
       "published_at": "2026-11-26 17:11",
       "remote_id": "54098186",
       "state": "published",
@@ -4373,7 +4405,7 @@
       "at": "2026-11-22 11:25 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "345869",
-      "note": "草稿箱→发布（send-draft）",
+      "note": "｜更新草稿 aid=345869（draft/add 回读校验通过）｜更新草稿 aid=345869（draft/add 回读校验通过）｜11-20 对账：草稿 id 345869 已不在线上草稿箱（发布后消失），不再记",
       "published_at": "2026-11-22 11:25",
       "remote_id": "54028209",
       "state": "published",
@@ -4686,14 +4718,14 @@
   },
   "wagiff-app": {
     "bilibili": {
-      "at": "2026-10-14 13:32",
+      "at": "2026-11-27 10:15",
       "attempt": 1,
       "draft_id": "343836",
-      "note": "｜草稿同步(2026-10-14 13:32): title 认领 aid=343836",
-      "remote_id": "343836",
-      "state": "draft",
+      "note": "｜草稿同步(2026-10-14 13:32): title 认领 aid=343836｜11-28 对账：线上已发表 54107760（公开页 2026年11月27日 10:15 + 标题/正文命中），原记 draft 是昨天 toast 假成功遗留 ⇒ 改 published，不再重发",
+      "remote_id": "54107760",
+      "state": "published",
       "title": "Wagiff：中东北非男性的戒断社区",
-      "url": ""
+      "url": "https://www.bilibili.com/read/cv54107760"
     },
     "toutiao": {
       "at": "2026-10-13 23:41",
@@ -4721,12 +4753,12 @@
   },
   "white-glove-content": {
     "bilibili": {
-      "at": "2026-10-14 13:33",
+      "at": "2026-11-29 10:00",
       "attempt": 1,
       "draft_id": "343875",
-      "note": "｜草稿同步(2026-10-14 13:33): title 认领 aid=343875",
-      "remote_id": "343875",
-      "state": "draft",
+      "note": "｜草稿同步(2026-10-14 13:33): title 认领 aid=343875｜11-20 对账：台账原记 draft（草稿 id 343875），线上已发表 54137336 ⇒ 改 published",
+      "remote_id": "54137336",
+      "state": "published",
       "title": "White Glove：社媒内容外包代运营",
       "url": ""
     },
