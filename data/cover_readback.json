@@ -15,6 +15,15 @@
    "state": "ok"
   }
  },
+ "3ak-track-field": {
+  "tencentcloud": {
+   "at": "2026-11-30 10:30:14",
+   "evidence": "线上文章 2797227 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/cddc565d6c3c0e7473a68aaea1869545.jpg",
+   "remote_id": "2797227",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "aera-browser": {
   "tencentcloud": {
    "at": "2026-11-21 09:36:01",
@@ -80,6 +89,13 @@
    "remote_id": "2786121",
    "source": "yun_finalize",
    "state": "ok"
+  },
+  "wechat": {
+   "at": "2026-11-30 12:10:42",
+   "evidence": "线上已发表列表 appmsgid=2247485052 标题=Coral：帮你把开源 AI agent 部署、托管、接上各种业务系统，卖的是「配置」，不是模型 url=https://mp.weixin.qq.com/s/5yDlCO9tG4qo0xSvNYNlvg；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",
+   "remote_id": "2247485052",
+   "source": "case-id-backfill-20261130",
+   "state": "none"
   }
  },
  "easymix": {
@@ -308,6 +324,13 @@
   }
  },
  "ext-ep-013-0-a-d": {
+  "aliyun": {
+   "at": "2026-11-30 10:14:14",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_d524d2e86e5343e29d0886367b8932ff.png",
+   "remote_id": "1791693",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "bilibili2": {
    "at": "2026-11-19 12:44:45",
    "evidence": "aid=379143 草稿在，但 origin_image_urls / image_urls 全空",
@@ -452,6 +475,15 @@
    "state": "ok"
   }
  },
+ "meerkats-ai": {
+  "wechat": {
+   "at": "2026-11-30 12:10:42",
+   "evidence": "线上已发表列表 appmsgid=2247485036 标题=Meerkats.ai：替营销机构自动跑「找线索 → 补数据 → 个性化触达 → 跟进」的 AI agent url=https://mp.weixin.qq.com/s/GW__CQy_LWOLKU0fIo0dvw；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",
+   "remote_id": "2247485036",
+   "source": "case-id-backfill-20261130",
+   "state": "none"
+  }
+ },
  "nitra": {
   "aliyun": {
    "at": "2026-11-29 11:17:28",
@@ -497,6 +529,24 @@
    "state": "ok"
   }
  },
+ "startclaw": {
+  "wechat": {
+   "at": "2026-11-30 12:10:42",
+   "evidence": "线上已发表列表 appmsgid=2247485035 标题=StartClaw：不用买服务器、不用配 API key，就能跑起一个托管 agent url=https://mp.weixin.qq.com/s/f4R87zl92jaViQ2EPooR_A；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",
+   "remote_id": "2247485035",
+   "source": "case-id-backfill-20261130",
+   "state": "none"
+  }
+ },
+ "uplinked-b-v": {
+  "wechat": {
+   "at": "2026-11-30 12:10:42",
+   "evidence": "线上已发表列表 appmsgid=2247485034 标题=把「我知道要发内容，但没时间写」做成订阅 url=https://mp.weixin.qq.com/s/h0-TmzPURXzptVs1hE1R8A；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",
+   "remote_id": "2247485034",
+   "source": "case-id-backfill-20261130",
+   "state": "none"
+  }
+ },
  "upvoty": {
   "aliyun": {
    "at": "2026-11-17 09:58:48",
@@ -504,6 +554,15 @@
    "remote_id": "1784384",
    "source": "yun_finalize",
    "state": "ok"
+  }
+ },
+ "wpconvert-ai-convert-ai-sites-to-wordpress": {
+  "wechat": {
+   "at": "2026-11-30 12:10:42",
+   "evidence": "线上已发表列表 appmsgid=2247485051 标题=把 AI 建站工具生成的网站转成 WordPress，是一个工程师就能接住的生意 url=https://mp.weixin.qq.com/s/Mrsu2s9GAZjF1S_N7Sgxhw；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",
+   "remote_id": "2247485051",
+   "source": "case-id-backfill-20261130",
+   "state": "none"
   }
  }
 }

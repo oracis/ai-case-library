@@ -90,8 +90,10 @@
     "article_id": "2099555668348949274",
     "title": "游戏厅 #1：Super Mario Bros",
     "url": "https://zhuanlan.zhihu.com/p/2099555668348949274",
-    "status": "draft",
-    "ts": "2026-10-30 17:37:59"
+    "status": "deleted",
+    "ts": "2026-10-30 17:37:59",
+    "verified_at": "2026-11-30 11:32",
+    "note": "11-30 核验：匿名访客视角 GET /api/v4/articles/2099555668348949274 返回 404（code=4041），且不在线上已发表列表 ⇒ 文章已不存在；status 由 'draft' 纠为 deleted（db 自 11-25 起即为 deleted）"
   },
   "trustmrr": {
     "article_id": "2099933712293028149",
@@ -161,8 +163,11 @@
     "article_id": "2101282414362472778",
     "title": "2048，一个网页就能玩的数字合并",
     "url": "https://zhuanlan.zhihu.com/p/2101282414362472778",
-    "status": "draft",
-    "ts": "2026-11-04 11:59:27"
+    "status": "published",
+    "ts": "2026-11-04 11:59:27",
+    "published_ts": "2026-11-25 07:27:36",
+    "verified_at": "2026-11-30 11:32",
+    "note": "11-30 对账：线上已发表列表命中该 article_id，台账 status 由 'draft' 纠为 published"
   },
   "ext-ep-003-freedoom": {
     "article_id": "2102032057182446679",
@@ -202,9 +207,9 @@
   "autoreels-ai": {
     "article_id": "2103768513915654967",
     "title": "AutoReels.AI 用产量交付模型批量生产短视频",
-    "url": "https://zhuanlan.zhihu.com/p/2103768513915654967",
-    "status": "draft",
-    "ts": "2026-11-11 08:38:20"
+    "url": "",
+    "status": "published",
+    "ts": "2026-11-30 10:01:57"
   },
   "ext-ep-006-nethack": {
     "article_id": "2104117564607615798",

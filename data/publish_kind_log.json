@@ -330,6 +330,12 @@
     "case_id": "stealth-rdp",
     "kind": "ai",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "at": "2026-11-30 10:01",
+    "case_id": "aeo-engine",
+    "kind": "ai",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "cnblogs": [

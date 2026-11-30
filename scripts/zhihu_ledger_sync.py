@@ -241,7 +241,10 @@ def _write(path, obj):
 
 def _render(path, obj):
     if os.path.basename(path) == os.path.basename(MANIFEST):
-        return json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True)
+        # 只用于「内容是否变化」的字节比较；格式口径跟磁盘现状一致
+        # （indent=2 + sort_keys + 尾换行），见 `multiplatform.state`。
+        from multiplatform.state import dump_manifest_text
+        return dump_manifest_text(obj).rstrip("\n")
     return json.dumps(obj, ensure_ascii=False, indent=2)
 
 

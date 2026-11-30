@@ -1443,6 +1443,11 @@ def save_published(pub):
     conn = db.get_conn()
     try:
         for cid, rec in pub.items():
+            # ⚠ 2026-11-30：note 借用来存 `file=<产物路径>`，但空 file 会拼出
+            #   字面量 `"file="`，74 条记录被写进这个垃圾值；`Manifest.load()`
+            #   又把 db.note 当 `error` 回写 manifest ⇒ JSON 里凭空多出
+            #   `"error": "file="`。空 file 就不写 note（upsert 会保留旧值）。
+            _f = rec.get("file") or ""
             db.upsert_post(conn, cid, "wechat", {
                 "state": rec.get("status") or "draft",
                 "remote_id": rec.get("appmsgid") or "",
@@ -1452,7 +1457,7 @@ def save_published(pub):
                 "attempt": rec.get("attempt", 0),
                 "published_at": rec.get("published_at") or "",
                 "updated_at": rec.get("published_at") or "",
-                "note": "file=" + (rec.get("file") or ""),
+                "note": ("file=" + _f) if _f else "",
             })
     finally:
         db.close_conn()
@@ -5124,8 +5129,9 @@ def cmd_refresh(args):
     if editor_errors:
         print("编辑器未就绪（本条未改动）：%s" % "、".join(editor_errors))
     if ledger_fixes:
-        # 有双侧证据才回写：草稿箱没有 + 已发表列表有同标题（群发后服务端会
-        # 换发新 appmsg_id，所以已发表侧只能靠标题认亲——判据与 sync 完全一致）。
+        # 有双侧证据才回写：草稿箱没有 + 已发表列表认得出（#247 后台账有
+        # published_appmsgid 真 id 时优先按真 id 认，老台账才退标题——
+        # 判据与 wechat_sync.match_remote 完全一致）。
         # 复用 wechat_sync.apply_fixes：**唯一的台账写入口**，自动先备份 .bak，
         # 且只改 status，不动 title/appmsgid（那些可能是你在后台改过的）。
         # ⚠ 只回写本批涉及的 case：--case 过滤时不该顺手改别条。

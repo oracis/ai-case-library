@@ -99,6 +99,11 @@ EDITORIAL_WEIGHT = {
     "bustem": 0.4, "outrank": 1.3, "kibu": 1.7,
     "storyshort-ai": 0.5, "postiz": 0.8, "marc-lou-portfolio": 2.2,
     "lancer-app": 1.6, "coral": 1.8, "startclaw": 1.7, "trustmrr": 1.6,
+    # 11-30 补登：这两条真 case 的公众号第二篇以 wx-<appmsgid> 假 id 发表，
+    # 按 case id 查表落空导致 EDITORIAL_WEIGHT 也缺。基础分已高（uplinked 2.0 /
+    # wpconvert 7.0），不额外加权，只补 0 让「缺项」显式化，不再静默走默认。
+    "uplinked-b-v": 0.0,
+    "wpconvert-ai-convert-ai-sites-to-wordpress": 0.0,
     "checkvibe": 2.9,       # 基础分算出来是 0（无纠错、金额小、无象限加分），手工补一点
     # —— 压后：数字很大但钩子弱 ——
     "sierra": -1.4,         # $200M ARR 很响，但「定价被传错」撑不起一篇

@@ -102,10 +102,8 @@ def main():
         finally:
             conn.close()
 
-    tmp = MANIFEST + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(cur, f, ensure_ascii=False, indent=1, sort_keys=True)
-    os.replace(tmp, MANIFEST)
+    from multiplatform.state import save_manifest_obj
+    save_manifest_obj(cur, MANIFEST)   # 统一格式口径，别自己写 indent=1
     print("manifest 已落盘")
     return 0
 

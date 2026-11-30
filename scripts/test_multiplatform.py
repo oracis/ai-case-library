@@ -983,5 +983,151 @@ class TestBlockedNextTarget(unittest.TestCase):
         self.assertNotEqual(key, self.B.title_of("quran-unlock", "toutiao"))
 
 
+class TestManifestNoFullRewrite(unittest.TestCase):
+    """2026-11-30「整本重刷」事故的回归闸。
+
+    事故形态：`Manifest.save()` 写死 `indent=1`，而磁盘文件从 11-26 起是
+    `indent=2` + 尾换行 ⇒ **每次单条状态变更都把 4900 行文件整体重排**
+    （实测一次 `set()` = 9836 行 diff）。同一轮还伴随两个数据损伤：
+    `at` 被 db 里更旧的 `updated_at` 覆盖（11 条回退）、`draft_id` 被
+    `_load_manifest()` 整条重建时的空值洗掉。
+    """
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="mfiso_")
+        self.path = os.path.join(self.dir, "manifest.json")
+        self.seed = {
+            "alpha": {"xhs": {
+                "state": "published", "at": "2026-11-24 09:00",
+                "title": "甲", "remote_id": "111", "draft_id": "343836",
+                "published_at": "2026-11-24 09:00:12",
+            }},
+            "beta": {"bilibili": {
+                "state": "draft_saved", "at": "2026-11-20 10:00",
+                "title": "乙", "draft_id": "342370",
+            }},
+        }
+        S.save_manifest_obj(self.seed, self.path)
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def _raw(self):
+        with open(self.path, encoding="utf-8", newline="") as f:
+            return f.read()
+
+    def test_格式口径是indent2加尾换行(self):
+        raw = self._raw()
+        self.assertTrue(raw.startswith('{\n  "'), "顶层缩进必须是 2 空格")
+        self.assertTrue(raw.endswith("}\n"), "文件必须有且只有一个尾换行")
+        self.assertEqual(raw, S.dump_manifest_text(self.seed),
+                         "落盘字节必须等于唯一口径的输出")
+
+    def test_单条set不重排整本(self):
+        """整本重排最直接的特征：每行少一个缩进空格。判据拆三层。"""
+        before = self._raw()
+        m = S.Manifest(self.path)
+        m.set("beta", "bilibili", "published", title="乙")
+        after = self._raw()
+        # ① 缩进没变（indent=1 会把每个 `\\n  "` 变成 `\\n "`）
+        self.assertEqual(before.count('\n  "'), after.count('\n  "'),
+                         "缩进变了 ⇒ 整本被重排")
+        # ② 目标条以外的数据逐字段完全一致
+        b = json.loads(before)
+        a = json.loads(after)
+        a["beta"]["bilibili"] = b["beta"]["bilibili"]
+        self.assertEqual(a, b, "目标条以外的记录被改动了")
+        # ③ 行数只允许补字段带来的个位数增长（重排会 +/-4900）
+        grow = len(after.split("\n")) - len(before.split("\n"))
+        self.assertLessEqual(abs(grow), 2, "行数变化 %d 行" % grow)
+
+    def _conn(self, rows):
+        """内存 sqlite 造 platform_posts，供 `Manifest.load()` 读。"""
+        import sqlite3
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute(
+            "CREATE TABLE platform_posts (case_id TEXT, platform TEXT, "
+            "state TEXT, updated_at TEXT, published_at TEXT, title TEXT, "
+            "attempt INTEGER, remote_id TEXT, url TEXT, draft_id TEXT, "
+            "note TEXT)")
+        for r in rows:
+            conn.execute(
+                "INSERT INTO platform_posts (case_id,platform,state,updated_at,"
+                "published_at,title,attempt,remote_id,url,draft_id,note) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)", r)
+        conn.commit()
+        return conn
+
+    def test_at不被更旧的db值回退(self):
+        """db 的 updated_at 比 JSON 的 at 旧 ⇒ 保留 JSON 真时点。"""
+        conn = self._conn([
+            ("alpha", "xhs", "published", "2026-11-05 10:00",
+             "2026-11-05 10:00", "甲", 0, "111", "", "", ""),
+        ])
+        from unittest import mock
+        with mock.patch.object(S, "MANIFEST", self.path), \
+                mock.patch.object(S.db, "get_conn", return_value=conn), \
+                mock.patch.object(S.db, "close_conn", lambda: None):
+            m = S.Manifest(self.path)
+        self.assertEqual(m.get("alpha", "xhs")["at"], "2026-11-24 09:00",
+                         "at 被 db 的旧 updated_at 回退了")
+
+    def test_db较新时at前进(self):
+        conn = self._conn([
+            ("alpha", "xhs", "published", "2026-11-28 15:30",
+             "2026-11-24 09:00", "甲", 0, "111", "", "", ""),
+        ])
+        from unittest import mock
+        with mock.patch.object(S, "MANIFEST", self.path), \
+                mock.patch.object(S.db, "get_conn", return_value=conn), \
+                mock.patch.object(S.db, "close_conn", lambda: None):
+            m = S.Manifest(self.path)
+        self.assertEqual(m.get("alpha", "xhs")["at"], "2026-11-28 15:30")
+
+    def test_db空值不洗掉磁盘上的草稿号(self):
+        """db 里 draft_id 为空 ⇒ 必须保留 JSON 的 343836 与 published_at。"""
+        conn = self._conn([
+            ("alpha", "xhs", "published", "2026-11-24 09:00",
+             "2026-11-24 09:00", "甲", 0, "111", "", "", ""),
+        ])
+        from unittest import mock
+        with mock.patch.object(S, "MANIFEST", self.path), \
+                mock.patch.object(S.db, "get_conn", return_value=conn), \
+                mock.patch.object(S.db, "close_conn", lambda: None):
+            m = S.Manifest(self.path)
+            rec = m.get("alpha", "xhs")
+            self.assertEqual(rec.get("draft_id"), "343836")
+            self.assertEqual(rec.get("published_at"), "2026-11-24 09:00:12")
+            m.save()
+        back = json.loads(self._raw())
+        self.assertEqual(back["alpha"]["xhs"]["draft_id"], "343836")
+
+
+    def test_db漂移不被无关set夹带(self):
+        """db 里 beta 已被更新（新标题/url/草稿号），只 set alpha ⇒ 磁盘上
+        beta 必须原样。这是「整本重刷」最隐蔽的一半：数据没丢，但把别人的
+        237 条漂移一起绑进了同一次提交。"""
+        conn = self._conn([
+            ("beta", "bilibili", "published", "2026-11-29 12:00",
+             "2026-11-29 12:00", "乙新标题", 0, "999", "https://x", "399999", ""),
+        ])
+        before = json.loads(self._raw())
+        from unittest import mock
+        with mock.patch.object(S, "MANIFEST", self.path), \
+                mock.patch.object(S.db, "get_conn", return_value=conn), \
+                mock.patch.object(S.db, "close_conn", lambda: None), \
+                mock.patch.object(S.Manifest, "_db_write",
+                                  lambda *a, **k: None):
+            m = S.Manifest(self.path)
+            # load 后内存视图是「磁盘 + db 覆盖」，beta 已经变了
+            self.assertEqual(m.get("beta", "bilibili")["title"], "乙新标题")
+            m.set("alpha", "xhs", "published", title="甲")
+        after = json.loads(self._raw())
+        self.assertEqual(after["beta"], before["beta"],
+                         "无关记录被 save() 夹带写进了 JSON")
+        self.assertEqual(after["alpha"]["xhs"]["title"], "甲")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
