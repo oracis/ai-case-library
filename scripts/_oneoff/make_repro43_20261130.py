@@ -105,8 +105,9 @@ def _revenue_block_fixed(c):
 M.revenue_block = _revenue_block_fixed
 
 # 四维是 5 分制 4 维（满分 20）：官网公开页写「合计 14/20」。
-# 母版 make_repro31.py:268 写死 `/16`，原 31 条每维 ≤4 没暴露；43 条里 stan 18、
-# nitra/campfire 17 出现「17/16」。只在展示层改分母，不动判据（仍每维 ≥3）。
+# 母版 make_repro31.py:268 写死 `/16`，历史 31 条版里 Stan 18/16、Nitra 17/16
+# 就已超分（11-30 同批修产物），43 条里 stan 18、nitra/campfire 17 同样。
+# 只在展示层改分母，不动判据（仍每维 ≥3）。
 _orig_card = M.card
 
 
