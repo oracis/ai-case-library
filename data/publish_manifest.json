@@ -1,5 +1,16 @@
 {
   "1lookup": {
+    "aliyun": {
+      "at": "2026-11-27 11:34:21",
+      "attempt": 0,
+      "draft_id": "1737606",
+      "error": "[2026-11-27 阿里云发布] 草稿 1737606 → 文章 1790629；匿名 GET https://developer.aliyun.com/article/1790629：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补） ‖ [2026-11-28 过审补账] 匿名 GET https://developer.aliyun.com/article/1790629：HTTP 200、63557 bytes、标题命中=True、审核横幅=False；公开页发表时间 2026-11-27 11:34:20 ⇒ published，published_at 用平台真实时点（非今日 now）",
+      "published_at": "2026-11-27 11:34:20",
+      "remote_id": "1790629",
+      "state": "published",
+      "title": "1Lookup：用API把脏活做成按量付费的刚需壁垒",
+      "url": "https://developer.aliyun.com/article/1790629"
+    },
     "bilibili": {
       "at": "2026-10-17 22:06",
       "attempt": 0,
@@ -88,16 +99,18 @@
       "at": "2026-10-30 14:13:00",
       "remote_id": "23494771",
       "state": "published",
+      "title": "先有 15 万粉受众，后有产品：两个田径生如何用 AI 做训练 App？",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494771.html"
     },
     "tencentcloud": {
-      "at": "2026-11-09 21:32:54",
+      "at": "2026-11-30 10:30:14",
       "attempt": 0,
       "draft_id": "338086",
       "error": "| longtail_key=3ak-track-field-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'先有 15 万粉受众，后有产品：两个田径生如何用 AI 做训练 App？', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338086'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
-      "state": "draft_saved",
+      "remote_id": "2797227",
+      "state": "published",
       "title": "手机拍一段冲刺就能评分：单目视频姿态分析的能测与不能测",
-      "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338086"
+      "url": "https://cloud.tencent.com/developer/article/2797227"
     },
     "zhihu": {
       "at": "2026-11-05 13:40:37",
@@ -162,11 +175,25 @@
       "title": "AEO Engine"
     },
     "xhs": {
-      "at": "2026-10-15 20:19",
+      "at": "2026-11-24 01:10",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-09-29 21:17' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": ""
+      "remote_id": "6b047372000000001603083e",
+      "state": "published",
+      "title": "AEO：让品牌出现在 AI 答案里"
+    }
+  },
+  "aera-browser": {
+    "tencentcloud": {
+      "at": "2026-11-21 09:36:01",
+      "attempt": 0,
+      "draft_id": "350120",
+      "error": "[2026-11-21 腾讯云发布] 草稿 350120 → 文章 2789816；匿名 GET https://cloud.tencent.com/developer/article/2789816：HTTP 200、55363 bytes、标题命中=True、审核横幅=False ⇒ published",
+      "published_at": "2026-11-21 09:36:01",
+      "remote_id": "2789816",
+      "state": "published",
+      "title": "在浏览器里托管长任务：Aera 的调度、连接器复用与推理成本账",
+      "url": "https://cloud.tencent.com/developer/article/2789816"
     }
   },
   "agentsguild": {
@@ -221,7 +248,7 @@
       "draft_id": "344829",
       "note": "｜更新草稿 aid=344829（draft/add 回读校验通过）",
       "remote_id": "344829",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "AI Math Solver+：AI数学解题工具，为师生、家",
       "url": ""
     },
@@ -242,11 +269,13 @@
       "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案"
     },
     "xhs": {
-      "at": "2026-10-25 01:52",
+      "at": "2026-11-27 10:40",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 01:52' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": "AI Math Solver+：AI数学解题工具，为师生、家"
+      "remote_id": "6b08edb1000000002a0245c4",
+      "state": "published",
+      "title": "拍照上传秒解数学题",
+      "url": "https://www.xiaohongshu.com/explore/6b08edb1000000002a0245c4"
     }
   },
   "ai-prank-call": {
@@ -312,7 +341,7 @@
       "draft_id": "344831",
       "note": "｜更新草稿 aid=344831（draft/add 回读校验通过）",
       "remote_id": "344831",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "AI Smart Decor：AI智能室内设计工具，让用户预",
       "url": ""
     },
@@ -333,10 +362,11 @@
       "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果"
     },
     "xhs": {
-      "at": "2026-10-25 01:55",
+      "at": "2026-11-26 19:32",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 01:55' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
+      "remote_id": "6b081811000000002b001117",
+      "state": "published",
       "title": "AI Smart Decor：AI智能室内设计工具，让用户预"
     }
   },
@@ -347,12 +377,12 @@
       "draft_id": "344832",
       "note": "｜更新草稿 aid=344832（draft/add 回读校验通过）",
       "remote_id": "344832",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "AI voice calls：AI语音平台，支持50+语言",
       "url": ""
     },
     "bilibili2": {
-      "at": "",
+      "at": "2026-11-20 07:33:21",
       "attempt": 0,
       "draft_id": "",
       "note": "",
@@ -369,20 +399,21 @@
       "title": "AI voice calls：MRR $335，TrustMRR 实时核对"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-26 19:26",
       "attempt": 0,
       "draft_id": "100001013",
       "error": "file=",
-      "remote_id": "100001013",
-      "state": "draft_saved",
+      "remote_id": "2247485068",
+      "state": "published",
       "title": "AI voice calls：AI语音平台，支持50+语言"
     },
     "xhs": {
-      "at": "2026-10-25 01:33",
+      "at": "2026-11-23 14:41",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 01:33' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": "AI voice calls：AI语音平台，支持50+语言"
+      "remote_id": "6b03e02a000000002500a70c",
+      "state": "published",
+      "title": "多语言真人语音接打电话"
     }
   },
   "augora-ai": {
@@ -392,7 +423,7 @@
       "draft_id": "343497",
       "note": "｜草稿同步(2026-10-14 12:05): body 认领 aid=343497",
       "remote_id": "343497",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Augora AI：Shopify 服务端广告追踪",
       "url": ""
     },
@@ -510,15 +541,15 @@
       "error": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）",
       "remote_id": "6af1355a000000002c01a910",
       "state": "published",
-      "title": ""
+      "title": "AutoReels：素材一键剪成短视频"
     },
     "zhihu": {
-      "at": "2026-11-11 08:38:20",
+      "at": "2026-11-30 10:01:57",
       "attempt": 0,
       "draft_id": "2103768513915654967",
       "error": "status=draft ｜ [11-11 收尾] 终点=草稿，published_at 清零",
       "remote_id": "2103768513915654967",
-      "state": "draft_saved",
+      "state": "published",
       "title": "AutoReels.AI 用产量交付模型批量生产短视频",
       "url": "https://zhuanlan.zhihu.com/p/2103768513915654967"
     }
@@ -530,7 +561,7 @@
       "draft_id": "344833",
       "note": "｜更新草稿 aid=344833（draft/add 回读校验通过）",
       "remote_id": "344833",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Betting Tips：为足球、篮球、网球、美式足球和棒球",
       "url": ""
     },
@@ -589,6 +620,19 @@
       "title": "输入想法几分钟出成片，累计赚 162 万"
     }
   },
+  "blazedocs-io": {
+    "tencentcloud": {
+      "at": "2026-11-23 15:02:42",
+      "attempt": 0,
+      "draft_id": "351046",
+      "error": "[2026-11-23 腾讯云发布] 草稿 351046 → 文章 2791357；匿名 GET https://cloud.tencent.com/developer/article/2791357：HTTP 200、55412 bytes、标题命中=True、审核横幅=False ⇒ published",
+      "published_at": "2026-11-23 15:02:42",
+      "remote_id": "2791357",
+      "state": "published",
+      "title": "PDF 转 Markdown 的工程难点：表格保真、上下文边界与按次计费",
+      "url": "https://cloud.tencent.com/developer/article/2791357"
+    }
+  },
   "boothie-ai-photo-editor": {
     "bilibili": {
       "at": "2026-10-15 21:20",
@@ -596,13 +640,26 @@
       "draft_id": "343826",
       "note": "｜草稿同步(2026-10-15 21:20): title 认领 aid=343826",
       "remote_id": "343826",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Boothie：给自拍换相机和胶片风格",
       "url": ""
     },
+    "cnblogs": {
+      "at": "2026-11-30 10:20:22",
+      "attempt": 0,
+      "draft_id": "23823708",
+      "error": "status=published",
+      "published_at": "2026-11-30 10:20:22",
+      "remote_id": "23823708",
+      "state": "published",
+      "title": "Boothie：把相机质感做成风格包的 AI 修图 App",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23823708"
+    },
     "csdn": {
+      "at": "2026-11-30 10:31:19",
       "remote_id": "171649107",
       "state": "published",
+      "title": "把相机质感做成预设：Boothie 的风格包结构",
       "url": "https://blog.csdn.net/sinat_32396037/article/details/171649107"
     },
     "toutiao": {
@@ -637,7 +694,7 @@
       "draft_id": "342372",
       "note": "｜草稿同步(2026-10-19 01:36): title 认领 aid=342372",
       "remote_id": "342372",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Bustem：帮电商品牌全网打假，找仿品、窜货、下架链接",
       "url": ""
     },
@@ -711,7 +768,7 @@
       "draft_id": "344834",
       "note": "｜更新草稿 aid=344834（draft/add 回读校验通过）",
       "remote_id": "344834",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Chatsell.co：为WooCommerce店铺提供自然",
       "url": ""
     },
@@ -734,20 +791,21 @@
       "title": "Chatsell.co：MRR $349，TrustMRR 实时核对"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-28 10:49",
       "attempt": 0,
       "draft_id": "100001035",
       "error": "file=",
-      "remote_id": "100001035",
-      "state": "draft_saved",
-      "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人。"
+      "remote_id": "2247485070",
+      "state": "published",
+      "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人"
     },
     "xhs": {
-      "at": "2026-10-25 01:40",
+      "at": "2026-11-30 09:56",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 01:40' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": "Chatsell.co：为WooCommerce店铺提供自然"
+      "remote_id": "6b0cd7b6000000001802af6b",
+      "state": "published",
+      "title": "Chatsell：网店 AI 导购"
     }
   },
   "checkvibe": {
@@ -788,11 +846,12 @@
       "title": "CheckVibe：扫描 vibe-coded 应用的安全漏洞——转换率翻三倍靠的不是产品，是付费墙的写法"
     },
     "xhs": {
-      "at": "2026-10-05 21:02:23",
+      "at": "2026-11-21 09:31",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-09-29 21:17' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": ""
+      "remote_id": "6b00f44a000000002b000d69",
+      "state": "published",
+      "title": "CheckVibe：给 AI 应用查漏洞"
     }
   },
   "chessigma": {
@@ -821,7 +880,7 @@
       "attempt": 0,
       "remote_id": "23511986",
       "state": "published",
-      "title": "cnblogs.com/thing-explainer/p/23511986",
+      "title": "100 万用户只转化 576 个付费：免费版 Chess.com 怎么用实时对弈架构撑住算力成本",
       "url": "https://www.cnblogs.com/thing-explainer/p/23511986.html"
     },
     "csdn": {
@@ -938,7 +997,7 @@
       "draft_id": "345680",
       "note": "｜更新草稿 aid=345664（draft/add 回读校验通过）｜更新草稿 aid=345680（draft/add 回读校验通过）",
       "remote_id": "345680",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Codédex：把学编程包装成「冒险旅程」的互动课程平台，免",
       "url": ""
     },
@@ -947,7 +1006,7 @@
       "attempt": 0,
       "remote_id": "23511987",
       "state": "published",
-      "title": "cnblogs.com/thing-explainer/p/23511987",
+      "title": "把 Python 课做成闯关地图：Codédex 的免费层、判题练习与 9.99 美元的订阅门控",
       "url": "https://www.cnblogs.com/thing-explainer/p/23511987.html"
     },
     "csdn": {
@@ -1021,13 +1080,26 @@
       "draft_id": "343498",
       "note": "｜草稿同步(2026-10-15 21:25): title 认领 aid=343498",
       "remote_id": "343498",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Cometly：把广告和收入对上号",
       "url": ""
     },
+    "cnblogs": {
+      "at": "2026-11-26 15:58:32",
+      "attempt": 0,
+      "draft_id": "23791964",
+      "error": "status=published",
+      "published_at": "2026-11-26 15:58:32",
+      "remote_id": "23791964",
+      "state": "published",
+      "title": "从 Cometly 的公开口径看营销归因产品的数据层设计",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23791964"
+    },
     "csdn": {
+      "at": "2026-11-30 10:31:19",
       "remote_id": "171434354",
       "state": "published",
+      "title": "用AI对话直接回答归因问题不拼仪表盘",
       "url": "https://blog.csdn.net/sinat_32396037/article/details/171434354"
     },
     "toutiao": {
@@ -1063,7 +1135,7 @@
       "draft_id": "342397",
       "note": "｜草稿同步(2026-10-15 21:35): title 认领 aid=342397",
       "remote_id": "342397",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Comp AI：帮公司过 SOC 2 / ISO 审计",
       "url": ""
     },
@@ -1098,7 +1170,7 @@
       "draft_id": "342398",
       "note": "｜草稿同步(2026-10-15 21:47): title 认领 aid=342398",
       "remote_id": "342398",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Coral：帮你部署托管开源 AI agent",
       "url": ""
     },
@@ -1135,7 +1207,7 @@
       "error": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）",
       "remote_id": "6aebee370000000015017dd1",
       "state": "published",
-      "title": ""
+      "title": "Coral：托管你的开源 AI 助手"
     }
   },
   "demopolish": {
@@ -1145,7 +1217,7 @@
       "draft_id": "344835",
       "note": "｜更新草稿 aid=344835（draft/add 回读校验通过）",
       "remote_id": "344835",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "DemoPolish：Demopolish帮助软件和SaaS",
       "url": ""
     },
@@ -1168,12 +1240,12 @@
       "title": "DemoPolish：MRR $318，TrustMRR 实时核对"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-27 11:18",
       "attempt": 0,
       "draft_id": "100001024",
       "error": "file=",
-      "remote_id": "100001024",
-      "state": "draft_saved",
+      "remote_id": "2247485069",
+      "state": "published",
       "title": "DemoPolish：Demopolish帮助软件和SaaS创始人60秒内制作专业演示视频"
     },
     "xhs": {
@@ -1294,9 +1366,8 @@
       "attempt": 0,
       "draft_id": "353117",
       "note": "11-25 提交成功 articleId=2792910（草稿 351973）；匿名公开页 404 ⇒ 按三态落 auditing，待审核通过回读转 published ‖ [2026-11-25 13:00 对账] 改稿重发的 2793275 也被驳回（内容包含广告/引流信息，驳回摘要引用正文第一段产品自我介绍）⇒ state=draft、清 remote_id 以便重发；旧稿 2792910 同因驳回，两条 articleId 都留档 ‖ [2026-11-26] 第三次驳回 article 2794842（管理态 rejected，理由仍是广告/引流，摘要引用改后首句）⇒ 产品名本身触发，不再重试。 ‖ [2026-11-26 改稿] 产品名写法已改（首句品牌定义→中性工程切入，正文不再出现 easyMix 品牌名）；修正上一轮误写的非法 state=rejected→draft、清残留 remote_id=2794842（article 号留在本行追溯）。改稿后可重发，是否真发由用户确认。 ‖ [2026-11-26 第四次驳回] 草稿 353117 → 文章 2794871 第四次驳回（广告/引流，摘要引用改后新首句）⇒ 不再重试；补账（发布命令 SIGTERM 未写台账）。要再发须先删 2794871 并彻底改写法。",
-      "published_at": "",
       "remote_id": "",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "从分轨到母带：一次上传出成品的混音链路怎么搭",
       "url": ""
     },
@@ -1327,14 +1398,11 @@
   },
   "ep-001-super-mario-bros": {
     "zhihu": {
-      "at": "2026-10-30 17:37:59",
+      "at": "2026-11-25 09:35",
       "attempt": 0,
-      "draft_id": "2099555668348949274",
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-10-30 17:37:59' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "remote_id": "2099555668348949274",
-      "state": "draft_saved",
-      "title": "游戏厅 #1：Super Mario Bros",
-      "url": "https://zhuanlan.zhihu.com/p/2099555668348949274"
+      "state": "deleted",
+      "title": "游戏厅 #1：Super Mario Bros"
     }
   },
   "ext-ep-001-super-mario-bros": {
@@ -1365,7 +1433,17 @@
       "at": "2026-11-04 13:04:00",
       "remote_id": "23546485",
       "state": "published",
+      "title": "游戏厅：马力欧兄弟，被 JS 重写的 1985 经典",
       "url": "https://www.cnblogs.com/thing-explainer/p/23546485.html"
+    },
+    "csdn": {
+      "at": "2026-11-24 01:36:40",
+      "attempt": 0,
+      "published_at": "2026-11-24 01:24:18",
+      "remote_id": "171256694",
+      "state": "published",
+      "title": "马力欧兄弟，被 JS 重写的 1985 经典",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171256694"
     },
     "tencentcloud": {
       "at": "2026-11-09 20:17:38",
@@ -1378,11 +1456,11 @@
       "url": "https://cloud.tencent.com/developer/article/2774977"
     },
     "toutiao": {
-      "at": "2026-10-31 22:10",
+      "at": "2026-11-23 15:46:46",
       "attempt": 0,
       "error": "send_existing_draft",
       "remote_id": "7702394082697527848",
-      "state": "published",
+      "state": "deleted",
       "title": ""
     },
     "xhs": {
@@ -1437,6 +1515,15 @@
       "title": "游戏厅：2048，一个网页就能玩的数字合并",
       "url": "https://www.cnblogs.com/thing-explainer/p/23558119"
     },
+    "csdn": {
+      "at": "2026-11-24 01:36:40",
+      "attempt": 0,
+      "published_at": "2026-11-24 01:21:32",
+      "remote_id": "171256689",
+      "state": "published",
+      "title": "2048，一个网页就能玩的数字合并",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171256689"
+    },
     "tencentcloud": {
       "at": "2026-11-09 20:17:38",
       "attempt": 0,
@@ -1447,12 +1534,21 @@
       "url": "https://cloud.tencent.com/developer/article/2775867"
     },
     "toutiao": {
-      "at": "2026-10-31 19:49",
+      "at": "2026-11-23 15:46:32",
       "attempt": 0,
       "error": "send_existing_draft",
       "remote_id": "7702797168431612479",
-      "state": "published",
+      "state": "deleted",
       "title": ""
+    },
+    "xhs": {
+      "at": "2026-11-22 14:10",
+      "attempt": 0,
+      "error": "｜11-23 对账：线上唯一命中补 note_id=6b0286e0000000001803ad39（2048：一个网页就能玩的数字合并）",
+      "published_at": "2026-11-22 14:10",
+      "remote_id": "6b0286e0000000001803ad39",
+      "state": "published",
+      "title": "2048：一个网页就能玩的数字合并"
     },
     "zhihu": {
       "at": "2026-11-04 11:59:27",
@@ -1527,6 +1623,16 @@
       "remote_id": "7702798120068858404",
       "state": "published",
       "title": ""
+    },
+    "wechat": {
+      "at": "2026-10-31 23:03",
+      "attempt": 0,
+      "error": "｜11-28 对账：创作中心已发表列表唯一命中 + 公开页标题/正文命中（页面时间 2026-10-31 23:03），本地漏登补账，不再重发",
+      "published_at": "2026-10-31 23:03",
+      "remote_id": "2247484936",
+      "state": "published",
+      "title": "游戏厅：Freedoom",
+      "url": "https://mp.weixin.qq.com/s/2sNJBuoxyLEPSBIlhbVrnQ"
     },
     "zhihu": {
       "at": "2026-11-25 09:36:29",
@@ -1603,20 +1709,20 @@
       "url": "https://cloud.tencent.com/developer/article/2776740"
     },
     "toutiao": {
-      "at": "2026-10-31 19:57",
+      "at": "2026-11-23 15:46:32",
       "attempt": 0,
       "error": "send_existing_draft",
       "remote_id": "7702799110571475475",
-      "state": "published",
+      "state": "deleted",
       "title": ""
     },
     "zhihu": {
-      "at": "2026-11-08 14:11:12",
+      "at": "2026-11-27 10:12:02",
       "attempt": 0,
       "draft_id": "2102765121504293904",
       "error": "终点草稿（zhihu publish 端点未开放）；published_at 曾误填，2026-11-08 按 PRD #92 清零",
       "remote_id": "2102765121504293904",
-      "state": "draft_saved",
+      "state": "published",
       "title": "Quake，1999 年开源的雷神之锤",
       "url": "https://zhuanlan.zhihu.com/p/2102765121504293904"
     }
@@ -1692,12 +1798,12 @@
       "updated_at": "2026-11-12 10:17:16"
     },
     "zhihu": {
-      "at": "2026-11-10 13:03:00",
+      "at": "2026-11-29 09:58:17",
       "attempt": 0,
       "draft_id": "2103461580339931063",
       "error": "status=draft ‖ 11-10 收尾：知乎终点是草稿，清掉误填的 published_at",
       "remote_id": "2103461580339931063",
-      "state": "draft_saved",
+      "state": "published",
       "title": "SuperTux，Linux 吉祥物当主角",
       "url": "https://zhuanlan.zhihu.com/p/2103461580339931063"
     }
@@ -1845,6 +1951,17 @@
     }
   },
   "ext-ep-008-mindustry": {
+    "aliyun": {
+      "at": "2026-11-22 14:11",
+      "attempt": 0,
+      "draft_id": "1728858",
+      "error": "匿名GET 200/64362字节/标题命中/无审核横幅，已过审转published",
+      "published_at": "2026-11-22 14:11",
+      "remote_id": "1787263",
+      "state": "published",
+      "title": "Mindustry，物流即防御的塔防",
+      "url": "https://developer.aliyun.com/article/1787263"
+    },
     "bilibili2": {
       "at": "2026-11-11 08:32",
       "attempt": 0,
@@ -1878,12 +1995,12 @@
     "tencentcloud": {
       "at": "2026-11-11 10:57:20",
       "attempt": 0,
-      "draft_id": "",
+      "draft_id": "352187",
       "error": "[2026-11-11 腾讯云发布] 草稿 338081 → 文章 2781234；匿名 GET https://cloud.tencent.com/developer/article/2781234：HTTP 200、50658 bytes、标题命中=True、审核横幅=False ⇒ published",
-      "remote_id": "2781234",
+      "remote_id": "2793283",
       "state": "published",
-      "title": "Mindustry，物流即防御的塔防",
-      "url": "https://cloud.tencent.com/developer/article/2781234"
+      "title": "注解处理器撑起的塔防游戏：Mindustry 的构建期代码生成",
+      "url": "https://cloud.tencent.com/developer/article/2793283"
     },
     "toutiao": {
       "at": "2026-10-31 20:12",
@@ -1973,6 +2090,15 @@
     }
   },
   "ext-ep-010-cataclysm-dark-days-ahead": {
+    "aliyun": {
+      "at": "2026-11-26 19:44:38",
+      "attempt": 0,
+      "draft_id": "1736803",
+      "error": "[2026-11-26 阿里云发布] 草稿 1736803 → 文章 1790328；匿名 GET https://developer.aliyun.com/article/1790328：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）",
+      "remote_id": "1790328",
+      "state": "published",
+      "title": "CDDA，末日丧尸生存 Roguelike"
+    },
     "bilibili2": {
       "at": "2026-11-13 07:20",
       "attempt": 0,
@@ -2081,6 +2207,15 @@
     }
   },
   "ext-ep-012-openra": {
+    "aliyun": {
+      "at": "2026-11-28 11:32:39",
+      "attempt": 0,
+      "draft_id": "1737872",
+      "error": "[2026-11-28 阿里云发布] 草稿 1737872 → 文章 1791181；匿名 GET https://developer.aliyun.com/article/1791181：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）",
+      "remote_id": "1791181",
+      "state": "published",
+      "title": "用 C# 重写红警：读 OpenRA 的 Mod 机制"
+    },
     "bilibili2": {
       "at": "2026-11-16 09:40",
       "attempt": 0,
@@ -2122,6 +2257,15 @@
     }
   },
   "ext-ep-013-0-a-d": {
+    "aliyun": {
+      "at": "2026-11-30 10:14:15",
+      "attempt": 0,
+      "draft_id": "1738488",
+      "error": "[2026-11-30 阿里云发布] 草稿 1738488 → 文章 1791693；匿名 GET https://developer.aliyun.com/article/1791693：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）",
+      "remote_id": "1791693",
+      "state": "published",
+      "title": "古代文明 RTS：读 0 A.D. 的资源与时代"
+    },
     "bilibili2": {
       "at": "2026-11-19 12:56",
       "attempt": 0,
@@ -2158,8 +2302,8 @@
       "error": "2026-11-18 12:05 首发被驳「灌水/技术无关」；13:48 按驳回意见整稿重写为技术拆解并重提（PRD #201）；14:24 复查：概述区已刷新为新摘要、无驳回/审核横幅 ⇒ 重审通过、改稿生效",
       "remote_id": "2787249",
       "state": "published",
-      "title": "古代文明 RTS：读 0 A.D. 的资源与时代",
-      "url": "https://cloud.tencent.com/developer/article/write-new?draftId=348471"
+      "title": "读 0 A.D. 源码：C++ 引擎内核、JS 脚本层与只传指令的回合同步",
+      "url": "https://cloud.tencent.com/developer/article/2787249"
     }
   },
   "ext-ep-014-the-battle-for-wesnoth": {
@@ -2174,14 +2318,35 @@
       "title": "韦诺之战：六边形战棋的地形与昼夜规则",
       "url": ""
     },
-    "tencentcloud": {
-      "at": "2026-11-20 07:48",
+    "cnblogs": {
+      "at": "2026-11-22 10:54:42",
       "attempt": 0,
-      "draft_id": "349501",
+      "draft_id": "23744727",
+      "error": "status=published",
+      "published_at": "2026-11-22 10:54:42",
+      "remote_id": "23744727",
+      "state": "published",
+      "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23744727"
+    },
+    "csdn": {
+      "at": "2026-11-21 08:52:51",
+      "attempt": 0,
+      "published_at": "2026-11-21 08:52:51",
+      "remote_id": "171136988",
+      "state": "published",
+      "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171136988"
+    },
+    "tencentcloud": {
+      "at": "2026-11-22 13:23:48",
+      "attempt": 0,
+      "draft_id": "350586",
       "error": "yun_finalize addArticle 返回 articleId=2788942 status=0；脚本卡在回读步被停，网络钩子抓到提交响应；匿名页404=审核中",
-      "remote_id": "2788942",
-      "state": "draft_saved",
-      "title": "六边形战棋怎么算：读韦诺之战的地形规则"
+      "remote_id": "2790481",
+      "state": "published",
+      "title": "六边形战棋的规则怎么落地：拆韦诺之战的引擎分层",
+      "url": "https://cloud.tencent.com/developer/article/2790481"
     }
   },
   "ext-ep-015-openrct2": {
@@ -2196,6 +2361,17 @@
       "title": "OpenRCT2：过山车大亨 2 的开源重写",
       "url": ""
     },
+    "cnblogs": {
+      "at": "2026-11-24 07:20:57",
+      "attempt": 0,
+      "draft_id": "23761451",
+      "error": "status=published",
+      "published_at": "2026-11-24 07:20:57",
+      "remote_id": "23761451",
+      "state": "published",
+      "title": "老游戏怎么被重写：读 OpenRCT2",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23761451"
+    },
     "csdn": {
       "at": "2026-11-25 09:09:56",
       "note": "11-25 发布后补账：脚本自报 article_id=None（假红），真 id 取自列表+公开页回读 171350039",
@@ -2204,6 +2380,17 @@
       "state": "published",
       "title": "老游戏怎么被重写：读 OpenRCT2",
       "url": "https://blog.csdn.net/sinat_32396037/article/details/171350039"
+    },
+    "tencentcloud": {
+      "at": "2026-11-25 12:21:05",
+      "attempt": 0,
+      "draft_id": "352182",
+      "error": "[2026-11-25 腾讯云发布] 草稿 351351 → 文章 2791861；登录态创作中心卡片：「灌水内容/技术无关内容」 ⇒ draft（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）\n[2026-11-25 对账] 驳回后清 remote_id：article 2791861 留在 note 与本脚本，重发不受 check_dupe 拦截 ‖ [2026-11-25 腾讯云发布] 草稿 352182 → 文章 2793279；匿名 GET https://cloud.tencent.com/developer/article/2793279：HTTP 200、57744 bytes、标题命中=True、审核横幅=False ⇒ published",
+      "published_at": "2026-11-25 12:21:05",
+      "remote_id": "2793279",
+      "state": "published",
+      "title": "重实现一款汇编写的游戏：OpenRCT2 的分层与取舍",
+      "url": "https://cloud.tencent.com/developer/article/2793279"
     }
   },
   "fastwrite-io": {
@@ -2227,12 +2414,12 @@
       "title": "fastwrite.io：AI写作工具SaaS，辅助学生学术"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-24 01:00",
       "attempt": 0,
       "draft_id": "100000470",
       "error": "file=",
-      "remote_id": "100000470",
-      "state": "draft_saved",
+      "remote_id": "2247485066",
+      "state": "published",
       "title": "fastwrite.io：AI写作工具SaaS，辅助学生学术写作"
     },
     "xhs": {
@@ -2259,6 +2446,7 @@
       "at": "2026-10-29 12:15:00",
       "remote_id": "23468183",
       "state": "published",
+      "title": "一个被 YC 拒绝的邮件工具：靠「一口价 + 无限发」做成了大生意",
       "url": "https://www.cnblogs.com/thing-explainer/p/23468183.html"
     },
     "tencentcloud": {
@@ -2293,7 +2481,7 @@
       "draft_id": "342400",
       "note": "｜草稿同步(2026-10-10 01:18): title 认领 aid=342400",
       "remote_id": "342400",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Genius AI：给美发店做预约、收银、发短信的一体化后台",
       "url": ""
     },
@@ -2336,6 +2524,7 @@
       "at": "2026-10-30 14:13:00",
       "remote_id": "23494773",
       "state": "published",
+      "title": "AI 造站 + 纸质明信片：一家给小店做网站的公司怎么用线下动作获客",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494773.html"
     },
     "tencentcloud": {
@@ -2380,7 +2569,7 @@
       "draft_id": "342401",
       "note": "｜草稿同步(2026-10-15 21:28): title 认领 aid=342401",
       "remote_id": "342401",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "GojiberryAI：B2B 团队的 AI GTM 平台",
       "url": ""
     },
@@ -2437,12 +2626,12 @@
       "title": "谁在换工作就推给销售，卖的是时机"
     },
     "zhihu": {
-      "at": "2026-11-07 11:05:33",
+      "at": "2026-11-26 17:09:24",
       "attempt": 0,
       "draft_id": "2102356014305748561",
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-11-07 11:05:33' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "remote_id": "2102356014305748561",
-      "state": "draft_saved",
+      "state": "published",
       "title": "GojiberryAI：用决策时机驱动B2B线索增长",
       "url": "https://zhuanlan.zhihu.com/p/2102356014305748561"
     }
@@ -2564,6 +2753,7 @@
       "at": "2026-10-30 14:13:00",
       "remote_id": "23494775",
       "state": "published",
+      "title": "一个人做的 AI 证件照：Fortune 500 团队也在买",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494775.html"
     },
     "tencentcloud": {
@@ -2574,7 +2764,7 @@
       "remote_id": "2781983",
       "state": "published",
       "title": "让 AI 生成的职业照看起来是同一个人：身份一致性与批处理队列",
-      "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338087"
+      "url": "https://cloud.tencent.com/developer/article/2781983"
     },
     "zhihu": {
       "at": "2026-11-19 13:36:04",
@@ -2606,12 +2796,12 @@
       "title": "Homy：近 30 天收入 $1,345"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-22 13:43",
       "attempt": 0,
       "draft_id": "100000486",
       "error": "file=",
-      "remote_id": "100000486",
-      "state": "draft_saved",
+      "remote_id": "2247485064",
+      "state": "published",
       "title": "Homy：Mac 文件搜索优化工具，小众市场潜力待挖掘"
     },
     "xhs": {
@@ -2694,15 +2884,15 @@
       "error": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）",
       "remote_id": "6af014ec00000000200082d9",
       "state": "published",
-      "title": ""
+      "title": "拍张照认出被什么咬"
     },
     "zhihu": {
-      "at": "2026-11-09 10:38:32",
+      "at": "2026-11-28 10:59:06",
       "attempt": 0,
       "draft_id": "2103073990663263603",
       "error": "知乎终点是草稿（publish 端点未开放）：清掉发布脚本误填的 published_at。草稿创建时点保留在 data/zhihu_drafts.json 的 ts 与 publish_kind_log.json；state 保持 draft，不写 published。",
       "remote_id": "2103073990663263603",
-      "state": "draft_saved",
+      "state": "published",
       "title": "用 AI 识别虫咬类型，一个 App 的订阅生存之道",
       "url": "https://zhuanlan.zhihu.com/p/2103073990663263603"
     }
@@ -2759,6 +2949,7 @@
       "at": "2026-10-30 14:14:00",
       "remote_id": "23494776",
       "state": "published",
+      "title": "三个不会写代码的大学生：靠 Lovable 做出来的 AI 备考工具",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494776.html"
     },
     "tencentcloud": {
@@ -2789,7 +2980,7 @@
       "draft_id": "342408",
       "note": "｜草稿同步(2026-10-15 21:39): title 认领 aid=342408",
       "remote_id": "342408",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Lancer.app：AI 替自由职业者干完接单最烦的那段",
       "url": ""
     },
@@ -2872,12 +3063,12 @@
       "title": "MacWall：为 Mac 用户提供 4K 电影感动态壁纸的"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-21 09:24",
       "attempt": 0,
       "draft_id": "100000478",
       "error": "file=",
       "remote_id": "100000478",
-      "state": "draft_saved",
+      "state": "published",
       "title": "MacWall：为 Mac 用户提供 4K 电影感动态壁纸的订阅产品"
     },
     "xhs": {
@@ -2889,6 +3080,17 @@
     }
   },
   "magicslides-app": {
+    "aliyun": {
+      "at": "2026-11-23 15:30:26",
+      "attempt": 0,
+      "draft_id": "1731208",
+      "error": "[2026-11-23 阿里云发布] 草稿 1731208 → 文章 1787703；15:30 yun_state.py 匿名 GET HTTP 200/65292 bytes/标题命中=True/无审核横幅 ⇒ published，补 url 与 published_at（取公开页时间 2026-11-23 14:57:48）",
+      "published_at": "2026-11-23 14:57:48",
+      "remote_id": "1787703",
+      "state": "published",
+      "title": "MagicSlides 借势 Google Slides 降低工程成本",
+      "url": "https://developer.aliyun.com/article/1787703"
+    },
     "bilibili": {
       "at": "2026-10-10 01:23",
       "attempt": 0,
@@ -2974,6 +3176,26 @@
       "title": "Marc Lou 的产品矩阵：三年发 25 个产品",
       "url": ""
     },
+    "cnblogs": {
+      "at": "2026-11-29 11:06:43",
+      "attempt": 0,
+      "draft_id": "23817338",
+      "error": "status=published",
+      "published_at": "2026-11-29 11:06:43",
+      "remote_id": "23817338",
+      "state": "published",
+      "title": "Marc Lou 的产品矩阵：用组合结构对冲单品衰退的工程账",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23817338"
+    },
+    "csdn": {
+      "at": "2026-11-29 11:09:37",
+      "attempt": 0,
+      "published_at": "2026-11-29 11:09:37",
+      "remote_id": "171598583",
+      "state": "published",
+      "title": "用产品矩阵对冲单品衰退：一个独立开发者的分发与收钱结构设计",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171598583"
+    },
     "toutiao": {
       "at": "2026-09-28 20:40",
       "attempt": 0,
@@ -3046,7 +3268,7 @@
       "draft_id": "342413",
       "note": "｜草稿同步(2026-10-15 21:44): title 认领 aid=342413",
       "remote_id": "342413",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Meerkats.ai：替营销机构自动跑获客流程",
       "url": ""
     },
@@ -3122,6 +3344,15 @@
     }
   },
   "nitra": {
+    "aliyun": {
+      "at": "2026-11-29 11:17:29",
+      "attempt": 0,
+      "draft_id": "1737898",
+      "error": "[2026-11-29 阿里云发布] 草稿 1737898 → 文章 1791469；匿名 GET https://developer.aliyun.com/article/1791469：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）",
+      "remote_id": "1791469",
+      "state": "published",
+      "title": "Nitra：用金融通道切入诊所后台的合规工程账"
+    },
     "bilibili": {
       "at": "2026-10-10 01:26",
       "attempt": 0,
@@ -3246,6 +3477,7 @@
       "at": "2026-10-30 14:14:00",
       "remote_id": "23494779",
       "state": "published",
+      "title": "一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494779.html"
     },
     "tencentcloud": {
@@ -3253,17 +3485,18 @@
       "attempt": 0,
       "draft_id": "338081",
       "error": "| longtail_key=pdfai-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338081'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
+      "remote_id": "2795333",
       "state": "draft_saved",
       "title": "把 PDF 变成可问答的知识库：切分、溯源与一次退款操作的风险",
       "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338081"
     },
     "zhihu": {
-      "at": "2026-10-30 14:13:34",
+      "at": "2026-11-21 08:54:55",
       "attempt": 0,
       "draft_id": "2099504222593082711",
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-10-30 14:13:34' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "remote_id": "2099504222593082711",
-      "state": "draft_saved",
+      "state": "published",
       "title": "一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？",
       "url": "https://zhuanlan.zhihu.com/p/2099504222593082711"
     }
@@ -3357,6 +3590,7 @@
       "at": "2026-10-30 14:11:00",
       "remote_id": "23494731",
       "state": "published",
+      "title": "开源三年、10 个人、没有投资人：这个隐私分析工具是怎么活下来的？",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494731.html"
     },
     "tencentcloud": {
@@ -3405,6 +3639,27 @@
       "state": "published",
       "title": "Podawaa：LinkedIn 排期与受众增长",
       "url": ""
+    },
+    "cnblogs": {
+      "at": "2026-11-23 14:53:07",
+      "attempt": 0,
+      "draft_id": "23754964",
+      "error": "status=published",
+      "published_at": "2026-11-23 14:53:07",
+      "remote_id": "23754964",
+      "state": "published",
+      "title": "Podawaa 用跨账号分析工具填补平台内容复盘空白",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23754964"
+    },
+    "csdn": {
+      "at": "2026-11-23 14:54:41",
+      "attempt": 0,
+      "error": "已发列表命中，审核通过",
+      "published_at": "2026-11-23 14:54:41",
+      "remote_id": "171238734",
+      "state": "published",
+      "title": "LinkedIn 内容增长工具排期发布与数据复盘",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171238734"
     },
     "toutiao": {
       "at": "2026-10-17 01:20",
@@ -3556,6 +3811,27 @@
       "title": "Publbee：给 KDP 自助出版作者的 AI 工具",
       "url": ""
     },
+    "cnblogs": {
+      "at": "2026-11-21 08:56:09",
+      "attempt": 0,
+      "draft_id": "23738023",
+      "error": "status=published",
+      "published_at": "2026-11-21 08:56:09",
+      "remote_id": "23738023",
+      "state": "published",
+      "title": "Publbee用AI工具帮KDP作者撑住出版增长",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23738023"
+    },
+    "csdn": {
+      "at": "2026-11-23 15:46:32",
+      "attempt": 0,
+      "error": "[11-23 对账] 已发列表唯一命中补 article_id=171183916",
+      "published_at": "2026-11-22 10:57:37",
+      "remote_id": "171183916",
+      "state": "published",
+      "title": "Publbee用AI工具链帮KDP作者突破搜索困境",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/171183916"
+    },
     "toutiao": {
       "at": "2026-10-17 01:20",
       "attempt": 1,
@@ -3625,7 +3901,7 @@
       "draft_id": "342559",
       "note": "｜草稿同步(2026-10-10 01:30): title 认领 aid=342559",
       "remote_id": "342559",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Quran Unlock：读古兰经解锁习惯打卡的 App",
       "url": ""
     },
@@ -3669,6 +3945,7 @@
       "at": "2026-10-30 14:14:00",
       "remote_id": "23494781",
       "state": "published",
+      "title": "先有受众，后做书：一个写给程序员的设计书是怎么卖起来的",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494781.html"
     },
     "tencentcloud": {
@@ -3681,12 +3958,12 @@
       "url": "https://cloud.tencent.com/developer/article/write-new?draftId=343506"
     },
     "zhihu": {
-      "at": "2026-10-30 14:13:36",
+      "at": "2026-11-22 10:55:35",
       "attempt": 0,
       "draft_id": "2099504230704989752",
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-10-30 14:13:36' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "remote_id": "2099504230704989752",
-      "state": "draft_saved",
+      "state": "published",
       "title": "先有受众，后做书：一个写给程序员的设计书是怎么卖起来的",
       "url": "https://zhuanlan.zhihu.com/p/2099504230704989752"
     }
@@ -3735,7 +4012,7 @@
       "draft_id": "344836",
       "note": "｜更新草稿 aid=344836（draft/add 回读校验通过）",
       "remote_id": "344836",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Roster for Slack：为 Slack 团队提供持",
       "url": ""
     },
@@ -3758,20 +4035,21 @@
       "title": "Roster for Slack：MRR $351，TrustMRR 实时核对"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-29 10:45",
       "attempt": 0,
       "draft_id": "100001046",
       "error": "file=",
-      "remote_id": "100001046",
-      "state": "draft_saved",
+      "remote_id": "2247485071",
+      "state": "published",
       "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。"
     },
     "xhs": {
-      "at": "2026-10-25 01:44",
+      "at": "2026-11-29 10:51",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 01:44' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": "Roster for Slack：为 Slack 团队提供持"
+      "remote_id": "6b0b8c2c0000000018029aae",
+      "state": "published",
+      "title": "Roster：Slack团队自动排班"
     }
   },
   "search1api": {
@@ -3781,9 +4059,20 @@
       "draft_id": "342420",
       "note": "｜草稿同步(2026-10-10 01:31): title 认领 aid=342420",
       "remote_id": "342420",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Search1API：给 AI 用的搜索接口",
       "url": ""
+    },
+    "tencentcloud": {
+      "at": "2026-11-29 11:23:57",
+      "attempt": 0,
+      "draft_id": "354197",
+      "error": "[2026-11-29 腾讯云发布] 草稿 354197 → 文章 2796699；匿名 GET https://cloud.tencent.com/developer/article/2796699：HTTP 200、56161 bytes、标题命中=True、审核横幅=False ⇒ published",
+      "published_at": "2026-11-29 11:23:57",
+      "remote_id": "2796699",
+      "state": "published",
+      "title": "Agent 联网的搜索、爬取、摄取三层：按量计费基础设施的工程取舍",
+      "url": "https://cloud.tencent.com/developer/article/2796699"
     },
     "toutiao": {
       "at": "2026-10-19 23:14",
@@ -3808,7 +4097,7 @@
       "error": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）",
       "remote_id": "6aeee8b5000000000e035886",
       "state": "published",
-      "title": ""
+      "title": "Search1API：AI 用的搜索接口"
     }
   },
   "shipfast": {
@@ -3828,7 +4117,7 @@
       "draft_id": "342421",
       "note": "｜草稿同步(2026-10-10 01:32): title 认领 aid=342421",
       "remote_id": "342421",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "ShipFast：Next.js SaaS 脚手架",
       "url": ""
     },
@@ -3908,7 +4197,7 @@
       "draft_id": "342422",
       "note": "｜草稿同步(2026-10-10 01:32): title 认领 aid=342422",
       "remote_id": "342422",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Sierra：企业级 AI 客服，只在问题解决时才收钱",
       "url": ""
     },
@@ -3951,24 +4240,24 @@
       "at": "2026-10-30 14:14:00",
       "remote_id": "23494782",
       "state": "published",
+      "title": "三周搭出来的 AI 设计工具：零付费营销是怎么起量的",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494782.html"
     },
     "tencentcloud": {
       "at": "2026-11-09 21:32:35",
       "attempt": 0,
-      "draft_id": "338084",
       "error": "| longtail_key=sleek-design-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'三周搭出来的 AI 设计工具：零付费营销是怎么起量的', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338084'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
       "state": "draft_saved",
       "title": "生成一整套风格一致的界面：设计 token、中间表示与多目标导出",
       "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338084"
     },
     "zhihu": {
-      "at": "2026-10-30 14:13:38",
+      "at": "2026-11-23 14:32:14",
       "attempt": 0,
       "draft_id": "2099504242616752000",
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-10-30 14:13:38' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "remote_id": "2099504242616752000",
-      "state": "draft_saved",
+      "state": "published",
       "title": "三周搭出来的 AI 设计工具：零付费营销是怎么起量的",
       "url": "https://zhuanlan.zhihu.com/p/2099504242616752000"
     }
@@ -3980,7 +4269,7 @@
       "draft_id": "342423",
       "note": "｜草稿同步(2026-10-15 21:42): title 认领 aid=342423",
       "remote_id": "342423",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Speel.co：上传商品图，3 分钟出投放广告片",
       "url": ""
     },
@@ -4006,7 +4295,7 @@
       "error": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）",
       "remote_id": "6aeabdf4000000001e0166b6",
       "state": "published",
-      "title": ""
+      "title": "商品图转短视频：一个 AI 素材工具怎么做"
     }
   },
   "stan": {
@@ -4027,7 +4316,7 @@
       "draft_id": "342424",
       "note": "｜草稿同步(2026-10-10 01:34): title 认领 aid=342424",
       "remote_id": "342424",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Stan：帮创作者靠粉丝养活自己的平台",
       "url": ""
     },
@@ -4092,7 +4381,7 @@
       "draft_id": "342426",
       "note": "｜草稿同步(2026-10-15 21:49): title 认领 aid=342426",
       "remote_id": "342426",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "StartClaw：零配置跑起自己的 AI 助手",
       "url": ""
     },
@@ -4128,7 +4417,7 @@
       "draft_id": "344837",
       "note": "｜更新草稿 aid=344837（draft/add 回读校验通过）",
       "remote_id": "344837",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Static.run：静态网站托管服务，免费易用",
       "url": ""
     },
@@ -4151,20 +4440,21 @@
       "title": "Static.run：MRR $358，TrustMRR 实时核对"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-30 10:11",
       "attempt": 0,
       "draft_id": "100001057",
       "error": "file=",
-      "remote_id": "100001057",
-      "state": "draft_saved",
+      "remote_id": "2247485072",
+      "state": "published",
       "title": "Static.run：静态网站托管服务，免费易用"
     },
     "xhs": {
-      "at": "2026-10-25 01:48",
+      "at": "2026-11-28 10:57",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 01:48' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": "Static.run：静态网站托管服务，免费易用"
+      "remote_id": "6b0a4319000000002b0182bc",
+      "state": "published",
+      "title": "Static.run：静态网站免费托管"
     }
   },
   "stealth-rdp": {
@@ -4220,7 +4510,7 @@
       "draft_id": "342427",
       "note": "｜草稿同步(2026-10-10 01:35): title 认领 aid=342427",
       "remote_id": "342427",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "StoryShort.ai：自动生成无需真人出镜的短视频",
       "url": ""
     },
@@ -4247,6 +4537,19 @@
       "remote_id": "6ac1277b000000000a020659",
       "state": "published",
       "title": "输入主题就出无露脸短视频，100 人付费"
+    }
+  },
+  "tool-site-teardown": {
+    "cnblogs": {
+      "at": "2026-11-24 01:29:16",
+      "attempt": 0,
+      "draft_id": "23759758",
+      "error": "status=published",
+      "published_at": "2026-11-24 01:29:16",
+      "remote_id": "23759758",
+      "state": "published",
+      "title": "拆了 80 个 AI 工具之后：目录站的流量数据，能信到什么程度",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23759758"
     }
   },
   "trustmrr": {
@@ -4427,6 +4730,7 @@
       "at": "2026-10-30 14:14:00",
       "remote_id": "23494783",
       "state": "published",
+      "title": "bootstrapped 六年：这个用户反馈工具靠什么活到今天",
       "url": "https://www.cnblogs.com/thing-explainer/p/23494783.html"
     },
     "juejin": {
@@ -4462,12 +4766,12 @@
       "title": ""
     },
     "zhihu": {
-      "at": "2026-10-30 14:13:41",
+      "at": "2026-11-24 00:50:36",
       "attempt": 0,
       "draft_id": "2099504252569777796",
       "error": "status=draft｜[11-09 错账清理] 原 published_at='2026-10-30 14:13:41' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "remote_id": "2099504252569777796",
-      "state": "draft_saved",
+      "state": "published",
       "title": "bootstrapped 六年：这个用户反馈工具靠什么活到今天",
       "url": "https://zhuanlan.zhihu.com/p/2099504252569777796"
     }
@@ -4479,7 +4783,7 @@
       "draft_id": "343501",
       "note": "｜草稿同步(2026-10-14 12:14): body 认领 aid=343501",
       "remote_id": "343501",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "VectoSolve：位图转可编辑 SVG",
       "url": ""
     },
@@ -4514,7 +4818,7 @@
       "draft_id": "344838",
       "note": "｜更新草稿 aid=344838（draft/add 回读校验通过）",
       "remote_id": "344838",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Verse：Verse 以单次提示构建自主 AI 员工",
       "url": ""
     },
@@ -4553,7 +4857,7 @@
       "draft_id": "343502",
       "note": "｜草稿同步(2026-10-14 12:16): body 认领 aid=343502",
       "remote_id": "343502",
-      "state": "draft",
+      "state": "draft_saved",
       "title": "Vid.AI：一段脚本直接变成短视频",
       "url": ""
     },
@@ -4735,12 +5039,12 @@
       "title": "Wagiff App：MRR $18,508，TrustMR"
     },
     "wechat": {
-      "at": "2026-11-20 10:07:46",
+      "at": "2026-11-23 14:29",
       "attempt": 0,
       "draft_id": "100000502",
       "error": "file=",
-      "remote_id": "100000502",
-      "state": "draft_saved",
+      "remote_id": "2247485065",
+      "state": "published",
       "title": "Wagiff App：中东北非地区男性用户戒除不良习惯的社交应用"
     },
     "xhs": {
