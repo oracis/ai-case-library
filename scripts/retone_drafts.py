@@ -60,6 +60,9 @@ HTML_TITLES = {
         "CBT ARTIFICIAL INTELLIGENCE TECHNOLOGY INC DBA ZUUZ：ZUUZ 将客户邮件转化",
     "out/articles/coaching-marketing-kit.html":
         "Coaching Marketing Kit：不是卖模板，而是帮数字创作者掌握发布节奏",
+    # 11-30：原 h1 带金额（MRR $358），B站二号 title 闸硬拦；改为台账已在用的产品说明式标题
+    "out/articles/static-run.html":
+        "Static.run：静态网站托管服务，免费易用",
 }
 
 # 头条 2 条：`_truncate_title(t, 30)` 硬切留下的悬空尾巴。

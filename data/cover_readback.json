@@ -15,6 +15,15 @@
    "state": "ok"
   }
  },
+ "3ak-track-field": {
+  "tencentcloud": {
+   "at": "2026-11-30 10:30:14",
+   "evidence": "线上文章 2797227 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/cddc565d6c3c0e7473a68aaea1869545.jpg",
+   "remote_id": "2797227",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "aera-browser": {
   "tencentcloud": {
    "at": "2026-11-21 09:36:01",
@@ -308,6 +317,13 @@
   }
  },
  "ext-ep-013-0-a-d": {
+  "aliyun": {
+   "at": "2026-11-30 10:14:14",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_d524d2e86e5343e29d0886367b8932ff.png",
+   "remote_id": "1791693",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "bilibili2": {
    "at": "2026-11-19 12:44:45",
    "evidence": "aid=379143 草稿在，但 origin_image_urls / image_urls 全空",
