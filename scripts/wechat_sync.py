@@ -38,12 +38,18 @@
 sync 会建议删掉其实还在的条目 —— 那比不同步危险得多。
 所以**只有草稿箱和已发表列表都读成功**才敢判 REMOTE_MISSING。
 
-认亲优先级（2026-10-05 定）
+认亲优先级（2026-10-05 定，2026-11-30 修订）
 ------------------------
-  1. `appmsgid` / `appmsg_id` —— 群发后服务端沿用原草稿 id，**最可靠**；
-  2. 标题精确（归一化后）—— 老记录可能没存 id，只能靠标题反查。
+草稿箱：`appmsgid` 镜像 id → 标题兜底。
+已发表（#247 补账后修订）：
+  1. `published_appmsgid` —— 群发那一刻服务端把 id 从草稿镜像（1000xxxxx）
+     换成真 id（2247485xxx）⇒ **真 id 才是已发表侧唯一稳定的锚**；
+  2. `appmsgid` 草稿镜像 —— 老台账没存真 id 时的兼容兜底；
+  3. 标题精确（归一化后）—— 都认不出时才用，后台改短标题会认错。
 ⚠ 草稿箱字段叫 `appmsgid`、已发表列表叫 `appmsg_id`（**带下划线**），
    两边拼写不一致，对账时别混。
+⚠ 已发表侧绝不能只按标题：wx-100000267 线上标题被后台改短过，
+   靠标题会把 #247 补的真 id 白费；真 id 命中优先于一切。
 """
 import json
 import os
@@ -136,8 +142,10 @@ def fetch_published_remote(cdp, tok):
     ⇒ 必须 `json.loads(publish_info)` 再取 `appmsg_info[0].title`。
 
     ⚠⚠ **群发后 appmsgid 会变**：本地台账记的是**草稿** id（如 100000162），
-    已发表列表里是**新** id（如 2247484064）。⇒ **已发表侧不能靠 id认亲，
-    只能靠标题**（`match_remote` 里id 匹配对已发表注定miss，靠标题兜住）。
+    已发表列表里是**新** id（如 2247484064）⇒ 拿草稿镜像 id 认已发表注定 miss。
+    #247 起部分台账补了 `published_appmsgid`（真 id 2247485xxx），
+    `match_remote` 已发表分支**优先按真 id 认亲**；只有老台账没存真 id 时
+    才退标题兜底（详见模块头「认亲优先级」）。
 
     实测规模：total_count=12（publish_count=1 单篇 + masssend_count=11 群发）。
     """
@@ -266,6 +274,9 @@ def match_remote(remote_draft, remote_pub, local, cases_by_id,
                  title_matcher=None):
     """把远端草稿/已发表认亲到 case id。
 
+    已发表认亲优先级（2026-11-30）：published_appmsgid 真 id > appmsgid
+    草稿镜像 > 标题。真 id 唯一命中才认；多条挂同一 id 视为歧义不退标题。
+
     返回 dict：
       draft_by_cid   {cid: appmsgid}
       pub_by_cid     {cid: pub_record}
@@ -293,10 +304,22 @@ def match_remote(remote_draft, remote_pub, local, cases_by_id,
     for it in (remote_pub or []):
         pid = str(it.get("appmsg_id") or it.get("appmsgid") or "")
         cid = None
-        for lc, rec in (local or {}).items():
-            if pid and str(rec.get("appmsgid") or "") == pid:
-                cid = lc
-                break
+        # 1) 优先按 published_appmsgid（群发后服务端换的真 id 2247485xxx）认亲。
+        #    #247 补账后这条字段才是已发表侧唯一稳定的锚：appmsgid 是建稿时的
+        #    草稿镜像（1000xxxxx），群发后必然作废，拿它认已发表注定 miss；
+        #    标题在后台被改短/撞车时也会认错（wx-100000267 就是被改短那篇）。
+        #    多条台账挂同一真 id = 数据歧义，不瞎认，退回标题兜底。
+        id_hits = [lc for lc, rec in (local or {}).items()
+                   if pid and str(rec.get("published_appmsgid") or "") == pid]
+        if len(id_hits) == 1:
+            cid = id_hits[0]
+        # 2) 老台账没存真 id 时，退回 appmsgid 镜像（历史行为兼容）
+        if not cid:
+            for lc, rec in (local or {}).items():
+                if pid and str(rec.get("appmsgid") or "") == pid:
+                    cid = lc
+                    break
+        # 3) 最后才标题兜底
         if not cid:
             cid = want.get(norm_title(it.get("title")))
         if cid:
