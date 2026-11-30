@@ -147,7 +147,12 @@ def main():
         print("备份：%s" % bak)
     tmp = a.path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
+        if os.path.abspath(a.path) == os.path.abspath(os.path.join(ROOT, REL)):
+            # 默认清单：格式口径只认 state.dump_manifest_text（indent=2 等）
+            from multiplatform.state import dump_manifest_text
+            f.write(dump_manifest_text(out))
+        else:
+            json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
     os.replace(tmp, a.path)
     with open(a.path, encoding="utf-8") as f:
         back = json.load(f)

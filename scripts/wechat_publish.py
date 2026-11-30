@@ -1443,6 +1443,11 @@ def save_published(pub):
     conn = db.get_conn()
     try:
         for cid, rec in pub.items():
+            # ⚠ 2026-11-30：note 借用来存 `file=<产物路径>`，但空 file 会拼出
+            #   字面量 `"file="`，74 条记录被写进这个垃圾值；`Manifest.load()`
+            #   又把 db.note 当 `error` 回写 manifest ⇒ JSON 里凭空多出
+            #   `"error": "file="`。空 file 就不写 note（upsert 会保留旧值）。
+            _f = rec.get("file") or ""
             db.upsert_post(conn, cid, "wechat", {
                 "state": rec.get("status") or "draft",
                 "remote_id": rec.get("appmsgid") or "",
@@ -1452,7 +1457,7 @@ def save_published(pub):
                 "attempt": rec.get("attempt", 0),
                 "published_at": rec.get("published_at") or "",
                 "updated_at": rec.get("published_at") or "",
-                "note": "file=" + (rec.get("file") or ""),
+                "note": ("file=" + _f) if _f else "",
             })
     finally:
         db.close_conn()

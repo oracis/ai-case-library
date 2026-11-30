@@ -710,7 +710,19 @@ def export_cases_to_json(conn, out_path, only_type="case", keep_internal=False):
 
 
 def export_posts_to_json(conn, out_path):
-    """把 platform_posts 导出为 publish_manifest 风格的嵌套 dict：{case_id: {platform: {...}}}"""
+    """把 platform_posts 导出为 publish_manifest 风格的嵌套 dict：{case_id: {platform: {...}}}
+
+    ⛔ 2026-11-30：**不许**用它覆盖 `data/publish_manifest.json`。这里导出的是
+    `SELECT *` 的原始行（带 `id`/`created_at`/`updated_at` 等内部列，且版本
+    字段是平台原生写法），格式也只有 indent=1 —— 写进 manifest 会污染键集、
+    把 `draft_saved` 打回 `draft`、并制造整本重排。要改 manifest 用
+    `multiplatform.state.patch_manifest_one()`（单条）或
+    `Manifest.set()`（带 dry 语义的状态机）。
+    """
+    if os.path.basename(str(out_path)) == "publish_manifest.json":
+        raise SystemExit(
+            "⛔ 拒绝覆盖 publish_manifest.json：本函数导出的是 db 原始行"
+            "（含内部列）。请用 multiplatform.state.patch_manifest_one()。")
     cur = conn.execute("SELECT * FROM platform_posts ORDER BY updated_at DESC")
     result = {}
     for r in cur.fetchall():

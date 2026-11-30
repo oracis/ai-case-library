@@ -105,7 +105,8 @@ def main():
         node[p[-1]].update(kv)
 
     with atomicio.file_lock(MANIFEST + ".lock", timeout=30.0):
-        atomicio.write_json(MANIFEST, cur, indent=2)
+        from multiplatform.state import dump_manifest_text
+        atomicio.write_text(MANIFEST, dump_manifest_text(cur))
     print("\n[已写盘] %d 条恢复" % len(bypath))
 
     # 独立回读：重读磁盘，逐条核

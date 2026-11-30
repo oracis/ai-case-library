@@ -1147,7 +1147,11 @@ class TestLedgerSlot(unittest.TestCase):
         src = inspect.getsource(bp._mark_manifest_published)
         self.assertIn("ledger_slot(", src)
         self.assertNotIn('"bilibili", {', src)
-        self.assertIn("setdefault(platform, {})", src)
+        # 两条写账通道都必须吃 `platform` 变量（不是写死的字面量）：
+        #   · db 真值：upsert_post
+        #   · JSON 快照：2026-11-30 起改成单条 patch（原来整本 dump）
+        self.assertIn("upsert_post(conn, cid, platform", src)
+        self.assertIn("patch_manifest_one(cid, platform", src)
 
 
 class TestBili2Fifo(unittest.TestCase):

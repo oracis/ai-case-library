@@ -56,6 +56,85 @@ def _now():
     return time.strftime("%Y-%m-%d %H:%M")
 
 
+# ---- publish_manifest.json 的唯一序列化口径 ---------------------------------
+# 🚨 2026-11-30 事故「整本重刷」：11-26 之前全仓写 indent=1 + 无尾换行，
+#   11-26 一个 one-off 脚本按 indent=2 + 尾换行重写了整本；而 `save()` /
+#   `bilibili_publish` / `pub_reconcile` 仍在写 indent=1 ⇒ **每次单条状态
+#   变更都把 4900 行文件整体重排**（实测一次 `set()` = 9836 行 diff），真实
+#   改动被格式噪音淹没，评审时看不出改了什么、也不敢看。
+#   现在口径只认这一处：磁盘现状 = indent=2 + sort_keys + 尾 `\n`。
+#   ⛔ 别处不要自己 json.dumps(manifest)——加字段时容易顺手写出第三种格式。
+MANIFEST_INDENT = 2
+MANIFEST_SORT_KEYS = True
+MANIFEST_TRAILING_NL = True
+
+
+def dump_manifest_text(obj):
+    """按唯一口径序列化 manifest（写盘前必经此函数）。"""
+    text = json.dumps(obj, ensure_ascii=False, indent=MANIFEST_INDENT,
+                      sort_keys=MANIFEST_SORT_KEYS)
+    if MANIFEST_TRAILING_NL and not text.endswith("\n"):
+        text += "\n"
+    return text
+
+
+def save_manifest_obj(obj, path=MANIFEST):
+    """原子写 manifest：临时文件 + `os.replace`，格式走 `dump_manifest_text`。"""
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump_manifest_text(obj))
+    os.replace(tmp, path)
+
+
+def load_manifest_json(path=MANIFEST):
+    """只读磁盘快照（**不**叠 db）。缺文件/坏文件当空，不连累调用方。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def patch_manifest_one(cid, plat, fields, path=MANIFEST):
+    """单条 patch：读磁盘 → 只改 (cid, plat) → 统一口径写回。
+
+    给「发完一篇只补自己那条账」的场景用（B站 `_mark_manifest_published`）。
+    刻意**不叠 db 投影**：`_load_manifest()` 那种「JSON 底座 + db 覆盖」再整本
+    dump 的写法，会把该平台所有历史漂移一起写回（2026-11-30 事故）。
+
+    `fields` 里值为 `None` 表示删除该键。
+    """
+    disk = load_manifest_json(path)
+    node = dict((disk.get(cid) or {}).get(plat) or {})
+    for k, v in (fields or {}).items():
+        if v is None:
+            node.pop(k, None)
+        else:
+            node[k] = v
+    disk.setdefault(cid, {})[plat] = node
+    save_manifest_obj(disk, path)
+    return node
+
+
+def _later_at(a, b):
+    """两个 `YYYY-MM-DD HH:MM[:SS]` 取较晚者；相同时保留 `a`（可能带备注）。
+
+    `at` 是**状态时点**，语义上单调不减。拿 db 的 `updated_at` 无脑覆盖
+    JSON 时，历史导入的旧行会把真时点往回拨（2026-11-30 事故：11 条 at 回退）。
+    """
+    a = (a or "").strip()
+    b = (b or "").strip()
+    if not b:
+        return a
+    if not a:
+        return b
+    return b if b[:16] > a[:16] else a
+
+
 # `platform_posts` 里的 state 是各平台脚本的原生叫法（draft / auditing /
 # 审核中 …），Manifest 的状态机只有 STATES 那几个值。进出 db 时做一次映射，
 # 免得两套词汇混在一张表里：
@@ -96,6 +175,9 @@ class Manifest:
     def __init__(self, path=MANIFEST):
         self.path = path
         self.data = {}
+        # 本进程改过的 (cid, plat)；`("*", cid)` 表示整条 case 被删。
+        # 只有它们会被写回快照（见 `save`）。
+        self._dirty = set()
         self.load()
 
     def load(self):
@@ -119,8 +201,11 @@ class Manifest:
                         rec = dict((base.get(cid) or {}).get(plat) or {})
                         rec.update({
                             "state": _norm_state(r["state"]),
-                            "at": r["updated_at"] or r["published_at"]
-                            or rec.get("at", ""),
+                            # ⚠ at 必须单调不减（见 `_later_at`）：这里原来直接
+                            #   用 db 的 updated_at 覆盖，历史导入的旧行会让 JSON
+                            #   里的真时点回退，再被 `save()` 整本落盘固化。
+                            "at": _later_at(rec.get("at"),
+                                            r["updated_at"] or r["published_at"]),
                             "title": r["title"] or rec.get("title", ""),
                             "attempt": r["attempt"] or 0,
                         })
@@ -128,8 +213,14 @@ class Manifest:
                         for k in ("remote_id", "url", "draft_id"):
                             if k in cols and r[k]:
                                 rec[k] = r[k]
-                        if "note" in cols and r["note"]:
-                            rec["error"] = r["note"]
+                        # db.note 是多用途备注：公众号用它存 `file=<产物路径>`，
+                        # 对账脚本用它写中文说明。只有真正的失败说明才该落进
+                        # manifest 的 `error`；`file=` 是文件名字段，不是错误
+                        # （2026-11-30：74 条 wechat 的空文件名拼出字面量
+                        #  `"file="`，整本写回把 `"error": "file="` 灌进 JSON）。
+                        _note = (r["note"] or "").strip() if "note" in cols else ""
+                        if _note and not _note.startswith("file="):
+                            rec["error"] = _note
                         base.setdefault(cid, {})[plat] = rec
                     self.data = base
                     return self
@@ -157,13 +248,43 @@ class Manifest:
         `publish_manifest.json` 快照，供仍直接读 JSON 的旧脚本兼容。
         不做「整份 dump 回 db」——那是 O(全表) 写，每 `set()` 一次就全表重刷，
         433 条案例撑不住。
+
+        🚨 2026-11-30「整本重刷」的二次根因：即使格式对齐了，这里原来仍是
+        `json.dump(self.data)`，而 `self.data` 是「JSON 底座 + db **全表**
+        覆盖」。db 与 JSON 只要有一点历史漂移（实测 237 条：真发时点、补登的
+        url/draft_id、对账备注），**任意一次 `set()`** 就把这几百条无关记录
+        一起写进 JSON（895 行 diff）—— 评审时根本看不出「这次真改了什么」，
+        也不得不把别人的改动绑进同一次提交。
+
+        现在改为**只写 dirty**：从磁盘重新读一份底座（顺带保住别的进程刚写的
+        内容），只应用本进程 `set`/`remove` 过的记录，其余一个字节都不动。
+        db 与 JSON 的漂移要同步时，走 `pub_reconcile` / `import_to_db` 这类
+        有明确审计意图的入口，不靠某次顺手的 `set()` 夹带。
         """
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(self.data, f, ensure_ascii=False, indent=1,
-                      sort_keys=True)
-        os.replace(tmp, self.path)
+        if not self._dirty:
+            return
+        disk = self._load_json()
+        for key in self._dirty:
+            if key[0] == "*":                       # 整条 case 被 remove
+                cid = key[1]
+                if cid in self.data:
+                    disk[cid] = self.data[cid]
+                else:
+                    disk.pop(cid, None)
+                continue
+            cid, plat = key
+            rec = (self.data.get(cid) or {}).get(plat)
+            if rec is None:                         # 单平台被 remove
+                node = disk.get(cid) or {}
+                node.pop(plat, None)
+                if node:
+                    disk[cid] = node
+                else:
+                    disk.pop(cid, None)
+            else:
+                disk.setdefault(cid, {})[plat] = dict(rec)
+        save_manifest_obj(disk, self.path)
+        self._dirty.clear()
 
     # ---- SQLite 单条落盘（真值） -------------------------------------------
     def _db_write(self, cid, plat, rec):
@@ -176,15 +297,20 @@ class Manifest:
         conn = db.get_conn()
         try:
             try:
+                st = rec.get("state") or "pending"
                 db.upsert_post(conn, cid, plat, {
-                    "state": _MANIFEST_TO_DB.get(rec.get("state") or "pending",
-                                                 rec.get("state") or "pending"),
+                    "state": _MANIFEST_TO_DB.get(st, st),
                     "remote_id": rec.get("remote_id") or "",
                     "url": rec.get("url") or "",
                     "title": rec.get("title") or "",
                     "draft_id": rec.get("draft_id") or "",
                     "attempt": int(rec.get("attempt") or 0),
-                    "published_at": rec.get("at") or "",
+                    # 🚨 published_at 是**远端发表时点**，不是「最后一次操作
+                    #   时间」。原来无条件写 `at` ⇒ 每次改标题/对账都把真实
+                    #   发表日改成当天。现在只在转为 published 时落一次，
+                    #   其余状态传空串（`upsert_post` 会保留旧值）。
+                    "published_at": (rec.get("at") or "")
+                    if st == "published" else "",
                     "updated_at": rec.get("at") or "",
                     "note": rec.get("error") or rec.get("note") or "",
                 })
@@ -265,6 +391,7 @@ class Manifest:
             rec[plat]["error"] = error[:300]
         elif state not in ("failed", "blocked"):
             rec[plat].pop("error", None)
+        self._dirty.add((cid, plat))
         self.save()
         self._db_write(cid, plat, rec[plat])
         return rec[plat]
@@ -298,8 +425,10 @@ class Manifest:
             (self.data.get(cid) or {}).pop(plat, None)
             if not self.data.get(cid):
                 self.data.pop(cid, None)
+            self._dirty.add((cid, plat))
         else:
             self.data.pop(cid, None)
+            self._dirty.add(("*", cid))
         self.save()
         self._db_remove(cid, plat)
 

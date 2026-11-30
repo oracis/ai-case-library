@@ -1507,16 +1507,23 @@ def _load_manifest():
         for p_ in posts or []:
             cid = p_["case_id"]
             existing = (result.get(cid) or {}).get(plat) or {}
-            entry = {
-                "state": p_.get("state") or "",
-                "remote_id": p_.get("remote_id") or "",
-                "url": p_.get("url") or "",
-                "title": p_.get("title") or "",
-                "draft_id": p_.get("draft_id") or "",
-                "attempt": p_.get("attempt") or 0,
-                "at": p_.get("updated_at") or "",
-                "note": p_.get("note") or "",
-            }
+            # 🚨 2026-11-30 事故：这里原来**整条重建** entry（8 个键），
+            #   db 里 `draft_id` 为空就写成 `""`，把 JSON 底座里的真草稿号
+            #   覆盖掉；`_mark_manifest_published` 再整本写回 ⇒ 草稿号永久
+            #   消失（wagiff-app 的 343836 就是这么没的）。现在以磁盘为底，
+            #   只覆盖 db **确实有值**的字段，空值一律不落。
+            entry = dict(existing)
+            if p_.get("state"):
+                entry["state"] = p_["state"]
+            for k in ("remote_id", "url", "title", "draft_id", "note"):
+                if p_.get(k):
+                    entry[k] = p_[k]
+            entry["attempt"] = p_.get("attempt") or 0
+            # at 单调不减：db 的 updated_at 可能比磁盘上的真时点旧。
+            _db_at = (p_.get("updated_at") or "").strip()
+            _cur_at = (entry.get("at") or "").strip()
+            entry["at"] = (_db_at if _db_at[:16] > _cur_at[:16]
+                           else (_cur_at or _db_at))
             # 2026-11-12：published_at 是独立的远端真值时点，投影是整条重建，
             # 必须保住它，否则 _mark_manifest_published 整本写回时会把字段洗掉。
             # 只保留磁盘上已有的值，不从 db 批量补（不引入未核实的时点）。
@@ -1557,12 +1564,13 @@ def _mark_manifest_published(cid, remote_id, title=""):
     """B站真发成功后写清单：state=published + remote_id（幂等真值）。
 
     写入 SQLite ledger（platform_posts, platform='bilibili'）为真值；
-    同时双写 `publish_manifest.json` 快照（indent=1 + sort_keys，与
-    `multiplatform.state.Manifest.save` 同构），供仍直接读 JSON 的旧脚本
+    同时双写 `publish_manifest.json` 快照，供仍直接读 JSON 的旧脚本
     （publish_one、bilibili 适配器 fallback 等）兼容。
 
-    ⚠ 2026-10-20 修格式回归：快照必须 `indent=1` + 显式 `newline="\n"`，
-       乱改缩进会让 git diff 多出几千行纯格式噪音。
+    ⚠ 2026-11-30：格式口径收到 `multiplatform.state.save_manifest_obj`
+       （indent=2 + sort_keys + 尾换行，与磁盘现状一致）。原来这里写死
+       `indent=1`，与 11-26 之后的文件格式不符 ⇒ 每次 B 站发布都把 4900
+       行文件整体重排。以后改格式只改那一个函数，别在这里另写一份。
 
     🚨 2026-11-06：`-b2` 是**二号产物 id 的后缀**（`bridge.ext_id` 定的），
     不是第二个 case。写账前必须剥掉后缀、把平台改成 `bilibili2` ——
@@ -1591,21 +1599,21 @@ def _mark_manifest_published(cid, remote_id, title=""):
         db.close_conn()
 
     # 双写 JSON 快照（原子替换，供旧脚本只读兼容）
+    # 🚨 2026-11-30：改成**单条 patch**。原来 `_load_manifest()` 会带上本平台
+    #   全部 db 记录再整本 dump ⇒ 发一篇把该平台几十条历史漂移一起写回。
     p = os.path.join(ROOT, "data", "publish_manifest.json")
     try:
-        m = _load_manifest()
-        b = m.setdefault(cid, {}).setdefault(platform, {})
-        b["state"] = "published"
-        b["remote_id"] = remote_id
+        from multiplatform.state import patch_manifest_one
+        fields = {
+            "state": "published",
+            "remote_id": remote_id,
+            "at": stamp + " 草稿箱→发布（send-draft）",
+            # 独立的远端发表时点（无说明文字），供 import_to_db 重建时使用。
+            "published_at": stamp,
+        }
         if title:
-            b["title"] = title
-        b["at"] = stamp + " 草稿箱→发布（send-draft）"
-        # 独立的远端发表时点（无说明文字），供 import_to_db 重建时使用。
-        b["published_at"] = stamp
-        tmp = p + ".tmp"
-        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(m, f, ensure_ascii=False, indent=1, sort_keys=True)
-        os.replace(tmp, p)
+            fields["title"] = title
+        patch_manifest_one(cid, platform, fields, p)
     except Exception as e:                         # noqa: BLE001
         sys.stderr.write("⚠ manifest JSON 快照写失败(%s)：%s\n" % (cid, e))
         print("    ⚠ 清单写入失败（不影响已发布的草稿）：%s" % str(e)[:80])

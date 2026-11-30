@@ -398,7 +398,11 @@ def patch_manifest(changes):
                 cur[k] = v
         d.setdefault(cid, {})[plat] = cur
         n += 1
-    atomicio.write_json(MANIFEST, d, indent=1, sort_keys=True)
+    # 格式口径只认 `multiplatform.state.dump_manifest_text`：原来这里写死
+    # indent=1 且不带尾换行，与磁盘现状（indent=2 + 尾 \n）不符 ⇒ 一次对账
+    # 就把 4900 行文件整体重排（2026-11-30 事故）。
+    from multiplatform.state import dump_manifest_text
+    atomicio.write_text(MANIFEST, dump_manifest_text(d))
     return n
 
 
