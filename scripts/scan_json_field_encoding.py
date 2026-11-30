@@ -7,14 +7,24 @@ JSON 字段自己 json.dumps 一次。若调用方先把 `SELECT *` 的原始行
 JSON 字符串）原样回传，或手动 dumps 后再传，就会存成「JSON 字符串套 JSON
 字符串」。2026-11-30 campfire 整行 24 字段踩过，靠备份原位修复。
 
-判据（已用负例注入验证，不误判空串 / 普通文本）：
-  对库里每个 JSON 字段 raw：
-    解一次 v = db.json_field(raw)
-    ├─ v 是 str 且再解一次 != v  ⇒ DOUBLE（真嵌套，目标）
-    ├─ v 是 str 且再解 == v     ⇒ STR（合法字符串字段，如 human_read_at=''）
-    ├─ v 是 None                ⇒ NULL
-    └─ 其他                     ⇒ OBJ（dict/list/bool/num，正常）
-  只有 DOUBLE 算问题；STR/OBJ/NULL 都是正常形态。
+两层判据（互为反向，已负例注入验证，不误判空串 / 普通文本）：
+
+  库层 SQLite —— 查「能不能剥第二层」：
+    raw 是库里单元格字符串，once = db.json_field(raw)
+    ├─ once 是 str 且 db.json_field(once) != once ⇒ DOUBLE（真嵌套，问题）
+    ├─ once 是 str 且再解不变                    ⇒ STR（合法字符串，如 human_read_at=''）
+    ├─ once is None                              ⇒ NULL
+    └─ 其他（dict/list/bool/num）                ⇒ OBJ（正常）
+    只有 DOUBLE 算问题。
+
+  镜像层 cases.json —— 查「该不该是零层」：
+    value 是 json.load 后的字段值（本该已是对象/标量）
+    ├─ value 是 str 且 db.json_field(value) 得到 dict/list/bool/num ⇒ 污染（问题）
+    └─ 其余（value 本身是对象/标量，或解一次仍是 str）⇒ 正常
+    镜像里 human_read_at='' 这类字符串字段合法，解一次仍是 str，不算污染。
+
+  同一次错误写法会在两层留下不同症状：库里多包一层（DOUBLE），
+  镜像里类型错成字符串（污染）。故扫描必须两层都查，判据不能互用。
 
 扫描范围：
   · db.case_library          × db.CASE_JSON_FIELDS（24）
@@ -30,7 +40,7 @@ JSON 字符串）原样回传，或手动 dumps 后再传，就会存成「JSON 
     python scripts/scan_json_field_encoding.py --json             # 机器可读
     python scripts/scan_json_field_encoding.py --report           # 完整清单打到 stdout
     python scripts/scan_json_field_encoding.py --report out.txt   # 完整清单写文件
-    python scripts/scan_json_field_encoding.py --self-test        # 判据负例自测（不扫库）
+    python scripts/scan_json_field_encoding.py --self-test        # 两层判据负例自测（不扫库）
 """
 import argparse
 import json
@@ -46,26 +56,35 @@ VERIF_JSON_FIELDS = ("source_kinds", "gates", "gates_denied", "musts", "bonus")
 
 
 def classify(raw):
-    """返回 ('DOUBLE'|'STR'|'NULL'|'OBJ'|'ABSENT', 解一次的值, 解两次的值)。"""
+    """库层四分类：返回 ('DOUBLE'|'STR'|'NULL'|'OBJ', 解一次, 解两次)。"""
     if raw is None:
         return "NULL", None, None
-    v = db.json_field(raw)
-    if isinstance(v, str):
-        v2 = db.json_field(v)
-        return ("DOUBLE" if v2 != v else "STR"), v, v2
-    if isinstance(v, bool) or isinstance(v, (int, float)) or isinstance(v, (dict, list)):
-        return "OBJ", v, None
-    return "OBJ", v, None
+    once = db.json_field(raw)
+    if isinstance(once, str):
+        twice = db.json_field(once)
+        return ("DOUBLE" if twice != once else "STR"), once, twice
+    return "OBJ", once, None
 
 
 def is_double(raw):
-    """回读判据：解一次后仍是 str 且还能再解出不同值。负例自测覆盖。"""
-    v = db.json_field(raw)
-    return isinstance(v, str) and db.json_field(v) != v
+    """库层判据：解一次仍是 str 且还能再解出不同值（= classify 为 DOUBLE）。"""
+    return classify(raw)[0] == "DOUBLE"
+
+
+def is_mirror_polluted(value):
+    """镜像层判据：值是 str 但解一次得到 dict/list/bool/num ⇒ 镜像污染。
+
+    与 is_double() 互为反向：库查「能不能剥第二层」，镜像查「该不该是零层」。
+    镜像里合法的字符串字段（human_read_at=''、普通文本）解一次仍是 str，不算污染。
+    """
+    if not isinstance(value, str):
+        return False
+    once = db.json_field(value)
+    return once is not None and not isinstance(once, str)
 
 
 def self_test():
-    """判据本身的负例注入——任何一条不符就 rc=1。"""
+    """两层判据的负例注入——任何一条不符就 rc=1。"""
     cases = [
         # (名称, raw, 期望 is_double)
         ("干净空串", json.dumps(""), False),
@@ -80,15 +99,34 @@ def self_test():
         ("双重编码 bool", json.dumps(json.dumps(True)), True),
         ("裸空字符串（非 JSON 字面量）", "", False),
     ]
+    mirror_cases = [
+        # (名称, 镜像里 json.load 后的值, 期望 is_mirror_polluted)
+        ("干净 dict（本就是对象）", {"a": 1}, False),
+        ("干净 list", [1, 2], False),
+        ("干净 bool", True, False),
+        ("干净 num", 5, False),
+        ("干净字符串字段", "2026-11-30 21:00", False),
+        ("干净空串（human_read_at）", "", False),
+        ("空串字面量解一次仍是 str", json.dumps(""), False),
+        ("污染：dict 存成 str", json.dumps({"a": 1}), True),
+        ("污染：list 存成 str", json.dumps([1, 2]), True),
+        ("污染：bool 存成 str", json.dumps(True), True),
+        ("污染：num 存成 str", json.dumps(5), True),
+    ]
     bad = []
-    for name, raw, want in cases:
-        got = is_double(raw)
-        ok = got == want
-        print("  %s %-24s 期望=%-5s 实测=%s" %
-              ("[OK]" if ok else "[FAIL]", name, want, got))
-        if not ok:
-            bad.append(name)
-    print("自测：%d/%d 通过" % (len(cases) - len(bad), len(cases)))
+    for layer, rows, fn in (("库层", cases, is_double),
+                            ("镜像层", mirror_cases, is_mirror_polluted)):
+        for name, raw, want in rows:
+            got = fn(raw)
+            ok = got == want
+            print("  %s %s %-26s 期望=%-5s 实测=%s" %
+                  ("[OK]" if ok else "[FAIL]", layer, name, want, got))
+            if not ok:
+                bad.append(layer + "/" + name)
+    print("自测：库层 %d/%d、镜像层 %d/%d 通过" %
+          (len(cases) - sum(1 for b in bad if b.startswith("库层")), len(cases),
+           len(mirror_cases) - sum(1 for b in bad if b.startswith("镜像层")),
+           len(mirror_cases)))
     return 1 if bad else 0
 
 
@@ -159,12 +197,9 @@ def main():
                         continue
                     mirror_fields_checked += 1
                     v = c[f]
-                    if isinstance(v, str):
-                        once = db.json_field(v)
-                        # 解一次得到 dict/list/bool/num ⇒ 镜像里本该是对象，却存成字符串
-                        if not isinstance(once, str) and once is not None:
-                            mirror_hits.append({"case_id": c.get("id"), "field": f,
-                                                "value": v[:120], "value_full": v})
+                    if is_mirror_polluted(v):
+                        mirror_hits.append({"case_id": c.get("id"), "field": f,
+                                            "value": v[:120], "value_full": v})
         except (OSError, json.JSONDecodeError) as exc:
             print("FAIL 读镜像失败：%s" % exc)
             return 2
