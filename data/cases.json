@@ -89227,5 +89227,226 @@
     "needs_review": false,
     "human_read": false,
     "human_read_at": ""
+  },
+  {
+    "id": "studizy",
+    "name": "Studizy",
+    "name_en": "Studizy",
+    "origin": "比利时",
+    "one_liner": "Studizy 是 AI 学习工具，MRR $10,117，活跃订阅 1,983，客单价 $5.1",
+    "category": "垂直行业 SaaS",
+    "industry": "",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 10117.0,
+      "last_30d_revenue": 19469.0,
+      "all_time": 186383.0,
+      "subscriptions": 1983,
+      "growth_30d": 21.8,
+      "mrr_growth_30d": 21.8,
+      "revenue_growth_30d": 11.8,
+      "headline": "MRR $10,117，TrustMRR 核对",
+      "metric_note": "展示口径：Current MRR $10,117（页面 last synced 2026-11-29T21:13:26.939Z，RevenueCat API key 直读），1,983 活跃订阅，定价 34.99/year 9.99/month，订阅制。近 30 天收入 $19,469、累计 $186,383 只作辅助；MRR 增速 +21.8%、收入增速 +11.8%，讲增长用 MRR 并带时点。挂牌 $500,000，页面标注 2.1x ≈ $500,000÷($19,469×12)=2.14x，按近 30 天收入年化算，要价不等于收入。2026-12-01 三通道（直连/WebFetch/新抓档案）复核一致，按当前页面值回退此前裁定值（$10,144/$18,978/1,984 subs），data_freshness 同步为页面 last synced。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {
+      "tech": 2,
+      "distribution": 3,
+      "capital": 1,
+      "timing": 3
+    },
+    "verdict": "它卖的不是学习工具，是「把课程资料变成互动内容」的自动化——学生买的是省时间，不是内容本身",
+    "what_it_does": "Studizy 将课程资料转化为结构化互动学习单、测验、音频摘要和学习对战。产品为移动端 App，上架 Apple App Store 与 Google Play，2025 年 6 月 5 日成立，创始人未公开。当前活跃订阅数 1,983，MRR $10,117。档案自述用户数 100,000，团队规模 1 人。",
+    "how_it_makes_money": "订阅制，定价为 $34.99/年 或 $9.99/月。客单价（MRR ÷ 活跃订阅数）为 $5.1。毛利率 60%。",
+    "why_it_works": [
+      "活跃订阅 1,983 对应 MRR $10,117，客单价 $5.1，说明低价订阅策略覆盖了大量学生用户",
+      "近 30 天增速 11.8%，MRR 增速 21.8%，两者口径不同，以 MRR 增速为准，反映订阅收入在增长",
+      "毛利率 60%，说明产品边际成本低，适合规模化扩张"
+    ],
+    "playbook": [
+      "用低价订阅（$5.1 客单价）降低学生决策门槛，快速积累用户基数",
+      "将课程资料自动化转化为互动内容，减少人工制作成本",
+      "通过移动端 App 覆盖学生高频使用场景，提升用户粘性"
+    ],
+    "signals": [],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [],
+    "sources": [
+      {
+        "label": "TrustMRR 档案",
+        "url": "https://trustmrr.com/startup/studizy.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "studizy",
+    "verified_at": "2026-12-01",
+    "updated_at": "2026-12-01",
+    "tags": [],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 25,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "storeradar",
+    "name": "StoreRadar",
+    "name_en": "StoreRadar",
+    "origin": "法国",
+    "one_liner": "StoreRadar 靠近 30 天 $4,454 已验证收入，向 B2B 客户提供 Shopify 店铺线索 CSV（一次性 $149 或年费 $399，非订阅制）。",
+    "category": "营销工具",
+    "industry": "",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 542.0,
+      "last_30d_revenue": 4454.0,
+      "all_time": 13397.0,
+      "subscriptions": 18,
+      "growth_30d": 156.4,
+      "mrr_growth_30d": 156.4,
+      "revenue_growth_30d": 79.7,
+      "headline": "近 30 天收入 $4,454，TrustMRR 核对（非订阅制，MRR $542）",
+      "metric_note": "展示口径：近 30 天已验证收入 $4,454（页面 last synced 2026-11-30T11:36:07.517Z，Stripe API key 直读；定价 `149$ once or 399$ for a year`，一次性/年费制，非订阅）。表格 `Last 30 days | $4,454` 与 `Last 30 days revenue snapshot: $4,454` 一致。MRR 快照 $542、18 subs 只作辅助，不能当经常性收入。累计 $13,397；MRR 增速 +156.4%、收入增速 +79.7%，讲增长须带口径与时点。挂牌 $120,000，页面标注 2.2x ≈ $120,000÷($4,454×12)=2.25x，按近 30 天收入年化算，要价不等于收入。2026-12-01 三通道（直连/WebFetch/新抓档案）复核一致，按当前页面值回退此前裁定值（$4,037/$475/16 subs），data_freshness 同步为页面 last synced。",
+      "caliber": "last_30d"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {
+      "tech": 2,
+      "distribution": 3,
+      "capital": 1,
+      "timing": 3
+    },
+    "verdict": "它卖的不是数据，而是获客名单的确定性——客户买的是可筛选的线索库，而非单纯的 CSV 文件。",
+    "what_it_does": "StoreRadar 是一个 Shopify 店铺线索数据产品，提供包含店铺信息的 CSV 文件。产品于 2025 年 5 月 1 日上线，由创始人 Storeradar 独立运营。页面 last synced 2026-11-30T11:36:07Z，近 30 天已验证收入 $4,454、累计 $13,397；MRR 快照 $542、活跃订阅 18 个只作辅助（定价为一次性/年费，非订阅制）。档案自述其目标用户为代理商、Shopify 应用开发者和自由职业者。",
+    "how_it_makes_money": "产品采用一次性买断与年度订阅混合的定价模式。档案自述定价为 $149 一次性购买或 $399 年度订阅，非订阅制。TrustMRR 另列 MRR 快照 $542 与 18 个活跃订阅，两者机械相除得 $30.11，但既为买断/年费制，该派生值不代表真实客单价，只作快照辅助。",
+    "why_it_works": [
+      "近 30 天已验证收入 $4,454、累计 $13,397，定价 $149 一次性或 $399 年度，机制在于：低价买断降低了代理商和自由职业者的尝试门槛，年费选项承接持续更新的需求。",
+      "页面列有 18 个活跃订阅与 MRR 快照 $542，机制在于：B2B 线索产品的复购依赖数据更新，但该值为快照辅助，不能当经常性收入；门面仍以近 30 天 $4,454 为准。",
+      "近 30 天收入增速 +79.7% 与 MRR 增速 +156.4% 并存，机制在于：两者口径不同，前者是滚动 30 天收入、后者是订阅快照折算，讲增长须带口径与时点。"
+    ],
+    "playbook": [
+      "将一次性买断（$149）与年度订阅（$399）组合，用买断降低获客门槛，用年费锚定持续更新价值。",
+      "以 CSV 为交付形态，强调“可筛选”和“随时升级”，将数据产品转化为可重复销售的线索库。",
+      "针对代理商和自由职业者等 B2B 小团队，提供“随时升级”的灵活性，避免一次性付费导致的客户流失。"
+    ],
+    "signals": [],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "候选资料 headline 曾按 MRR 口径表述收入",
+        "truth": "近 30 天收入 $4,454（last synced 11-30T11:36:07Z），MRR $542 为快照值，非经常性收入；定价为一次性 $149 / 年费 $399",
+        "source": "https://trustmrr.com/startup/storeradar.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 档案",
+        "url": "https://trustmrr.com/startup/storeradar.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "StoreRadar 官网",
+        "url": "https://www.storeradar.io/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "storeradar",
+    "verified_at": "2026-12-01",
+    "updated_at": "2026-12-01",
+    "tags": [],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 60,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "bridgly",
+    "name": "Bridgly",
+    "name_en": "Bridgly",
+    "origin": "",
+    "one_liner": "Bridgly 是面向开发者的社交媒体数据 API，近 30 天收入 $790，非订阅制按量计费。",
+    "category": "开发者工具",
+    "industry": "",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 790.0,
+      "all_time": 810.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": 7800.0,
+      "headline": "近 30 天收入 $790，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "展示口径：近 30 天已验证收入 $790（页面 last synced 2026-11-30T05:45:23.638Z，Stripe API key 直读；按量付费 `Pay as you go: $2.00/1,000 credits`，非订阅制，MRR $0.00、0 subs）。累计 $810；收入增速 +7800.0% 来自一次性入账，不能当增长讲。近 30 天 $790 含用量与一次性收入，别当经常性收入引用。2026-12-01 三通道（直连/WebFetch/新抓档案）复核一致，按当前页面值回退此前裁定值（$815/$835），data_freshness 同步为页面 last synced。",
+      "caliber": "last_30d"
+    },
+    "models": [],
+    "replicability": {
+      "tech": 3,
+      "distribution": 2,
+      "capital": 1,
+      "timing": 3
+    },
+    "verdict": "它卖的不是数据，是省时间——开发者买的是免去自己写爬虫的确定性。",
+    "what_it_does": "Bridgly 提供 LinkedIn、X、Reddit、Instagram、TikTok 和 GitHub 的现成数据 API，帮助开发者获取结构化社交媒体数据。创始人 Deepak Sangle，2026 年 7 月 23 日成立，英国公司。档案自述团队规模 1 人，融资方式为自资。当前 MRR 为 0，非订阅制。近 30 天收入 $790，累计收入 $810。",
+    "how_it_makes_money": "按用量计费，非订阅制。定价档位为：Pay as you go $2.00/1000 credits，Growth $50/30000 credits，Scale $300/300000 credits。客单价未公开，无法推算。",
+    "why_it_works": [
+      "素材显示近 30 天收入 $790，其中 11 月 20 日单日 $355，说明开发者在特定需求爆发时愿意为现成 API 付费，机制是替代高成本的自建爬虫。",
+      "档案自述团队规模 1 人，毛利率 80%，机制是单人运营低固定成本，按量计费无需维护订阅体系。",
+      "定价分三档，从 $2 到 $300，机制是低门槛吸引个人开发者，高额度满足企业批量需求。"
+    ],
+    "playbook": [
+      "提供按量计费而非订阅制，降低开发者首次尝试门槛。",
+      "覆盖多个平台（LinkedIn、X、Reddit 等），一次接入满足多源数据需求。",
+      "明确标注每档价格与 credits 对应关系，让开发者可预测成本。"
+    ],
+    "signals": [],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "MRR 为 $0 因此没有收入",
+        "truth": "近 30 天收入 $790（页面 last synced 11-30T05:45:23Z，按量付费业务，收入来自一次性/用量计费，非订阅经常性收入）",
+        "source": "https://trustmrr.com/startup/bridgly.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 档案",
+        "url": "https://trustmrr.com/startup/bridgly.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "官网",
+        "url": "https://bridgly.app/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "bridgly",
+    "verified_at": "2026-12-01",
+    "updated_at": "2026-12-01",
+    "tags": [],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 60,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
   }
 ]
