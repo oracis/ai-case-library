@@ -141,7 +141,7 @@ def check_one(c, main_txt):
     elif "口径待核" in rev and c.get("caliber") == "mrr":
         info = " [INFO 库 caliber=mrr，但 note 已否定 MRR，展示按 note 去标签]"
     elif c.get("id") == "campfire" and rev.startswith("ARR"):
-        info = " [INFO 11-30 回源：来源页写『月收入 ¥28万 · ARR÷12』，库 note 仍记 ¥336万月收入，待回源]"
+        info = " [INFO 11-30 已回源改库：¥28万 是 ARR÷12，库 caliber/arr 已与展示一致]"
     return rev, label, problems, info
 
 
