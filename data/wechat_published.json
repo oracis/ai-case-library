@@ -251,35 +251,55 @@
     "published_at": "2026-11-21 09:24",
     "status": "published",
     "appmsgid": "100000478",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485063",
+    "url": "https://mp.weixin.qq.com/s/CecNmg_TiMXoW5L9Yuco0w",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485063（原草稿 id=100000478）"
   },
   "nutria-9e3eaa": {
     "title": "Nutria：AI 卡路里追踪应用",
     "published_at": "2026-11-20 08:15",
     "status": "published",
     "appmsgid": "100000466",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485062",
+    "url": "https://mp.weixin.qq.com/s/zfgP4UpZe-PCocOnmotMaw",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485062（原草稿 id=100000466）"
   },
   "pet-plus-us": {
     "title": "Pet Plus Us：AI 生成宠物与主人个性化肖像",
     "published_at": "2026-11-19 13:10",
     "status": "published",
     "appmsgid": "100000498",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485061",
+    "url": "https://mp.weixin.qq.com/s/nE5xAb331VJtjYU3Ys_fwQ",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485061（原草稿 id=100000498）"
   },
   "podawaa": {
     "title": "Podawaa：把 LinkedIn 发布做成订阅",
     "published_at": "2026-11-18 12:54",
     "status": "published",
     "appmsgid": "100000440",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485060",
+    "url": "https://mp.weixin.qq.com/s/1NP9jYgUR5y-7p_7EUlZxQ",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485060（原草稿 id=100000440）"
   },
   "white-glove-content": {
     "title": "White Glove Content：为创作者和品牌提供社交媒体无脸视频内容订阅服务",
     "published_at": "2026-11-17 10:02",
     "status": "published",
     "appmsgid": "100000494",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485059",
+    "url": "https://mp.weixin.qq.com/s/1XLQQjdl9j8Qy78itfwpeg",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485059（原草稿 id=100000494）"
   },
   "growingupvideo": {
     "title": "GrowingUpVideo：5分钟内将照片变成电影级AI变脸视频",
@@ -314,49 +334,77 @@
     "published_at": "2026-11-12 10:17:16",
     "status": "published",
     "appmsgid": "100001219",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485054",
+    "url": "https://mp.weixin.qq.com/s/nBW6_vlA0cFkNNwTQHSKvQ",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485054（原草稿 id=100001219）"
   },
   "wx-100000530": {
     "title": "Coral：帮你把开源 AI agent 部署、托管、接上各种业务系统，卖的是「配置」，不是模型",
     "published_at": "2026-11-11 09:03",
     "status": "published",
     "appmsgid": "100000530",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485052",
+    "url": "https://mp.weixin.qq.com/s/5yDlCO9tG4qo0xSvNYNlvg",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485052（原草稿 id=100000530）"
   },
   "wx-wpconvert-clean": {
     "title": "把 AI 建站工具生成的网站转成 WordPress，是一个工程师就能接住的生意",
     "published_at": "2026-11-10 15:32",
     "status": "published",
     "appmsgid": "100001402",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485051",
+    "url": "https://mp.weixin.qq.com/s/Mrsu2s9GAZjF1S_N7Sgxhw",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485051（原草稿 id=100001402）"
   },
   "wx-100000204": {
     "title": "Meerkats.ai：替营销机构自动跑「找线索 → 补数据 → 个性化触达 → 跟进」的 AI agent",
     "published_at": "2026-11-09 11:29",
     "status": "published",
     "appmsgid": "100000204",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485036",
+    "url": "https://mp.weixin.qq.com/s/GW__CQy_LWOLKU0fIo0dvw",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485036（原草稿 id=100000204）"
   },
   "wx-100000212": {
     "title": "StartClaw：不用买服务器、不用配 API key，就能跑起一个托管 agent",
     "published_at": "2026-11-08 16:09",
     "status": "published",
     "appmsgid": "100000212",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485035",
+    "url": "https://mp.weixin.qq.com/s/f4R87zl92jaViQ2EPooR_A",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485035（原草稿 id=100000212）"
   },
   "wx-100000267": {
     "title": "把「我知道要发内容，但没时间写」做成订阅：AI LinkedIn 代写 + 自动发布：给 B2B 顾问做 12 周内容策略",
     "published_at": "2026-11-07 10:45",
     "status": "published",
     "appmsgid": "100000267",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485034",
+    "url": "https://mp.weixin.qq.com/s/h0-TmzPURXzptVs1hE1R8A",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247485034（原草稿 id=100000267）"
   },
   "voklit": {
     "title": "卖海外虚拟号码这门生意，最后为什么停机挂牌",
     "published_at": "2026-11-04 14:07",
     "status": "published",
     "appmsgid": "100000242",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247484999",
+    "url": "https://mp.weixin.qq.com/s/M0fVtBq8P087ECz_50kwtg",
+    "verified_at": "2026-11-30 11:29",
+    "note": "11-30 补账：群发后 appmsgid=2247484999（原草稿 id=100000242）"
   },
   "wpconvert-ai-convert-ai-sites-to-wordpress": {
     "title": "WPConvert：AI 建站转 WP",

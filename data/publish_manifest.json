@@ -263,7 +263,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100001068",
-      "error": "file=",
       "remote_id": "100001068",
       "state": "draft_saved",
       "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案"
@@ -356,7 +355,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100001079",
-      "error": "file=",
       "remote_id": "100001079",
       "state": "draft_saved",
       "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果"
@@ -402,7 +400,6 @@
       "at": "2026-11-26 19:26",
       "attempt": 0,
       "draft_id": "100001013",
-      "error": "file=",
       "remote_id": "2247485068",
       "state": "published",
       "title": "AI voice calls：AI语音平台，支持50+语言"
@@ -456,7 +453,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 1,
       "draft_id": "100000428",
-      "error": "file=",
       "remote_id": "100000428",
       "state": "draft_saved",
       "title": "Augora AI：Shopify 广告追踪自动化"
@@ -593,7 +589,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100001002",
-      "error": "file=",
       "note": "11-25 补账：群发后 appmsgid=2247485067（已发表列表出现新记录、标题一致）",
       "published_at": "2026-11-25 08:15",
       "remote_id": "2247485067",
@@ -673,7 +668,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 2,
       "draft_id": "100000510",
-      "error": "file=",
       "remote_id": "100000510",
       "state": "draft_saved",
       "title": "Boothie：AI 照片编辑器"
@@ -794,7 +788,6 @@
       "at": "2026-11-28 10:49",
       "attempt": 0,
       "draft_id": "100001035",
-      "error": "file=",
       "remote_id": "2247485070",
       "state": "published",
       "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人"
@@ -1114,7 +1107,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 1,
       "draft_id": "100000518",
-      "error": "file=",
       "remote_id": "100000518",
       "state": "draft_saved",
       "title": "Cometly：广告数据归因分析"
@@ -1243,7 +1235,6 @@
       "at": "2026-11-27 11:18",
       "attempt": 0,
       "draft_id": "100001024",
-      "error": "file=",
       "remote_id": "2247485069",
       "state": "published",
       "title": "DemoPolish：Demopolish帮助软件和SaaS创始人60秒内制作专业演示视频"
@@ -1280,7 +1271,6 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000255",
-      "error": "file=",
       "remote_id": "100000255",
       "state": "draft_saved",
       "title": "Divine Widgets：一个人做的圣经小组件，锁屏上每天一句"
@@ -1383,7 +1373,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100000407",
-      "error": "file=",
       "remote_id": "100000407",
       "state": "draft_saved",
       "title": "法国录音棚的一单，有人把混音做成了订阅"
@@ -1788,14 +1777,14 @@
       "at": "2026-11-12 10:17:16",
       "attempt": 0,
       "draft_id": "100001219",
-      "error": "file=",
       "note": "2026-11-12 显式指定游戏稿真发（管理员扫码）；远端已发表列表命中 + 草稿箱消失",
       "published_at": "2026-11-12 10:17:16",
       "published_ts": "2026-11-12 10:17:16",
-      "remote_id": "100001219",
+      "remote_id": "2247485054",
       "state": "published",
       "title": "游戏厅：SuperTux",
-      "updated_at": "2026-11-12 10:17:16"
+      "updated_at": "2026-11-12 10:17:16",
+      "url": "https://mp.weixin.qq.com/s/nBW6_vlA0cFkNNwTQHSKvQ"
     },
     "zhihu": {
       "at": "2026-11-29 09:58:17",
@@ -2417,7 +2406,6 @@
       "at": "2026-11-24 01:00",
       "attempt": 0,
       "draft_id": "100000470",
-      "error": "file=",
       "remote_id": "2247485066",
       "state": "published",
       "title": "fastwrite.io：AI写作工具SaaS，辅助学生学术写作"
@@ -2659,7 +2647,6 @@
       "at": "2026-11-16 09:38",
       "attempt": 0,
       "draft_id": "100000482",
-      "error": "file=",
       "remote_id": "2247485058",
       "state": "published",
       "title": "GrowingUpVideo：5分钟内将照片变成电影级AI变脸视频",
@@ -2715,7 +2702,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100000415",
-      "error": "file=",
       "remote_id": "100000415",
       "state": "draft_saved",
       "title": "把英国公开抵押记录连成一张网，然后卖给贷款经纪"
@@ -2799,7 +2785,6 @@
       "at": "2026-11-22 13:43",
       "attempt": 0,
       "draft_id": "100000486",
-      "error": "file=",
       "remote_id": "2247485064",
       "state": "published",
       "title": "Homy：Mac 文件搜索优化工具，小众市场潜力待挖掘"
@@ -3030,7 +3015,6 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000275",
-      "error": "file=",
       "remote_id": "100000275",
       "state": "draft_saved",
       "title": "一笔广告费，卖一支高尔夫开瓶器"
@@ -3066,10 +3050,10 @@
       "at": "2026-11-21 09:24",
       "attempt": 0,
       "draft_id": "100000478",
-      "error": "file=",
-      "remote_id": "100000478",
+      "remote_id": "2247485063",
       "state": "published",
-      "title": "MacWall：为 Mac 用户提供 4K 电影感动态壁纸的订阅产品"
+      "title": "MacWall：为 Mac 用户提供 4K 电影感动态壁纸的订阅产品",
+      "url": "https://mp.weixin.qq.com/s/CecNmg_TiMXoW5L9Yuco0w"
     },
     "xhs": {
       "at": "2026-10-14 00:30",
@@ -3329,7 +3313,6 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000329",
-      "error": "file=",
       "remote_id": "100000329",
       "state": "draft_saved",
       "title": "MORT：AI 求职代理：盯 5 万个企业招聘页，按简历打分并自动投递"
@@ -3412,9 +3395,10 @@
       "attempt": 0,
       "draft_id": "100000466",
       "error": "｜publish模式自动发表，新 appmsgid=2247485062",
-      "remote_id": "100000466",
+      "remote_id": "2247485062",
       "state": "published",
-      "title": "Nutria：AI 卡路里追踪应用"
+      "title": "Nutria：AI 卡路里追踪应用",
+      "url": "https://mp.weixin.qq.com/s/zfgP4UpZe-PCocOnmotMaw"
     },
     "xhs": {
       "at": "2026-11-19 13:01",
@@ -3524,10 +3508,10 @@
       "at": "2026-11-19 13:10",
       "attempt": 0,
       "draft_id": "100000498",
-      "error": "file=",
-      "remote_id": "100000498",
+      "remote_id": "2247485061",
       "state": "published",
-      "title": "Pet Plus Us：AI 生成宠物与主人个性化肖像"
+      "title": "Pet Plus Us：AI 生成宠物与主人个性化肖像",
+      "url": "https://mp.weixin.qq.com/s/nE5xAb331VJtjYU3Ys_fwQ"
     },
     "xhs": {
       "at": "2026-11-20 08:24",
@@ -3673,10 +3657,10 @@
       "at": "2026-11-18 12:54",
       "attempt": 1,
       "draft_id": "100000440",
-      "error": "file=",
-      "remote_id": "100000440",
+      "remote_id": "2247485060",
       "state": "published",
-      "title": "Podawaa：把 LinkedIn 发布做成订阅"
+      "title": "Podawaa：把 LinkedIn 发布做成订阅",
+      "url": "https://mp.weixin.qq.com/s/1NP9jYgUR5y-7p_7EUlZxQ"
     },
     "xhs": {
       "at": "2026-10-12 16:30",
@@ -3748,7 +3732,6 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000259",
-      "error": "file=",
       "remote_id": "100000259",
       "state": "draft_saved",
       "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意"
@@ -3785,7 +3768,6 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000251",
-      "error": "file=",
       "remote_id": "100000251",
       "state": "draft_saved",
       "title": "PROSP：把 B2B 销售的一整天，压成一个按钮"
@@ -3844,7 +3826,6 @@
       "at": "2026-11-15 11:52",
       "attempt": 1,
       "draft_id": "100000436",
-      "error": "file=",
       "remote_id": "2247485057",
       "state": "published",
       "title": "Publbee：KDP 作者的 AI 工具箱"
@@ -3881,7 +3862,6 @@
       "at": "2026-11-14 12:38",
       "attempt": 0,
       "draft_id": "100000506",
-      "error": "file=",
       "remote_id": "2247485056",
       "state": "published",
       "title": "QuoteDeck：为保险代理提供专业报价工具"
@@ -3918,7 +3898,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100000318",
-      "error": "file=",
       "remote_id": "100000318",
       "state": "draft_saved",
       "title": "Quran Unlock：读古兰经解锁其他 App"
@@ -4038,7 +4017,6 @@
       "at": "2026-11-29 10:45",
       "attempt": 0,
       "draft_id": "100001046",
-      "error": "file=",
       "remote_id": "2247485071",
       "state": "published",
       "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。"
@@ -4086,7 +4064,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100000279",
-      "error": "file=",
       "remote_id": "100000279",
       "state": "draft_saved",
       "title": "Search1API：不赌哪个 AI 会赢，只卖它们都需要的那次联网"
@@ -4443,7 +4420,6 @@
       "at": "2026-11-30 10:11",
       "attempt": 0,
       "draft_id": "100001057",
-      "error": "file=",
       "remote_id": "2247485072",
       "state": "published",
       "title": "Static.run：静态网站托管服务，免费易用"
@@ -4480,7 +4456,6 @@
       "at": "2026-11-13 07:35",
       "attempt": 0,
       "draft_id": "100000490",
-      "error": "file=",
       "remote_id": "2247485055",
       "state": "published",
       "title": "Stealth RDP：跨美欧的 Windows/Linux VPS 托管服务",
@@ -4624,7 +4599,6 @@
     "wechat": {
       "at": "2026-09-29 21:17",
       "attempt": 0,
-      "error": "file=",
       "published_at": "2026-09-29 21:17",
       "remote_id": "2247484801",
       "state": "published",
@@ -4678,7 +4652,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100000522",
-      "error": "file=",
       "remote_id": "100000522",
       "state": "draft_saved",
       "title": "UpLinked：领英上自动加客户"
@@ -4798,7 +4771,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 1,
       "draft_id": "100000432",
-      "error": "file=",
       "remote_id": "100000432",
       "state": "draft_saved",
       "title": "VectoSolve：位图一键转可编辑 SVG"
@@ -4833,7 +4805,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100001090",
-      "error": "file=",
       "remote_id": "100001090",
       "state": "draft_saved",
       "title": "Verse：Verse 以单次提示构建自主 AI 员工。"
@@ -4894,7 +4865,6 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 1,
       "draft_id": "100000446",
-      "error": "file=",
       "remote_id": "100000446",
       "state": "draft_saved",
       "title": "Vid.AI：脚本一键变短视频"
@@ -5005,11 +4975,11 @@
       "at": "2026-11-04 14:07",
       "attempt": 0,
       "draft_id": "100000242",
-      "error": "file=",
       "published_at": "2026-11-04 14:07",
-      "remote_id": "100000242",
+      "remote_id": "2247484999",
       "state": "published",
-      "title": "卖海外虚拟号码这门生意，最后为什么停机挂牌"
+      "title": "卖海外虚拟号码这门生意，最后为什么停机挂牌",
+      "url": "https://mp.weixin.qq.com/s/M0fVtBq8P087ECz_50kwtg"
     },
     "xhs": {
       "at": "2026-10-05 12:08",
@@ -5042,7 +5012,6 @@
       "at": "2026-11-23 14:29",
       "attempt": 0,
       "draft_id": "100000502",
-      "error": "file=",
       "remote_id": "2247485065",
       "state": "published",
       "title": "Wagiff App：中东北非地区男性用户戒除不良习惯的社交应用"
@@ -5077,10 +5046,10 @@
       "at": "2026-11-17 10:02",
       "attempt": 0,
       "draft_id": "100000494",
-      "error": "file=",
-      "remote_id": "100000494",
+      "remote_id": "2247485059",
       "state": "published",
-      "title": "White Glove Content：为创作者和品牌提供社交媒体无脸视频内容订阅服务"
+      "title": "White Glove Content：为创作者和品牌提供社交媒体无脸视频内容订阅服务",
+      "url": "https://mp.weixin.qq.com/s/1XLQQjdl9j8Qy78itfwpeg"
     },
     "xhs": {
       "at": "2026-11-17 09:45",
@@ -5152,37 +5121,39 @@
     "wechat": {
       "at": "2026-11-09 11:29",
       "attempt": 0,
-      "error": "file=",
-      "remote_id": "100000204",
+      "draft_id": "100000204",
+      "remote_id": "2247485036",
       "state": "published",
-      "title": "Meerkats.ai：替营销机构自动跑「找线索 → 补数据 → 个性化触达 → 跟进」的 AI agent"
+      "title": "Meerkats.ai：替营销机构自动跑「找线索 → 补数据 → 个性化触达 → 跟进」的 AI agent",
+      "url": "https://mp.weixin.qq.com/s/GW__CQy_LWOLKU0fIo0dvw"
     }
   },
   "wx-100000212": {
     "wechat": {
       "at": "2026-11-08 16:09",
       "attempt": 0,
-      "error": "file=",
-      "remote_id": "100000212",
+      "draft_id": "100000212",
+      "remote_id": "2247485035",
       "state": "published",
-      "title": "StartClaw：不用买服务器、不用配 API key，就能跑起一个托管 agent"
+      "title": "StartClaw：不用买服务器、不用配 API key，就能跑起一个托管 agent",
+      "url": "https://mp.weixin.qq.com/s/f4R87zl92jaViQ2EPooR_A"
     }
   },
   "wx-100000267": {
     "wechat": {
       "at": "2026-11-07 10:45",
       "attempt": 0,
-      "error": "file=",
-      "remote_id": "100000267",
+      "draft_id": "100000267",
+      "remote_id": "2247485034",
       "state": "published",
-      "title": "把「我知道要发内容，但没时间写」做成订阅：AI LinkedIn 代写 + 自动发布：给 B2B 顾问做 12 周内容策略"
+      "title": "把「我知道要发内容，但没时间写」做成订阅：AI LinkedIn 代写 + 自动发布：给 B2B 顾问做 12 周内容策略",
+      "url": "https://mp.weixin.qq.com/s/h0-TmzPURXzptVs1hE1R8A"
     }
   },
   "wx-100000514": {
     "wechat": {
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
-      "error": "file=",
       "remote_id": "100000514",
       "state": "deleted",
       "title": "把 AI 建站工具生成的网站，转成 WordPress——一个工程师的生意"
@@ -5192,20 +5163,22 @@
     "wechat": {
       "at": "2026-11-11 09:03",
       "attempt": 0,
-      "error": "file=",
-      "remote_id": "100000530",
+      "draft_id": "100000530",
+      "remote_id": "2247485052",
       "state": "published",
-      "title": "Coral：帮你把开源 AI agent 部署、托管、接上各种业务系统，卖的是「配置」，不是模型"
+      "title": "Coral：帮你把开源 AI agent 部署、托管、接上各种业务系统，卖的是「配置」，不是模型",
+      "url": "https://mp.weixin.qq.com/s/5yDlCO9tG4qo0xSvNYNlvg"
     }
   },
   "wx-wpconvert-clean": {
     "wechat": {
       "at": "2026-11-10 15:32",
       "attempt": 0,
-      "error": "file=",
-      "remote_id": "100001402",
+      "draft_id": "100001402",
+      "remote_id": "2247485051",
       "state": "published",
-      "title": "把 AI 建站工具生成的网站转成 WordPress，是一个工程师就能接住的生意"
+      "title": "把 AI 建站工具生成的网站转成 WordPress，是一个工程师就能接住的生意",
+      "url": "https://mp.weixin.qq.com/s/Mrsu2s9GAZjF1S_N7Sgxhw"
     }
   },
   "公众号-31个可复制的AI产品-推文": {
