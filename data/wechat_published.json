@@ -592,7 +592,11 @@
     "published_at": "2026-09-29 21:17",
     "status": "published",
     "appmsgid": "2247484801",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/57FR7YuL-ee1vQf-srbIwg",
+    "extra_urls": [
+      "https://mp.weixin.qq.com/s/w6HrxXgSHbltlMmIznKFuA"
+    ]
   },
   "comp-ai": {
     "title": "Comp AI：帮公司过 SOC 2 / ISO 27001 合规审计，把六个月的流程压到几周",
