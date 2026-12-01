@@ -1,0 +1,18 @@
+<section style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;">
+<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">编码代理也需要看图：一个把设计参考做成工具调用的服务</h1>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">AI 写代码已经不稀奇，写出来的界面却总是一个样。原因不复杂：模型见过的界面语料高度同质，没有明确参考时，会自动收敛到最安全的那套布局——居中卡片、圆角、柔和渐变。有个叫 Uizze 的服务想补的正是这一环，它把 UI 参考和设计材料通过 MCP 交给编码代理，让代理有东西可照着做。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">它解决的是「找参考」这一步</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">人做界面会先找参考：看某个站点的导航结构、卡片排布、配色，再决定自己怎么做。编码代理没这个动作，只能根据文字描述去猜。你说「要一个不通用的界面」，它理解的还是默认值，因为没有具体样本锚定。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">把参考图直接塞进对话是个办法，但素材体积大、吃上下文，而且没有结构——模型不知道哪部分是布局、哪部分是配色、哪部分是组件规范。所以需要中间层，把材料整理成代理能消费的形式再按需投喂。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">它通过一次连接把代理接到设计素材库，代理写代码时发现自己不知道某类组件怎么做，再去取对应参考，而不是一开始就吞下整个素材库。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">素材要从「图」变成「约束」</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">一套设计参考要真被用上，中间有三层加工。分类：按页面整体结构、局部组件、配色字阶组织，代理写侧边栏时能直接取导航结构这一类。语义化：在图旁边写清楚这个布局把主操作放哪、适用什么内容密度、有什么不能照搬的前提。可执行化：最高价值的不是「长这样」，而是「在什么条件下这么排版」。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">三层都做到，素材才从参考图变成可执行的设计知识。只做第一层是图片库，做到第二层是素材站，做到第三层才是编码代理真正需要的输入。素材数量不是关键指标——一堆没有语义的图，边际价值接近零。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">公开数字与口径</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">收入来自支付网关 API 直读快照，同步日 2026-10-14：月度经常性收入 1,720 美元，活跃付费订阅 190 户，近 30 天收入 2,870 美元、累计 6,963 美元，近 30 天 MRR 增速 +89.0%。定价为每月 9 美元订阅或 99 美元一次性终身访问。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">要留意的是：同期收入增速 -9.2%，与 MRR 增速方向相反，一次性入账与退款会造成这种背离，两者不能混着说。按 MRR 与订阅数折算每户月均约 9.05 美元，贴近订阅档价格，说明经常性收入几乎全部来自月付用户，终身买断的贡献在近 30 天收入与累计收入里，不属于 MRR。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">我的判断</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">这个形态的赌注是：编码代理会不会把「找参考」变成标准动作。如果会，素材分发就是持续被调用的基础设施；如果只是少数人尝鲜，天花板就低。190 户订阅、1,720 美元 MRR 还在早期，近月增长快但样本时间短，不足以判断趋势。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">还有一点得说清：素材能改善界面多样性，但改善幅度取决于模型怎么用它。如果代理只是抄参考图的颜色，结构还是老一套，效果有限。真正有用的是给明确的结构约束，比如「用左侧固定导航加内容区，不要居中卡片」，模型照着做，结果才明显不同。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">数据是 2026-10-14 的快照，不是现值。</p>
+</section>
