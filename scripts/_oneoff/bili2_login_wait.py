@@ -58,8 +58,10 @@ def main():
         chrome, label = L.pick_chrome()
         if not chrome:
             raise SystemExit("找不到 Chrome")
+        # 🚨 必须显式 headless=False：build_args 默认加 --headless=new，
+        #   无头 Chrome 没有窗口，用户无处扫码（13:2x 踩过，白等两轮）。
         proc = subprocess.Popen(
-            L.build_args(chrome, PROFILE, port=PORT),
+            L.build_args(chrome, PROFILE, port=PORT, headless=False),
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL)
         print("9224 启动中（%s）…" % label, flush=True)

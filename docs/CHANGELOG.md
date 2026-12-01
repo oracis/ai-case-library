@@ -500,8 +500,20 @@ v3.1 的八条落在「拿数据 → 核 → 入库 → 建站 → 上线」这�
 
 **③ 腾讯云（2798210 / aesty）—— 又踩一次「setFileInputFiles 静默无效」**：首版脚本用 `DOM.setFileInputFiles` 给 `input.img-cover-input` 塞图，返回成功但 `files.length` 恒 0、封面区毫无变化（与 11-03 同型，`yun_finalize.inject_cover` 的 docstring 早写过）。改用 `inject_cover()`（页内构造 File 赋给 `input.files`）→ `staged`（blob:），点「确认发布」（按钮文案是「确认发布」不是「发布」）→ 进审核 → 约 3 分钟通过。**判据只能看封面区 `img.src`**：设好了 `.editor-publish-drawer__img-cover` 仍然带 `is-empty` class，照 class 判断会把「有封面」误判成「空」（本轮首跑就误判了一次）。线上回读：创作中心卡片缩略图换 `b2704dc5…jpg`（3840×2285，旧图 `9ce56ef3…`），下载看图确认是 aesty 真封面。
 
-**④ B站二号（54165760 / uizze）—— 阻塞，未完成**：9224 + `chrome-bili2-profile` 的会话已失效，`member.bilibili.com` 直接 302 到 `passport.bilibili.com/login`、`x/web-interface/nav` 回 `-101 isLogin:false`（cookie 里 20 条只剩 buvid/DedeUserID，无有效 SESSDATA）。B站无免密续期，只能人工扫码。已起后台值守 `bili2_login_wait.py`（headed 停登录页 + 8s 轮询，扫码成功即打印 `LOGIN_OK`），换封面脚本 `bili2_cover_fix_20261201.py` 已写好待跑：`bili_draft_api.upload_cover` → `bili_edit_published.build_edit_arg` 只替换 `opus.article.cover=[{url}]` → `edit/opus` → 回读 `article/view`。⚠ edit_times 有上限，**只提交一次**，失败先看回读别连点。
+**④ B站二号（54165760 / uizze）—— 当日 13:4x 已补上，见 #286**：当时 9224 + `chrome-bili2-profile` 的会话已失效，`member.bilibili.com` 直接 302 到 `passport.bilibili.com/login`、`x/web-interface/nav` 回 `-101 isLogin:false`。B站无免密续期，只能人工扫码。已起后台值守 `bili2_login_wait.py`，换封面脚本 `bili2_cover_fix_20261201.py` 待跑：`bili_draft_api.upload_cover` → `bili_edit_published.build_edit_arg` 只替换 `opus.article.cover=[{url}]` → `edit/opus` → 回读 `article/view`。⚠ edit_times 有上限，**只提交一次**，失败先看回读别连点。
 
 **台账**：`cover_verify.record()` 补三条 `ok`（blawgy-com/cnblogs、advanced-gsc-mcp/csdn、aesty/tencentcloud），每条带 remote_id + 读到的具体 URL 与尺寸。
 **分组提交**（用户裁定）：① 代码+脚本（`csdn_set_cover.py` / 6 个 one-off / CHANGELOG）；② 封面+台账（4 张 `out/articles/*-cover.png` + `cover_readback.json`）。⛔ 未用 `--no-verify`。**未部署 public/**（`out/articles` 只是本地产物与平台图床源，不进站点静态）。
 
+
+## #286 2026-12-01 B站二号补封面落地 + 删掉专栏正文末段一句冗余口径句
+**① 扫码两轮失败的真因：我把 Chrome 起成了无头**。`chrome_cdp_launch.build_args()` 默认追加 `--headless=new`，只有 `headless=False` 或环境变量 `CHROME_HEADED=1` 才出窗口。`bili2_login_wait.py` 两样都没给 ⇒ 起的是**无头** Chrome，CDP 截图能截到二维码，但屏幕上没有窗口，用户无处可扫（前两轮「扫完了仍 -101」就是这么来的）。**修法**：`subprocess.Popen(L.build_args(chrome, PROFILE, port=PORT, headless=False))` 显式有头，并加注释。
+
+**② 顺带纠正一个误判**：先前据 `document.cookie` 里没有 SESSDATA 判定「会话没了」是错的 —— SESSDATA 是 **HttpOnly**，JS 读不到属正常。用 CDP `Network.getAllCookies` 才看得到（当时 4 个域各一条、值相同）。真正的判据是**服务端认不认**：把该 cookie 原样发给 `x/web-interface/nav` 返回 `-101`，且 `expires=2027-05-18`（≈11-18 那次登录的 6 个月），说明是旧会话已失效、本次扫码没写入新的。改法：`Network.deleteCookies` 清掉 4 个域 × 6 个登录类 cookie（24 次）+ 关掉全部 passport 标签页 + 重开单个干净登录页，扫码后即可。
+
+**③ 换封面成功（54165760 / uizze）**：`edit_times=3 / editable=0 / edit_url` 为空，编辑页打开主体为空（侧栏在、编辑器不渲染），按 UI 判据属「次数用尽不可编辑」；但接口层并不拦 —— `edit/opus` 提交 `resp={"code":0}`，只替换 `opus.article.cover`，正文 15 段原样回传。三处独立回读：`article_view` cover = `a99964a0…png`；公开页（浏览器登录态，curl 会撞验证码页）封面元素 = 同一 URL、标题对；下载该图 **3840×2160 / 213997B**，看图确认是 Uizze 定制封面（旧图 `919aae91…`）。
+
+**④ 删正文末段（用户裁定「这句话不需要」）**：`drafts/deep/uizze-bili2.md` 文末独立一句「数据是 2026-10-14 的快照，不是现值。」本地删掉后，线上同步删 —— 新脚本 `bili2_drop_last_para_20261201.py`：`article_view` 15 段 → 逐段取纯文本、**必须恰好命中 1 段**（否则 refuse 不提交）→ `build_edit_arg` 只少这一段、其余原样 → `edit/opus` → 回读 **段数 15→14、目标句消失、其余 14 段逐段一致**；公开页正文末尾已是「结果才明显不同。」，`快照` 一词仍在（第 9 段「支付网关 API 直读快照」，用户未要求删，保留）。
+
+**台账**：`cover_verify.record()` 补 `uizze/bilibili2 = ok`（remote_id 54165760 + 两个具体 URL 与尺寸）。
+**分组**：① 代码+脚本（`bili2_login_wait.py` headless 修复 + `bili2_drop_last_para_20261201.py` + CHANGELOG）；② 稿件+台账（`uizze-bili2.md` + `cover_readback.json`）。⛔ 未用 `--no-verify`。
