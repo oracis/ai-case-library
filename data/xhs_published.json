@@ -538,5 +538,9 @@
     "note_id": "6b0cd7b6000000001802af6b",
     "title": "Chatsell：网店 AI 导购",
     "note": "2026-11-30 09:56 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）｜草稿箱另有一条同名旧稿（2026-10-25 01:40），台账不再重复记"
+  },
+  {
+    "id": "demopolish",
+    "at": "2026-12-01 07:31"
   }
 ]

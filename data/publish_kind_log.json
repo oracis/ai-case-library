@@ -336,6 +336,12 @@
     "case_id": "aeo-engine",
     "kind": "ai",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "at": "2026-12-01 07:44",
+    "case_id": "lancer-app",
+    "kind": "ai",
+    "note": "send-draft FIFO 最久草稿（假失败真发补账）"
    }
   ],
   "cnblogs": [
@@ -436,6 +442,12 @@
    {
     "at": "2026-11-28 10:57",
     "case_id": "static-run",
+    "kind": "ai",
+    "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "at": "2026-12-01 07:31",
+    "case_id": "demopolish",
     "kind": "ai",
     "note": "send-draft FIFO 最久草稿"
    }

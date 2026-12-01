@@ -266,9 +266,12 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100001068",
-      "remote_id": "100001068",
-      "state": "draft_saved",
-      "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案"
+      "error": " [12-01 改稿+发布] 用户裁定「字数太少，改写到2000字以上」：平台草稿原 635 字模板薄稿（MRR $365/累计 $27,568/含模型折算客单价 $7.3）⇒ 原位覆盖为 2727 字深度稿，口径回源 case_library 实测（MRR $348/近30天 $314/累计 $27,892/49 户/同步日 2026-10-14），删掉模型除法折算；草稿数 24→24 未多出新稿。发布：send --appmsgid 100001068 两次扫码（首轮 300s 超时未发，核实草稿仍在后再试），第二轮脚本报 timed out 但实际已发 ⇒ 列表命中 appmsgid=2247485074 / https://mp.weixin.qq.com/s/NuhyZRklnb7892K0LBiUVQ / 12:03 发布；登录态 CDP 回读标题+正文 2769 中文字，栏目头尾/348/27,892/49 户/时点全中，27,568 与 $7.3 已清零。",
+      "published_at": "2026-12-01 12:03:00",
+      "remote_id": "2247485074",
+      "state": "published",
+      "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案",
+      "url": "https://mp.weixin.qq.com/s/NuhyZRklnb7892K0LBiUVQ"
     },
     "xhs": {
       "at": "2026-11-27 10:40",
@@ -359,9 +362,12 @@
       "at": "2026-11-20 10:07:46",
       "attempt": 0,
       "draft_id": "100001079",
-      "remote_id": "100001079",
-      "state": "draft_saved",
-      "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果"
+      "error": " [12-01 误发补账] wechat_fifo --go 按 update_time 取最久，AI Math Solver+ 因改稿保存时间被刷成 12-01 10:52 而不再是「最久」，第二位 AI Smart Decor(100001079) 被发出：appmsgid=2247485073 / https://mp.weixin.qq.com/s/rZFOhR_3ynbkaCo3EjnWlA / 11:02 发布 / 第 71 篇。登录态 CDP 回读标题+正文 1426 字符命中。",
+      "published_at": "2026-12-01 11:02:00",
+      "remote_id": "2247485073",
+      "state": "published",
+      "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果",
+      "url": "https://mp.weixin.qq.com/s/rZFOhR_3ynbkaCo3EjnWlA"
     },
     "xhs": {
       "at": "2026-11-26 19:32",
@@ -3016,14 +3022,15 @@
   },
   "lancer-app": {
     "bilibili": {
-      "at": "2026-10-15 21:39",
+      "at": "2026-12-01 07:44 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342408",
-      "note": "｜草稿同步(2026-10-15 21:39): title 认领 aid=342408",
-      "remote_id": "342408",
-      "state": "draft_saved",
+      "note": "｜草稿同步(2026-10-15 21:39): title 认领 aid=342408｜12-01 公开列表确认：空间公开列表 /x/space/article 首条 id=54164473 + 创作中心「已通过」卡片 is-success 时点 07:44（进行中 tab 空）+ 公开页 read/cv54164473 HTTP 200 标题/正文命中+发布时间 07:41，草稿 aid=342408 已失效(47030) ⇒ 补公开页 url；非待公开",
+      "published_at": "2026-12-01 07:44",
+      "remote_id": "54164473",
+      "state": "published",
       "title": "Lancer.app：AI 替自由职业者干完接单最烦的那段",
-      "url": ""
+      "url": "https://www.bilibili.com/read/cv54164473"
     },
     "toutiao": {
       "at": "2026-10-13 23:41",
@@ -3515,10 +3522,11 @@
       "at": "2026-11-09 23:12:10",
       "attempt": 0,
       "draft_id": "1698882",
-      "error": " | longtail_key=pdfai-2026-10-30-2 ‖ [11-09 #122 补] 阿里云假绿纠正：published⇒draft，title 回填平台真实标题（?edit=1698882 编辑页实读）；longtail 建稿未发布，正文 983 字 ‖ [11-09 #123 就地改稿] 旧故事稿 → 技术向稿，平台 aid 不变、未新建草稿、未发布；draftDetail 双回读：title 与本地 h1 一致、6 个 h2 全命中、首末句命中、旧首句消失、正文 2992 字；旧稿备份 tmp/aliyun_rewrite_pdfai_1698882.json",
-      "state": "draft_saved",
-      "title": "把 PDF 变成可问答的知识库：切分、溯源与一次退款操作的风险",
-      "url": "https://developer.aliyun.com/article/new?edit=1698882#/"
+      "error": " | longtail_key=pdfai-2026-10-30-2 ‖ [11-09 #122 补] 阿里云假绿纠正：published⇒draft，title 回填平台真实标题（?edit=1698882 编辑页实读）；longtail 建稿未发布，正文 983 字 ‖ [11-09 #123 就地改稿] 旧故事稿 → 技术向稿，平台 aid 不变、未新建草稿、未发布；draftDetail 双回读：title 与本地 h1 一致、6 个 h2 全命中、首末句命中、旧首句消失、正文 2992 字；旧稿备份 tmp/aliyun_rewrite_pdfai_1698882.json [12-01 发布] 复用旧草稿 1698882 原位改稿（rewrite_yun_draft 双回读 id 不变/箱 7→7）→ 人工滑块提交 article 1792117；先 auditing（匿名 404），过审后匿名 GET 200/64KB/标题命中/无横幅 ⇒ published，published_at=2026-12-01 08:50。",
+      "remote_id": "1792117",
+      "state": "published",
+      "title": "文档问答服务的三笔账：解析算力、检索缓存与工具调用幂等",
+      "url": "https://developer.aliyun.com/article/1792117"
     },
     "cnblogs": {
       "at": "2026-10-30 14:14:00",
@@ -4702,6 +4710,15 @@
       "title": "TrustMRR：把「可核验」做成产品的海外小站",
       "updated_at": "2026-11-05 13:40:37",
       "url": "https://zhuanlan.zhihu.com/p/2099933712293028149"
+    }
+  },
+  "uizze": {
+    "bilibili2": {
+      "at": "2026-12-01 09:22 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-01 09:22",
+      "remote_id": "54165760",
+      "state": "published",
+      "title": "编码代理也需要看图：一个把设计参考做成工具调用的服务"
     }
   },
   "uplinked-b-v": {

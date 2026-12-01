@@ -417,5 +417,14 @@
     "verified_at": "2026-11-30 10:01",
     "evidence": "editor-ui-publish",
     "note": "｜草稿同步(2026-10-15 21:37): title 认领 aid=342370"
+  },
+  {
+    "id": "lancer-app",
+    "at": "2026-12-01 07:44",
+    "article_id": "54164473",
+    "title": "Lancer.app：AI 替自由职业者干完接单最烦的那段",
+    "verified_at": "2026-12-01 07:44",
+    "evidence": "published_reconcile",
+    "note": "｜12-01 假失败真发补账：toast 提交成功但脚本 40s 回读窗口内列表未刷新，独立复核空间列表 id=54164473 + 详情 API 正文命中 + 草稿 aid=342408 已失效(47030) ⇒ 不重发，补 published"
   }
 ]
