@@ -24,6 +24,15 @@
    "state": "ok"
   }
  },
+ "advanced-gsc-mcp": {
+  "csdn": {
+   "at": "2026-12-01 13:09:13",
+   "evidence": "公开页 og:image=https://i-blog.csdnimg.cn/direct/c223e7acb1e64acebc69eb69fb56a219.png，下载 3840x2160/130675B（真封面；此前 dd521c59 是 600x360 占位图）",
+   "remote_id": "171703098",
+   "source": "oneoff_cover_fix_20261201",
+   "state": "ok"
+  }
+ },
  "aera-browser": {
   "tencentcloud": {
    "at": "2026-11-21 09:36:01",
@@ -35,10 +44,10 @@
  },
  "aesty": {
   "tencentcloud": {
-   "at": "2026-12-01 09:28:57",
-   "evidence": "线上文章 2798210 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/9ce56ef3aef1cc87dd6cfe76901a2c63.jpg",
+   "at": "2026-12-01 13:09:13",
+   "evidence": "创作中心卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/b2704dc5622d21a0bfad26771cabe6c7.jpg（3840x2285，旧图 9ce56ef3）",
    "remote_id": "2798210",
-   "source": "yun_finalize",
+   "source": "oneoff_cover_fix_20261201",
    "state": "ok"
   }
  },
@@ -55,6 +64,15 @@
    "evidence": "线上文章 2779407 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/9caa4f1b80d95d6f078ef1b7af32ed09.jpg",
    "remote_id": "2779407",
    "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
+ "blawgy-com": {
+  "cnblogs": {
+   "at": "2026-12-01 13:09:13",
+   "evidence": "公开页 #cnblogs_post_body 首图=https://img2024.cnblogs.com/blog/3864458/202612/3864458-20261201124231605-1630208018.png（正文首图即列表缩略图，原 0 图）",
+   "remote_id": "23834943",
+   "source": "oneoff_cover_fix_20261201",
    "state": "ok"
   }
  },
