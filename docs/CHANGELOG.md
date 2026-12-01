@@ -765,4 +765,12 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 
 **验收**：10 条字段齐全 tier=premium、caliber/headline 一致、编码 0 DOUBLE 0 污染、tmp 泄漏脚本仅报 3 个新脚本待 git add（提交时一并 add）。备份 `tmp/promote10_backup_20261201/`（db + 3 本 json）。
 
-未提交、未推远端、未部署 public。
+已提交 `24c0c7a` 并推远端。
+
+## #293 #292 的 public 部署与逐字节验收
+
+`auto_deploy.py --env-file .env` 重建 615 案例、上传 **632/632 成功 / 失败 0 / ETag 632 全过**（1h40m）。新 10 条线上页抽查口径全对（polifly $72,286、sceneai $2,557、bankconv/hokai 近 30 天、vsub/orki MRR）。
+
+`verify_deploy.py` 语义校验跑超时 SIGTERM（历史同型读超时），改走 `_oneoff/verify_deploy_bytes_retry_20261201.py`：618/632 一次通过，14 个 curl rc=28 连接超时（全是历史 case、无一内容不符）。`_oneoff/recheck_timeout_20261201.py` 串行复取这 14 个，CDN 抖动时转 OSS 源站，**14/14 ETag + 字节 MD5 全一致** ⇒ 合计 632/632 逐字节一致。
+
+🚨 复取脚本第一版把 14 个全判 FAIL，根因是**ETag 大小写**：OSS/CDN 返回大写十六进制（`051EA6...`）、本地 MD5 小写（`051ea6...`），大小写敏感比较在 body 比对之前就 continue 了；归一化 `etag.lower()` 后 14/14 全过。原 `verify_deploy_bytes` 已做归一化，照抄判据时别漏。
