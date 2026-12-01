@@ -136,7 +136,7 @@ def remember(key, entry):
     ledger = load_ledger()
     ledger[key] = entry
     tmp = LEDGER + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
         json.dump(ledger, f, ensure_ascii=False, indent=1)
         f.write("\n")
     os.replace(tmp, LEDGER)

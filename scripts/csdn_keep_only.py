@@ -115,7 +115,7 @@ def main():
                 v["state"] = "deep_deleted" if a.deep else "trashed"
                 v["ts"] = "2026-11-04 17:1x"
                 n += 1
-        with open(LEDGER, "w", encoding="utf-8") as f:
+        with open(LEDGER, "w", encoding="utf-8", newline="") as f:
             json.dump(led, f, ensure_ascii=False, indent=1)
         print("台账更新 %d 条" % n)
     return 0

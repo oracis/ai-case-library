@@ -404,8 +404,7 @@ def cmd_promote(args):
         print("inbox：新增 %d / 覆盖 %d（幂等，重复跑不增条）" % (added, updated))
         return inbox
 
-    atomicio.update_json(INBOX_PATH, _tx, indent=2,
-                         newline=atomicio.detect_newline(INBOX_PATH))
+    atomicio.update_json(INBOX_PATH, _tx, indent=2, newline="\n")
     print("已写入 %s（harvest_source=hn_evidence，主候选池未触碰）"
           % _rel(INBOX_PATH))
     print("下一步：python scripts/promote_to_candidates.py --ids %s --write"

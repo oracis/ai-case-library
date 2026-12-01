@@ -580,3 +580,83 @@ v3.1 的八条落在「拿数据 → 核 → 入库 → 建站 → 上线」这�
 
 **排查附带结论**：工作区未跟踪 0、未提交 0、stash 空；12-01 改动过的 66 个文件全部 tracked。
 `data/ledger.db` 被忽略属设计如此（注释完整 + 可从 `import_to_db.py` 重建），不动。
+
+## #289 2026-12-01 行尾 CRLF 反复出现的根因与四层修复（不是 agent 写错）
+
+用户问：「verifications.json 是 CRLF，cases.json 是 LF，这种格式问题一直反复出现，
+修过很多次了，能不能从源头解决，是 agent 写文件时又写成不一致吗？」
+
+**结论：不是 agent。** 实测让 agent 写探针文件，落盘字节是 `line1\nline2\nline3\n`，
+**0 处 CRLF**（写文件工具原样落 LF，不做 Windows 换行翻译）。
+
+### 真凶是三条链路叠加
+
+**① 裸 `open(path, "w")` 在 Windows 文本模式下把 `\n` 翻成 `\r\n`**，有直证（CRLF 行数逐一命中）：
+
+| 代码 | 写的文件 | 文件里的 CRLF |
+|---|---|---|
+| `sync_longtail.py:139` | `data/longtail_sync.json` | 1258 |
+| `bili_draft_sync.py:295` | `data/bili_drafts.json` | 220 |
+| `make_article.py:1245/1253` | `out/articles/*.html`（20 个） | 逐一命中 |
+
+全仓裸文本模式写点共 **221 处**（`grep` 统计），其中写**被跟踪台账/产物**的是 8 处。
+
+**② `detect_newline()` / `detect_fmt()` 跟随原文件行尾 ⇒ 自我固化。** 文件一旦变 CRLF，
+之后所有写入继续 CRLF，手修的 LF 下次跑脚本又被覆盖回去。
+`yun_draft_cdp.py` 旧注释甚至写着「longtail_sync.json 实测是 indent=1 + CRLF」——
+把那次的写坏结果当成了应保持的格式。5 处调用方受影响。
+
+**③ `.gitattributes` 的 `* text=auto eol=lf` 让 git 静默容忍。** git 比较时把工作区
+CRLF 规范化成 LF 再比 blob，结果**内容相等 → `git status` 干净**：
+
+```
+data/longtail_sync.json   i/lf  w/crlf  attr/text=auto eol=lf   ← status 说没事
+data/cases.json           i/lf  w/lf
+```
+
+`i/lf w/crlf` 是一个「看起来健康」的状态。没人报错 ⇒ 没人发现 ⇒ 每次又被写回去。
+**这才是「修过很多次还反复」的机械原因。**
+
+### 意外发现：git 自己不会修它
+
+实测 `git checkout-index -f` 与 `git checkout --` 对 `i/lf w/crlf` 的文件**都是 no-op**
+（mtime 一点不变）——git 认为规范化后相等，没有工作要做。所以修复脚本必须自己改字节。
+
+另一个坑：字节归一后 `git status` 会冒出 86 个 `M`，但 `git diff --numstat` **是空的**。
+那是 stat 缓存层面的假 dirty（size 从 CRLF 变小了），`git add -A` 刷新后 86 个 M 全部消失、
+staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」。
+
+### 四层修复
+
+1. **堵写入侧**（8 处补 `newline=""`）：`db.py`（`export_published_to_json` /
+   `export_verifications_to_json` 两个导出）、`csdn_keep_only.py`、`sync_longtail.py`、
+   `bili_draft_sync.py`、`bili_published_reconcile.py`、`pub_reconcile.py`、
+   `make_article.py`（md + html 两处）。
+2. **取消跟随**（5 处固定 `"\n"`）：`harvest.py`、`hn_evidence.py`、`article_evidence.py`、
+   `yun_draft_cdp.py`（并把「实测是 CRLF」那段化石注释改成更正说明）、
+   `candidate_store.detect_fmt()` —— 探测侧仍用实际行尾反解 indent，但**返回值恒 LF**。
+   同步改 `test_candidate_store` 的断言（`(1,"\r\n",True)` → `(1,"\n",True)`，测试名改为
+   「保indent不保CRLF」）。
+3. **加闸 `scripts/check_eol.py`**（新，338 行 + 196 行单测）：
+   判据取 `git ls-files --eol`（与 git 同口径，比逐文件读快）——
+   `w/crlf`/`w/mixed` 而 attr 要 LF ⇒ **FAIL**（拦提交）；
+   attr 要 CRLF 而工作区 LF（`*.bat`）⇒ **WARN**（不拦）。
+   二进制 / 空文件 / 无 eol 声明跳过。`--fix` 按字节归一，**先判
+   `git diff --name-only` 跳过有真实内容改动的文件**；`--staged` 供钩子用；
+   `--json` 机器可读。接进 `.githooks/pre-commit`（`check_tmp_leaks` 之后）。
+   ⚠ 闸必须看**工作区**：纯行尾变化会被 git 规范化吃掉，根本不进 staged（单测
+   `test_staged_filter` 钉住了这条）。
+4. **归一存量**：86 个文件（83 FAIL + 3 WARN），`check_eol --fix` 一次修完；
+   全仓复扫 **1675 通过 / 25 跳过 / 0 违规**。4 个 `.bat` 按 attributes 转成 CRLF。
+
+### 验证
+- `check_eol.py` 单测 **20 项全绿**（parse 字段切分 / 四态判定 / 临时 repo 端到端 /
+  dry-run 不动盘 / 脏文件不覆盖 / staged 过滤 / 「本仓库必须干净」自检）。
+- 单测批次：`test_candidate_store` + `test_check_eol` **61 项**、
+  `test_bili_draft_sync`/`test_bili_published_reconcile`/`test_pub_reconcile`/
+  `test_make_article`/`test_harvest_sources`/`test_daily_harvest`/`test_publish_ready`
+  **59 项**，全绿；12 个改动文件 `py_compile` 全过。
+- 钩子实测：往 `docs/TRUSTMRR_FETCH.md` 追加一行 CRLF 并 `git add` → 钩子打印
+  `✗ attributes 要 LF，工作区是 MIXED` 并 **exit 1**；git 同时打出
+  `warning: CRLF will be replaced by LF the next time Git touches it`，与诊断一致。
+  测试后已 `git checkout` 还原（CRLF=0、无残留）。

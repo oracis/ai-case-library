@@ -57,18 +57,23 @@ class TestFormatRoundTrip(unittest.TestCase):
         self.assertEqual(json.loads(out.decode("utf-8"))[-1], {"id": "c"})
         self.assertTrue(CSt.check(self.p)[0])
 
-    def test_CRLF缩进1有尾换行_非默认形态也原样保持(self):
-        """test_publish_ready 造的就是这种文件，探测不到就会洗成默认格式。"""
+    def test_CRLF缩进1有尾换行_保indent不保CRLF(self):
+        """indent / 尾换行跟随磁盘，**行尾恒归 LF**（2026-12-01 更正）。
+
+        原断言是「CRLF 也原样保持」，那等于把 CRLF 固化：文件是 CRLF → 每次写
+        都 CRLF → 永远修不掉。`.gitattributes` 全局 `eol=lf`，跟随磁盘没有正当
+        理由。探测侧仍用实际行尾反解 indent（否则 CRLF 文件解不出来）。
+        """
         obj = [{"id": "a"}]
         raw = (json.dumps(obj, ensure_ascii=False, indent=1) + "\n") \
             .replace("\n", "\r\n").encode("utf-8")
         self._seed(raw)
-        self.assertEqual(CSt.detect_fmt(self.p), (1, "\r\n", True))
+        self.assertEqual(CSt.detect_fmt(self.p), (1, "\n", True))
         CSt.save_candidates([{"id": "a"}, {"id": "b"}], path=self.p)
         with open(self.p, "rb") as f:
             out = f.read()
-        self.assertIn(b"\r\n", out)
-        self.assertTrue(out.endswith(b"\r\n"))
+        self.assertNotIn(b"\r\n", out, "写回必须是 LF，不许跟随磁盘的 CRLF")
+        self.assertTrue(out.endswith(b"\n"))
         # indent=1：数组元素缩进 1 空格、元素内字段缩进 2 空格
         self.assertIn('\n  "id"', out.decode("utf-8").replace("\r\n", "\n"))
         self.assertTrue(CSt.check(self.p)[0])

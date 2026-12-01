@@ -196,9 +196,13 @@ def validate_candidate(cand, pool=None, path=None):
 def detect_fmt(path=None, default_indent=2):
     """探测现有 JSON 文件的 `(indent, newline, trailing_newline)`。
 
-    不许凭注释写死：仓库里 candidates.json 的换行说明互相矛盾（有写 CRLF
-    有写 LF），只有磁盘字节算数。探测不到就回落 `(default_indent, 探测到的
-    换行, False)`，并在写盘时保持那个换行。
+    不许凭注释写死缩进：仓库里 candidates.json 的换行说明互相矛盾（有写 CRLF
+    有写 LF），只有磁盘字节算数 —— 但**只用来反解 indent**。
+
+    ⚠ 返回的 newline **恒为 `"\\n"`**（2026-12-01 更正）：原实现把探测到的行尾
+    原样返回，于是「文件是 CRLF → 以后每次写都 CRLF」形成自我固化，而
+    `.gitattributes` 的 `* text=auto eol=lf` 早就规定了唯一正确答案。探测侧仍用
+    实际行尾参与逐字节比对（否则 CRLF 文件解不出 indent），只是不再把它传回去。
     """
     path = _resolve(path)
     try:
@@ -206,26 +210,26 @@ def detect_fmt(path=None, default_indent=2):
             raw = f.read()
     except OSError:
         return default_indent, "\n", False
-    nl = "\r\n" if b"\r\n" in raw[:4096] else "\n"
+    nl = "\r\n" if b"\r\n" in raw[:4096] else "\n"   # 仅用于反解 indent，不返回
     try:
         data = json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
-        return default_indent, nl, False
+        return default_indent, "\n", False
     # 🚨 退化输入（空列表 / 空字典 / 纯标量）在 1/2/4 三种 indent 下序列化
     # 结果**逐字节相同**，下面循环的第一次「匹配」只是碰巧，不能把 ind=1
     # 当成磁盘格式。2026-11-12 实测：候选池为空（文件就是 `[]`）时晋升 81 条，
     # detect_fmt 误判 indent=1 → 整本写成单空格缩进，而仓库历史非空版本
-    # 一直是 indent=2。此时按文档承诺回落 default_indent，只保留换行探测。
+    # 一直是 indent=2。此时按文档承诺回落 default_indent。
     bodies = {ind: json.dumps(data, ensure_ascii=False, indent=ind)
               for ind in (1, 2, 4)}
     if len(set(bodies.values())) == 1:
-        return default_indent, nl, False
+        return default_indent, "\n", False
     for ind in (1, 2, 4):
         for tail_nl in (True, False):
             cand = (bodies[ind] + ("\n" if tail_nl else "")).replace("\n", nl)
             if cand.encode("utf-8") == raw:
-                return ind, nl, tail_nl
-    return default_indent, nl, False
+                return ind, "\n", tail_nl
+    return default_indent, "\n", False
 
 
 def serialize(cands, fmt=None, path=None):
