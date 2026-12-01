@@ -16,7 +16,6 @@ data/verification_log.json
 # 那个 .bak 里带着**同一个签名密钥**，漏掉它等于凭据照样进了库。
 data/admin.json
 data/admin.json.*
-data/verifications.json
 # LLM API Key（后台「AI 核实」面板保存的那份）：绝不入库
 data/secrets.json
 # 掘金登录凭证（cookie 鉴权，等同密码）—— 绝不能进仓库。
@@ -32,6 +31,18 @@ data/csdn_cookie.json.*
 # 博客园 MetaWeblog 访问令牌（同上，等同密码）
 data/cnblogs_config.json
 data/cnblogs_config.json.*
+
+# ⚠️ 更正（2026-12-01）：`data/verifications.json` **要入库**，不再忽略。
+# 它原先紧挨着 data/admin.json 被写进上面的凭据段 —— 当初当成「后台 AI 核实
+# 面板保存的 API Key」一并挡掉，属于误分类。实际它是 39 条**业务核实记录**
+# （scripts/db.py 明确当「表 3：verifications 核实记录」导入），字段是
+# gates/musts/bonus/caliber_reason/note/corrections。其中 `note`（AI 核实备注，
+# 带时间戳与置信度）和 `caliber_reason`（口径裁定理由）**无法重建**：重跑
+# ai_verify 只会重新生成一份新判断，改不出当时那次的理由。而 `data/ledger.db`
+# 本身就不入库（可重建），再忽略这个 JSON 等于这部分在仓库里零持久化。
+# 结论字段（verification/caliber/corrections/human_read_at）在 cases.json 有冗余，
+# 但理由文本只此一份。入库前已扫描：无 sk-/bearer/password/长 hex 等敏感值。
+data/verifications.json.bak-*
 
 # 《31个可复制的AI产品》PDF 买家台账：含第三方微信昵称，属个人数据，绝不入库
 data/pdf31_buyers.csv
