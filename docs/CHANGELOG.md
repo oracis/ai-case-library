@@ -556,3 +556,27 @@ v3.1 的八条落在「拿数据 → 核 → 入库 → 建站 → 上线」这�
 - 端到端真机：`login_guard wait --port 9224 --launch` → `窗口已确认可见（pid=14684）` → `nav code=0 isLogin=true（国会图书馆 / mid=409825959）`，rc=0。
 - 单测：新增 `test_login_guard`（27 项）+ `test_page_guard`（19 项），`test_cover_verify` 补 3 项；
   相关批次 `test_login_guard/test_page_guard/test_cover_verify/test_chrome_cdp_launch/test_csdn_publish/test_bili_draft_api` 共 **152 项全绿**。
+
+## #288 2026-12-01 `data/verifications.json` 从「凭据」误分类中放出并入库
+
+排查「有没有漏掉的 git add」时发现：`.gitignore` 第 19 行把 `data/verifications.json` 挡在库外，位置夹在
+`data/admin.json` 与「LLM API Key（后台 AI 核实面板保存的那份）」`data/secrets.json` 之间 ——
+当初把「AI 核实面板」相关文件一并忽略时，把它当成了面板保存的 key。
+
+实际它是 **39 条业务核实记录**（键是 case slug，字段 `gates`/`musts`/`bonus`/`caliber_reason`/`note`/`corrections`），
+`scripts/db.py` 第 15 行明确当「表 3：verifications 核实记录」导入。其中 `note`（AI 核实备注，带时间戳与置信度）
+与 `caliber_reason`（口径裁定理由）**不可重建** —— 重跑 `ai_verify` 只会生成一份新判断，改不出当时那次的理由。
+而 `data/ledger.db` 本身就不入库（可重建），再忽略这个 JSON ⇒ 这部分在仓库里零持久化。
+结论字段（`verification`/`caliber`/`corrections`/`human_read_at`）在 `cases.json`（605 条）有冗余，
+但理由文本只此一份。
+
+**改动**
+- `.gitignore`：删掉 `data/verifications.json`，在凭据段后加更正说明（含「当初为何会漏」）；
+  备份 `data/verifications.json.bak-*` 仍由既有 `data/*.bak-*` 挡住。
+- `data/verifications.json`：转为 **LF**（原 CRLF 1845 处；同目录 cases/manifest/bili/cover 等台账全是 LF）。
+  写入方只有 `article_evidence.py` 一处，走 `CSt.detect_fmt()` + `atomicio.write_json(newline=nl)`，
+  会保持既有格式 ⇒ 转一次之后不再来回。语义校验：39 条，转换前后 `json.loads` 全等。
+- 入库前敏感值扫描：`sk-` key / bearer / password 字段 / 长 hex **均 0 处**。
+
+**排查附带结论**：工作区未跟踪 0、未提交 0、stash 空；12-01 改动过的 66 个文件全部 tracked。
+`data/ledger.db` 被忽略属设计如此（注释完整 + 可从 `import_to_db.py` 重建），不动。
