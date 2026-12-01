@@ -748,3 +748,21 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 验证：`py_compile` 通过；`test_atomicio` + `test_candidate_store` 51 项、
 `test_verify_rules` 100 项全绿；`check_write_eol.py` 不再命中本文件，
 `check_eol.py` 全仓 1679 文件 0 违规。
+
+## #292 候选池 10 条全部入库（案例库 605→615）
+
+用户「入库」→ 确认「10 条候选入库」。把 11-30 采集的 10 条候选走完整 S4→S6 链。
+
+**查重**：cases.json / case_library / platform_posts / verifications / 官网 / TrustMRR 路径 / slug / name 八处全查，10 条全落空 ⇒ 全新入库。
+
+**数字口径（两个坑）**：
+- 起草前发现 `fetch_tm_md.py --help` 未被 argparse 接住、实际跑了一次本地缓存重算，把 `summary.json` 重写回表格行值；polifly 近 30 天收入表格 $72,073 与台账裁定的 snapshot $72,286 冲突。按红线 38「事实裁定归台账不归解析器」，写 `_oneoff/fix_polifly_summary_caliber_20261201.py` 把 summary 的 rev_30d 改回 $72,286，表格值留 `_rev_30d_table` 备查，**不改 .md 原文**。
+- 起草后 polifly 草稿把页面展示 MRR $326,619 当门面、还写了基于它算的客单价 $113.02；vsub 草稿自算转化率 0.036% 触发守卫。`_oneoff/fix_draft_caliber_20261201.py` 把 polifly 门面改回近 30 天 $72,286（MRR 只作快照注记）、删 vsub 自算数字；`--revalidate` 后本次 10 条 0 拦。
+
+**起草/晋升**：`draft_case_text.py --ids` 10 条全成、`apply_draft_text.py --ids` 写回 7 字段、`promote_ready.py --ids` 经 5053 晋升 10/10（同命令链起服务→晋升→关服务）。三方对齐 615/615/615、候选 10→0、草稿 39→29（晋升用完即清，正是本轮 10 条）。
+
+**晋升后再对齐**：bankconv / sceneai 的核实草稿裁定 caliber=last_30d（按次付费混合 / 含 $199 买断），但候选 headline 仍写 MRR 门面，与今日已入库 storeradar/bridgly 的「近 30 天收入」标准不一致。`_oneoff/fix_bankconv_sceneai_caliber_20261201.py` 按草稿裁定改 headline + one_liner，db 单行 UPDATE + 重导镜像，不改 metrics.mrr 数值与 metric_note（库内 12 条同类先例只统一门面文案）。
+
+**验收**：10 条字段齐全 tier=premium、caliber/headline 一致、编码 0 DOUBLE 0 污染、tmp 泄漏脚本仅报 3 个新脚本待 git add（提交时一并 add）。备份 `tmp/promote10_backup_20261201/`（db + 3 本 json）。
+
+未提交、未推远端、未部署 public。
