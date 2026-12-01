@@ -61,7 +61,8 @@ def main():
                   if not os.path.isfile(os.path.join(HOOKS, n))]
         # pre-commit 会调这两个脚本；缺任一 ⇒ 每次提交都被钩子拦住（报错非零），
         # 而不是「检查通过」。换机 / 新 clone 时最容易踩，所以一并验收。
-        for need in ("git_sync_auto.py", "check_eol.py", "check_tmp_leaks.py"):
+        for need in ("git_sync_auto.py", "check_eol.py", "check_tmp_leaks.py",
+                     "check_write_eol.py"):
             if not os.path.isfile(os.path.join(ROOT, "scripts", need)):
                 absent.append("scripts/" + need)
         if absent:

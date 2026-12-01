@@ -231,7 +231,7 @@ def main():
                            "auto": bool(ok)}
             n_ok += int(ok)
             n_bad += int(not ok)
-        with io.open(DRAFT, "w", encoding="utf-8") as f:
+        with io.open(DRAFT, "w", encoding="utf-8", newline="") as f:
             json.dump(drafts, f, ensure_ascii=False, indent=2)
         print("\n候选 %d 条可用 / %d 条要人改→ %s"
               % (n_ok, n_bad, os.path.relpath(DRAFT, ROOT)))

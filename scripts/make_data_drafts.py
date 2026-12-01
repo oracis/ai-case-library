@@ -151,7 +151,12 @@ def main():
         # 先备齐草稿能让「写正文 → 晋升」两步各自可验证。
         vers[cid] = build_draft(c)
         made += 1
-    out = json.dumps(vers, ensure_ascii=False, indent=2).replace("\n", "\r\n")
+    # ⚠ 这里曾写成 `.replace("\n", "\r\n")`（照抄「verifications.json 是 CRLF」
+    # 的旧观测）。仓库 `.gitattributes` 是 `eol=lf`，一旦写成 CRLF，git 比对时
+    # 又会规范化成 LF 而不报警 ⇒ 行尾错了没人发现，手修完下次跑本脚本又写回去。
+    # 2026-12-01 全仓行尾治理：写盘一律 LF，`newline=""` 禁止 Windows 翻译。
+    # 格式口径：indent=2 + **无尾换行**（与磁盘现状逐字节一致）。
+    out = json.dumps(vers, ensure_ascii=False, indent=2)
     with open(VERS, "w", encoding="utf-8", newline="") as f:
         f.write(out)
     print("生成草稿 %d 条，已有草稿跳过 %d 条，verifications.json 共 %d 条"

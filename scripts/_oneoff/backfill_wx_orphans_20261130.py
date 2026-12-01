@@ -228,7 +228,7 @@ def apply_changes(todo, verified_at):
             "verified_at": verified_at,
         }
     atomicio.write_json(PUB_JSON, pub, indent=2, sort_keys=False,
-                        newline="\r\n", trailing_newline=False)
+                        newline="\n", trailing_newline=False)
 
     # 2) db：只 INSERT，note 留空（审计说明不进 db.note，避免投影成 error）
     conn = sqlite3.connect(DB)
@@ -273,7 +273,7 @@ def apply_changes(todo, verified_at):
         rec["note"] = "11-30 补账：线上已发表列表命中 2247484937，原 status=draft 是历史残留"
         sa["ep-004-quake"] = rec
         atomicio.write_json(STANDALONE, sa, indent=2, sort_keys=False,
-                            newline="\r\n", trailing_newline=True)
+                            newline="\n", trailing_newline=True)
 
 
 def main():

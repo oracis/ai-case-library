@@ -451,7 +451,7 @@ def main(argv=None):
             bad[cid] = "落盘前超长(%d>%d)：%s" % (len(full), X.TITLE_MAX, full)
             continue
         merged[cid] = full
-    with open(OVERRIDES, "w", encoding="utf-8") as f:
+    with open(OVERRIDES, "w", encoding="utf-8", newline="") as f:
         json.dump(merged, f, ensure_ascii=False, indent=2, sort_keys=True)
 
     print("\n接受 %d 条，拒绝 %d 条 → data/xhs_title_overrides.json"

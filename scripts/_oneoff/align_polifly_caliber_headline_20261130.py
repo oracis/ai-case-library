@@ -94,14 +94,14 @@ def _diff_paths(a, b, prefix=""):
 def _load_ver():
     raw = open(VER_PATH, "rb").read()
     obj = json.loads(raw.decode("utf-8"))
-    rebuilt = json.dumps(obj, ensure_ascii=False, indent=2).replace("\n", "\r\n").encode("utf-8")
+    rebuilt = json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8")
     if rebuilt != raw:
         raise SystemExit("草稿文件回写不能逐字节复现（%d vs %d），拒绝写盘" % (len(raw), len(rebuilt)))
     return obj, len(raw)
 
 
 def _save_ver(obj):
-    text = json.dumps(obj, ensure_ascii=False, indent=2).replace("\n", "\r\n")
+    text = json.dumps(obj, ensure_ascii=False, indent=2)
     atomicio.write_text(VER_PATH, text)
 
 

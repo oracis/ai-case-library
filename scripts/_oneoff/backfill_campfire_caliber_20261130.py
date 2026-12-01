@@ -114,15 +114,15 @@ def read_verif_json():
     raw = open(VERIF, "rb").read()
     text = raw.decode("utf-8")
     data = json.loads(text)
-    # 防整本重排：任何写盘前先证明 round-trip 字节相等（已实测 CRLF、无尾换行）
-    canon = json.dumps(data, ensure_ascii=False, indent=2).replace("\n", "\r\n")
+    # 防整本重排：任何写盘前先证明 round-trip 字节相等（实测 indent=2 + LF + 无尾换行）
+    canon = json.dumps(data, ensure_ascii=False, indent=2)
     if canon.encode("utf-8") != raw:
         raise SystemExit("⛔ verifications.json round-trip 不字节相等，拒绝写盘")
     return data
 
 
 def write_verif_json(data):
-    s = json.dumps(data, ensure_ascii=False, indent=2).replace("\n", "\r\n")
+    s = json.dumps(data, ensure_ascii=False, indent=2)
     with open(VERIF, "w", encoding="utf-8", newline="") as f:
         f.write(s)
 
