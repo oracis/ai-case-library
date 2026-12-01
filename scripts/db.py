@@ -730,7 +730,7 @@ def export_posts_to_json(conn, out_path):
         cid = d.pop("case_id")
         plat = d.pop("platform")
         result.setdefault(cid, {})[plat] = d
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
         f.write("\n")
     return len(result)
@@ -745,7 +745,7 @@ def export_verifications_to_json(conn, out_path):
         for jf in ("source_kinds", "gates", "gates_denied", "musts", "bonus"):
             d[jf] = json_field(d.get(jf))
         result[cid] = d
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
         f.write("\n")
     return len(result)

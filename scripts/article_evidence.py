@@ -126,8 +126,10 @@ def enforce(ids, yes=False):
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     bak = os.path.join(BACKUPS, "verifications_before_article_enforce_%s.json" % stamp)
     shutil.copy2(VERIF, bak)
-    indent, nl, tail = CSt.detect_fmt(path=VERIF)
-    atomicio.write_json(VERIF, vers, indent=indent, newline=nl)
+    indent, _nl, tail = CSt.detect_fmt(path=VERIF)
+    # 缩进跟随磁盘（要保持历史 diff 干净），行尾恒 LF —— `.gitattributes` 全局
+    # `eol=lf`，跟随磁盘的 CRLF 只会把它固化（2026-12-01 实测该文件曾整本 CRLF）。
+    atomicio.write_json(VERIF, vers, indent=indent, newline="\n")
     with open(VERIF, encoding="utf-8") as f:
         again = json.load(f)
     assert again == vers, "回读不一致"
