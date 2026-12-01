@@ -572,6 +572,15 @@
    "state": "none"
   }
  },
+ "uizze": {
+  "bilibili2": {
+   "at": "2026-12-01 13:47:15",
+   "evidence": "公开页 https://www.bilibili.com/opus/1276677813291712514 封面元素=i1.hdslb.com/bfs/article/a99964a0bd042d894d819a8b0b545d2146396199.png（下载 3840x2160 / 213997B；旧图 919aae91…）；article_view 回读 cover 同 URL。同一轮还删掉正文末段「数据是 2026-10-14 的快照，不是现值。」，段数 15→14、其余段逐段一致。",
+   "remote_id": "54165760",
+   "source": "oneoff_cover_fix_20261201",
+   "state": "ok"
+  }
+ },
  "uplinked-b-v": {
   "wechat": {
    "at": "2026-11-30 12:10:42",
