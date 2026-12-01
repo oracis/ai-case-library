@@ -54,6 +54,34 @@ class PickOldest(unittest.TestCase):
         self.assertIsNone(aid)
         self.assertEqual(st["dup"], 1)
 
+    def test_改稿刷新update_time仍按建稿时间排最久(self):
+        """🚨 12-01 事故回归：原位改稿会把 update_time 刷成「刚刚」，
+        若按 update_time 排序，刚改完正该发的那篇会被排到后面、误发旧稿。
+        「最久未发」= 存入最久（create_time），改稿不改变队列位置。
+        """
+        drafts = {
+            # 10-25 建稿、今天改过稿 ⇒ update_time 最新，但建稿最早
+            "100001068": {"title": "改过稿的最久稿",
+                          "create_time": 1761324000, "update_time": 1796000000},
+            # 10-25 建稿、没动过 ⇒ 按旧逻辑会赢
+            "100001079": {"title": "没动过的第二久",
+                          "create_time": 1761324300, "update_time": 1761324300},
+        }
+        (aid, item), rows, _st = WF.pick_oldest(drafts, [])
+        self.assertEqual(aid, "100001068")
+        self.assertEqual(item["title"], "改过稿的最久稿")
+        self.assertEqual([r[1] for r in rows], ["100001068", "100001079"])
+
+    def test_只有update_time时兜底排序(self):
+        # 老接口/测试桩可能没有 create_time，不能因此全部判成「无时间戳」
+        drafts = {
+            "a": {"title": "久", "update_time": 100},
+            "b": {"title": "新", "update_time": 200},
+        }
+        (aid, _item), _rows, st = WF.pick_oldest(drafts, [])
+        self.assertEqual(aid, "a")
+        self.assertEqual(st["no_time"], 0)
+
     def test_无时间戳排最后不当最久(self):
         drafts = {
             "old": {"title": "有时间", "update_time": 1700000000},
