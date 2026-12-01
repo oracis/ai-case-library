@@ -517,3 +517,42 @@ v3.1 的八条落在「拿数据 → 核 → 入库 → 建站 → 上线」这�
 
 **台账**：`cover_verify.record()` 补 `uizze/bilibili2 = ok`（remote_id 54165760 + 两个具体 URL 与尺寸）。
 **分组**：① 代码+脚本（`bili2_login_wait.py` headless 修复 + `bili2_drop_last_para_20261201.py` + CHANGELOG）；② 稿件+台账（`uizze-bili2.md` + `cover_readback.json`）。⛔ 未用 `--no-verify`。
+
+## #287 2026-12-01 三条登录/回读判据固化成常驻脚本（不再靠人记）
+
+12-01 上午那 40 分钟弯路的三个假象，各自写成**可执行判据**并接到既有流程里，避免下次再靠记忆。
+
+**① `scripts/login_guard.py`（新，724 行）—— 登录三判据 + CLI**
+- `window`：用 `Get-CimInstance Win32_Process` 取 chrome 命令行 + `MainWindowHandle`，只认**同一 profile** 的进程。
+  ⚠ 路径匹配必须带边界（`_path_in_cmd`）——单测抓到真 bug：`C:/p` 曾命中 `C:/Program Files\...`，
+  会在拿错 profile 时误报「窗口可见」。
+- `cookies`：`Network.enable` + `Network.getAllCookies`（HttpOnly 只有这里看得到），按域后缀 + 名筛，
+  摘要只留 `len/domain/httpOnly/expires`，**绝不打印值**。
+- `verdict`：把 cookie 拼 `Cookie:` 头直发 `x/web-interface/nav`，`code=0 && isLogin` 才算 OK；
+  `-101` 判 `EXPIRED`（cookie 在 ≠ 有效）；`expires - 6个月` 只用来反推上次登录时间。
+- CLI：`check / window / repair / wait / preflight`，退出码语义化 **0 ok / 3 未登录 / 4 端口不通 / 5 无窗口 / 6 判据不足**。
+  `repair --go` 清 4 域 × 6 个登录 cookie → 回读残留 → 关旧护照页 → 只开一个干净登录页；
+  窗口判 `False` 时**拒绝修复**（无头时清了也白清）。`wait` 只读轮询、`--hold-after` 保住 Chrome。
+- 端口注册表 9222/9223/9224/9226/9228，未知端口直接 refuse（不猜 profile）。
+
+**② `scripts/page_guard.py`（新，252 行）—— 回读分类**
+- `classify()` 返回 `ok / captcha / login / notfound / shell / empty`，五者分开报：
+  captcha 是 WAF 拦截、shell 是 SPA 空壳（正文由 JS 渲染）、notfound 才是真 404 —— 混成一个
+  「回读失败」会让人反复重发。判据顺序 captcha → login → notfound → shell → empty。
+- 实测复现：`https://www.bilibili.com/read/cv54165760` 静态抓取 **HTTP 200 / 3318B / 0 字 / 无标题**，
+  命中 `data-n-head` ⇒ 判 `shell`，并明说「静态抓取永远读不到，必须用浏览器回读」。
+- `image_verdict()`：只看像素尺寸（占位图 600×360 vs 真封面 3840×2160），**不比 md5**（图床会重编码）。
+
+**③ 接入（这才是「自动触发」）**
+- `verify_page.py`：拿到正文后**先**跑 `classify`，非 ok 直接 `return 3` 并打「本次回读无效」，
+  不再把验证码页/空壳页报成「正文缺关键词」。已实测正常文章（腾讯云 2798210）仍 rc=0。
+- `chrome_cdp_launch.py --headed`：启动后**实测窗口**，无窗口直接 abort（rc=5）；
+  NO_LOGIN 时打印「本次是无头，扫码必须 --headed」+ `login_guard wait` 建议。
+- `_launch_cdp.py`：`--open` 是登录页时**自动升级为有头**（可 `--headless` 强制覆盖），启动后同样实测窗口。
+- `cover_verify.record(..., image_path=)`：记录 `ok` 时若本地图是占位图，降级为 `unknown`（不传则行为不变）。
+- `_oneoff/bili2_login_wait.py`：从 97 行自实现改成 20 行薄封装，判据只留 `login_guard` 一份。
+
+**④ 验证**
+- 端到端真机：`login_guard wait --port 9224 --launch` → `窗口已确认可见（pid=14684）` → `nav code=0 isLogin=true（国会图书馆 / mid=409825959）`，rc=0。
+- 单测：新增 `test_login_guard`（27 项）+ `test_page_guard`（19 项），`test_cover_verify` 补 3 项；
+  相关批次 `test_login_guard/test_page_guard/test_cover_verify/test_chrome_cdp_launch/test_csdn_publish/test_bili_draft_api` 共 **152 项全绿**。

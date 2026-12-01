@@ -316,5 +316,42 @@ class TestLedgerHygiene(unittest.TestCase):
         self.assertEqual(bad, [], "无证据的 ok：%s" % bad[:5])
 
 
+class TestImageGate(_Tmp):
+    """2026-12-01：接口 200 + 日志「发布成功」，线上封面其实是 600×360 占位图。
+
+    这条闸的口径：**本地图尺寸不达标 ⇒ 不许记 ok**。
+    """
+
+    def _png(self, name, w, h):
+        # image_size 只读文件头，造 32 字节能骗过尺寸解析
+        p = os.path.join(self.dir, name)
+        head = (b"\x89PNG\r\n\x1a\n" + b"\x00" * 8
+                + int(w).to_bytes(4, "big") + int(h).to_bytes(4, "big")
+                + b"\x00" * 16)
+        with open(p, "wb") as f:
+            f.write(head)
+        return p
+
+    def test_placeholder_image_downgrades_ok(self):
+        r = CV.record("a", "csdn", "ok", "coverImage=https://img/x.png",
+                      source="test", path=self.led,
+                      image_path=self._png("ph.png", 600, 360))
+        self.assertEqual(r["state"], "unknown")
+        self.assertIn("placeholder", r["evidence"])
+        self.assertNotEqual(CV.verify("csdn", "a", path=self.led)["state"], "ok")
+
+    def test_real_image_keeps_ok(self):
+        r = CV.record("a", "csdn", "ok", "coverImage=https://img/x.png",
+                      source="test", path=self.led,
+                      image_path=self._png("ok.png", 3840, 2160))
+        self.assertEqual(r["state"], "ok")
+
+    def test_missing_path_keeps_old_behavior(self):
+        # 不传 image_path ⇒ 与以前完全一致（老调用方零改动）
+        r = CV.record("a", "csdn", "ok", "coverImage=https://img/x.png",
+                      source="test", path=self.led)
+        self.assertEqual(r["state"], "ok")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

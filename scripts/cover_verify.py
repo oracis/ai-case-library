@@ -165,7 +165,8 @@ def load_ledger(path=None):
         return {}
 
 
-def record(case, platform, state, evidence="", source="", path=None, remote_id=None):
+def record(case, platform, state, evidence="", source="", path=None,
+           remote_id=None, image_path=None):
     """写一条回读结果。`state` 必须是 STATES 里的值。
 
     🚨 **只有真读过才许写 `ok`**。写 `ok` 的调用方必须能说出「读了哪个字段、
@@ -176,11 +177,26 @@ def record(case, platform, state, evidence="", source="", path=None, remote_id=N
     删稿重投、或换平台重发），`ok` 记录若不带 id，旧文章删了它还在，闸照样放行 ——
     11-09 getdavid 就是拿已删的 2779989 报「平台侧已落库」。`remote_id` 为空时
     仍允许写（老调用方兼容），但 `verify()` 会按「无从比对」处理，不再当强证据。
+
+    🚨 **`image_path` 是「占位图也算成功」的闸**（2026-12-01）：那天 CSDN 接口回
+    200、日志写「发布成功」，线上 `og:image` 却是 `600×360/2511B` 的默认占位图。
+    ⇒ 只要你手上有一张本地图，就把它传进来；尺寸不达标直接把 `ok` 降级成
+      `unknown`。不传则完全不影响原有行为。
     """
     if state not in STATES:
         raise ValueError("未知封面状态：%r" % (state,))
     if state == "ok" and not str(evidence or "").strip():
         state, evidence = "unknown", "调用方声称 ok 但没给证据 ⇒ 降级为未回读"
+    if state == "ok" and image_path:
+        try:
+            import page_guard                              # noqa: PLC0415
+            iv = page_guard.image_verdict(image_path)
+        except Exception as e:                             # noqa: BLE001
+            iv = {"verdict": "unknown", "reason": "图判据跑不起来：%r" % (e,)}
+        if iv.get("verdict") != "ok":
+            state = "unknown"
+            evidence = "%s｜本地图判据=%s：%s" % (
+                evidence, iv.get("verdict"), iv.get("reason"))
     p = path or LEDGER
     d = load_ledger(p)
     slot = d.setdefault(_key(case), {})
