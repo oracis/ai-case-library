@@ -14,10 +14,13 @@
       --url https://blog.csdn.net/<user>/article/details/169850647 \
       --chrome csdn --expect "判题,沙箱"
 
-退出码：0 全命中 / 1 有缺失 / 2 浏览器起不来。
+退出码：0 全命中 / 1 有缺失 / 2 浏览器起不来
+        / 3 页面不是目标文章（验证码页 / 登录墙 / 404 / 空壳）—— **回读无效**
 ⚠ 这是「发布成功」的唯一判据的实现：**接口返回 200 与 articleId 都不算证据**。
 ⚠ 关键词挑「只可能出现在新版正文里」的短语（新加的小标题、新写的结论），
   别用「技术」「产品」这种旧版也有的词，否则旧正文也能全绿（假绿）。
+⚠ 退出码 3 与 1 必须分开：3 是「没读到那篇文章」，重跑可能就绿；
+  1 是「读到了但内容不对」，那是真问题。
 """
 import argparse
 import os
@@ -26,6 +29,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import page_guard  # noqa: E402  （回读分类守卫：拦验证码页/空壳页假绿）
 
 for _k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"):
     os.environ.pop(_k, None)
@@ -96,6 +101,17 @@ def main():
         print("URL  :", href[:130])
         print("标题 :", title[:110])
         print("字数 :", len(text))
+
+        # 🚨 **先判「这页到底是什么」，再谈关键词命中。**
+        #    B站公开页撞验证码时 HTTP 也是 200、正文 1.3KB —— 直接跑关键词会
+        #    报「正文缺 xx」，看起来像「没发出去」，实际是被 WAF 拦了（12-01 差点重发）。
+        cls = page_guard.classify(href, title, text)
+        if cls["verdict"] != "ok":
+            print("\n⚠ 页面不是目标文章：[%s] %s" % (cls["verdict"], cls["reason"]))
+            print("  ⇒ 本次回读**无效**，既不能判成功，也不能据此重发。")
+            if cls["verdict"] == "captcha":
+                print("  ⇒ 换登录态浏览器 / 等几分钟绕过验证码后重跑本脚本。")
+            return 3
 
         bad = []
         if a.title and a.title not in title:

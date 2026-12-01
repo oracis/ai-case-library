@@ -427,6 +427,25 @@ def main():
             return 2
         log("  [OK] CDP is up")
 
+        # 🚨 无头假象的正面防线（2026-12-01）：
+        #    `build_args()` 默认追加 `--headless=new`，谁漏传 `headless=False`
+        #    就会起一个**没有窗口**的 Chrome —— CDP 一切正常、截图也能截出
+        #    清晰二维码，但屏幕上什么都没有，让人扫码就是白等 40 分钟。
+        #    ⇒ 既然用户要了 `--headed`，就必须**实测**窗口真的存在。
+        if args.headed:
+            try:
+                import login_guard as G
+                win = G.window_state(profile)
+                log("  窗口: %s — %s" % (
+                    {True: "可见", False: "**没有窗口**", None: "判据不足"}[win["visible"]],
+                    win["reason"]))
+                if win["visible"] is False:
+                    log("[X] 要求了 --headed 却没检测到可见窗口，中止。")
+                    log("    别让人对着不存在的窗口扫码（这正是 12-01 踩的坑）。")
+                    return 5
+            except Exception as e:                            # noqa: BLE001
+                log("  [warn] 窗口校验跳过（%r）—— 自己确认屏幕上有没有窗口" % (e,))
+
     log("")
     log("=== login state probe (%s) ===" % spec["label"])
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -450,6 +469,11 @@ def main():
         log("  [X] %s" % detail)
         log("    在这个 Chrome 窗口里扫码登录 %s，然后重跑本脚本。"
             % spec["home_url"])
+        # ⚠ 默认是无头的；无头没有窗口，让人扫码等于让人对着空气扫。
+        log("    ⚠ 本次是%s模式 —— 扫码必须带 --headed 重跑。"
+            % ("有头" if args.headed else "**无头**"))
+        log("    更省事的做法：python -X utf8 scripts/login_guard.py "
+            "wait --port %d --launch --open-page" % port)
     else:
         # ⚠ 区分 UNKNOWN 与 NO_LOGIN 是这个函数存在的全部意义。
         #   把UNKNOWN 当「掉登录」=让人白扫一次码。
