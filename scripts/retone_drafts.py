@@ -337,7 +337,9 @@ def _read(rel):
 def _write(rel, text):
     p = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
+    # 写的是 out/articles/*.html 这种**被跟踪**产物：不给 newline="" 就会在
+    # Windows 上把整篇 HTML 翻成 CRLF（573 个文件一次性变脏）。
+    with open(p, "w", encoding="utf-8", newline="") as f:
         f.write(text)
 
 

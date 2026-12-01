@@ -1477,7 +1477,8 @@ def save_published(pub):
         merged[cid] = base
     for cid, rec in snapshot.items():       # 调用方只传子集时别丢别的条目
         merged.setdefault(cid, rec)
-    with open(PUBLISHED_PATH, "w", encoding="utf-8") as f:
+    # newline="" 必须显式给：Windows 文本模式会把 \n 翻成 \r\n（CHANGELOG #289/#290）
+    with open(PUBLISHED_PATH, "w", encoding="utf-8", newline="") as f:
         json.dump(merged, f, ensure_ascii=False, indent=2)
 
 

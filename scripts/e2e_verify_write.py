@@ -123,8 +123,12 @@ def main():
         cands.insert(0, probe_candidate(PROBE1, "HR Probe A"))
         cands.insert(0, probe_candidate(PROBE2, "HR Probe B"))
         cands.insert(0, probe_candidate(PROBE3, "HR Probe C"))
+        # ⚠ 这里直接改写真实候选池（绕过 candidate_store），只补 newline="" 让
+        # 行尾不被 Windows 翻成 CRLF；格式仍是 indent=2 + 无尾换行，与
+        # candidate_store 的 LF 口径一致。
         json.dump(cands, open(os.path.join(DATA, "candidates.json"), "w",
-                              encoding="utf-8"), ensure_ascii=False, indent=2)
+                              encoding="utf-8", newline=""),
+                  ensure_ascii=False, indent=2)
 
         print("\n[1] PUT /verification —— 勾了人工核读，且伪造时间戳")
         body = draft(musts=["caliber_decided", "caliber_consistent", "human_read"],

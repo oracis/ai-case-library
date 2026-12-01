@@ -115,9 +115,9 @@ def apply_changes(todo, stamp):
         pub[key]["published_at"] = new
         sa[key]["published_at"] = new
     atomicio.write_json(PUB_JSON, pub, indent=2, sort_keys=False,
-                        newline="\r\n", trailing_newline=False)
+                        newline="\n", trailing_newline=False)
     atomicio.write_json(STANDALONE, sa, indent=2, sort_keys=False,
-                        newline="\r\n", trailing_newline=True)
+                        newline="\n", trailing_newline=True)
 
     conn = sqlite3.connect(DB)
     try:

@@ -126,7 +126,7 @@ def main():
         lines, did = process_file(filepath)
         if did:
             try:
-                with open(filepath, 'w', encoding='utf-8') as f:
+                with open(filepath, 'w', encoding='utf-8', newline='') as f:
                     f.write(clean_content(open(filepath, 'r', encoding='utf-8').read()))
                 changed += 1
                 results.append((rel_path, "ok", f"清理 {lines} 行"))

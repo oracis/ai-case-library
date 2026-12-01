@@ -660,3 +660,71 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
   `✗ attributes 要 LF，工作区是 MIXED` 并 **exit 1**；git 同时打出
   `warning: CRLF will be replaced by LF the next time Git touches it`，与诊断一致。
   测试后已 `git checkout` 还原（CRLF=0、无残留）。
+
+## #290 行尾治理（续）：把「主动写 CRLF」的源头全找齐
+
+上一轮（#289）只堵了 8 处裸 `open(...,"w")`，用户追问「有没有别的脚本也写 CRLF，
+别漏了」。用 AST 把**所有**会产出 CRLF 的写法扫了一遍（739 个 .py），发现上轮
+漏掉两类，且其中一类才是 `verifications.json` 反复变 CRLF 的**直接原因**。
+
+### 漏掉的两类
+
+**① 显式 `.replace("\n", "\r\n")`**：`atomicio` 再安全也救不了，脚本自己转。
+最要命的是**活脚本** `make_data_drafts.py:154` —— 它写 `data/verifications.json`，
+每跑一次就把整本写成 CRLF。这行自建库起就在（`git log -S` 只命中初始 chore 提交），
+没有注释，显然是照抄「这个文件是 CRLF」的旧观测。同类的 4 个台账修复脚本
+（`resync_page_values` / `refresh_snapshot_drift` / `revert_orki_vsub_caliber` /
+`align_polifly_caliber_headline`）都用同一个模式，且 `_load_ver()` 用
+「重建 CRLF 后与磁盘逐字节比对」做往返校验 —— 文件转成 LF 之后它们**已经拒绝写盘**，
+等于自我锁死。
+
+**② `newline="\r\n"` 显式传给 atomicio**：4 个 `_oneoff` 脚本
+（`backfill_batch_url` / `backfill_trustmrr_url` / `backfill_wx_orphans` /
+`fix_wx_orphan_published_at`）写 `data/publish_manifest.json`、`wechat_published.json`
+时硬传 CRLF，注释还写着「已实测 CRLF、无尾换行」—— 又一处**把某次观测固化成常量**。
+
+### 同时补上的裸写点（上轮按「写台账」筛，漏了这些）
+
+| 脚本 | 写的被跟踪文件 |
+|---|---|
+| `retone_drafts.py::_write` | `out/articles/*.html`（**573 个**） |
+| `gen_platform_md.py` | `drafts/newbatch/<plat>/*.md`（**119 个**） |
+| `wechat_publish.py` | `data/wechat_published.json` |
+| `xhs_ai_titles.py` | `data/xhs_title_overrides.json` |
+| `cover_desc_ai.py`（`io.open`） | `data/cover_desc_drafts.json` |
+| `e2e_verify_write.py` | `data/candidates.json`（且绕过 `candidate_store`） |
+
+**最隐蔽的一处：`game_rebrand.py`**。写入目标是循环变量 `open(f,"w")`，静态判不出，
+只能报 WARN；但它扫的正是 `out/articles`（**573 个被跟踪 HTML**），一次 `--go`
+就能把全仓文章改成 CRLF。这类「循环变量指向被跟踪目录」的写法，是把 68 处 WARN
+逐个回查目录归属才揪出来的（`xhs_publish`/`toutiao_publish`/`htm_increment` 等同形
+写法的目标分别是 `out/xhs`、`out/toutiao`、`tmp/`，确认无风险）。
+
+### 判据脚本化：`check_write_eol.py`（新增，338 行）
+
+`check_eol.py` 看**结果**（磁盘现状），本脚本看**原因**（代码怎么写），两者互补：
+
+- **R1** `open(target,"w")` 没传 `newline=`｜**R2** `Path.write_text` 没传 `newline=`
+  —— 按目标分级：tracked=FAIL、unknown=WARN、tmp/log=跳过
+- **R3** `newline="\r\n"`｜**R4** `.replace("\n","\r\n")` —— 恒 FAIL，与目标无关
+- 放行：`test_*.py` 整体跳过（它们故意造 CRLF 输入）；单行正当理由写
+  `eol-allow: 原因`（现存 2 处：给别的仓库/别的 skill 仓库写 README，须跟随目标行尾）
+- 接入 `.githooks/pre-commit`；`install_hooks.py --check` 一并验收依赖
+
+`out/` 前缀的坑：`out/` 根目录与 `out/bili`、`out/toutiao` 全是 ignored，只有
+`out/articles/`（573 个）被跟踪 —— 首版按 `out/` 粗判，`tt_probe_published.py`
+两个 txt 被误报 FAIL。
+
+### 验证
+- `check_write_eol.py` 单测 **26 项全绿**（四类判据 + 目标分级 + pragma 边界 +
+  「本仓库必须干净」自检）；连带 `test_check_eol`/`test_candidate_store`/
+  `test_atomicio` 共 **97 项**；`test_wechat_publish`/`test_xhs_publish`/
+  `test_toutiao_publish`/`test_cover_verify` 共 **316 项**。
+- 21 个改动文件 `py_compile` 全过；行尾闸复扫 **1675 通过 / 0 违规**。
+- 钩子实测（真造违规，不用单元测试冒充）：在 `scripts/` 下临时造一个探针（测完即删），
+  内含 `open(os.path.join(ROOT,"data","x.json"),"w")` → `git add` → 钩子打印
+  `✗ [R1] 没传 newline=` 并 **exit 1**；删探针后钩子回到 **exit 0**。
+- 非 Python 脚本（4 个 `.js` + 2 个 `.sh` + 7 个 `.bat`）逐个查过：**不写文件**，
+  无 CRLF 风险。
+- 修复后全仓扫描：写被跟踪目录的裸写点 **0 处**；WARN 从 71 降到 68（剩下的
+  逐个回查过目录归属，均为 `tmp/`、`out/xhs`、`out/toutiao`、`.cache`、`.git/refs`）。

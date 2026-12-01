@@ -123,7 +123,7 @@ def apply_changes(main_url, extra_url):
         pub[KEY]["url"] = main_url
     pub[KEY]["extra_urls"] = [extra_url]
     atomicio.write_json(PUB_JSON, pub, indent=2, sort_keys=False,
-                        newline="\r\n", trailing_newline=False)
+                        newline="\n", trailing_newline=False)
 
 
 def main():

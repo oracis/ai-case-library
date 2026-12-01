@@ -52,7 +52,6 @@ def main():
     a = ap.parse_args()
 
     text = atomicio.read_text(PATH)
-    crlf = "\r\n" in text
     obj = json.loads(text)
     if CASE not in obj:
         raise SystemExit("✗ JSON 里没有 %s 这条" % CASE)
@@ -72,9 +71,8 @@ def main():
         print("\n（干跑）加 --yes 真写")
         return 0
 
+    # 写盘一律 LF（仓库 .gitattributes eol=lf）；不再跟随磁盘行尾，避免把错误固化
     new_text = json.dumps(obj, ensure_ascii=False, indent=2)
-    if crlf:
-        new_text = new_text.replace("\n", "\r\n")
     with atomicio.file_lock(PATH + ".lock"):
         atomicio.write_text(PATH, new_text)
 

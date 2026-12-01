@@ -202,6 +202,7 @@ def apply(repo):
         # 保留原换行风格
         nl = "\r\n" if "\r\n" in readme.read_bytes()[:2000].decode("utf-8", "ignore") else "\n"
         if nl == "\r\n":
+            # eol-allow: 写的是别的仓库的 README，必须跟随目标仓库行尾
             s = s.replace("\n", "\r\n")
         readme.write_text(s, encoding="utf-8", newline="")
         print("  WROTE README.md")
