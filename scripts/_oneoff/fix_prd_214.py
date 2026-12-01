@@ -20,7 +20,12 @@ def main():
     if len(idx) != 1:
         raise SystemExit("expected exactly one PRD 214 row, got %d" % len(idx))
     lines[idx[0]] = ROW
-    atomicio.write_text(PATH, "\n".join(lines) + "\n") if hasattr(atomicio, "write_text") else open(PATH, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    if hasattr(atomicio, "write_text"):
+        atomicio.write_text(PATH, "\n".join(lines) + "\n")
+    else:
+        # docs/PRD.md 是被跟踪文件：兜底路径也必须 newline=""
+        with open(PATH, "w", encoding="utf-8", newline="") as f:
+            f.write("\n".join(lines) + "\n")
     print("FIXED", PATH, "line", idx[0] + 1, "len", len(ROW))
 
 

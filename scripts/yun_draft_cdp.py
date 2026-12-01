@@ -328,16 +328,19 @@ def _remember(key, entry):
     """写台账：保原文件格式 + 原子写。
 
     ⚠ 2026-10-30 MEMORY 铁律「写 data/*.json 保格式」：longtail_sync.json
-    实测是 indent=1 + CRLF + 末尾换行。用默认 indent=2 写会制造整文件格式
-    噪音（2026-10-20 已在别处踩过，3156 行全红）。行尾用 detect_newline 跟
-    随原文件，避免一次写入把整个文件的行尾换掉。
+    实测是 indent=1 + 末尾换行。用默认 indent=2 写会制造整文件格式噪音
+    （2026-10-20 已在别处踩过，3156 行全红）。
+
+    行尾**固定 LF**（2026-12-01 更正）：原注释是「用 detect_newline 跟随原文件」，
+    但该文件当年之所以变成 CRLF，正是 `sync_longtail.py` 裸 `open(...,"w")` 在
+    Windows 上写出来的 —— 这里再「跟随」等于把它固化。`.gitattributes` 全局
+    `eol=lf`，跟随没有任何正当理由。
     """
-    from atomicio import detect_newline, write_text     # noqa: PLC0415
+    from atomicio import write_text     # noqa: PLC0415
     ledger = _load_ledger()
     ledger[key] = entry
-    nl = detect_newline(LEDGER, default="\r\n")
     text = json.dumps(ledger, ensure_ascii=False, indent=1) + "\n"
-    write_text(LEDGER, text, newline=nl)
+    write_text(LEDGER, text, newline="\n")
 
 
 def _remember_db(case, results, title=""):

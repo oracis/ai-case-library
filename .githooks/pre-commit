@@ -40,3 +40,38 @@ if ! $PY -X utf8 scripts/check_tmp_leaks.py --staged-ok; then
     echo "──────────────────────────────────────────────────────────"
     exit 1
 fi
+
+# 行尾闸（CHANGELOG #289）：staged 的文件里若有「工作区 CRLF 而 .gitattributes
+# 要求 LF」，拦下来。为什么查工作区而不是 index：纯行尾变化会被 git 规范化吃掉
+# （add 时 CRLF→LF，与 blob 相同），`git diff --cached` 是空的 —— 只看 index 的闸
+# 是哑的。这个状态 `i/lf w/crlf` 在 git 眼里「没有工作要做」，checkout 都不重写，
+# 只能自己修：--fix 是字节级归一，有真实内容改动的文件会自动跳过。
+EOL_OUT=$($PY -X utf8 scripts/check_eol.py --staged 2>&1) || {
+    echo "$EOL_OUT"
+    echo ""
+    echo "──────────────────────────────────────────────────────────"
+    echo "提交被拦：上面这些文件的工作区行尾与 .gitattributes 的 eol=lf 不符。"
+    echo "  · 修法 → python -X utf8 scripts/check_eol.py --fix"
+    echo "    （字节级归一，有真实内容改动的文件跳过，不会覆盖你的修改）"
+    echo "  · 确认无关想跳过 → git commit --no-verify（后果自负）"
+    echo "──────────────────────────────────────────────────────────"
+    exit 1
+}
+
+# 写入源闸（CHANGELOG #290）：上面那道看「结果」，这道看「原因」。
+# 结果闸要等脚本跑完才生效；而 CRLF 一旦写进被跟踪文件，git 会因为
+# .gitattributes 的 eol=lf 把工作区 CRLF 规范化成 LF 再比 blob，内容相等
+# 就**静默容忍** —— 报都不报。所以必须同时拦住写法本身：
+#   ① open(..., "w") 没给 newline=   ② Path.write_text 没给 newline=
+#   ③ 显式 newline="\r\n"            ④ .replace("\n", "\r\n")
+SRC_OUT=$($PY -X utf8 scripts/check_write_eol.py --staged 2>&1) || {
+    echo "$SRC_OUT"
+    echo ""
+    echo "──────────────────────────────────────────────────────────"
+    echo "提交被拦：上面这些写入点会在 Windows 上把 \\n 翻成 CRLF。"
+    echo "  · 修法 → open(..., newline=\"\") / Path.write_text(..., newline=\"\\\\n\")"
+    echo "  · 或改走 atomicio.write_text / write_json（默认 newline=\"\"）"
+    echo "  · 确需跟随别的仓库行尾 → 该行或上方 3 行加 eol-allow: 原因"
+    echo "──────────────────────────────────────────────────────────"
+    exit 1
+}

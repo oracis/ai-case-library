@@ -20,7 +20,6 @@
 
 已有草稿的一条不动（LLM 深核跑过的优先）。
 """
-import json
 import os
 import sys
 from datetime import datetime
@@ -28,6 +27,7 @@ from datetime import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
+import atomicio                                              # noqa: E402
 import candidate_store as CSt                                # noqa: E402
 import verify_rules as VR                                    # noqa: E402
 
@@ -130,8 +130,10 @@ def build_draft(cand):
 
 def main():
     cands = CSt.load_candidates()
-    vers = json.load(open(VERS, encoding="utf-8")) \
-        if os.path.exists(VERS) else {}
+    # 不带 default 读：文件存在但解析失败时**抛异常**，绝不静默当成空台账。
+    # 若这里退化成 `read_json(VERS, {})`，一次坏 JSON 就会在下面把 39 条
+    # 核实记录连同 note / caliber_reason 一起覆盖成空 —— 那是不可重建的。
+    vers = atomicio.read_json(VERS) if os.path.exists(VERS) else {}
     made = skipped = 0
     for c in cands:
         cid = c.get("id")
@@ -151,9 +153,17 @@ def main():
         # 先备齐草稿能让「写正文 → 晋升」两步各自可验证。
         vers[cid] = build_draft(c)
         made += 1
-    out = json.dumps(vers, ensure_ascii=False, indent=2).replace("\n", "\r\n")
-    with open(VERS, "w", encoding="utf-8", newline="") as f:
-        f.write(out)
+    # ⚠ 这里曾写成 `json.dumps(...).replace("\n", "\r\n")` + 裸 `open(...,"w")`
+    # （照抄「verifications.json 是 CRLF」的旧观测）。两个坑：
+    #   ① 裸写在 Windows 上把 \n 翻成 \r\n；而仓库 `.gitattributes` 是 eol=lf，
+    #      git 比对时又把工作区 CRLF 规范化成 LF 再比 blob ⇒ 内容相等、status
+    #      干净、没人报警。手修完下次跑本脚本又写回去，这才是「修过很多次还反复」
+    #      的机械原因（CHANGELOG #289/#290）。
+    #   ② 裸写不是原子写：中途失败会把整本台账截断。
+    # 现在改走 atomicio.write_json —— 默认 newline="" + trailing_newline=False，
+    # 与磁盘现状（indent=2、LF、无尾换行）逐字节一致；同时是临时文件 +
+    # os.replace 的原子写，写失败不会留下半本台账。
+    atomicio.write_json(VERS, vers, indent=2)
     print("生成草稿 %d 条，已有草稿跳过 %d 条，verifications.json 共 %d 条"
           % (made, skipped, len(vers)))
 

@@ -268,7 +268,7 @@ def main():
                 print("已有跳过:", plat, cid)
                 continue
             txt = render(plat, c)
-            with open(fp, "w", encoding="utf-8") as f:
+            with open(fp, "w", encoding="utf-8", newline="") as f:
                 f.write(txt)
             made += 1
             print("生成:", plat, cid, len(txt), "字")

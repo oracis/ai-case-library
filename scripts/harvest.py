@@ -102,7 +102,9 @@ def save_json(name, payload):
         CSt.save_candidates(payload, path=os.path.join(DATA_DIR, "candidates.json"))
         return
     path = os.path.join(DATA_DIR, name + ".json")
-    atomicio.write_json(path, payload, indent=2, newline=detect_newline(path))
+    # 行尾固定 LF：`.gitattributes` 全局 `eol=lf`，跟随磁盘只会把 CRLF 固化下去
+    # （2026-12-01：sync_longtail/bili_draft_sync 就是把 CRLF 一路带成顽疾的）。
+    atomicio.write_json(path, payload, indent=2, newline="\n")
 
 
 def detect_newline(path, default="\n"):

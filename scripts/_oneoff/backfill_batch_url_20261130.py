@@ -174,7 +174,7 @@ def apply_changes(plan):
         if nj:
             pub[cid]["url"] = url
     atomicio.write_json(PUB_JSON, pub, indent=2, sort_keys=False,
-                        newline="\r\n", trailing_newline=False)
+                        newline="\n", trailing_newline=False)
 
     # 2) db：一条 UPDATE 只写 url，不碰其他字段
     conn = sqlite3.connect(LEDGER)

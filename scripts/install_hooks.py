@@ -59,13 +59,17 @@ def main():
             return 1
         absent = [n for n in ("pre-commit", "post-commit")
                   if not os.path.isfile(os.path.join(HOOKS, n))]
-        if not os.path.isfile(os.path.join(ROOT, "scripts", "git_sync_auto.py")):
-            absent.append("scripts/git_sync_auto.py")
+        # pre-commit 会调这两个脚本；缺任一 ⇒ 每次提交都被钩子拦住（报错非零），
+        # 而不是「检查通过」。换机 / 新 clone 时最容易踩，所以一并验收。
+        for need in ("git_sync_auto.py", "check_eol.py", "check_tmp_leaks.py",
+                     "check_write_eol.py"):
+            if not os.path.isfile(os.path.join(ROOT, "scripts", need)):
+                absent.append("scripts/" + need)
         if absent:
-            print("[hooks] FAIL 缺少自动同步依赖：" + ", ".join(absent), file=sys.stderr)
+            print("[hooks] FAIL 缺少钩子依赖：" + ", ".join(absent), file=sys.stderr)
             return 1
-        print("[hooks] OK core.hooksPath=.githooks，pre-commit / post-commit 就绪，"
-              "post-commit 自动同步脚本到位")
+        print("[hooks] OK core.hooksPath=.githooks，pre-commit（tmp 泄漏 + 行尾闸）/"
+              "post-commit（自动推 + 自动同步）就绪，依赖脚本齐备")
         return 0
 
     subprocess.run(["git", "config", "core.hooksPath", ".githooks"],

@@ -16,7 +16,8 @@ B站/小红书接成 `send-draft`；`publish_one` 的公众号分支仍是 `publ
   盲按「最久」会重发。
 
 所以这里先做一次只读对账：拉远端草稿箱 + 已发表列表 → 按标题剔除已发表 →
-按 `update_time` 升序挑最久的一条 → 本地台账缺记录就补登（否则 send 认不到亲）
+按**建稿时间**（`create_time`，缺失才退 `update_time`）升序挑最久的一条 →
+本地台账缺记录就补登（否则 send 认不到亲）
 → 再交给原有的 `send --appmsgid` 发表。**发布逻辑一行没重写**。
 
 ⚠ 终点仍需管理员微信扫码：默认「发布模式」不推粉丝、不占群发额度；
@@ -65,9 +66,16 @@ def pick_oldest(drafts, published, published_cases=None, case_of=None):
                稳定键认亲，不要用标题（标题会改，见 PRD #90）
 
     返回 (chosen, rows, stats)：chosen=(aid, item) 或 (None, None)；
-    rows 是按存入时间升序排好的**全部可发候选**，供 --list 用。
+    rows 是按**建稿时间**升序排好的**全部可发候选**，供 --list 用。
 
-    ⚠ 缺 `update_time` 的排到最后（不知道时间就不能自称「最久」）；
+    🚨 **排序键是 `create_time`，不是 `update_time`**（12-01 事故后改）：
+    编辑器一保存（原位改稿、`send --dry` 预览）就会把 `update_time` 刷成
+    「刚刚」，于是刚改完、正该发的那篇不再算「最久」，排到后面的旧稿被发出去
+    —— 12-01 公众号就这么把 AI Smart Decor 误发了一篇（本要发 AI Math
+    Solver+）。「最久未发」语义是**存入最久**，改稿不该改变队列位置。
+    `update_time` 只在没有 `create_time` 时兜底（老接口/测试桩可能只有它）。
+
+    ⚠ 缺时间的排到最后（不知道时间就不能自称「最久」）；
     ⚠ 两道剔重缺一不可：
        ① 远端**已发表列表按标题**剔同名（发布模式发完列表可能滞后）；
        ② 本地**按 (case_id, wechat)** 剔已发案例 —— ① 只翻得到接口给的
@@ -90,7 +98,7 @@ def pick_oldest(drafts, published, published_cases=None, case_of=None):
             stats["dup"] += 1
             continue
         try:
-            ts = int(item.get("update_time") or item.get("create_time") or 0)
+            ts = int(item.get("create_time") or item.get("update_time") or 0)
         except (TypeError, ValueError):
             ts = 0
         if ts <= 0:
@@ -227,8 +235,9 @@ def main(argv=None):
     if not aid:
         print("✗ 草稿箱没有可发候选（空箱或全已发表）⇒ 箱空才该走 --new 按档期新写")
         return 2
-    print("→ 最久未发：appmsgid=%s ｜ %s ｜《%s》"
-          % (aid, fmt_ts(item.get("update_time")), item.get("title") or ""))
+    print("→ 最久未发：appmsgid=%s ｜ 建稿 %s ｜《%s》"
+          % (aid, fmt_ts(item.get("create_time") or item.get("update_time")),
+             item.get("title") or ""))
     if not a.go:
         # 干跑也把闸结果打出来，但**只按本地产物**（不读平台正文，省掉一次
         # 开编辑页的 20 秒）。所以这里必须说清它不代表平台草稿。

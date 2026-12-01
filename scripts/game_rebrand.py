@@ -310,7 +310,7 @@ def main(argv=None):
         dst = os.path.join(bak, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(f, dst)
-        with open(f, "w", encoding="utf-8") as fh:
+        with open(f, "w", encoding="utf-8", newline="") as fh:
             fh.write(new)
     print("\n✓ 已改 %d 个文件，原文件备份在 %s" % (len(changed), bak))
     return 0

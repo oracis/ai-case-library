@@ -1,0 +1,1402 @@
+{
+  "gojiberryai": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "pricing_confirmed",
+      "secondary_corroborated",
+      "corrections_found"
+    ],
+    "caliber": "mrr",
+    "caliber_reason": "TrustMRR 收入页把两个字段分列：「MRR $424,368 / 3944 active subscriptions」与「All-time revenue $1,801,629」，且其数字由 Stripe 等支付商 API 直读，属于支付网关侧验证数据。写进库的 $424,368 是 MRR，不是 ARR、也不是累计收入，更不是平台流水。",
+    "caliber_consistent_ai": true,
+    "verification": "stripe",
+    "source_kinds": [
+      "official",
+      "secondary",
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR GojiberryAI 收入页",
+        "url": "https://trustmrr.com/startup/superfruits",
+        "kind": "stripe"
+      },
+      {
+        "label": "Gojiberry AI 官网",
+        "url": "https://gojiberry.ai/",
+        "kind": "official"
+      },
+      {
+        "label": "SofarBot 创始人故事页",
+        "url": "https://www.sofarbot.com/stories/gojiberry-ai-roman-czerny-27000-mrr",
+        "kind": "secondary"
+      },
+      {
+        "label": "StealWhatWorks 独立 SaaS 收入增长盘点",
+        "url": "https://stealwhatworks.com/blogs/news/indie-saas-gained-most-revenue",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "$424,368 MRR 是一个当前实时/持续增长中的数字",
+        "truth": "它是 2026-08-14 最后一次成功同步的 Stripe 快照；该页明确写「Stripe API key expired. Data last updated Aug 14, 2026. Update your API key to sync latest revenue.」，此后不再更新，属于冻结快照而非实时数字。",
+        "source": "https://trustmrr.com/startup/superfruits"
+      },
+      {
+        "claim": "$1,801,629 是年化收入（ARR）或与 MRR 同口径的当期收入",
+        "truth": "$1,801,629 在 TrustMRR 上是与 MRR 分列的另一字段「All-time revenue」，即累计收入；不能乘以 12 也不能当年化，也不能与 $424,368 MRR 混用。",
+        "source": "https://trustmrr.com/startup/superfruits"
+      },
+      {
+        "claim": "GojiberryAI 属于自力更生的独立 SaaS（indie SaaS）",
+        "truth": "stealwhatworks 明确因它加入 Y Combinator、引入外部投资而把它排除出 indie/bootstrapped 口径；它应按「有融资的初创公司」对待。",
+        "source": "https://stealwhatworks.com/blogs/news/indie-saas-gained-most-revenue"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-flash，2026-09-17 16:11，置信度 78%）。GojiberryAI 是一个面向 B2B 销售/GTM 团队的 AI 外呼获客订阅平台（$99/月起），由 Stripe 侧数据支撑到 2026-08-14 快照 $424,368 MRR、累计收入 $1,801,629。",
+    "human_read_at": "",
+    "updated_at": "2026-09-17 16:11"
+  },
+  "photo-ai": {
+    "gates": [
+      "still_alive"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "mrr",
+    "caliber_reason": "候选资料仅把 $138,000 表述为“2025-11 月收入”，因此在强制枚举中最接近 MRR；但所给官网原文没有该数字，也没有证明它来自经常性订阅收入，不能确认是 MRR，亦不能将其视为 ARR、run-rate、累计收入或 GMV。",
+    "caliber_consistent_ai": false,
+    "verification": "official",
+    "source_kinds": [
+      "official"
+    ],
+    "sources": [
+      {
+        "label": "Photo AI 官网",
+        "url": "https://photoai.com",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "Photo AI 在 2025-11 的月收入为 $138,000",
+        "truth": "所提供的 Photo AI 官网原文没有出现 $138,000，也没有提供 Stripe 数据或任何收入记录，因此该数字及其口径均未核实。",
+        "source": "https://photoai.com"
+      }
+    ],
+    "note": "AI 自动核实（space-bunny-free，2026-10-04 19:24，置信度 90%）。官网可证 Photo AI 仍在提供 AI 图片与视频生成服务，但所给原文无法验证其月收入 $138,000、付费模式或一人运营能力。",
+    "human_read_at": "",
+    "updated_at": "2026-10-04 19:24"
+  },
+  "gistly": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "mrr",
+    "caliber_reason": "B2B 订阅制 SaaS，原始数据申报口径就是 MRR ¥319,872（≈$47.6K），且 155 × ¥2,063 ≈ ¥319,771 能乘回申报的 MRR；页面另有「累计营收约 ¥762万」是 lifetime 口径，不能与 MRR 混用，也无任何年化表述。但该数字只来自聚合页对 TrustMRR 的转述（该档案 2026-10-26 已 404），本次抓取未拿到 TrustMRR 原始 Stripe 页面，故核实等级只能到 partial。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页（转述 TrustMRR 授权数据）",
+        "url": "https://howtomakemi.com/cases/gistly/",
+        "kind": "secondary"
+      },
+      {
+        "label": "Gistly 官网首页",
+        "url": "https://www.gistly.ai",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页标「官方披露：公司/创始人自己公布的数字」「收入可验证」",
+        "truth": "该页自身写明数据来源是 TrustMRR 平台 Stripe 授权同步（verified=True），属于第三方支付侧验证数据的转述，不是公司/创始人自己公布；且原始 TrustMRR 档案已 404，无法回溯核对",
+        "source": "https://howtomakemi.com/cases/gistly/"
+      },
+      {
+        "claim": "案例页头部标注「👤创始人未公开」",
+        "truth": "同一页正文写明 TrustMRR 登记创始人为 Yuki Tanaka（账号 yukiai，日本），两处自相矛盾",
+        "source": "https://howtomakemi.com/cases/gistly/"
+      },
+      {
+        "claim": "官网结构化数据里出现 \"@type\":\"Offer\",\"price\":\"0\"，易被误读为免费产品",
+        "truth": "原文描述该 Offer 是「Free demo, with a baseline on your own calls」，即免费 demo/基线报告；实际为 B2B 订阅、定价不公开，唯一入口 Book a demo",
+        "source": "https://www.gistly.ai"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:14，置信度 55%）。日本团队做的 B2B 对话智能平台，号称对通话/聊天/邮件做 100% 全覆盖自动 QA 打分（不抽样），按 TrustMRR 快照 155 个付费客户、MRR 约 ¥319,872（≈$47.6K），定价不公开、只走 Book a demo。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:14"
+  },
+  "arcads": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "replicable_low",
+      "corrections_found"
+    ],
+    "caliber": "annual",
+    "caliber_reason": "原文口径为「2026 年营收约 ¥1.01亿」，即按自然年合计的已发生收入 → annual。不取 mrr：页面顶部模板字段写「月收入 ¥1.01亿」与之自相矛盾（若为月收入年化约 $180M，与同页 ARR 台阶 2025-11 $10M → 2026 $15M 完全不符，明显是模板误标）。不取 arr/run_rate：原文用的是「营收」而非 ARR，也不是某月×12 的估计。不是 lifetime（未跨年累计）、不是 GMV（是自身订阅收入，非平台流水）。",
+    "caliber_consistent_ai": false,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例库 · Arcads 页（转述 GetLatka 对 CEO Romain Torres 的访谈）",
+        "url": "https://howtomakemi.com/cases/arcads/",
+        "kind": "secondary"
+      },
+      {
+        "label": "Arcads 官网首页",
+        "url": "https://www.arcads.ai",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面挂牌「💰月收入 ¥1.01亿」，即把该数字当作月收入/MRR",
+        "truth": "同一页正文写的是「2026 年营收约 ¥1.01亿」，且 ARR 台阶为 2024-06 $1M → 2025-05 $6M → 2025-11 $10M → 2026 年 $15M；¥1.01亿 对应的是 2026 自然年营收，不是月收入（月收入口径会推出年化约 $180M，与 $15M 相差一个数量级）",
+        "source": "https://howtomakemi.com/cases/arcads/"
+      },
+      {
+        "claim": "案例库页脚声明「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "该页数据来源自述为「GetLatka 对 CEO Romain Torres 的访谈（2025-12-01 及 2026 更新）」并标「官方披露：公司/创始人自己公布的数字」，属创始人自述经聚合站转述，本次抓取的原文中没有出现任何 Stripe/Paddle 直读的验证数据",
+        "source": "https://howtomakemi.com/cases/arcads/"
+      },
+      {
+        "claim": "创始人称完全 bootstrapped、无外部融资且盈利",
+        "truth": "原文同时列出 GetLatka 汇总页的「raised ¥1.68亿」，两种说法并存且原文未解决，不能当作已确认的无融资事实",
+        "source": "https://howtomakemi.com/cases/arcads/"
+      },
+      {
+        "claim": "该案例收入已被「官方披露」验证",
+        "truth": "官网 https://www.arcads.ai 只证实产品在售、有订阅与免费试用，未披露任何营收、付费客户数或团队规模数字；这些数字仅见于聚合站的转述",
+        "source": "https://www.arcads.ai"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:16，置信度 55%）。法国巴黎两人创立的 Arcads，用 AI 演员 + 多模型工作流（Seedance/Kling 等）批量生成可直接投放的 UGC 风格视频广告，按生成量做用量订阅收费，自称 10 人团队、bootstrapped 盈利，2026 年营收约 $15M、6000 付费客户。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:16"
+  },
+  "instantly": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "pricing_confirmed",
+      "secondary_corroborated",
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "案例页把营收表述为 ARR，并同时给出约 $3.2M MRR（¥2,150.4万 MRR）——MRR×12≈$38.4M，与 $38.2M ARR 自洽，属订阅制 SaaS 的年化经常性收入口径，既不是累计收入、也不是平台流水或近 30 天流水。但同一页面另处又写「约 ¥2.69亿 ARR」「2026 年约 4000 万 ARR」，取值区间为 $38.2M–$40M，本库取与 MRR 自洽的下限 $38.2M。需注意该数字由 Sistava、Postbeam、BestFreeAITools 等第三方转述，页面自称「收入可验证/官方披露」，但抓取到的原文里没有任何支付网关直读数据。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页：Instantly",
+        "url": "https://howtomakemi.com/cases/instantly/",
+        "kind": "secondary"
+      },
+      {
+        "label": "Instantly 官网首页",
+        "url": "https://instantly.ai",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页标注「✓ 收入可验证｜官方披露」，页脚还写「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "该页是案例聚合站（二手转述），营收数字在正文里被归于 Sistava、Postbeam、BestFreeAITools 等第三方来源，并非 Stripe/Paddle 侧直读；「经支付平台验证」只是站点通用页脚声明，不能作为该条数据的验证依据。",
+        "source": "https://howtomakemi.com/cases/instantly/"
+      },
+      {
+        "claim": "同一页面同时给出「约 ¥2.57亿 ARR」与「约 ¥2.69亿 ARR」、「2026 年约 3820 万–4000 万 ARR」",
+        "truth": "应取与 MRR 自洽的下限 $38.2M ARR（$3.2M MRR × 12 ≈ $38.4M）；$40M 与 ¥2.69亿 属同页更高估值口径，两者不可混用。",
+        "source": "https://howtomakemi.com/cases/instantly/"
+      },
+      {
+        "claim": "页面「数据口径」段落写「无限暖箱（¥1,008万+ 账户暖箱网络）」",
+        "truth": "同页前文写的是「1.5M+ 账户暖箱网络」，即约 150 万个暖箱账户，¥1,008万 是汇率换算脚本误把 1.5M 当金额折算产生的错误，不是真实账户数。",
+        "source": "https://howtomakemi.com/cases/instantly/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:17，置信度 55%）。面向 B2B 冷外联的订阅制 SaaS：把「邮件能不能进收件箱」的可交付性（无限邮箱+暖箱网络）做成核心卖点，叠加 AI Copilot、Unibox 统一收件箱与 4.5 亿联系人线索库；两位前 lead gen 代理商创始人 bootstrapped、零外部融资，第三方转述称 2026 年 ARR 约 $38.2M",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:17"
+  },
+  "ahron": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "原文口径为「据第三方 ARR 数据库记录，公司在 2026 年 8 月 ARR 突破 ¥753万」，并自注「第三方数据库估算，未经审计，只能作为量级参考」——既不是支付网关直读，也不是创始人公开自述，只能按未审计的第三方估算 ARR 记；同时同一页头部却把它标成「💰月收入¥753万月收入」，与正文 ARR 口径相差 12 倍，故口径不一致。",
+    "caliber_consistent_ai": false,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页 ahron.ai（正文自注第三方 ARR 数据库估算、未经审计）",
+        "url": "https://howtomakemi.com/cases/ahron/",
+        "kind": "secondary"
+      },
+      {
+        "label": "ahron.ai 官网（仅抓到 meta 摘要，无收入与定价信息）",
+        "url": "https://ahron.ai",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面头部标注「💰月收入¥753万月收入」",
+        "truth": "同页正文写的是「2026 年 8 月 ARR 突破 ¥753万」，是年化经常性收入口径，不是月收入；若为月收入则年化应为 ¥9000万级，二者差 12 倍",
+        "source": "https://howtomakemi.com/cases/ahron/"
+      },
+      {
+        "claim": "站点页脚统一宣称「收入数据经 Stripe / Paddle 等支付平台验证，非自报」，页面还打了「收入可验证 / 官方披露」徽标",
+        "truth": "该案例正文明确写数字来自「第三方 ARR 数据库」的估算、未经审计、只能作为量级参考，并非支付平台侧直读数据，也不是公司/创始人自己公布的一手数字",
+        "source": "https://howtomakemi.com/cases/ahron/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:18，置信度 40%）。慕尼黑 4 人团队做的 Agentic HR 平台，用流程挖掘给 AI agent 装上企业人事流程地图、替掉碎片化的 ATS/入职/绩效工具，靠创始人三十年德语区 HR 人脉零销售卖给中大型企业；唯一收入数字是第三方 ARR 数据库估算的 ¥753万（约 $1.12M），未经审计。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:18"
+  },
+  "fyxer": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "原文两处时点都自述为 ARR：「2025 年初 ARR 还是 ¥672万，到 2025 年 8 月已经超过 ¥1.14亿」。这是订阅制的年化经常性收入口径，既不是累计收入、也不是平台流水（GMV）。需要留意：案例页侧栏把同一数字标成「💰月收入¥672万」，那是把 2025 年初的 ARR 误写成月收入，按月折算其实约 ¥56万/月。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "Fyxer 官网首页（产品能力、定价入口、14 天免费试用、客户案例、公司主体 Fyxer AI Limited）",
+        "url": "https://www.fyxer.com",
+        "kind": "official"
+      },
+      {
+        "label": "开赛 CaseSite 案例页 Fyxer（自称引述 Fyxer 官方博客、indexed.vc、a16z×Mercury 报告，为转述性内容）",
+        "url": "https://howtomakemi.com/cases/fyxer/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "Fyxer「月收入 ¥672万」（案例页侧栏标签）",
+        "truth": "¥672万 是 2025 年初的 ARR（年化经常性收入），不是月收入；同一页正文写的是「2025 年初 ARR 还是 ¥672万，到 2025 年 8 月已经超过 ¥1.14亿」。按月折算约 ¥56万/月，直接当月收入会虚增 12 倍。",
+        "source": "https://howtomakemi.com/cases/fyxer/"
+      },
+      {
+        "claim": "该案例页标注为「官方披露 / 收入可验证」",
+        "truth": "抓到的官网原文里没有任何营收数字，只有产品、定价入口与 25,000+ 公司客户；ARR 与留存数字只见于案例页对「Fyxer 官方博客」的二手转述，属未拿到一手出处的次级证据。",
+        "source": "https://www.fyxer.com"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:20，置信度 62%）。Fyxer 是一个嵌进 Gmail/Outlook、按席位订阅收费的 AI 执行助理（自动分拣邮件、用你的语气起草回复、进会记纪要但坚持不代发），官方自述 2025 年初 ARR ¥672万涨到 2025 年 8 月超 ¥1.14亿。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:20"
+  },
+  "heyreach": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "pricing_confirmed",
+      "replicable_low",
+      "secondary_corroborated",
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "案例页三处明写「ARR」并给出阶梯：上线不到一年 ARR 破 ¥672万 → 两年内约 ¥4,032万 → 2026 年约 ¥1.21亿，属年度经常性收入口径，按站点汇率 6.72 折算约 $18.0M。它既不是 MRR（页面「💰月收入 ¥672万」是把首年 ARR 台阶误标成月收入），也不是 GMV（659 万次好友请求被接受、164 万次对话是平台使用量，不是收入），更不是客户 Kellen Casebeer 自称的 $11M。但该收入数字只出现在二手案例页（转述 CEO 访谈与 CRO 案例研究），官网原文未披露任何营收，也无 Stripe 类支付侧数据，因此核实等级只能到 partial。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页：HeyReach（转述 CEO Nick Velkovski 访谈、CRO Ilija Stojkovski 案例研究、Zoom",
+        "url": "https://howtomakemi.com/cases/heyreach/",
+        "kind": "secondary"
+      },
+      {
+        "label": "HeyReach 官网首页（产品、定价模式、客户数、G2 评级）",
+        "url": "https://heyreach.io",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面「💰月收入」栏写 ¥672万，暗示这是当期月收入",
+        "truth": "¥672万 是「2023 年上线不到一年」时的 ARR 台阶（≈$1.0M ARR），不是月收入；当期口径是 2026 年 ARR 约 ¥1.21亿（≈$18.0M）。",
+        "source": "https://howtomakemi.com/cases/heyreach/"
+      },
+      {
+        "claim": "客户 Kellen Casebeer「用该系统带来 ¥7,392万收入」，容易被读成 HeyReach 的收入或流水",
+        "truth": "那是客户自己的经营成果：官网原文为「I generated $11M using this exact GTM system. HeyReach has been an important part of it.」，与 HeyReach 自身营收无关。",
+        "source": "https://heyreach.io"
+      },
+      {
+        "claim": "客户数 6500+ 家",
+        "truth": "官网当前口径为「Trusted by 7,000+ companies」；两处数字不一致，采用时应标注时点。",
+        "source": "https://heyreach.io"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:21，置信度 52%）。北马其顿斯科普里团队做的 LinkedIn 多账号轮换自动化触达 SaaS，按「无限发送者、一个固定价」订阅收费，二手案例页称 2026 年 ARR 约 ¥1.21亿（≈$18.0M）、零外部融资、团队 51–100 人。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:21"
+  },
+  "campfire": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "2026-11-30 回源纠正：howtomakemi.com/cases/campfire/ 现写「💰 月收入 ¥28万 · ARR ÷ 12」——¥28万是 ¥336万 ARR 的月折算，不是独立观测的月收入；¥336万 ÷ 站点汇率 6.72 ≈ $500,000 应按 ARR（年化运行率）入库，不按 MRR。2026-10-26 把 ¥336万 当「月收入」、2026-11-03 把它判成「最接近 MRR 但待核」均为误记，现已纠正为 caliber=arr。硬伤仍在：①页面未标 ARR 时点；②无公司公告 / CFO Brew / Breaking Fintech News 的一手链接，仅见聚合站转述，故 verification 维持 partial、caliber_consistent_ai 保持 false（人工覆盖留痕）。另：「年内营收十倍增长」只给倍数不给基期绝对值，不能反推收入；融资额（累计约 $108M）绝不可当收入。",
+    "caliber_consistent_ai": false,
+    "verification": "partial",
+    "source_kinds": [
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页：Campfire（聚合站转述，自称官方披露但未给一手链接）",
+        "url": "https://howtomakemi.com/cases/campfire/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "把 ¥336万 当「月收入 / MRR ≈ $500K」入库",
+        "truth": "来源页现写「月收入 ¥28万 · ARR ÷ 12」：¥28万 是 ¥336万 ARR 的月折算，¥336万 ÷ 6.72 ≈ $500K 应按 ARR（年化运行率）入库；它不是独立观测的 MRR。仍仅见聚合站转述、无一手链接、未标时点，verification 维持 partial。",
+        "source": "https://howtomakemi.com/cases/campfire/"
+      },
+      {
+        "claim": "累计融资约 1.08 亿美金 / 十二周募一亿美金可当作收入量级参考",
+        "truth": "这是股权融资额（种子 ¥2,352万 + A 轮 ¥2.35亿 + B 轮 ¥4.37亿），与营收无关，不能进入收入口径",
+        "source": "https://howtomakemi.com/cases/campfire/"
+      },
+      {
+        "claim": "「年内营收十倍增长」可用于计算营收规模",
+        "truth": "原文只给倍数、未给基期绝对值和统计区间，无法据此推算任何收入数字",
+        "source": "https://howtomakemi.com/cases/campfire/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:22，置信度 36%）。美国 AI 原生 ERP（自研会计大模型 LAM + Ember AI），按规模和模块向 50–5000 人企业收年费替换 NetSuite，累计融资约 $108M；收入数字仅见聚合站转述的「月收入 ¥336万」，时点与经常性口径均未核实。\n✅ 2026-11-30 人工回源纠正：来源页现写「月收入 ¥28万 · ARR ÷ 12」，¥336万 ≈ $500K 实为 ARR 而非月收入/MRR；caliber 改 arr、caliber_consistent_ai 维持 false、verification 维持 partial（仍无一手链接、未标时点）。原 AI 判定留痕如上，不改写。",
+    "human_read_at": "",
+    "updated_at": "2026-11-30 21:06"
+  },
+  "wispr-flow": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "页面正文两处都写「ARR：¥6,720万（2025 年 10 月），5 个月涨 10 倍，月环比增长 40-50%（Latka、Notable Capital、创始人帖）」——这是某时点的年化经常性收入，既不是自然年合计（annual）、也不是跨年累计（lifetime）、更不是平台流水（gmv）。但同一页顶部徽标把它写成「💰月收入 ¥6,720万」，是把 ARR 当月收入、差 12 倍的错标，入库必须以 arr 记并标 2025-10 时点。另：该页自称本案属「官方披露：公司/创始人自己公布的数字」，而非页脚所称 Stripe/Paddle 直读，且 ARR 一手来源（Latka/创始人帖）本身未在原文段中出现，故核实等级只给 partial。",
+    "caliber_consistent_ai": true,
+    "verification": "partial",
+    "source_kinds": [
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例库 · Wispr Flow 案例页",
+        "url": "https://howtomakemi.com/cases/wispr-flow/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页顶部徽标写「💰月收入 ¥6,720万」",
+        "truth": "是 ARR（年化经常性收入）¥6,720万，对应 2025 年 10 月时点；按月收入约为其十二分之一，页面正文自己写的也是「ARR：¥6,720万（2025 年 10 月）」",
+        "source": "https://howtomakemi.com/cases/wispr-flow/"
+      },
+      {
+        "claim": "站点页脚统一声明「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "该页对本案的标注是「官方披露：公司/创始人自己公布的数字」，即创始人/公司自报口径，并非支付侧直读数据；正文 ARR 出处写的是「Latka、Notable Capital、创始人帖」，属二手转述",
+        "source": "https://howtomakemi.com/cases/wispr-flow/"
+      },
+      {
+        "claim": "「270 家财富 500 强的团队在用」且「每周净增约 125 家新企业客户」",
+        "truth": "两个数字不能同时按字面成立：若每周净增 125 家企业客户，累计企业客户数早已远超 270 家，且财富 500 强总共只有 500 家；该组数据需以一手披露核实后再入库",
+        "source": "https://howtomakemi.com/cases/wispr-flow/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:23，置信度 45%）。旧金山 AI 语音输入工具 Wispr Flow：按住说话、松开即得已排版文字，靠 Freemium 个人订阅 + 企业席位收费，页面称 2025 年 10 月 ARR 约 $10.0M、付费转化约 19%。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:23"
+  },
+  "build-concierge": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "原文口径为「2025 年底 12 家付费客户在产，年化营业额……逼近 ¥1,344万 ARR」，创始人以订阅制 SaaS 的年度经常性收入（当前月度经常性收入×12）自称 ARR，故按 arr 入库；不取页面「月收入 ¥112.2万」，该数字系页面用 ¥1,344万÷12 反推得出，非公司披露。同时须记：同段还并存「年化营业额接近 ¥266.4万」（约合 £30万）的另一个数，与 ¥1,344万（约合 $2.0M）互相矛盾，且金额是二次汇率折算（1 美元≈6.72 元、1 英镑≈8.88 元）后的结果，原始币种不明。",
+    "caliber_consistent_ai": false,
+    "verification": "founder",
+    "source_kinds": [
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页《Build Concierge》（转述创始人 Martin Port 的 LinkedIn 披露与 FinSMEs/PR New",
+        "url": "https://howtomakemi.com/cases/build-concierge/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面脚注「收入数据经 Stripe / Paddle 等支付平台验证，非自报」，暗示该案例收入已被支付商侧数据核实",
+        "truth": "该页正文自己写明营收来源是「创始人 LinkedIn 公开披露」，属创始人自报；全文未出现任何 Stripe/Paddle 侧数据、订阅流水或账单截图，脚注是站点通用声明而非本案例的验证说明",
+        "source": "https://howtomakemi.com/cases/build-concierge/"
+      },
+      {
+        "claim": "页面指标栏「月收入 ¥112.2万」是一笔独立披露的 MRR",
+        "truth": "该数字是页面按「¥1,344万 ÷ 12」反算的结果，正文并无月度收入披露；且同段还写「年化营业额接近 ¥266.4万」，与 ¥1,344万 自相矛盾，无法据此确认任何月度口径",
+        "source": "https://howtomakemi.com/cases/build-concierge/"
+      },
+      {
+        "claim": "「半年做到 ARR 接近 ¥1,344万」是可独立核实的增长数据",
+        "truth": "该说法仅见于「另一篇创始人帖称正式交易约 6 个月即达 ¥1,344万 ARR」，属创始人单方自述，无第二方来源或支付侧数据佐证",
+        "source": "https://howtomakemi.com/cases/build-concierge/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:25，置信度 34%）。英国利兹连续创业者 Martin Port（前 BigChange 创始人）做的面向水暖、电气、屋顶等工地服务公司的 AI 客服与工单自动化订阅平台，2025 年底称有 12 家付费客户、ARR 逼近 $2.0M，但该数字仅为创始人 LinkedIn 自述、经单一案例站转述，且同页并存对不上的另一个营收数。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:25"
+  },
+  "research-match": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "pricing_confirmed",
+      "replicable_low",
+      "corrections_found"
+    ],
+    "caliber": "mrr",
+    "caliber_reason": "来源把该数字明确标为「月经常性收入（MRR）约 ¥36.4万」，订阅制生意取 MRR 合理；同页的 ¥957.6万是 lifetime 累计（all_time），既不年化也不算 ARR。但两点使口径只能算「来源自述」：① 我们手上没有 TrustMRR 收入页原文，只有 CaseSite 的转述；② 官网定价含 Semester / Lifetime 一次性方案，若被计入 MRR 会虚高，且页面自述 19 个客户对应人均月付≈¥19,169/月，与学生工具定位不符，TrustMRR 未披露细分口径。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页（转述 TrustMRR / Stripe 验证数据）",
+        "url": "https://howtomakemi.com/cases/research-match/",
+        "kind": "secondary"
+      },
+      {
+        "label": "Research Match 官网首页与定价页",
+        "url": "https://www.researchmatch.site",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "创始人未公开 / TrustMRR 登记为匿名，官网也没放创始团队介绍",
+        "truth": "官网首页有具名创始人自述：「Jace, Founder, Research Match」，JSON-LD 中 founder 亦为 Jace；只是收入数据挂在匿名 TrustMRR 账号下",
+        "source": "https://www.researchmatch.site"
+      },
+      {
+        "claim": "累计营收约 ¥957.6万（$1,424,751）可作为年收入/年化收入引用",
+        "truth": "这是 lifetime 累计口径（all_time），跨期累计，既不是 ARR、也不是某一自然年收入，不能年化",
+        "source": "https://howtomakemi.com/cases/research-match/"
+      },
+      {
+        "claim": "19 个付费客户 = 19 个学生个人订阅，人均月付≈¥19,488",
+        "truth": "官网定价为 Free / Weekly / Semester / Lifetime 四档，存在一次性付费方案，MRR 可能混入非经常性收入或院系批量授权；CaseSite 自己也标注该人均月付对「学生工具」定位高得反常，TrustMRR 未披露细口径",
+        "source": "https://www.researchmatch.site"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:26，置信度 45%）。Research Match 是一个帮本科生找对教授、读懂论文并自检套磁邮件的订阅制工具（2.5 亿篇论文索引 + 邮件检查器），官网定价四档齐全，收入数字来自 TrustMRR 的 Stripe 授权同步，但本次仅有二手转述、未见原始收入页。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:26"
+  },
+  "autoshorts": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "pricing_confirmed",
+      "replicable_low",
+      "corrections_found"
+    ],
+    "caliber": "mrr",
+    "caliber_reason": "这是订阅制 SaaS，来源明确把数字写作「月经常性收入 / MRR」，因此取 mrr。但同页自相矛盾：头部写「MRR ¥69.2万」，一句话总结和「营收模式」里写「¥67.2万月经常性收入」「0 到 ¥67,200 MRR」，2024 年早期台阶又写成「MRR ¥6,720」等人民币计价；案例方也自认这些台阶是币种混写。$103K 是按 1 USD≈6.72 CNY 从 ¥69.2万 倒算出来的，不是页面直读的美元数，所以口径标记为不一致。",
+    "caliber_consistent_ai": false,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页：AutoShorts.ai",
+        "url": "https://howtomakemi.com/cases/autoshorts/",
+        "kind": "secondary"
+      },
+      {
+        "label": "AutoShorts.ai 官网（含定价页）",
+        "url": "https://autoshorts.ai",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页脚注称「收入数据经 Stripe / Paddle 等支付平台验证，非自报」，容易被读成这条 MRR 有支付侧背书",
+        "truth": "该页正文自己的标注是「官方披露：公司/创始人自己公布的数字」，数据来源写的是「官网公示、Startup Founder Stories 数据页、MRR Story 创始人访谈、Eric Smith 公开推文」，即创始人自报加二手转述，没有任何 Stripe 直读页面或流水截图作为佐证",
+        "source": "https://howtomakemi.com/cases/autoshorts/"
+      },
+      {
+        "claim": "同一页给出两个不同的当前 MRR：头部「¥69.2万」，一句话总结与营收模式栏「¥67.2万」，且早期台阶写成「MRR ¥6,720」等人民币计价",
+        "truth": "MRR 是同一个（约 $103K，按 6.72 汇率≈¥69.2万），¥67.2万 与 ¥6,720 是币种混写或折算不一致造成的口径错误，不能逐点回算 2024 年的增速；作为收入数字只能取 2026-08 的当期量级",
+        "source": "https://howtomakemi.com/cases/autoshorts/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:37，置信度 60%）。一个前 Instagram 工程师单干做的「不露脸短视频」AI 生成 + 自动发布订阅工具，三档 $19/$39/$69 按月收费，自称 2026-08 MRR 约 $103K、2.8 万付费创作者、零融资。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:37"
+  },
+  "rosie": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "pricing_confirmed",
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "这是订阅制 SaaS，源文明确写「2025 年 8 月突破 ¥672万 ARR」，故按 ARR 记；但该数字出自「第三方 ARR 数据库记录」经聚合站转述，页面没有公司公告、财报或一手帖子的可点链接，且 ARR 对订阅生意本质是 MRR×12 的推算值，不是经审计的年度实际收入，故核实等级只给 partial。",
+    "caliber_consistent_ai": false,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页 · Rosie",
+        "url": "https://howtomakemi.com/cases/rosie/",
+        "kind": "secondary"
+      },
+      {
+        "label": "Rosie 官网 heyrosie.com",
+        "url": "https://heyrosie.com",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页数据卡标「💰月收入 ¥672万」",
+        "truth": "¥672万是 ARR（年化收入），不是月收入；按 ARR 折算月均约 $83K 量级，属推算值，原文并未给出任何月度实际收入",
+        "source": "https://howtomakemi.com/cases/rosie/"
+      },
+      {
+        "claim": "案例页打「✓收入可验证 / 官方披露：公司/创始人自己公布的数字」",
+        "truth": "正文自述「据第三方记录」「第三方 ARR 数据库记录」，即收入数字是第三方数据库经聚合站转述，页面未附公司公告、财报或创始人一手披露的可点链接，不构成官方披露级证据",
+        "source": "https://howtomakemi.com/cases/rosie/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:38，置信度 45%）。Rosie 是给园艺、除虫、小型律所、宠物美容等本地小生意做 24 小时 AI 电话接听的订阅制 SaaS（$49/月起，自助注册），创始人 Jordan Gal 带原班人马从失败的 Rally 转型，8 个月做到约 $1.0M ARR（第三方数据库口径）。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:38"
+  },
+  "boredhumans": {
+    "gates": [
+      "still_alive",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "replicable_low",
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "候选沿用聚合站自称的「年经常性收入约 ¥5,913.6万」，按 1 USD≈6.72 折算约 $8.8M，故标 arr。但该口径不成立：①数字唯一出处是页面里一句「公开报道给出的数字是……」，没有报告名、没有链接、没有统计时点，页面末尾只列了《The Solo-Corn Era 2026-05-15》《Everyday AI Blog 2026》两个无链接的文献名，无法回溯；②页面把这条标成「官方披露／收入可验证」，并称全站收入数据「经 Stripe / Paddle 等支付平台验证」，但本案例既无 Stripe 授权页，也无创始人自述原文；③该站变现含展示广告，广告收入不属经常性订阅收入，整体称作 ARR 不合口径；④headline 里「折月约 $733K」只是 ARR÷12 的算术结果，不是独立测得的 MRR。因此数字保留其自称口径但判为不一致、不可引用为已核实值。",
+    "caliber_consistent_ai": false,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页（自称「官方披露／收入可验证」，实为未具名「公开报道」的转述）",
+        "url": "https://howtomakemi.com/cases/boredhumans/",
+        "kind": "secondary"
+      },
+      {
+        "label": "BoredHumans 官网（JS 渲染，仅取到 meta 摘要：「100% free AI tools… No sign-up required」）",
+        "url": "https://boredhumans.com",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "BoredHumans 的年经常性收入约 ¥5,913.6万（≈$8.8M）属「官方披露」，且「收入可验证」、「经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "页面正文对收入只有一句「公开报道给出的数字是：年经常性收入约 ¥5,913.6万」，没有报告名、没有原文链接、没有统计时点；文末列出的《The Solo-Corn Era 2026-05-15》《Everyday AI Blog 2026》同样无链接可回溯。整条案例只有这一个二手来源，不存在 Stripe 等支付侧验证数据，也没有创始人本人公布该数字的原文。",
+        "source": "https://howtomakemi.com/cases/boredhumans/"
+      },
+      {
+        "claim": "变现结构为「展示广告 + 高级订阅（premium）：需要更强算力、更高频次、去广告的用户付费」",
+        "truth": "官网 meta 自述「100% free AI tools for entertainment… No sign-up required」，抓到的内容里未见任何定价页、付费档、注册或订阅入口；该双线变现结构目前只有聚合站转述，无一手证据。",
+        "source": "https://boredhumans.com"
+      },
+      {
+        "claim": "「月收入 ¥492.6万 / 折月约 $733K」是该生意的月度经常性收入",
+        "truth": "原文明确写「即约 ¥4,925,760 每月」，是把年经常性收入直接除以 12 得到的算术折算，不是独立测得的单月流水或 MRR，不能当作月度实测值引用。",
+        "source": "https://howtomakemi.com/cases/boredhumans/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:42，置信度 22%）。美国人 Nick Dobos 在一个域名下堆了 100+ 个免费 AI 小工具、靠 SEO 工具页矩阵吃自然流量，据未具名「公开报道」年入约 $8.8M，但收入数字与「广告 + 高级订阅」变现结构均无一手续证，官网自称全部免费、无需注册。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:42"
+  },
+  "serviceform": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "annual",
+    "caliber_reason": "原文唯一可用的收入数字是「第三方数据库（Seedtable）对它年营收的估测在 ¥1.01亿–¥2.69亿区间」，即某自然年营收的第三方估测（下界 ¥1.01亿 ≈ $15.0M）。它既不是 ARR（无订阅经常性收入的前瞻口径）、不是 MRR、也不是某月×12 的 run-rate，更不是累计/lifetime，也不是平台流水 GMV，因此记 annual。同时标 disputed：该页把这条第三方估测挂在「官方披露 / 收入可验证」徽章下，并在「💰月收入」栏显示 ¥1.01亿，与正文自述（Seedtable 估测、区间、偏乐观）直接矛盾，且全文没有任何 Stripe / Paddle 等支付侧直读数据支撑页脚「收入数据经 Stripe / Paddle 等支付平台验证」的说法。",
+    "caliber_consistent_ai": false,
+    "verification": "disputed",
+    "source_kinds": [
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例库 · Serviceform 页",
+        "url": "https://howtomakemi.com/cases/serviceform/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面「💰 月收入」栏标注 Serviceform 月收入 ¥1.01亿",
+        "truth": "¥1.01亿 是 Seedtable 对「年营收」估测区间（¥1.01亿–¥2.69亿）的下界，不是月收入，也不是任何官方披露值",
+        "source": "https://howtomakemi.com/cases/serviceform/"
+      },
+      {
+        "claim": "页面打「官方披露」「✓ 收入可验证」徽章，页脚称「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "同一页正文写明该营收来自「第三方数据库（Seedtable）对它年营收的估测在 ¥1.01亿–¥2.69亿区间——这类估测偏乐观」，属第三方估测而非公司/创始人披露，全文也没有任何 Stripe/Paddle 直读数据；徽章与正文自相矛盾",
+        "source": "https://howtomakemi.com/cases/serviceform/"
+      },
+      {
+        "claim": "「年营收约 ¥1.01亿」可当作该公司的实际年收入",
+        "truth": "原文只给了估测区间且自认偏乐观，未提供任何已发生收入的审计、支付侧或官方数据；入库应保留为「区间估测下界」并降级核实等级",
+        "source": "https://howtomakemi.com/cases/serviceform/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:49，置信度 32%）。芬兰 2018 年创立的 AI 对话式获客 SaaS（官网联系表单升级为 AI 销售/客服 Agent + 智能表单 + 预约，主攻房产/汽车/电商），官网自述 1500+ 网站、20+ 国家、70+ 员工五地办公，累计融资约 ¥3,292.8万；营收数字仅为 Seedtable 第三方年营收估测区间，未获一手验证。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:49"
+  },
+  "salesrobot": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "corrections_found"
+    ],
+    "caliber": "mrr",
+    "caliber_reason": "数字唯一出处是案例页转述的创始人 Product Hunt 自述「27 个月从 0 做到 ¥33.6万 MRR」，订阅制 SaaS 的月度经常性收入，故选 mrr；它不是累计收入、不是 ARR/年化、也不是白标代理的「代理商月利润 ¥6.7万+」（那是代理商侧收益，不是 SalesRobot 的收入）。官网未披路任何营收数字，也没有 Stripe/Paddle 直读的收入页，故核实等级只能到 founder；且该 MRR 未标注截止月份（公司 2020-05 成立，27 个月约为 2022 年），时效存疑；官网的具体档位价格仅在第三方 bestfreeaitools 转述中出现，官网原文只显示 Pricing 入口与 30% 折扣，未见具体金额。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "SalesRobot 官网首页（含定价入口、4100+ 用户与 28 名员工、白标/联盟计划）",
+        "url": "https://salesrobot.co",
+        "kind": "official"
+      },
+      {
+        "label": "开赛 CaseSite 案例页（聚合转述，引用 Product Hunt 创始人自述与 bestfreeaitools）",
+        "url": "https://howtomakemi.com/cases/salesrobot/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "该案例页底部标注「收入数据经 Stripe / Paddle 等支付平台验证，非自报」，并打「收入可验证/官方披露」徽章",
+        "truth": "同一页正文写明的数据来源是「公开自述 27 个月从 0 到 ¥33.6万 MRR（Product Hunt）」，即创始人自述经聚合站转述，页面未给出任何 Stripe/Paddle 直读收入页，属自报而非支付侧验证",
+        "source": "https://howtomakemi.com/cases/salesrobot/"
+      },
+      {
+        "claim": "把「白标代理计划：代理商月利润 ¥6.7万+」列在营收模式里，易被读成 SalesRobot 的平台收入",
+        "truth": "这是代理商贴牌销售后的月利润，属于渠道方收益，不是 SalesRobot 自身的 MRR/流水，不能计入其收入",
+        "source": "https://howtomakemi.com/cases/salesrobot/"
+      },
+      {
+        "claim": "¥33.6万 MRR 常被当作当前（2026 年）收入引用",
+        "truth": "原文只说「27 个月从 0 做到」，未给截止月份；公司 2020-05 创立，该数字对应的时间点约为 2022 年，与官网当前的 4100+ 用户口径并非同一时点",
+        "source": "https://howtomakemi.com/cases/salesrobot/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:51，置信度 55%）。印度德里的两人团队 2020 年创立的 LinkedIn + 邮件冷启动外联自动化 SaaS，主打「用官方移动端 API + 住宅 IP 所以几乎不封号」，靠订阅费与白标代理渠道赚钱；官网现存 4100+ 用户、28 名员工，约 $50K MRR 的数字来自创始人 Product Hunt 自述而非支付侧验证。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:51"
+  },
+  "jobright": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "原文表述为「ARR 突破 ¥3,360万，并且已经实现盈利」，明确是 ARR（年度经常性收入）而非 MRR、累计收入或平台流水；该数字来自 Linkloud Talk 访谈与腾讯新闻（公司/创始人对外口径），由聚合站转述，无财报或 Stripe/Paddle 直读支撑。按 ¥1≈$6.72 折算约 $5.0M，与候选资料的 5,000,000 一致。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例页：Jobright",
+        "url": "https://howtomakemi.com/cases/jobright/",
+        "kind": "secondary"
+      },
+      {
+        "label": "Jobright 官网首页",
+        "url": "https://jobright.ai",
+        "kind": "official"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页头部标注「💰月收入 ¥3,360万」",
+        "truth": "正文与数据口径写的是「ARR 突破 ¥3,360万」，即年度经常性收入，不是单月收入；把它当 MRR 会把规模放大 12 倍。",
+        "source": "https://howtomakemi.com/cases/jobright/"
+      },
+      {
+        "claim": "案例页脚注宣称「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "该案例自身标注为「官方披露：公司/创始人自己公布的数字」，ARR 与盈利性出自 Linkloud Talk 第 2 期访谈与腾讯新闻的转述，无支付网关直读数据，不能算 stripe 级验证。",
+        "source": "https://howtomakemi.com/cases/jobright/"
+      },
+      {
+        "claim": "「美国月访问量 500 万」可当作收入或用户规模证据",
+        "truth": "原文中 500 万是流量口径（月访问量），与 ARR ¥3,360万是两回事；官网自述用户数为 3,000,000+ trusted users，与 2025-06 融资稿中的「用户规模 52 万」也不同时点，不可混用。",
+        "source": "https://jobright.ai"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:52，置信度 45%）。Jobright 是一个面向北美求职者的 AI 求职平台（匹配职位、自动填表、定制简历、内推人脉、H-1B 担保查询），C 端免费+增值订阅并向企业招聘侧收费，公司/创始人对外称 ARR 突破 ¥3,360万（≈$5.0M）且已盈利。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:52"
+  },
+  "sandra-ai": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "annual",
+    "caliber_reason": "原文写「营收：2025 年约 ¥295.7万」，是按自然年合计的已发生收入，既非前瞻 ARR、也非跨年 lifetime、也非某月×12 的 run-rate，故记 annual。页面另给的「约 ¥24.9万/月 run rate」只是把年额除以 12 的折算值，不是独立观测的 MRR，不写进 metrics。另需注明：该数字在原文中标注来自 GetLatka 估算，并非公司官方或支付侧直读数据。",
+    "caliber_consistent_ai": false,
+    "verification": "partial",
+    "source_kinds": [
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "开赛 CaseSite 案例库 · Sandra AI 案例页（转述 GetLatka 估算）",
+        "url": "https://howtomakemi.com/cases/sandra-ai/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面「💰 月收入」栏写着 ¥295.7万（看起来像月收入）",
+        "truth": "¥295.7万（≈$440K）是 2025 年全年营收；「约 ¥24.9万/月 run rate」只是把年额除以 12 的折算值，不是观测到的月度收入或 MRR",
+        "source": "https://howtomakemi.com/cases/sandra-ai/"
+      },
+      {
+        "claim": "页面标注「官方披露 / 收入可验证：公司或创始人自己公布的数字」",
+        "truth": "同一页的来源栏实际写的是「经营：2025 年营收约 ¥295.7万（GetLatka）」，即第三方估算站的估算值，不是公司官方披露、也不是创始人自述",
+        "source": "https://howtomakemi.com/cases/sandra-ai/"
+      },
+      {
+        "claim": "页面页脚称「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "这是站点通用页脚，原文没有给出任何针对 Sandra AI 的 Stripe/Paddle 直读数据或支付后台截图；该条收入数字本身标注为 GetLatka 估算",
+        "source": "https://howtomakemi.com/cases/sandra-ai/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:54，置信度 35%）。三个巴黎综合理工出身、做过麦肯锡的创始人做的车行 AI 语音前台，24/7 多语种接来电并直接排试驾、深接经销商 DMS，以 B2B 订阅按门店数与通话量收费，据 GetLatka 估算 2025 年营收约 ¥295.7万（≈$440K），4 人团队、YC F24、种子轮约 ¥336万。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:54"
+  },
+  "outward": {
+    "gates": [
+      "still_alive",
+      "is_business",
+      "solo_possible"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "唯一能支撑 ARR 的原文只有一句转述：「后续报道称其已达 8 位数 ARR（年经常性收入超 ¥6,720万）」，按页面自己的汇率（÷6.72）即 ≈$10.0M，故取下界写 $10.0M。三个数字必须分清：①「商业化后 8 个月收入突破 ¥672万」≈$1.0M 是阶段性累计收入，不是月收入、也不是 ARR（页面把它填进「💰月收入」栏，属误标）；②「查验 2025 年税表验证 7 位数收入」是 2025 自然年的已发生收入（annual 口径，且只有「7 位数」这个量级，无具体数字）；③「8 位数 ARR」才是前瞻性年经常性收入。三者不可互相换算，本库只采用 ③，且标注为二手转述的模糊下界。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "Outward Intelligence 官网首页",
+        "url": "https://www.outwardintelligence.com",
+        "kind": "official"
+      },
+      {
+        "label": "开赛 CaseSite 案例页（Outward Intelligence）",
+        "url": "https://howtomakemi.com/cases/outward/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "页面「💰月收入」栏写 ¥672万，并据此推算「约 ¥557.8万每月以上」",
+        "truth": "¥672万（≈$1.0M）是「商业化后 8 个月」的累计收入，不是月收入；它既不能乘 12 当年化（会得到约 $1.5M 的错误 ARR），也不能反推单月流水。",
+        "source": "https://howtomakemi.com/cases/outward/"
+      },
+      {
+        "claim": "页面打「收入可验证／官方披露」徽章，页脚称「收入数据经 Stripe / Paddle 等支付平台验证，非自报」",
+        "truth": "该页的收入来源是转述 Business Insider 2026-06-26 的报道及其所称查验的 2025 年税表，属媒体转述 + 二手汇编，页面本身没有任何支付网关侧数据，公司官网也完全未披露收入。不能按 Stripe 级验证计，只能算 partial。",
+        "source": "https://howtomakemi.com/cases/outward/"
+      },
+      {
+        "claim": "把「2025 年税表验证 7 位数收入」与「8 位数 ARR」混作同一个数字使用",
+        "truth": "两者口径不同：前者是 2025 自然年已发生收入（7 位数，仅量级）、后者是当前年经常性收入（8 位数）。原文没有给出任何可核的具体金额，$10.0M 只是「8 位数 ARR」的下界推算。",
+        "source": "https://howtomakemi.com/cases/outward/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:55，置信度 45%）。Outward Intelligence 是三位前 Harris Poll / Palantir / Google 背景的创始人 2023 年自筹创立、不拿 VC 的 AI 定量调研平台，用自动化替代传统民调的人工交付链做品牌追踪与广告创意测试，客户含 Hims & Hers、Warby Parker；官网确认在营，但",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:55"
+  },
+  "workhero": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [
+      "solo_possible"
+    ],
+    "musts": [
+      "caliber_decided",
+      "caliber_consistent"
+    ],
+    "bonus": [
+      "founder_disclosure",
+      "corrections_found"
+    ],
+    "caliber": "arr",
+    "caliber_reason": "商业模式是「按月订阅的 AI 后台外包」，属经常性收入，ARR 口径本身适用，故沿用原文的 ARR 表述。但该 $500K 数字的唯一出处是公司自己的 Founding Growth Marketer 招聘启事（Built In 职位页），本次只拿到聚合站 howtomakemi.com 的转述、未见招聘页原文，官网也未披露任何营收；同一页面还给出 Datanyze 估测年营收约 ¥1,344万（≈$2M），与 50 万+ ARR 相差约 4 倍且不同源。故产品与在营状态可核实，收入只能算部分核实，不套 stripe/official 等级。",
+    "caliber_consistent_ai": true,
+    "verification": "official",
+    "source_kinds": [
+      "official",
+      "secondary"
+    ],
+    "sources": [
+      {
+        "label": "WorkHero 官网首页（产品与服务清单、Book a Call，无营收与定价）",
+        "url": "https://www.workhero.pro",
+        "kind": "official"
+      },
+      {
+        "label": "开赛 CaseSite 案例页（转述融资通稿、Built In 招聘启事营收自述与 Datanyze 估测）",
+        "url": "https://howtomakemi.com/cases/workhero/",
+        "kind": "secondary"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "案例页数据卡标注「💰月收入¥336万」",
+        "truth": "¥336万是公司招聘启事里自述的 ARR（年化经常性收入），不是月收入；正文原话为「数月内做到 ¥336万 ARR」「数月内做到 50 万+ ARR」，数据卡的「月收入」标签属口径错标，两者相差 12 倍。",
+        "source": "https://howtomakemi.com/cases/workhero/"
+      },
+      {
+        "claim": "把「50 万+ ARR」当作已核实的公司营收",
+        "truth": "该数字仅出自公司自己的招聘启事（Built In 职位页），经聚合站转述，未见官网公告或支付侧数据佐证；只能算公司自述口径，不能等同已验证收入。",
+        "source": "https://howtomakemi.com/cases/workhero/"
+      },
+      {
+        "claim": "第三方数据库 Datanyze 估测年营收约 ¥1,344万，可与 ARR 互为印证",
+        "truth": "Datanyze 给的是第三方估测值（≈$2M），与招聘启事自述的 $500K ARR 不同源且相差约 4 倍，属估测口径，不能并入核实收入，也不构成交叉验证。",
+        "source": "https://howtomakemi.com/cases/workhero/"
+      }
+    ],
+    "note": "AI 自动核实（deepseek-ai/DeepSeek-V4.1-Flash-1017，2026-10-26 21:56，置信度 55%）。WorkHero 为 20 人以下美国小型 HVAC 承包商提供「AI Agent 执行 + 真人行业办公室经理复核」的按月订阅后台外包（开票、退税申报、许可、保修、价格表），11 人远程团队、2025-10 获 $5M 种子轮，宣称数月内做到约 $500K ARR。",
+    "human_read_at": "",
+    "updated_at": "2026-10-26 21:56"
+  },
+  "heyron": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_consistent"
+    ],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $17,508、Last 30 days $17,390、All-time $311,655 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 峰值留存 0.29（峰值月 2026-04 $62,946 → 最近完整月 2026-10 $18,225），数字可信但不宜写成增长案例、不自动晋升；caliber_decided 留待人工终裁，本条登记不等于放行。",
+    "caliber_consistent_ai": true,
+    "verification": "stripe",
+    "source_kinds": [
+      "homepage",
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/heyron.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "官网首页（仅证产品存在，不证明收入数字）",
+        "url": "https://heyron.ai/",
+        "kind": "homepage"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `gated_retention`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：峰值留存 0.29。 可引用：Current MRR $17,508｜时点 2026-11-05｜口径 MRR｜支付侧 API 直读（Stripe）。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:19"
+  },
+  "stud-finder-wall-detector-tool": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_consistent"
+    ],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $5,020、Last 30 days $4,853、All-time $- 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Apple App Store，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 产品身份/命名未独立印证（官网是 App Store 商品页，不是自有官网；支付源为 App Store 结算），口径虽识别为 mrr，caliber_decided 留待人工终裁。",
+    "caliber_consistent_ai": true,
+    "verification": "partial",
+    "source_kinds": [
+      "homepage",
+      "review"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Apple App Store；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/stud-finder-wall-detector-tool.md",
+        "kind": "review"
+      },
+      {
+        "label": "官网首页（仅证产品存在，不证明收入数字）",
+        "url": "https://apps.apple.com/app/id6477968944",
+        "kind": "homepage"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `identity_pending`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Apple App Store 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：挂牌出售（要价 $130,000）；峰值留存 0.342。 数字可引用，但须先确认产品身份/命名。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:18"
+  },
+  "nextjobconnect-llc": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_consistent"
+    ],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $1,197、Last 30 days $1,197、All-time $57,276 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 产品身份/命名未独立印证（官网是 /partners 合作计划页，不是产品首页），口径虽识别为 mrr，caliber_decided 留待人工终裁。",
+    "caliber_consistent_ai": true,
+    "verification": "stripe",
+    "source_kinds": [
+      "homepage",
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/nextjobconnect-llc.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "官网首页（仅证产品存在，不证明收入数字）",
+        "url": "https://nextjobconnect.com/partners",
+        "kind": "homepage"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `identity_pending`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：峰值留存 0.174。 数字可引用，但须先确认产品身份/命名。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:18"
+  },
+  "obscreen": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_consistent"
+    ],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $509、Last 30 days $402、All-time $15,430 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 峰值留存 0.224（峰值月 2026-07 $1,845 → 最近完整月 2026-10 $413），数字可信但不宜写成增长案例、不自动晋升；caliber_decided 留待人工终裁，本条登记不等于放行。",
+    "caliber_consistent_ai": true,
+    "verification": "stripe",
+    "source_kinds": [
+      "homepage",
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/obscreen.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "官网首页（仅证产品存在，不证明收入数字）",
+        "url": "https://www.obscreen.io/",
+        "kind": "homepage"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `gated_retention`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：挂牌出售（要价 $22,000）；峰值留存 0.224。 可引用：Current MRR $509｜时点 2026-11-05｜口径 MRR｜支付侧 API 直读（Stripe）。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:19"
+  },
+  "reel-on-demand": {
+    "gates": [],
+    "gates_denied": [],
+    "musts": [],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $500、Last 30 days $285、All-time $1,015,512 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-08-13。数字是当日缓存快照，引用须带时点与口径。 但 Revenue last synced 2026-08-13（84 天前），日流水全 0，$500 是三个月前的残值，属陈旧快照，不可按现值引用。",
+    "caliber_consistent_ai": null,
+    "verification": "partial",
+    "source_kinds": [
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/reelondemand.md",
+        "kind": "stripe"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [
+      {
+        "claim": "Current MRR $500 是 2026-11-05 现值",
+        "truth": "收入快照停在 2026-08-13（84 天前），日流水全 0，$500 是三个月前残值。",
+        "source": "https://trustmrr.com/startup/reelondemand.md"
+      }
+    ],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `stale_snapshot`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：官网不可达（只记未印证，不判下架）；峰值留存 0.022。 不可按 MRR 引用。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:18"
+  },
+  "aiter-io": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_consistent"
+    ],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $463、Last 30 days $279、All-time $18,657 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 峰值留存 0.321（峰值月 2026-05 $834 → 最近完整月 2026-10 $268），数字可信但不宜写成增长案例、不自动晋升；caliber_decided 留待人工终裁，本条登记不等于放行。",
+    "caliber_consistent_ai": true,
+    "verification": "stripe",
+    "source_kinds": [
+      "homepage",
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/aiter-io.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "官网首页（仅证产品存在，不证明收入数字）",
+        "url": "https://aiter.io/",
+        "kind": "homepage"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `gated_retention`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：挂牌出售（要价 $7,000）；峰值留存 0.321。 可引用：Current MRR $463｜时点 2026-11-05｜口径 MRR｜支付侧 API 直读（Stripe）。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:19"
+  },
+  "askelliot-consulting": {
+    "gates": [
+      "still_alive",
+      "is_business"
+    ],
+    "gates_denied": [],
+    "musts": [
+      "caliber_consistent"
+    ],
+    "bonus": [],
+    "caliber": "mrr",
+    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $328、Last 30 days $209、All-time $3,720 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 产品身份/命名未独立印证（官网 SSL 握手超时，身份未独立印证），口径虽识别为 mrr，caliber_decided 留待人工终裁。",
+    "caliber_consistent_ai": true,
+    "verification": "stripe",
+    "source_kinds": [
+      "stripe"
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
+        "url": "https://trustmrr.com/startup/askelliot.md",
+        "kind": "stripe"
+      }
+    ],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `identity_pending`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：挂牌出售（要价 $5,000）；官网不可达（只记未印证，不判下架）；峰值留存 0.351。 数字可引用，但须先确认产品身份/命名。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
+    "human_read_at": "",
+    "updated_at": "2026-11-05 16:18"
+  },
+  "_selftest_write_fixture": {
+    "gates": [],
+    "gates_denied": [],
+    "musts": [],
+    "bonus": [],
+    "caliber": "",
+    "caliber_reason": "",
+    "caliber_consistent_ai": null,
+    "verification": "",
+    "source_kinds": [],
+    "sources": [],
+    "irrelevant_sources_dropped": 0,
+    "corrections": [],
+    "note": "",
+    "human_read_at": "",
+    "updated_at": "2026-11-20 14:10"
+  }
+}

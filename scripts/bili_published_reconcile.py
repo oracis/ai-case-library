@@ -155,7 +155,7 @@ def main():
 
     if a.json:
         os.makedirs(os.path.dirname(a.json) or ".", exist_ok=True)
-        with open(a.json, "w", encoding="utf-8") as f:
+        with open(a.json, "w", encoding="utf-8", newline="") as f:
             json.dump({"stale": stale, "orphan": orphan, "promote": promote,
                        "ghost": ghost, "unclaimed": unclaimed},
                       f, ensure_ascii=False, indent=2)

@@ -1242,7 +1242,7 @@ def main():
         if args.format in ("md", "both"):
             text, hits = render_markdown(c, titles, manual, secs, s)
             p = os.path.join(args.out, stem + ".md")
-            with open(p, "w", encoding="utf-8") as f:
+            with open(p, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
             written.append(p)
             all_hits += hits
@@ -1250,7 +1250,7 @@ def main():
         if args.format in ("html", "both"):
             text, hits = render_html(c, titles, manual, secs, s)
             p = os.path.join(args.out, stem + ".html")
-            with open(p, "w", encoding="utf-8") as f:
+            with open(p, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
             written.append(p)
             all_hits += hits

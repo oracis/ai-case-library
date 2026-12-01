@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-11-30 09:21:38",
-  "added": 54,
+  "ran_at": "2026-12-01 16:56:20",
+  "added": 59,
   "by_source": {
-    "hn": 46,
-    "trustmrr": 8
+    "hn": 47,
+    "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 54,
-  "archive_total": 2853,
+  "archived_this_run": 59,
+  "archive_total": 2912,
   "top": [
     {
-      "name": "Studizy",
-      "headline": "近 30 天收入 $18,978",
+      "name": "LensAI: Reverse Image Search",
+      "headline": "MRR $33,741，TrustMRR 第 363 名",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "移动应用",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/studizy"
+      "url": "https://trustmrr.com/startup/lensai-reverse-image-search"
     },
     {
-      "name": "seamless",
-      "headline": "近 30 天收入 $106",
+      "name": "Local SEO Bot",
+      "headline": "近 30 天收入 $11,137",
       "heat": 0,
-      "category": "创作者经济",
+      "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/seamless"
+      "url": "https://trustmrr.com/startup/local-seo-bot"
     },
     {
-      "name": "Bullynx",
-      "headline": "近 30 天收入 $286",
+      "name": "LED light controller LED lamp",
+      "headline": "近 30 天收入 $149,398",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "Utilities",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/bullynx"
+      "url": "https://trustmrr.com/startup/led-light-controller-led-lamp"
     },
     {
-      "name": "Virtual tryon Decart alternative",
-      "headline": "疑似金额 $65 ",
-      "heat": 1,
+      "name": "Get Video Call Now",
+      "headline": "近 30 天收入 $33,017",
+      "heat": 0,
       "category": "未分类",
-      "source": "hn",
-      "url": "https://platform.ikawn.com/signin"
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/get-video-call-now"
     },
     {
-      "name": "A 300k-line Zig desktop environment with its own compositor,GUI toolkit",
-      "headline": "未获取",
-      "heat": 65,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/oxydizer/rediwm"
+      "name": "Yuuna",
+      "headline": "近 30 天收入 $10,867",
+      "heat": 0,
+      "category": "移动应用",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/yuuna"
     },
     {
-      "name": "GTA 6 is a tech demo and a playable ad for GTA 6 Online. Change my mind",
-      "headline": "未获取",
-      "heat": 6,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://news.ycombinator.com/item?id=50686116"
+      "name": "Runsonwhat",
+      "headline": "近 30 天收入 $849",
+      "heat": 0,
+      "category": "Analytics",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/runsonwhat"
     },
     {
-      "name": "3D Frog Frenzy",
-      "headline": "未获取",
-      "heat": 5,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://ksylvestre.itch.io/3d-frog-frenzy"
+      "name": "Toolbox",
+      "headline": "近 30 天收入 $14,187",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/toolbox"
     },
     {
-      "name": "OpenCode Subagent Router",
-      "headline": "未获取",
-      "heat": 4,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/JacobNWolf/opencode-subagent-router"
+      "name": "Keptbits",
+      "headline": "累计收入 $5（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "营销工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/keptbits"
     }
   ]
 }

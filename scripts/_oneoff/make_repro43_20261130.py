@@ -80,27 +80,66 @@ M.HOOK.update({
 })
 
 # ---------------------------------------------------------------- 展示层口径纠正
-# 母版 revenue_block() 只看 metrics.mrr，不看 caliber / note，导致 3 条把非 MRR
-# 的数标成「月经常性收入」。这里只在**展示层**纠正标签、不动库数据（口径裁定归代码）：
-#   · ryn-vpn        caliber=last_30d，展示成 MRR 是错的
-#   · build-concierge caliber=arr，ARR÷12 折算值不是独立 MRR
-#   · campfire       caliber=mrr 但 note 明说「撑不到 MRR」，只是聚合站转述
-# 原值仍出现在风险栏（经 risk_of 的 note/corrections 路径），读者能看到两种读法。
+# 母版 revenue_block() 只看 metrics.mrr / last_30d_revenue，不看 caliber / note /
+# arr / annual_revenue / REV_OVERRIDE 里的年化数，于是有两类错：
+#   A. 把非 MRR 的数标成「月经常性收入」；
+#   B. 库里明明有 ARR / 年营收，却显示「未披露」。
+# 这里只在**展示层**纠正标签、不动库数据（口径裁定归代码）。每条数值/标签逐条对过
+# case.ydtgo.top/case/<id>.html 的「关键数字」栏 + metrics.note（2026-11-30 全量 43 条扫描）：
+#   · ryn-vpn         caliber=last_30d：公开页主指标近 30 天 $6,641，$5,371 是 MRR
+#   · build-concierge caliber=arr：公开页主指标 ARR $2.0M，$166,964 是 ARR÷12 折算
+#   · campfire       #262 发现 / #264 回源改库：howtomakemi.com/cases/campfire/
+#                     现写「月收入 ¥28万 · ARR ÷ 12」⇒ ¥336万 = ARR≈$500K，不是月收入。
+#                     库 caliber 已 mrr→arr、metrics.mrr→arr、note 已改写；
+#                     仍只是聚合站转述、无一手链接 ⇒ verification 维持 partial。
+#   · genius-ai      metrics.arr=$200M（官方通稿），$70 亿是支付流水不是收入
+#   · nitra          metrics.arr=$33M（2025），$150M 只是 2026 目标
+#   · fyxer/rosie    metrics.arr 是第三方转述的 ARR，不能当当期收入
+#   · sandra-ai      metrics.annual_revenue 是估算年营收，月 run rate 是折算值
+#   · uplinked-b-v   挂牌 $28K ÷ 收入 $2.4K ≈ 11.7x，与所称 1.0x 不符 → 不采信
 DISPLAY_FIX = {
-    "ryn-vpn": ("近 30 天 $5,371", "流水（非经常性）"),
-    "build-concierge": ("ARR $166,964（折算）", "年化运行率折算值，不是独立 MRR"),
-    "campfire": ("$500,000（口径待核）", "聚合站转述，未标时点、未定义经常性"),
+    "ryn-vpn": ("近 30 天 $6,641", "流水（非经常性）"),
+    "build-concierge": ("ARR $2.0M", "年化运行率 · 月均 $166,964 折算，不是独立 MRR"),
+    "campfire": ("ARR ≈$500K（¥336万）", "年化运行率 · 页面『月收入 ¥28万』实为 ARR÷12，聚合站转述"),
+    "genius-ai": ("ARR 约 $200M", "年化收入（官方通稿）；$70 亿支付流水不是收入"),
+    "nitra": ("ARR $33M（2025）", "年化运行率；2026 目标 $150M 未计入"),
+    "fyxer": ("ARR ≈$17.0M（2025-08）", "年化运行率 · 聚合站转述，非当期收入"),
+    "rosie": ("ARR ≈$1.0M（2025-08）", "年化运行率 · 第三方记录经聚合站转述"),
+    "sandra-ai": ("2025 年营收 ≈$440K", "年度营收 · GetLatka 估算，非 MRR；月折算不是观测值"),
+    "uplinked-b-v": ("未采信", "挂牌收入 $2.4K 与售价 $28K、倍数 1.0x 不自洽"),
 }
 _orig_revenue_block = M.revenue_block
 
 
 def _revenue_block_fixed(c):
-    if c.get("id") in DISPLAY_FIX:
-        return DISPLAY_FIX[c["id"]]
-    return _orig_revenue_block(c)
+    cid = c.get("id")
+    if cid in DISPLAY_FIX:
+        return DISPLAY_FIX[cid]
+    rev, label = _orig_revenue_block(c)
+    # 未来新入库的年化案例：母版仍会报「未披露」，这里兜底但不编数字。
+    if rev == "未披露":
+        m = c.get("metrics") or {}
+        if m.get("arr"):
+            return "ARR " + M.money(m["arr"]), "年化运行率（非当期收入）"
+        if m.get("annual_revenue"):
+            return "年营收 " + M.money(m["annual_revenue"]), "年度营收（非 MRR）"
+    return rev, label
 
 
 M.revenue_block = _revenue_block_fixed
+
+# 四维是 5 分制 4 维（满分 20）：官网公开页写「合计 14/20」。
+# 母版 make_repro31.py:268 写死 `/16`，历史 31 条版里 Stan 18/16、Nitra 17/16
+# 就已超分（11-30 同批修产物），43 条里 stan 18、nitra/campfire 17 同样。
+# 只在展示层改分母，不动判据（仍每维 ≥3）。
+_orig_card = M.card
+
+
+def _card_fixed(c, idx):
+    return re.sub(r"四维 (\d+)/16", r"四维 \1/20", _orig_card(c, idx))
+
+
+M.card = _card_fixed
 
 # CSS 从母版源码提取（唯一来源，避免两份 CSS 漂移）；f-string 的 {{ }} 还原为 { }
 _src = open(M.__file__, encoding="utf-8").read()
@@ -185,7 +224,7 @@ def build():
 <section class="card counter">
   <div class="card-head">
     <div class="num">{COUNT}</div>
-    <div class="head-main"><h3>{html.escape(M.clean_name(c.get('name')))}</h3><div class="meta">营销工具 · 核验 {html.escape(vtxt)} · 四维 {total}/16</div></div>
+    <div class="head-main"><h3>{html.escape(M.clean_name(c.get('name')))}</h3><div class="meta">营销工具 · 核验 {html.escape(vtxt)} · 四维 {total}/20</div></div>
     <div class="rev"><div class="rev-num">{html.escape(rev)}</div><div class="rev-label">流传的 MRR<span class="badge {vcls}">{html.escape(vtxt)}</span></div></div>
   </div>
   <p class="what">{html.escape(M.trim(c.get('what_it_does'), 220))}</p>
