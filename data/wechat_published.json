@@ -1,17 +1,23 @@
 {
   "ai-smart-decor": {
     "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-01 11:02:00",
+    "status": "published",
     "appmsgid": "100001079",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485073",
+    "url": "https://mp.weixin.qq.com/s/rZFOhR_3ynbkaCo3EjnWlA",
+    "note": "12-01 误发（FIFO 按 update_time 取最久，AI Math Solver+ 改稿后不再最久）；登录态 CDP 回读标题+正文命中"
   },
   "ai-math-solver": {
     "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-01 12:03:00",
+    "status": "published",
     "appmsgid": "100001068",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485074",
+    "url": "https://mp.weixin.qq.com/s/NuhyZRklnb7892K0LBiUVQ",
+    "note": "12-01 原位改稿 635→2727 中文字（口径回源实测 348/27,892/49 户），发布 12:03；登录态 CDP 回读正文 2769 字，旧值 27,568 与模型客单价已清零"
   },
   "static-run": {
     "title": "Static.run：静态网站托管服务，免费易用",

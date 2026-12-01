@@ -1241,5 +1241,18 @@
   },
   "via": "cdp-9228",
   "ts": "2026-11-30 10:13:06"
+ },
+ "aesty-2026-12-01-1": {
+  "case": "aesty",
+  "title": "跳过衣物数字化的搭配服务：输入约束转移后的设计取舍",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "355125",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=355125"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-01 09:24:39"
  }
 }
