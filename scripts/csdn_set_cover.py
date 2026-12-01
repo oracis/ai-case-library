@@ -226,13 +226,21 @@ JS_PREVIEW = r"""(function () {
   var im = document.querySelector('.preview-box img.preview');
   var src = im ? (im.getAttribute('src') || '') : '';
   if (src.indexOf('csdnimg.cn') > -1) return src.slice(0, 200);
-  // 大图（>3MB）上传慢，抽屉顶部缩略图可能先出现
-  var all = document.querySelectorAll('.modal img, [class*=cover] img, [class*=upload] img');
+  // 🚨 2026-12-01 实测（真 bug，别再改回「按 DOM 顺序取第一张」）：
+  //   抽屉改版后没有 `.preview-box`，旧逻辑回退扫 `.modal img / [class*=cover] img`，
+  //   命中的是页面常驻的**默认封面占位图**（600×360、2511B、hash 形如 dd521c59…）
+  //   ⇒ saveArticle 把占位图当封面写进去，线上 og:image 一直是灰图。
+  //   真封面是 3840 宽，所以**按 naturalWidth 取最大**才是判据。
+  var best = '', bestW = 0;
+  var all = document.querySelectorAll('img');
   for (var i = 0; i < all.length; i++) {
     var s = all[i].getAttribute('src') || '';
-    if (s.indexOf('csdnimg.cn') > -1) return s.slice(0, 200);
+    if (s.indexOf('csdnimg') < 0) continue;
+    var w = all[i].naturalWidth || 0;
+    if (w > bestW) { bestW = w; best = s; }
   }
-  return src ? src.slice(0, 200) : 'NO_IMG';
+  if (bestW >= 1000) return best.slice(0, 200);
+  return best ? ('SMALL:' + bestW + ':' + best.slice(0, 160)) : 'NO_IMG';
 })()"""
 
 JS_DRAWER_PUBLISH = r"""(function () {

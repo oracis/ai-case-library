@@ -490,3 +490,18 @@ v3.1 的八条落在「拿数据 → 核 → 入库 → 建站 → 上线」这�
 **提交前修正**：`check_tmp_leaks --staged-ok` 原报 `FAIL ④ scripts/ 下 3 个 .py 未被 git 跟踪`（`bili2_ai_publish_uizze_20261201.py` / `verify_bili2_uizze_20261201.py` / `verify_tc_aesty_draft_20261201.py`）⇒ 3 个脚本一并进第一组，闸复跑通过（红线：修复脚本必须进仓库）。
 **用户裁定（保留现状）**：`out/articles/uizze.html` 与 `drafts/deep/uizze-bili2.md` 里「按 MRR 与订阅数折算每户月均约 9.05 美元」这句**保留**，不改。理由记档：该句已在 B站二号线上正文（54165760）里，改本地会与线上脱钩；且 1720÷190=9.05 与 $9 月付档一致，属口径交叉校验而非无据推算。与 #282 CSDN 删掉 `32.43 客单价` 的差异也一并记档——那处是金额密度超限 + 无对应公开档位可锚定，两处语境不同，不强求一致。
 **分组提交**：① 代码+脚本（`wechat_fifo.py` / `test_wechat_fifo.py` / 7 个 one-off / CHANGELOG）；② 稿件+封面（`drafts/deep` 6 篇、`drafts/newbatch` 3 篇、`out/articles/uizze*.html`、4 张 `-cover.png`）；③ 数据台账（11 个 `data/*.json`）——数据单独成组，便于回滚核对。⛔ 三组均未用 `--no-verify`。
+
+## #285 2026-12-01 四篇已发布文章补 case 专属真封面：三家落地（博客园/CSDN/腾讯云），B站二号因登录态失效阻塞
+**起因**：用户「补博客园、CSDN、B站二号、腾讯云四张真封面」。这四篇（23834943 / 171703098 / 54165760 / 2798210）发布时用的是 `mk_cover.py` 的 2511B 通用图，12:39 已产出 case 专属真图（`out/toutiao/<cid>/cover.png`，3840×2160），本轮把它们换上线上。
+
+**① 博客园（23834943 / blawgy-com）—— 走 MetaWeblog，零 CDP**：博客园没有独立封面字段，列表缩略图取**正文第一张图**，而这篇正文原本 0 图。`cnblogs_cover_fix_20261201.py`：`metaWeblog.newMediaObject` 传图得 `img2024.cnblogs.com/...3864458-20261201124231605-1630208018.png` → 正文开头插一行 `![封面](url)`（其余正文逐字不动，不重渲染）→ `editPost` 原地更新。回读两处：`getPost` 正文首行 = 新图（2006→2103 字）、匿名 GET 公开页 `#cnblogs_post_body` 首图命中、HTTP 200。幂等判据 = 正文首个非空行是否已是博客园图床图片行。
+
+**② CSDN（171703098 / advanced-gsc-mcp）—— 修掉一个真 bug**：首轮走 `csdn_set_cover.py --publish`（抽屉 UI），日志「发布成功！正在审核中」、返回封面 URL `dd521c59…png`，但线上 `og:image` 下载是 **600×360 / 2511B 的默认封面占位图**，编辑器里也没有封面。真因在 `JS_PREVIEW` 的回退分支：抽屉改版后没有 `.preview-box`，旧逻辑按 **DOM 顺序取第一张 csdnimg 图**，命中的是页面常驻占位图，于是 `saveArticle` 把占位图当封面写进去。**修法**：改成扫全页 csdnimg 图**按 `naturalWidth` 取最大**（真封面 3840 宽，占位图 600 宽），<1000 返回 `SMALL:` 前缀不当作 URL。改后走 `csdn_cover_fix_20261201.py`：`upload_cover_url()` 拿 `c223e7ac…png`（3840×2160）→ `save_article(..., article_id=171703098, cover_images=[url], cover_type="1")`（字段名是 `id`，内部已处理）→ 匿名回读 `og:image` 命中同一 URL、下载 **3840×2160 / 130675B**（与本地封面同字节数）。`test_csdn_publish` 8/8 PASS。
+
+**③ 腾讯云（2798210 / aesty）—— 又踩一次「setFileInputFiles 静默无效」**：首版脚本用 `DOM.setFileInputFiles` 给 `input.img-cover-input` 塞图，返回成功但 `files.length` 恒 0、封面区毫无变化（与 11-03 同型，`yun_finalize.inject_cover` 的 docstring 早写过）。改用 `inject_cover()`（页内构造 File 赋给 `input.files`）→ `staged`（blob:），点「确认发布」（按钮文案是「确认发布」不是「发布」）→ 进审核 → 约 3 分钟通过。**判据只能看封面区 `img.src`**：设好了 `.editor-publish-drawer__img-cover` 仍然带 `is-empty` class，照 class 判断会把「有封面」误判成「空」（本轮首跑就误判了一次）。线上回读：创作中心卡片缩略图换 `b2704dc5…jpg`（3840×2285，旧图 `9ce56ef3…`），下载看图确认是 aesty 真封面。
+
+**④ B站二号（54165760 / uizze）—— 阻塞，未完成**：9224 + `chrome-bili2-profile` 的会话已失效，`member.bilibili.com` 直接 302 到 `passport.bilibili.com/login`、`x/web-interface/nav` 回 `-101 isLogin:false`（cookie 里 20 条只剩 buvid/DedeUserID，无有效 SESSDATA）。B站无免密续期，只能人工扫码。已起后台值守 `bili2_login_wait.py`（headed 停登录页 + 8s 轮询，扫码成功即打印 `LOGIN_OK`），换封面脚本 `bili2_cover_fix_20261201.py` 已写好待跑：`bili_draft_api.upload_cover` → `bili_edit_published.build_edit_arg` 只替换 `opus.article.cover=[{url}]` → `edit/opus` → 回读 `article/view`。⚠ edit_times 有上限，**只提交一次**，失败先看回读别连点。
+
+**台账**：`cover_verify.record()` 补三条 `ok`（blawgy-com/cnblogs、advanced-gsc-mcp/csdn、aesty/tencentcloud），每条带 remote_id + 读到的具体 URL 与尺寸。
+**分组提交**（用户裁定）：① 代码+脚本（`csdn_set_cover.py` / 6 个 one-off / CHANGELOG）；② 封面+台账（4 张 `out/articles/*-cover.png` + `cover_readback.json`）。⛔ 未用 `--no-verify`。**未部署 public/**（`out/articles` 只是本地产物与平台图床源，不进站点静态）。
+
