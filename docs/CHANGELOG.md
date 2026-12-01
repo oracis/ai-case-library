@@ -728,3 +728,23 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
   无 CRLF 风险。
 - 修复后全仓扫描：写被跟踪目录的裸写点 **0 处**；WARN 从 71 降到 68（剩下的
   逐个回查过目录归属，均为 `tmp/`、`out/xhs`、`out/toutiao`、`.cache`、`.git/refs`）。
+
+## #291 `make_data_drafts.py` 改走 atomicio（收掉最后一处裸写）
+
+#290 只把它从 `.replace("\n","\r\n")` 改成 `newline=""` 的裸 `open()`，行尾问题解决了，
+但仍留着两个隐患，本轮一并收掉：
+
+- **裸写不是原子写**：中途中断/磁盘满会把 `data/verifications.json` 截成半本，
+  39 条核实记录的 `note` / `caliber_reason` 不可重建。改走
+  `atomicio.write_json`（临时文件 + `os.replace`）。
+- **读侧 `json.load(open(...))` 泄句柄**，且改用 `read_json(VERS, {})` 会在
+  一次坏 JSON 上静默当成空台账、接着把整本覆盖成空。所以**不带 default** 读：
+  解析失败直接抛异常退出（实测 `JSONDecodeError`），宁可不跑也不洗台账。
+
+写盘口径实测仍与磁盘逐字节一致：`data/verifications.json` 95426 字节 →
+`read_json` + `write_json(indent=2)` 往返 **95426 字节、0 处 CRLF、无尾换行、
+39 条不变**。`json` 模块已无用途，import 一并删掉。
+
+验证：`py_compile` 通过；`test_atomicio` + `test_candidate_store` 51 项、
+`test_verify_rules` 100 项全绿；`check_write_eol.py` 不再命中本文件，
+`check_eol.py` 全仓 1679 文件 0 违规。
