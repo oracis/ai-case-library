@@ -167,6 +167,13 @@ class SaveAndMirror(_Base):
         self.CS.save_cases([{"id": "a"}, {"id": "b"}, {"id": "c"}])
         self.assertEqual(self.CS.export_mirror(), 3)
 
+    def test_check_cleans_temporary_mirror(self):
+        self.CS.save_cases([{"id": "a", "name": "A"}])
+        self.assertEqual(self.CS.main(["--check"]), 0)
+        leftovers = [n for n in os.listdir(self.tmp)
+                     if n.startswith(".cases-check-")]
+        self.assertEqual(leftovers, [], "--check 必须清掉临时镜像")
+
 
 class Isolation(_Base):
     def test_ledger_db_env_is_respected(self):

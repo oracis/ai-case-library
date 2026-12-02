@@ -19,6 +19,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -157,6 +158,22 @@ class PragmaTest(_Base):
         probs = self._scan(
             '# eol-allow: 太远了\n\n\n\n\ns = s.replace("\\n", "\\r\\n")\n')
         self.assertEqual(self._rules(probs), [("R4", "FAIL")])
+
+
+class StagedPyTest(unittest.TestCase):
+    @mock.patch.object(W.subprocess, "run")
+    def test_nul_separated_paths(self, run):
+        run.return_value.returncode = 0
+        run.return_value.stdout = (b"scripts/a.py\0scripts/space name.py\0"
+                                   b"data/x.json\0")
+        self.assertEqual(W.staged_py(), ["scripts/a.py", "scripts/space name.py"])
+        self.assertIn("-z", run.call_args.args[0])
+
+    @mock.patch.object(W.subprocess, "run")
+    def test_git_failure_returns_none(self, run):
+        run.return_value.returncode = 128
+        run.return_value.stdout = b""
+        self.assertIsNone(W.staged_py())
 
 
 class RepoCleanTest(unittest.TestCase):
