@@ -217,5 +217,11 @@
     "title": "把 SEO 数据收进对话：一个 MCP 服务的接口分层设计",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/171703098",
     "ts": "2026-12-01 09:16:17"
+  },
+  "autocontent-api": {
+    "article_id": "171751368",
+    "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/171751368",
+    "ts": "2026-12-02 09:43:16"
   }
 }

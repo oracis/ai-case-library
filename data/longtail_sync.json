@@ -1254,5 +1254,31 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-01 09:24:39"
+ },
+ "calendesk-tc-2026-12-02-1": {
+  "case": "calendesk-tc",
+  "title": "从合规约束看垂直预约系统的架构与留存设计",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "355898",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=355898"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-02 09:23:04"
+ },
+ "ext-ep-014-the-battle-for-wesnoth-2026-12-02-1": {
+  "case": "ext-ep-014-the-battle-for-wesnoth",
+  "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1740866",
+    "url": "https://developer.aliyun.com/article/new?edit=1740866#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-02 09:23:56"
  }
 }

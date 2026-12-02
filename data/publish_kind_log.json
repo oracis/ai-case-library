@@ -124,6 +124,12 @@
     "kind": "ai",
     "at": "2026-11-28 10:59:06",
     "note": "publish_one FIFO 消化最久草稿；平台已发但 kind_log 漏写，按平台真值补记"
+   },
+   {
+    "at": "2026-12-02 08:47",
+    "case_id": "ext-ep-007-openttd",
+    "kind": "game",
+    "note": "积压消化最久一篇，publish_one 入口未走故补记"
    }
   ],
   "csdn": [
@@ -206,6 +212,12 @@
     "case_id": "1lookup",
     "kind": "ai",
     "at": "2026-11-14 13:16"
+   },
+   {
+    "at": "2026-12-02 09:43",
+    "case_id": "autocontent-api",
+    "kind": "ai",
+    "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
    }
   ],
   "wechat": [
@@ -235,6 +247,12 @@
     "kind": "ai",
     "at": "2026-11-28 10:49",
     "note": "send --appmsgid 100001035 重发昨日挂起稿；平台已发但 kind_log 漏写，按平台真值补记"
+   },
+   {
+    "at": "2026-12-02 08:30",
+    "case_id": "prosp",
+    "kind": "ai",
+    "note": "FIFO 最久草稿 send-draft 真发，publish_one 入口未走故补记"
    }
   ],
   "bilibili": [
@@ -342,6 +360,12 @@
     "case_id": "lancer-app",
     "kind": "ai",
     "note": "send-draft FIFO 最久草稿（假失败真发补账）"
+   },
+   {
+    "at": "2026-12-02 08:41",
+    "case_id": "coral",
+    "kind": "ai",
+    "note": "FIFO 最久草稿 send-draft 真发"
    }
   ],
   "cnblogs": [
@@ -364,6 +388,12 @@
     "case_id": "ext-ep-012-openra",
     "kind": "game",
     "at": "2026-11-18 14:29"
+   },
+   {
+    "at": "2026-12-02 09:24",
+    "case_id": "backlinker-ai",
+    "kind": "ai",
+    "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
    }
   ],
   "xhs": [
@@ -450,6 +480,12 @@
     "case_id": "demopolish",
     "kind": "ai",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "at": "2026-12-02 08:33",
+    "case_id": "growingupvideo",
+    "kind": "ai",
+    "note": "FIFO 实际发 GrowingUpVideo（dry-run 把投注建议 saved 刷成最新导致选稿偏移）"
    }
   ],
   "aliyun": [
@@ -467,6 +503,12 @@
     "case_id": "insect-bite-id",
     "kind": "ai",
     "at": "2026-11-09 11:18"
+   },
+   {
+    "at": "2026-12-02 09:59",
+    "case_id": "ext-ep-014-the-battle-for-wesnoth",
+    "kind": "game",
+    "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
    }
   ],
   "bilibili2": [
@@ -523,6 +565,20 @@
     "case_id": "ext-ep-013-0-a-d",
     "kind": "game",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "at": "2026-12-02 09:37",
+    "case_id": "mausbot",
+    "kind": "ai",
+    "note": "publish-ai 真发 aid 重分配 342398→54184033；初次查列表延迟误判悬空，延迟后命中补账"
+   }
+  ],
+  "tencentcloud": [
+   {
+    "at": "2026-12-02 09:54",
+    "case_id": "calendesk-tc",
+    "kind": "ai",
+    "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
    }
   ]
  }
