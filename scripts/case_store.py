@@ -36,6 +36,7 @@
 import json
 import os
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
@@ -287,11 +288,20 @@ def main(argv=None):
         return 0
     if a.check:
         conn = db.get_conn()
-        tmp = MIRROR + ".check"
-        db.export_cases_to_json(conn, tmp)
-        a_b = open(MIRROR, "rb").read()
-        b_b = open(tmp, "rb").read()
-        os.remove(tmp)
+        fd, tmp = tempfile.mkstemp(prefix=".cases-check-", suffix=".json",
+                                   dir=os.path.dirname(MIRROR) or ".")
+        os.close(fd)
+        try:
+            db.export_cases_to_json(conn, tmp)
+            with open(MIRROR, "rb") as f:
+                a_b = f.read()
+            with open(tmp, "rb") as f:
+                b_b = f.read()
+        finally:
+            try:
+                os.remove(tmp)
+            except FileNotFoundError:
+                pass
         same = a_b == b_b
         print("镜像与库一致：%s（%d bytes）" % ("是" if same else "否", len(a_b)))
         if not same:

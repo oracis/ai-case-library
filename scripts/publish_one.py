@@ -729,6 +729,47 @@ def _fifo_env(platform):
     return None
 
 
+def _append_kind_log(platform, case, note=None, at=None, same_day=False):
+    """锁内读改写地补一条档期日志，返回是否真的新增。
+
+    旧实现先在锁外读整份 JSON，进锁后再写回去；两个发布进程并发时，
+    后写者会拿旧快照覆盖前一个进程刚补的记录。这里把「读 → 查重 →
+    追加 → 原子写」全部放进同一把文件锁。
+    """
+    path = os.path.join(DATA, "publish_kind_log.json")
+    stamp = str(at or time.strftime("%Y-%m-%d %H:%M"))
+    cid = str(case)
+    with atomicio.file_lock(path + ".lock", timeout=30.0):
+        try:
+            data = atomicio.read_json(path)
+        except FileNotFoundError:
+            data = {}
+        if not isinstance(data, dict):
+            raise ValueError("publish_kind_log.json 顶层不是对象，拒绝覆盖")
+        records = data.setdefault("records", {})
+        if not isinstance(records, dict):
+            raise ValueError("publish_kind_log.json.records 不是对象，拒绝覆盖")
+        rows = records.setdefault(platform, [])
+        if not isinstance(rows, list):
+            raise ValueError("publish_kind_log.json.records.%s 不是列表，拒绝覆盖" % platform)
+
+        want = SLOT._norm_id(cid)
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if SLOT._norm_id(str(row.get("case_id") or "")) != want:
+                continue
+            if not same_day or str(row.get("at") or "")[:10] == stamp[:10]:
+                return False
+
+        item = {"case_id": cid, "kind": SLOT.kind_of(cid), "at": stamp}
+        if note:
+            item["note"] = note
+        rows.append(item)
+        atomicio.write_json(path, data, indent=1)
+    return True
+
+
 def fifo_note(platform):
     """send-draft 发的那篇不经过本地选稿 ⇒ 发完把它的类型补进档期日志。
 
@@ -774,18 +815,10 @@ def fifo_note(platform):
                 cid = hit[-1].get("id")
         if not cid:
             return
-        path = os.path.join(DATA, "publish_kind_log.json")
-        d = atomicio.read_json(path, default={})
-        rec = d.setdefault("records", {}).setdefault(platform, [])
-        if any(r.get("case_id") == cid for r in rec):
-            return
-        rec.append({"at": SLOT.today() + " " + time.strftime("%H:%M"),
-                    "case_id": cid, "kind": SLOT.kind_of(cid),
-                    "note": "send-draft FIFO 最久草稿"})
-        with atomicio.file_lock(path + ".lock", timeout=30.0):
-            atomicio.write_json(path, d, indent=1)
-        print("  台账：publish_kind_log.json 记 %s/%s（%s）"
-              % (platform, cid, SLOT.kind_of(cid)))
+        if _append_kind_log(platform, cid, note="send-draft FIFO 最久草稿",
+                            at=SLOT.today() + " " + time.strftime("%H:%M")):
+            print("  台账：publish_kind_log.json 记 %s/%s（%s）"
+                  % (platform, cid, SLOT.kind_of(cid)))
     except Exception as e:                                  # noqa: BLE001
         print("  ⚠ 档期日志补记失败（不影响发布）：%s" % str(e)[:80])
 
@@ -1122,20 +1155,10 @@ def _note_kind(platform, case):
         sent = set()
     if SLOT._norm_id(case) in sent:
         return
-    path = os.path.join(DATA, "publish_kind_log.json")
-    data = _load("publish_kind_log.json") or {}
-    rec = data.setdefault("records", {})
-    rows = rec.setdefault(platform, [])
-    stamp = time.strftime("%Y-%m-%d %H:%M")
-    if any(r.get("case_id") == case and str(r.get("at", ""))[:10] == stamp[:10]
-           for r in rows):
-        return
-    rows.append({"case_id": case, "kind": SLOT.kind_of(case), "at": stamp})
     try:
-        with atomicio.file_lock(path + ".lock", timeout=30.0):
-            atomicio.write_json(path, data, indent=1)
-        print("台账：publish_kind_log.json 记 %s/%s" % (platform, case))
-    except (OSError, TimeoutError) as e:                   # noqa: BLE001
+        if _append_kind_log(platform, case, same_day=True):
+            print("台账：publish_kind_log.json 记 %s/%s" % (platform, case))
+    except (OSError, TimeoutError, ValueError) as e:        # noqa: BLE001
         print("⚠ 档期日志没写进去：%s" % e)
 
 

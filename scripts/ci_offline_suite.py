@@ -88,7 +88,8 @@ def main():
     rc = r.returncode
 
     after = _fingerprint()
-    dirty = [k for k in after if after[k] != before.get(k)]
+    keys = sorted(set(before) | set(after))
+    dirty = [k for k in keys if before.get(k) != after.get(k)]
     if dirty:
         print("✗ data/*.json 被测试改动：%s" % ", ".join(dirty), file=sys.stderr)
         rc = 1

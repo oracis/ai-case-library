@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""全量测试跑法（db 隔离版）——一条命令跑完 scripts/test_*.py 全部 59 个文件。
+"""全量测试跑法（db 隔离版）——一条命令跑完 scripts/test_*.py 全部测试文件。
 
 为什么需要这个脚本（2026-11-03）：
   台账真值已迁到 SQLite（data/ledger.db），测试若走到默认路径会把
@@ -18,7 +18,7 @@
   python scripts/run_all_tests.py -v         # 失败文件直接把日志尾打出来
 
 退出码：0 = 全绿；1 = 有失败（失败清单见输出，逐文件日志在
-tmp/testout/<test名>.log）。
+tmp/testout/<test名>.log）；2 = 没有匹配的测试文件（避免空跑假绿）。
 """
 
 import argparse
@@ -60,6 +60,12 @@ def fingerprint():
     return snap
 
 
+def json_diff(before, after):
+    """返回发生新增、删除或内容变化的 JSON 文件名。"""
+    return [k for k in sorted(set(before) | set(after))
+            if before.get(k) != after.get(k)]
+
+
 def seed_test_db():
     """删掉旧测试库，从 JSON 重新播种（与真库同构，读端行为一致）。"""
     for suffix in ("", "-wal", "-shm"):
@@ -85,15 +91,19 @@ def main():
                     help="失败时打印该文件日志最后 30 行")
     args = ap.parse_args()
 
+    files = sorted(glob.glob(os.path.join(HERE, "test_*.py")))
+    if args.keyword:
+        files = [f for f in files if args.keyword in os.path.basename(f)]
+    if not files:
+        print("没有匹配的测试文件（keyword=%r），中止。" % args.keyword,
+              file=sys.stderr)
+        return 2
+
     os.makedirs(OUTDIR, exist_ok=True)
     before = fingerprint()
     seed_test_db()
 
     env = dict(os.environ, LEDGER_DB=TEST_DB)
-    files = sorted(glob.glob(os.path.join(HERE, "test_*.py")))
-    if args.keyword:
-        files = [f for f in files if args.keyword in os.path.basename(f)]
-
     results = []            # (name, code, seconds)
     for f in files:
         name = os.path.basename(f)[:-3]
@@ -127,8 +137,7 @@ def main():
     if after["db"] != before["db"]:
         bad.append(("真值污染: data/ledger.db", 1, 0))
         print("  !! data/ledger.db 指纹变了 —— 有测试绕过了 LEDGER_DB 隔离！")
-    jdiff = [k for k in after["json"]
-             if after["json"].get(k) != before["json"].get(k)]
+    jdiff = json_diff(before["json"], after["json"])
     if jdiff:
         bad.append(("真值污染: data/*.json", 1, 0))
         print("  !! data/*.json 变了：%s" % ", ".join(jdiff))
@@ -140,4 +149,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

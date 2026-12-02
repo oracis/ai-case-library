@@ -197,12 +197,13 @@ def scan_file(path):
 
 
 def staged_py():
-    out = subprocess.run(["git", "diff", "--cached", "--name-only",
+    out = subprocess.run(["git", "diff", "--cached", "--name-only", "-z",
                           "--diff-filter=ACM"], cwd=ROOT,
-                         stdout=subprocess.PIPE, text=True, encoding="utf-8")
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if out.returncode != 0:
         return None
-    return [x for x in out.stdout.split("\n") if x.endswith(".py")]
+    return [x for x in out.stdout.decode("utf-8", "replace").split("\0")
+            if x.endswith(".py")]
 
 
 def collect(only=None):

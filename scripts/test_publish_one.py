@@ -17,6 +17,7 @@
 跑法：cd scripts && python -X utf8 -m unittest test_publish_one -v
 """
 
+import contextlib
 import json
 import os
 import sys
@@ -380,6 +381,64 @@ class Bili2Fifo(unittest.TestCase):
         finally:
             P.DATA = orig_data
             P.SLOT.records = orig_rec
+
+
+class KindLogLocking(unittest.TestCase):
+    """档期日志必须锁内读改写；坏 JSON 不能被当空表覆盖。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old_data = P.DATA
+        P.DATA = self.tmp.name
+        self.path = os.path.join(self.tmp.name, "publish_kind_log.json")
+
+    def tearDown(self):
+        P.DATA = self.old_data
+        self.tmp.cleanup()
+
+    def test_读取发生在锁内(self):
+        held = {"value": False}
+
+        @contextlib.contextmanager
+        def fake_lock(*args, **kwargs):
+            held["value"] = True
+            try:
+                yield
+            finally:
+                held["value"] = False
+
+        def checked_read(*args, **kwargs):
+            self.assertTrue(held["value"], "先在锁外读快照会丢并发更新")
+            return {}
+
+        with mock.patch.object(P.atomicio, "file_lock", fake_lock), \
+                mock.patch.object(P.atomicio, "read_json", checked_read), \
+                mock.patch.object(P.atomicio, "write_json") as write:
+            self.assertTrue(P._append_kind_log("toutiao", "ext-ep-001-x"))
+            write.assert_called_once()
+
+    def test_保留已有记录并按归一键去重(self):
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump({"records": {"toutiao": [
+                {"case_id": "ext-ep-001-x", "at": "2026-12-02 10:00"},
+                {"case_id": "other", "at": "2026-12-02 09:00"},
+            ]}}, f)
+        self.assertFalse(P._append_kind_log(
+            "toutiao", "ep-001-x", at="2026-12-02 11:00", same_day=True))
+        self.assertTrue(P._append_kind_log(
+            "toutiao", "ext-ep-002-x", at="2026-12-02 11:00", same_day=True))
+        with open(self.path, encoding="utf-8") as f:
+            rows = json.load(f)["records"]["toutiao"]
+        self.assertEqual([r["case_id"] for r in rows],
+                         ["ext-ep-001-x", "other", "ext-ep-002-x"])
+
+    def test_坏JSON拒绝覆盖(self):
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write("{bad json")
+        with self.assertRaises(ValueError):
+            P._append_kind_log("toutiao", "ext-ep-001-x")
+        with open(self.path, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "{bad json")
 
 
 class UploadRemote(unittest.TestCase):
