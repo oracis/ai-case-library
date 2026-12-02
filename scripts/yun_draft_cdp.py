@@ -58,6 +58,8 @@ LEDGER = os.path.join(ROOT, "data", "longtail_sync.json")
 
 ALIYUN_NEW = "https://developer.aliyun.com/article/new"
 TENCENT_NEW = "https://cloud.tencent.com/developer/article/write-new"
+LIST_DRAFT_EP = ("/developer/api/articleDraft/listDraft"
+                 "?pageSize=30&pageNum=1")   # 建稿前查重复用（12-02）
 
 # 页面内埋点：把 fetch/XHR 的**请求体与响应体**都记下来，
 # 这样建稿走的是哪个接口、返回了什么新 id，一次看清（不用猜）。
@@ -773,6 +775,56 @@ fetch("/developer/api/article/getUserArticleDrafts",
     return ""
 
 
+def _ali_reuse_existing(cdp, case, title):
+    """建稿前查重（2026-12-02）：台账 + 平台草稿箱，命中返回 (aid, source)。
+
+    create_aliyun 只在建完之后按标题回读 aid ⇒ 若「建过稿但记账失败」，
+    台账空、平台有稿，再建就是第二份（11-01 trustmrr 同型）。
+    这里在建之前查一次，返回 ("", "") 表示可以安全新建。
+    ⚠ 复用已连的 cdp，不另起浏览器（避免与建稿流程抢 9228）。
+    """
+    # ① 台账
+    try:
+        import ali_draft_ensure as AE
+        aid, src = AE.check_ledger(case)
+        if aid:
+            return aid, "台账(%s)" % src
+    except Exception as e:                                  # noqa: BLE001
+        print("    查重台账失败（继续查平台）: %s" % str(e)[:120])
+
+    # ② 平台草稿箱：必须先打开阿里云页面拿到 target，否则 cdp.ws=None
+    cdp.open(ALIYUN_NEW)
+    time.sleep(3)
+    href = str(cdp.eval("location.href") or "")
+    if "account.aliyun.com" in href or "/login" in href:
+        print("    ⚠ 阿里云登录态已掉（跳转登录页）⇒ 拒绝新建")
+        return "BLOCKED", "LOGIN_REQUIRED"
+    js = """
+fetch(%s, {credentials:"include"})
+  .then(function(r){ return r.text().then(function(t){ return r.status + "|" + t; }); })
+  .catch(function(e){ return "ERR|" + e; })""" % json.dumps(LIST_DRAFT_EP)
+    r = cdp.eval(js)
+    if not isinstance(r, str) or "|" not in r or r.startswith("ERR|"):
+        print("    ⚠ 平台草稿箱查重失败（%s）⇒ 拒绝盲目新建" % str(r)[:100])
+        return "BLOCKED", "平台查重失败"
+    status, _, payload = r.partition("|")
+    if status != "200":
+        print("    ⚠ 平台草稿箱 HTTP %s ⇒ 拒绝盲目新建" % status)
+        return "BLOCKED", "HTTP_%s" % status
+    try:
+        data = (json.loads(payload).get("data") or [])
+    except Exception:                                       # noqa: BLE001
+        data = []
+    if isinstance(data, dict):
+        data = data.get("list") or data.get("records") or []
+    hit = [x for x in data if isinstance(x, dict)
+           and (x.get("title") or "").strip() == title.strip()]
+    if not hit:
+        return "", ""
+    aids = [int(x.get("aid") or 0) for x in hit if x.get("aid")]
+    return (str(max(aids)) if aids else ""), "平台草稿箱"
+
+
 # --------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(
@@ -786,6 +838,9 @@ def main():
                          "与 MCP 路线的「正文首图」口径一致（腾讯云适配器会"
                          "丢弃 cover 参数，封面只能走正文图）")
     ap.add_argument("--dry", action="store_true", help="只建不记账")
+    ap.add_argument("--reuse-existing", action="store_true",
+                    help="建稿前查重（台账+平台草稿箱），有同标题草稿就复用、不新建；"
+                         "查不了平台（登录态掉/接口失败）则拒绝新建（12-02）")
     args = ap.parse_args()
 
     src = args.file or os.path.join(ROOT, "drafts", "wechat", "%s.md" % args.case)
@@ -808,6 +863,18 @@ def main():
         for plat in args.platforms:
             print("\n=== %s ===" % plat, flush=True)
             if plat == "aliyun":
+                if args.reuse_existing:
+                    old, src = _ali_reuse_existing(cdp, case, title)
+                    if old == "BLOCKED":
+                        results[plat] = {"ok": False, "err": "查重失败(%s)⇒拒绝新建" % src}
+                        print("  ✗ 平台草稿箱查重失败 ⇒ 拒绝新建（防重复草稿）")
+                        continue
+                    if old:
+                        print("  ✓ 复用已有草稿 aid=%s（%s），不新建" % (old, src))
+                        url = "https://developer.aliyun.com/article/new?edit=%s#/" % old
+                        results[plat] = {"ok": True, "draftId": old, "url": url,
+                                         "reused": True}
+                        continue
                 aid, err = create_aliyun(cdp, title, body, args.abstract)
                 if aid:
                     url = "https://developer.aliyun.com/article/new?edit=%s#/" % aid
