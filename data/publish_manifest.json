@@ -1176,12 +1176,13 @@
   },
   "coral": {
     "bilibili": {
-      "at": "2026-10-15 21:47",
+      "at": "2026-12-02 08:41 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342398",
       "note": "｜草稿同步(2026-10-15 21:47): title 认领 aid=342398",
-      "remote_id": "342398",
-      "state": "draft_saved",
+      "published_at": "2026-12-02 08:41",
+      "remote_id": "54182564",
+      "state": "published",
       "title": "Coral：帮你部署托管开源 AI agent",
       "url": ""
     },
@@ -5297,6 +5298,18 @@
       "state": "published",
       "title": "我核了 255 个海外 AI 产品的收入，只有 31 个值得抄",
       "url": "https://mp.weixin.qq.com/s/Kd8uLR9GxQejpK0oZn4rmw"
+    }
+  },
+  "mausbot": {
+    "bilibili2": {
+      "at": "2026-12-02 09:37",
+      "attempt": 0,
+      "draft_id": "380628",
+      "note": "aid 重分配 380628→54184033；列表延迟后按标题命中补账",
+      "remote_id": "54184033",
+      "state": "published",
+      "title": "桌面代理把重复操作做成订阅生意的形态拆解",
+      "url": "https://www.bilibili.com/read/cv54184033"
     }
   }
 }

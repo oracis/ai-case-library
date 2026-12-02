@@ -426,5 +426,23 @@
     "verified_at": "2026-12-01 07:44",
     "evidence": "published_reconcile",
     "note": "｜12-01 假失败真发补账：toast 提交成功但脚本 40s 回读窗口内列表未刷新，独立复核空间列表 id=54164473 + 详情 API 正文命中 + 草稿 aid=342408 已失效(47030) ⇒ 不重发，补 published"
+  },
+  {
+    "id": "coral",
+    "at": "2026-10-15 21:47",
+    "article_id": "54182564",
+    "title": "Coral：帮你部署托管开源 AI agent",
+    "verified_at": "2026-12-02 08:41",
+    "evidence": "editor-ui-publish",
+    "note": "｜草稿同步(2026-10-15 21:47): title 认领 aid=342398"
+  },
+  {
+    "id": "mausbot",
+    "at": "2026-12-02 09:37",
+    "article_id": "54184033",
+    "title": "桌面代理把重复操作做成订阅生意的形态拆解",
+    "verified_at": "2026-12-02 10:03",
+    "evidence": "published_reconcile",
+    "note": "｜12-02 假悬空补账：toast 提交成功但列表延迟，独立复核空间列表 28 条命中 id=54184033"
   }
 ]
