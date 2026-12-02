@@ -144,10 +144,16 @@
   },
   "prosp": {
     "title": "PROSP：把 B2B 销售的一整天，压成一个按钮",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-02 08:30",
+    "status": "published",
     "appmsgid": "100000251",
-    "file": ""
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485075",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485075",
+    "verified_at": "2026-12-02 08:30"
   },
   "wx-100000514": {
     "title": "把 AI 建站工具生成的网站，转成 WordPress——一个工程师的生意",

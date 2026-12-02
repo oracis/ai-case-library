@@ -774,3 +774,28 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 `verify_deploy.py` 语义校验跑超时 SIGTERM（历史同型读超时），改走 `_oneoff/verify_deploy_bytes_retry_20261201.py`：618/632 一次通过，14 个 curl rc=28 连接超时（全是历史 case、无一内容不符）。`_oneoff/recheck_timeout_20261201.py` 串行复取这 14 个，CDN 抖动时转 OSS 源站，**14/14 ETag + 字节 MD5 全一致** ⇒ 合计 632/632 逐字节一致。
 
 🚨 复取脚本第一版把 14 个全判 FAIL，根因是**ETag 大小写**：OSS/CDN 返回大写十六进制（`051EA6...`）、本地 MD5 小写（`051ea6...`），大小写敏感比较在 body 比对之前就 continue 了；归一化 `etag.lower()` 后 14/14 全过。原 `verify_deploy_bytes` 已做归一化，照抄判据时别漏。
+
+## #294 代码与流程优化：档期日志锁内读改写、测试真值闸补新增文件、镜像核对临时文件隔离
+
+用户「根据现有代码和流程做优化」。本轮只改代码/测试/钩子，不碰案例数据、发布端点或部署。
+
+- **档期日志并发覆盖**：`publish_one._note_kind()` 与 `fifo_note()` 旧实现都是先在锁外读整份 `publish_kind_log.json`、进锁后写回，两个发布进程并发时后写者会用旧快照覆盖新记录。新增 `_append_kind_log()`，把「读 → 结构校验 → 归一 id 查重 → 追加 → 原子写」全部放进同一把文件锁；坏 JSON/异常结构直接拒绝覆盖。两处调用统一收口，保留原去重语义（`_note_kind` 同日去重，`fifo_note` 历史去重）。
+- **测试污染闸漏新增 JSON**：`run_all_tests.py` 与 `ci_offline_suite.py` 旧逻辑只遍历跑后的文件，测试若新增一个 `data/*.json` 不会被发现。改为对前后键集取并集，新增/删除/改名都会报污染；`run_all_tests.py -k` 无匹配时返回 2，不再空跑假绿。
+- **镜像核对临时文件冲突**：`case_store.py --check` 旧实现固定写 `cases.json.check`，并发核对会互相覆盖/误删，导出中途异常也会留临时文件。改用同目录 `mkstemp` 唯一文件 + `finally` 清理，并补回归测试。
+- **提交钩子路径解析**：`check_write_eol.py --staged` 改用 `git diff -z` 按 NUL 解析，含空格/换行的文件名不再被截断；`.githooks/pre-commit` 两处命令替换加引号，保留多行错误输出。
+- **采集行尾测试过期修正**：`test_harvest_sources.py` 仍断言 `save_json()` 保留 CRLF，与 #289 的「固定 LF」现行口径相反，导致全量测试 3 条假失败。测试改为「LF/CRLF/新建都归一为 LF」，`detect_newline()` 另留只读检测断言；`harvest.py` 文档字符串同步改成现行口径。
+
+验证：`test_publish_one` 33/33、`test_case_store` 13/13、`test_check_write_eol` 28/28、`test_harvest_sources` 283/283、`ci_offline_suite` 407/407 全绿；`py_compile`、`sh -n pre-commit`、`check_write_eol`、`check_eol`、`git diff --check` 全过。全量首轮 114 个文件 109 通过 / 5 失败，真值库 + 62 个 JSON 指纹零污染；其中 `test_harvest_sources` 的 3 条失败即上述过期测试，已修正并单独复跑全绿。剩余 4 个失败文件为既有数据债（16 条新案例缺 `china_fit/solo_fit`、评分计数仍写 599、5 处内部黑话），**未擅自改数据或放宽判据**。
+
+## #295 补齐 16 条案例评分并清洗 5 处内部黑话
+
+用户要求先列出 4 个失败文件的内容与原因，再修复。四个文件最终收敛到同一批数据债，不是评分算法或发布流程故障：
+
+- `test_fit_ready`：16 条新增案例缺 `china_fit/solo_fit`， readiness 闸报缺评分。
+- `test_make_article`：同一批 16 条因缺评分而少「能不能搬回国内」「一个人能不能做」「我的判断」等分段；另 2 条 corrections 含内部黑话。
+- `test_jargon`：当前库 5 处可见字段黑话；旧快照重放本身无数字漂移，残留清零后恢复通过。
+- `test_score_value_parity`：16 条缺两轴评分产生 160 处审计错误；测试事实性计数 599/134 已过期，真值为 615/150。
+
+修复：先备份 `data/ledger.db` 与 `data/cases.json` 到 `_backups/score-jargon-repair-20261202-145521/`，再用现行评分器补齐两轴与 `composite`。新增 16 条均不在 `SCORES/DELIVERY` 人工表内，按 #11-06 政策走全库中位数并标 `provisional`；未补人工判断、未放宽审计。全量重算后把既有 599 条的 1797 个 `scored_at` 恢复为原快照日，既有评分对象最终只变更 `rank`。`scrub_jargon.py --apply` 清洗 5 处措辞，数字序列校验通过；测试计数更新为 615/150，并同步当前口径注释。
+
+验证：四文件 26/26、87/87、17/17、19/19 全绿；`score_value_parity --check` 615 条、人工 465、兜底 150、0 漂移；`scrub_jargon --verify` 残留 0、旧快照重放 214 处且数字漂移 0；`case_store --check` 镜像一致（3782452 bytes）；`check_eol` 1699 文件 0 违规，`check_write_eol` 0 FAIL / 68 WARN，`git diff --check`、Python/Shell 语法检查通过。全量 `run_all_tests.py` **114 个文件、0 失败**，真值库 + 62 个 JSON 指纹零污染（首次前台运行在 10 分钟工具上限处被终止，已改后台完整重跑，不以中断结果冒充通过）。未调用任何发布或部署端点。

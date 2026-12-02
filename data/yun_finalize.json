@@ -547,5 +547,18 @@
     "tc_draft": "355125",
     "tc_article": "2798210",
     "updated": "2026-12-01 09:28:56"
+  },
+  "calendesk-tc": {
+    "tc_draft": "355898",
+    "tc_article": "2799394",
+    "updated": "2026-12-02 09:54:36"
+  },
+  "__community__1740866": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_915164f7e34244f28d8a5465ec54d9ec.png",
+    "updated": "2026-12-02 11:44:13",
+    "state": "published",
+    "article": "1792618",
+    "published": "1792618",
+    "published_at": "2026-12-02 11:44:13"
   }
 }

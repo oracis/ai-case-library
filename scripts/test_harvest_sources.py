@@ -1172,7 +1172,7 @@ def main():
     section("sources.json 配置一致性", test_sources_config)
     section("来源推断与存量回填", test_infer_source)
     section("TrustMRR discovery 通道", test_trustmrr_discovery)
-    section("save_json 保留换行格式", test_save_json_preserves_newline)
+    section("save_json 固定 LF", test_save_json_normalizes_to_lf)
     section("category_cn 英文分类归一", test_category_cn_normalizes_english)
     section("归档条目不回流", test_archive_not_reharvested)
     section("drop_keywords 词边界+否定保护", test_drop_keywords_no_substring_false_positive)
@@ -1249,23 +1249,13 @@ def test_category_cn_normalizes_english():
     print()
 
 
-def test_save_json_preserves_newline():
-    """🚨 回归钉：写 JSON 必须保留原文件换行格式（红线 23，2026-10-10 实测）。
+def test_save_json_normalizes_to_lf():
+    """🚨 回归钉：写 JSON 固定 LF，不能把历史 CRLF 继续固化（CHANGELOG #289）。
 
-    这条坑真实发生过：`save_json()` 用 `open(path, "w")`，
-    Windows 文本模式会把 json 的 `\\n` 翻译成 `\\r\\n`。
-    而 `data/` 下两种格式**并存**：
-        inbox.json / cases.json              = CRLF
-        candidates.json / inbox_archive.json = LF
-
-    实测后果：跑一次 harvest 就把 623 条、13286 行的 `inbox_archive.json`
-    从 LF 悄悄改成 CRLF —— **数据一个字没变**，但 diff 全红，
-    极易误判成「采集把队列搞乱了」，白排查半小时。
-
-    这类故障不会报错、不会崩，只会让版本历史被噪音淹没，
-    所以必须用测试钉死。
+    旧版跟随原文件行尾，导致 inbox.json 的 CRLF 被永久带回。现在无论原文件
+    是 LF、CRLF 还是不存在，写回都必须是 LF；数据语义保持不变。
     """
-    print("[13] save_json 保留换行格式")
+    print("[13] save_json 固定 LF")
     tmp = tempfile.mkdtemp(prefix="harvest_nl_")
     orig_dir = H.DATA_DIR
     try:
@@ -1286,14 +1276,15 @@ def test_save_json_preserves_newline():
             chk("%s 保持 LF" % name, b"\r\n" not in raw,
                 "CRLF=%d" % raw.count(b"\r\n"))
 
-        # ② 预置 CRLF 文件 → 写回必须还是 CRLF（不能被抹成 LF）
+        # ② 预置 CRLF 文件 → 写回必须归一为 LF（不能把历史污染固化下去）
         for name in ("crlf_file", "inbox"):
             p = os.path.join(tmp, name + ".json")
             with open(p, "w", encoding="utf-8", newline="\r\n") as f:
                 f.write(body)
             H.save_json(name, payload)
-            raw = open(p, "rb").read()
-            chk("%s 保持 CRLF" % name, raw.count(b"\r\n") == raw.count(b"\n"),
+            with open(p, "rb") as f:
+                raw = f.read()
+            chk("%s 归一为 LF" % name, b"\r\n" not in raw,
                 "CRLF=%d 总LF=%d" % (raw.count(b"\r\n"), raw.count(b"\n")))
 
         # ③ 内容必须与 json 语义一致（换行修复不能改数据）
@@ -1321,11 +1312,14 @@ def test_save_json_preserves_newline():
         chk("save_json('cases') 不落 data/cases.json 文件",
             not os.path.exists(os.path.join(tmp, "cases.json")))
 
-        # ⑤ detect_newline 判据本身
+        # ⑤ detect_newline 判据本身（写盘不再依赖它，仅保留只读检测能力）
+        detect_crlf = os.path.join(tmp, "detect_crlf.json")
+        with open(detect_crlf, "w", encoding="utf-8", newline="\r\n") as f:
+            f.write(body)
         chk("detect: 不存在→默认 LF",
             H.detect_newline(os.path.join(tmp, "nope.json")) == "\n")
         chk("detect: CRLF 文件判 CRLF",
-            H.detect_newline(os.path.join(tmp, "crlf_file.json")) == "\r\n")
+            H.detect_newline(detect_crlf) == "\r\n")
         chk("detect: LF 文件判 LF",
             H.detect_newline(os.path.join(tmp, "lf_file.json")) == "\n")
     finally:

@@ -75,22 +75,11 @@ def load_json(name, default=None):
 
 
 def save_json(name, payload):
-    """写 data/<name>.json。
+    """写 data/<name>.json，固定 LF + 原子写。
 
-    🚨 **必须保留原文件的换行格式**（红线 23，2026-10-10 实测踩到）。
-    `open(path, "w")` 在 Windows 上是文本模式，会把 json 里的 `\n`
-    翻译成 `\r\n` —— 而`data/` 下两种格式**并存**（2026-10-21 复核）：
-        inbox.json                            = CRLF
-        cases.json / candidates.json / inbox_archive.json = LF
-    实测后果：跑一次 harvest 就把 623 条的 `inbox_archive.json`
-    从 LF 悄悄改成 CRLF，13286 行全变、diff 全红，但**数据一个字没变**
-    ⇒ 极易误判成「采集把队列搞乱了」，白排查半小时。
-
-    所以先探原文件字节形态（不存在时按 LF 新建），再用对应 `newline`
-    写。`newline=""` 会让 json 的 `\n` 原样落盘，不做任何翻译。
-
-    原子性由 atomicio 保证（tmp + fsync + os.replace）：原地截断写在被
-    Ctrl-C / 断电打断时会留下半截 JSON，而半截 JSON 会被上层当成空库。
+    2026-12-01 起仓库统一 `eol=lf`，写盘不再跟随原文件行尾：跟随 CRLF
+    会把历史污染一路固化。`newline="\\n"` 保证 Windows 文本模式也不会
+    翻译成 CRLF；原子性由 atomicio 保证（tmp + fsync + os.replace）。
     """
     if name == "cases":
         # 写库 + 重导镜像（格式由 case_store/db 统一负责，不再探测换行）
@@ -108,12 +97,9 @@ def save_json(name, payload):
 
 
 def detect_newline(path, default="\n"):
-    """读文件头几百字节判断换行风格（实现已移到 atomicio，这里保留入口）。
+    """兼容入口：读文件头几百字节判断换行风格。
 
-    harvest 自己也要按原格式写盘：`open(path, "w")` 在 Windows 上会把
-    `\n` 译成 `\r\n`，而 `data/` 下两种格式并存（inbox.json 是 CRLF，
-    inbox_archive.json 是 LF）—— 换错格式的后果是整文件 diff 全红、
-    数据却一个字没变，极易误判成「采集把队列搞乱了」。
+    写盘已固定 LF，不再使用该函数决定行尾；保留给旧调用方做只读检测。
     """
     return atomicio.detect_newline(path, default)
 

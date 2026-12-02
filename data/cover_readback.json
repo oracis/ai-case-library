@@ -85,6 +85,15 @@
    "state": "ok"
   }
  },
+ "calendesk-tc": {
+  "tencentcloud": {
+   "at": "2026-12-02 09:54:37",
+   "evidence": "线上文章 2799394 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/0884a8b3a9f83da729b56e1d44a15a28.jpg",
+   "remote_id": "2799394",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "checkvibe": {
   "tencentcloud": {
    "at": "2026-11-15 12:05:17",
@@ -374,6 +383,13 @@
   }
  },
  "ext-ep-014-the-battle-for-wesnoth": {
+  "aliyun": {
+   "at": "2026-12-02 09:56:11",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_915164f7e34244f28d8a5465ec54d9ec.png",
+   "remote_id": "1792618",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "bilibili2": {
    "at": "2026-11-21 09:08:07",
    "evidence": "aid=379376 草稿在，但 origin_image_urls / image_urls 全空",

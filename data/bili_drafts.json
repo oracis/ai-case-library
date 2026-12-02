@@ -18,6 +18,8 @@
   "at": "2026-10-15 21:47",
   "article_id": "342398",
   "title": "Coral：帮你部署托管开源 AI agent",
+  "verified_at": "2026-12-02 08:41",
+  "evidence": "editor-ui-publish",
   "note": "｜草稿同步(2026-10-15 21:47): title 认领 aid=342398"
  },
  {
@@ -36,10 +38,12 @@
  },
  {
   "id": "lancer-app",
-  "at": "2026-10-15 21:39",
+  "at": "2026-12-01 07:44",
   "article_id": "342408",
   "title": "Lancer.app：AI 替自由职业者干完接单最烦的那段",
-  "note": "｜草稿同步(2026-10-15 21:39): title 认领 aid=342408"
+  "verified_at": "2026-12-01 07:44",
+  "evidence": "published_reconcile",
+  "note": "｜12-01 假失败真发补账：toast 提交成功但脚本 40s 回读窗口内列表未刷新，独立复核空间列表 id=54164473 + 详情 API 正文命中 + 草稿 aid=342408 已失效(47030) ⇒ 不重发，补 published"
  },
  {
   "id": "aeo-engine",

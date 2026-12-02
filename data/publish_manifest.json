@@ -1176,12 +1176,13 @@
   },
   "coral": {
     "bilibili": {
-      "at": "2026-10-15 21:47",
+      "at": "2026-12-02 08:41 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342398",
       "note": "｜草稿同步(2026-10-15 21:47): title 认领 aid=342398",
-      "remote_id": "342398",
-      "state": "draft_saved",
+      "published_at": "2026-12-02 08:41",
+      "remote_id": "54182564",
+      "state": "published",
       "title": "Coral：帮你部署托管开源 AI agent",
       "url": ""
     },
@@ -2392,6 +2393,17 @@
       "state": "published",
       "title": "六边形战棋的规则怎么落地：拆韦诺之战的引擎分层",
       "url": "https://cloud.tencent.com/developer/article/2790481"
+    },
+    "aliyun": {
+      "at": "2026-12-02 09:56:11",
+      "attempt": 0,
+      "draft_id": "1740866",
+      "note": "草稿 1740866 → 文章 1792618；11:44 复核匿名页 200/标题命中/无审核横幅，auditing→published",
+      "published_at": "2026-12-02 11:44:13",
+      "remote_id": "1792618",
+      "state": "published",
+      "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+      "url": "https://developer.aliyun.com/article/1792618"
     }
   },
   "ext-ep-015-openrct2": {
@@ -5297,6 +5309,18 @@
       "state": "published",
       "title": "我核了 255 个海外 AI 产品的收入，只有 31 个值得抄",
       "url": "https://mp.weixin.qq.com/s/Kd8uLR9GxQejpK0oZn4rmw"
+    }
+  },
+  "mausbot": {
+    "bilibili2": {
+      "at": "2026-12-02 09:37",
+      "attempt": 0,
+      "draft_id": "380628",
+      "note": "aid 重分配 380628→54184033；列表延迟后按标题命中补账",
+      "remote_id": "54184033",
+      "state": "published",
+      "title": "桌面代理把重复操作做成订阅生意的形态拆解",
+      "url": "https://www.bilibili.com/read/cv54184033"
     }
   }
 }

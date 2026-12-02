@@ -46,7 +46,7 @@ fi
 # （add 时 CRLF→LF，与 blob 相同），`git diff --cached` 是空的 —— 只看 index 的闸
 # 是哑的。这个状态 `i/lf w/crlf` 在 git 眼里「没有工作要做」，checkout 都不重写，
 # 只能自己修：--fix 是字节级归一，有真实内容改动的文件会自动跳过。
-EOL_OUT=$($PY -X utf8 scripts/check_eol.py --staged 2>&1) || {
+EOL_OUT="$($PY -X utf8 scripts/check_eol.py --staged 2>&1)" || {
     echo "$EOL_OUT"
     echo ""
     echo "──────────────────────────────────────────────────────────"
@@ -64,7 +64,7 @@ EOL_OUT=$($PY -X utf8 scripts/check_eol.py --staged 2>&1) || {
 # 就**静默容忍** —— 报都不报。所以必须同时拦住写法本身：
 #   ① open(..., "w") 没给 newline=   ② Path.write_text 没给 newline=
 #   ③ 显式 newline="\r\n"            ④ .replace("\n", "\r\n")
-SRC_OUT=$($PY -X utf8 scripts/check_write_eol.py --staged 2>&1) || {
+SRC_OUT="$($PY -X utf8 scripts/check_write_eol.py --staged 2>&1)" || {
     echo "$SRC_OUT"
     echo ""
     echo "──────────────────────────────────────────────────────────"
