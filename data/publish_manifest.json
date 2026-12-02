@@ -2393,6 +2393,17 @@
       "state": "published",
       "title": "六边形战棋的规则怎么落地：拆韦诺之战的引擎分层",
       "url": "https://cloud.tencent.com/developer/article/2790481"
+    },
+    "aliyun": {
+      "at": "2026-12-02 09:56:11",
+      "attempt": 0,
+      "draft_id": "1740866",
+      "note": "草稿 1740866 → 文章 1792618；11:44 复核匿名页 200/标题命中/无审核横幅，auditing→published",
+      "published_at": "2026-12-02 11:44:13",
+      "remote_id": "1792618",
+      "state": "published",
+      "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+      "url": "https://developer.aliyun.com/article/1792618"
     }
   },
   "ext-ep-015-openrct2": {
