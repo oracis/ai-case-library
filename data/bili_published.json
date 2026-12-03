@@ -444,5 +444,14 @@
     "verified_at": "2026-12-02 10:03",
     "evidence": "published_reconcile",
     "note": "｜12-02 假悬空补账：toast 提交成功但列表延迟，独立复核空间列表 28 条命中 id=54184033"
+  },
+  {
+    "id": "startclaw",
+    "at": "2026-12-03 11:43",
+    "article_id": "54203927",
+    "title": "StartClaw：零配置跑起自己的 AI 助手",
+    "verified_at": "2026-12-03 11:44",
+    "evidence": "independent_readback",
+    "note": "｜12-03 send-draft 回读阶段被 SIGTERM 打断，独立复核空间列表 53 条命中 id=54203927，正文 874 字关键词命中，补账"
   }
 ]

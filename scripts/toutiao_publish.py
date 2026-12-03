@@ -645,7 +645,14 @@ def build_article(c):
     # 默认页脚是「「拆解海外」逐个拆海外小生意：它干什么、钱从哪来、做到多大…」——
     # 对工具推广/使用类内容是错的（这篇不是海外小生意，还教读者「数据来自公开披露」，
     # 而实测数据来自公开接口）。不填则逐字节保持原样（39 条不受影响）。
-    html = blocks_to_html(blocks, footer_text=c.get("footer_text"))
+    # 2026-12-03：游戏稿（ext-ep-* / 带 game 字段）也不能套 AI case 页脚 ——
+    # 游戏稿属「游戏厅」栏目，正文自带栏目说明，加「拆解海外…收入口径」会栏目混杂
+    # （openra 实测踩坑）。其他 11 篇游戏稿本来就没这个页脚，这里统一关掉。
+    is_game = bool(c.get("game")) or str(cid).startswith("ext-ep-")
+    if is_game and not c.get("footer_text"):
+        html = blocks_to_html(blocks, footer=False)
+    else:
+        html = blocks_to_html(blocks, footer_text=c.get("footer_text"))
     return {
         "id": cid,
         "name": c.get("name", ""),

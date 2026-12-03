@@ -223,5 +223,11 @@
     "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/171751368",
     "ts": "2026-12-02 09:43:16"
+  },
+  "pageturner": {
+    "article_id": "171810599",
+    "title": "本地有声书播放器的离线架构与买断授权形态取舍",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/171810599",
+    "ts": "2026-12-03 12:44:53"
   }
 }
