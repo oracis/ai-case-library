@@ -542,5 +542,13 @@
   {
     "id": "demopolish",
     "at": "2026-12-01 07:31"
+  },
+  {
+    "id": "fastwrite-io",
+    "at": "2026-12-03 14:53",
+    "title": "fastwrite.io：提升学术写作",
+    "note": "2026-12-03 有头 CDP 发出（headless 图片体检挂起）；回读命中已发布列表且 URL 跳转；note_id 待 user/posted 回填｜公开页正文回读通过，note_id 已回填",
+    "note_id": "6b1111a0000000000c00f92d",
+    "url": "https://www.xiaohongshu.com/explore/6b1111a0000000000c00f92d?xsec_token=YBcgTOhf8dU9XRzN8LYFQJd2y5O2G1ijYojjGu0Es3uks=&xsec_source=pc_user"
   }
 ]

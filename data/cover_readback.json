@@ -26,9 +26,9 @@
  },
  "3dplotter": {
   "aliyun": {
-   "at": "2026-12-03 09:16:47",
-   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_49424c051e4d42eaa322205a8cd27de8.png",
-   "remote_id": "",
+   "at": "2026-12-03 14:19:50",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_585b4592cb7145c8a811a1c0cf2a73db.png",
+   "remote_id": "1793354",
    "source": "yun_finalize",
    "state": "ok"
   }
@@ -595,6 +595,15 @@
    "remote_id": "2247485035",
    "source": "case-id-backfill-20261130",
    "state": "none"
+  }
+ },
+ "stat-ai": {
+  "tencentcloud": {
+   "at": "2026-12-03 12:54:33",
+   "evidence": "线上文章 2800805 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/e21497f43c046818f458ac5317634079.jpg",
+   "remote_id": "2800805",
+   "source": "yun_finalize",
+   "state": "ok"
   }
  },
  "uizze": {
