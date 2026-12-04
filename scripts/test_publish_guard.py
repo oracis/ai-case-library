@@ -177,6 +177,43 @@ class TitleScan(unittest.TestCase):
         self.assertEqual(G.title_of(tempfile.mkdtemp()), "")
 
 
+class PublishedTitles(unittest.TestCase):
+    """台账里的线上标题也要进体检：产物被重建改写过，只有台账记着线上那句。"""
+
+    def _with_db(self, rows):
+        d = tempfile.mkdtemp(prefix="guard_titles_")
+        os.makedirs(os.path.join(d, "data"))
+        c = sqlite3.connect(os.path.join(d, "data", "ledger.db"))
+        c.execute("CREATE TABLE platform_posts "
+                  "(case_id TEXT, platform TEXT, state TEXT, title TEXT)")
+        c.executemany("INSERT INTO platform_posts VALUES (?,?,?,?)", rows)
+        c.commit()
+        c.close()
+        old, G.ROOT = G.ROOT, d
+        try:
+            return G._published_titles()
+        finally:
+            G.ROOT = old
+
+    def test_reads_published_rows_with_dash(self):
+        out = self._with_db([
+            ("checkvibe", "wechat", "published", "CheckVibe：扫描漏洞——付费墙的写法"),
+            ("publbee", "toutiao", "published", "自助出版作者愿意付钱——撑不起大生意"),
+        ])
+        self.assertEqual([c for c, _ in out["wechat"]], ["checkvibe"])
+        self.assertEqual([c for c, _ in out["toutiao"]], ["publbee"])
+        self.assertIn("——", out["wechat"][0][1])
+
+    def test_skips_drafts_and_non_titles(self):
+        out = self._with_db([
+            ("a", "toutiao", "draft", "草稿标题——还没发"),
+            ("b", "juejin", "published", "juejin.cn/post/7702736770072821795"),
+            ("c", "toutiao", "published", "Codédex（pgc_id=7703129188911383055）"),
+            ("d", "toutiao", "published", ""),
+        ])
+        self.assertEqual(out, {})
+
+
 # ---------------------------------------------------------------- 内容形态
 
 class ContentScan(unittest.TestCase):
