@@ -493,5 +493,62 @@ class MissingPack(unittest.TestCase):
         self.assertTrue(all("detail" in r for r in rows))
 
 
+class ContentGateReadFailure(unittest.TestCase):
+    """「正文读不到」不许判成「干净」—— 2026-12-04 实证的假绿。
+
+    改前 `_gate_link` / `_gate_template` 对不存在的路径都返回
+    `(True, "干净")` / `(True, "形态干净")`：`LH.scan("")` 与
+    `scan_content("")` 命中 0 条，于是「没检查过」被盖上「干净」的章。
+
+    目录产物（头条/小红书/B站的二版）确实静态取不到正文，这条要保留；
+    但它必须说「闸未生效」，不能冒充「干净」。
+    """
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def test_link_读不到判失败(self):
+        ok, why = P._gate_link("wechat", "c", os.path.join(self.dir, "nope.md"))
+        self.assertFalse(ok)
+        self.assertIn("未生效", why)
+
+    def test_template_读不到判失败(self):
+        ok, why = P._gate_template("wechat", "c", os.path.join(self.dir, "nope.md"))
+        self.assertFalse(ok)
+        self.assertIn("未生效", why)
+
+    def test_link_pack为空判失败(self):
+        ok, _ = P._gate_link("wechat", "c", None)
+        self.assertFalse(ok)
+
+    def test_目录产物放行但不谎称干净(self):
+        ok, why = P._gate_link("toutiao", "c", self.dir)
+        self.assertTrue(ok)
+        self.assertIn("未生效", why)
+        self.assertNotIn("干净", why)
+
+        ok, why = P._gate_template("toutiao", "c", self.dir)
+        self.assertTrue(ok)
+        self.assertIn("未生效", why)
+
+    def test_正常md仍然判干净(self):
+        p = os.path.join(self.dir, "a.md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# 标题\n正文一段，没有推广痕迹。\n")
+        self.assertTrue(P._gate_link("wechat", "c", p)[0])
+        self.assertTrue(P._gate_template("wechat", "c", p)[0])
+
+    def test_读到正文后照常走扫描(self):
+        """防线不能把「读到了」也拦掉：读成功就照旧交给扫描器。"""
+        p = os.path.join(self.dir, "b.md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# 标题\n正文。\n")
+        with mock.patch.object(P.LH, "scan", return_value=[("某推广痕迹", 1)]) as m:
+            ok, why = P._gate_link("wechat", "c", p)
+        self.assertFalse(ok)
+        self.assertIn("推广痕迹", why)
+        m.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -236,6 +236,17 @@ def _gate_draft(platform, case, pack, **kw):
 
 def _gate_link(platform, case, pack, **kw):
     text, is_html = _html_of(pack)
+    if not text.strip():
+        # 「读不到正文」有两种，方向相反，不能都判干净：
+        #   · 目录产物（头条/小红书/B站的二版）正文由发布脚本现算，静态这里
+        #     本来就取不到 —— 如实说「闸未生效」，别冒充「干净」；
+        #   · pack 是文件却读不出内容（权限/编码/被锁）是真错误 —— 拦。
+        # 2026-12-04 实证：改前两者都返回 (True, "干净")，`LH.scan("")`
+        # 命中 0 条 ⇒ 没检查过的稿子被盖上「干净」的章。
+        if pack and os.path.isdir(pack):
+            return True, "目录产物，静态取不到正文 ⇒ 链接闸未生效（发布脚本内各自扫）"
+        return False, ("正文读不到（%s）⇒ 链接闸未生效，不能判「干净」"
+                       % (os.path.basename(str(pack)) if pack else "pack 为空"))
     hits = LH.scan(text)
     if hits:
         return False, "%d 处营销推广痕迹（%s）⇒ scripts/link_hygiene.py --strip 修" % (
@@ -355,8 +366,19 @@ def _gate_title(platform, case, pack, **kw):
 
 
 def _gate_template(platform, case, pack, **kw):
-    """内容形态：管线水印 / 罐头来源句 / 机械栏目 / 知乎导流。"""
-    fs = G.scan_content(platform, None, pack)
+    """内容形态：管线水印 / 罐头来源句 / 机械栏目 / 知乎导流。
+
+    正文取不到时不许判「形态干净」——`body_of()` 读失败返回 ""，
+    `scan_content("")` 自然 0 命中，那就是「没检查 = 通过」的假绿。
+    目录产物按发布脚本内各自的闸算，这里只如实说未生效。
+    """
+    if pack and os.path.isdir(pack):
+        return True, "目录产物，静态取不到正文 ⇒ 形态闸未生效（发布脚本内各自扫）"
+    text, _ = _html_of(pack)
+    if not text.strip():
+        return False, ("正文读不到（%s）⇒ 形态闸未生效，不能判「干净」"
+                       % (os.path.basename(str(pack)) if pack else "pack 为空"))
+    fs = G.scan_content(platform, text, pack)
     bad = [f for f in fs if f["level"] == "block"]
     if bad:
         return False, "%d 条（%s：%s）⇒ 改稿或重建产物（不要 --force）" % (
