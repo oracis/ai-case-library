@@ -1192,3 +1192,21 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **谁还管长度**：`--scan-titles` 体检（`#309` 已让小红书/B站进闸）、以及发布侧的平台截断本身。构建阶段只负责把事实写出来，不替人做取舍 —— 已发布稿本来就只让小改（红线 #9），截断反而让产物和线上变成两个样子。
 
 **测试**：`test_xhs_publish` 仍 77 项（原来那条 `assertRaises(SystemExit)` 换成「首建也照常产出、`title/body/tags` 齐全、打印含案例 id」，重建用例断言与首建同口径），全绿；打桩泄漏 77 项 A=0。
+
+## #312 微信 bloxg 标题改掉破折号（发布前，三处同步）
+
+**需求**：用户「微信那条也一起改掉，别等发布」。`#311` 的体检里它是唯一**还没发布**却带破折号的稿（`BLOXG — Roblox Marketing Agency 不是网红市场，而是为开发者提供预订服务`，51 字 / 上限 64），发布后微信只让改 3 个字，事后改不动。
+
+**只改产物不够**：真正决定标题的是 `data/wechat_title_overrides.json`（`make_article.ai_title_overrides()` 读它，重建产物时覆盖模板），只改 `<h1>` 一重建就会被冲回去。三处同改：
+
+| 位置 | 作用 |
+|---|---|
+| `out/articles/bloxg-roblox-marketing-agency.html` 的 `<h1>` | 产物本体（发布时进正文） |
+| `data/wechat_title_overrides.json` → `titles["bloxg-roblox-marketing-agency"]` | 生成器优先级最高的一层，防重建回退 |
+| `scripts/retone_drafts.py` → `HTML_TITLES` | 该表要求「与产物 `<h1>` 逐字一致」，不改 `test_retone_plan_is_idempotent` 会红 |
+
+**改法**：`BLOXG — Roblox Marketing Agency` → `BLOXG：Roblox Marketing Agency`，破折号换成冒号，其余一字不动；51 → **49 字**（上限 64）。用字节级替换，HTML 保持纯 LF、只动这一行（`git diff` 三个文件各 1 行）。
+
+**没改 `name`**：`data/cases.json` 里产品名就是 `BLOXG — Roblox Marketing Agency`（TrustMRR 上的真实名称），红线管的是**标题**不是产品名，改名会让来源对不上。
+
+**验证**：`scan_title("wechat", 新标题)` 无 finding；全仓 `--scan-titles` block **4 → 3**（剩 publbee / cod-dex / speel-co 三条，都已发布）；`test_platform_tone` 17 项、`test_make_article` + `test_publish_guard` 70 项全绿；重建链路口径由覆盖表兜住，不会再退回破折号。
