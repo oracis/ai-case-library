@@ -666,9 +666,13 @@ class TestSendCli(unittest.TestCase):
         class FakeCDP(object):
             def __init__(self, *a, **k):
                 pass
-        W.send_one = fake_send_one
-        W.CDP = FakeCDP
-        W._connect_mp = lambda cdp, debug=False: ("tid", "tok")
+        # 三件套替换必须还原：W 与其它测试模块共用同一个模块对象，
+        # 漏还原会让后续（含跨文件）用例撞上假 send_one 而假通过。
+        # 2026-12-04 运行时探针实测：本方法此前一直漏还原。
+        for _name, _val in (("send_one", fake_send_one), ("CDP", FakeCDP),
+                            ("_connect_mp", lambda cdp, debug=False: ("tid", "tok"))):
+            self.addCleanup(setattr, W, _name, getattr(W, _name))
+            setattr(W, _name, _val)
 
     def test_成功后不覆盖草稿appmsgid(self):
         self._mock_send()
