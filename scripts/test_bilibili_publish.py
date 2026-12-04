@@ -22,6 +22,9 @@ sys.path.insert(0, HERE)
 
 import bilibili_publish as bp  # noqa: E402
 
+# 在任何人打补丁之前先抓住真的那份，给 `TestZzSleepPatchDoesNotLeak` 比对
+_REAL_SLEEP = __import__("time").sleep
+
 ART = """<section>
 <h1>1Lookup：MRR $244,029；累计收入 $4,985,134（Stripe 直连验证）</h1>
 <blockquote>导语：一门接口生意。</blockquote>
@@ -1721,6 +1724,19 @@ class TestFifoDedupeByCase(unittest.TestCase):
             [{"id": "coral", "name": "Coral"}]), "coral")
         self.assertEqual(bp._draft_case_id(
             "孤儿", by_title, "bilibili", []), "")
+
+
+class TestZzSleepPatchDoesNotLeak(unittest.TestCase):
+    """`TestPublishAllIdempotent.setUp` 把 `time.sleep` 换成了记录器。
+
+    那个 patch 是**进程级**的（`bp.time` 就是 `time` 模块本身），一旦哪天忘了
+    恢复，后面所有测试都会「静默不睡」—— 慢的假象消失，真问题也一起消失。
+    类名特意带 `Zz`：unittest 按名字排序加载，本类排在最后，跑得到收尾状态。
+    """
+
+    def test_sleep已恢复成标准库(self):
+        self.assertIs(bp.time.sleep, _REAL_SLEEP,
+                      "time.sleep 没被复原，测试会静默跳过所有等待")
 
 
 if __name__ == "__main__":
