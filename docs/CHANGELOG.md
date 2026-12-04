@@ -1210,3 +1210,25 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **没改 `name`**：`data/cases.json` 里产品名就是 `BLOXG — Roblox Marketing Agency`（TrustMRR 上的真实名称），红线管的是**标题**不是产品名，改名会让来源对不上。
 
 **验证**：`scan_title("wechat", 新标题)` 无 finding；全仓 `--scan-titles` block **4 → 3**（剩 publbee / cod-dex / speel-co 三条，都已发布）；`test_platform_tone` 17 项、`test_make_article` + `test_publish_guard` 70 项全绿；重建链路口径由覆盖表兜住，不会再退回破折号。
+
+## #313 破折号全仓清查 + 标题体检补「已发布降级」
+
+**需求**：用户「其他稿子也查一遍有没有同样的破折号」——`#312` 只处理了 bloxg 一条，要确认别处还有没有。
+
+**清查口径**：642 个标题（产物 `<h1>` / `meta.json` / `note.json`）+ 全部标题覆盖表 + `out/articles/*.md` 与 `drafts/**/*.md` 首行 + 生成器 `TITLE_OVERRIDES`，字符集 `— – ― ‒ ─ － − --`。
+
+**修掉 11 处（3 个文件，都还没发布/不生效）**：
+
+| 位置 | 处数 | 说明 |
+|---|---|---|
+| `scripts/make_article.py` → `TITLE_OVERRIDES` | 7 | 生成器源表；含 publbee 一段**重复键死值**（后被 330 行的新版覆盖，改它只为不留破折号） |
+| `out/articles/bloxg-...md` 首行 + 2 条备选注释 | 3 | html 早改了、md 没改，从 md 重建会把破折号和 `$4,804` 一起带回来 |
+| `drafts/newbatch/aliyun/cod-dex.md` 首行 | 1 | 已发稿的旧底稿，线上标题早已是另一句 |
+
+**判定为「不动」**：publbee 头条（10-17）、speel-co 小红书（11-04）两条已发布 —— 用户拍板不改线上（头条改标题重进审核、小红书等于改线上笔记）。微信 3 篇（checkvibe / rezi / marc-lou）台账 title 也带破折号，但**微信标题发布后不可改**，只能删重发，同样不动。
+
+**顺带修掉一个盲区**：`_scan_all_titles` 原来只给公众号传 `published=True`，且 cid 对 json 产物取空串 ⇒ 头条/小红书/B站 的已发稿**从来没有降级通道**，会一直红着。改成 `_published_pairs()`（manifest + `platform_posts` + `wechat_published.json` 三源合并，按 `(platform, case_id)` 匹配），json 形态的 cid 取目录名；超限/疑似硬截断也跟破折号、金额同口径降 `warn`。
+
+**验证**：`--scan-titles` 642 条 **block 2 → 0**；反证未发布仍 block（破折号 / 21 字超限各测一遍）；`test_publish_guard` 70 → 72 项、`test_publish_one` 56、`test_check_patch_leak` 29、`test_make_article` 87 全绿。
+
+**落账**：commit `b64eea2`（清查）、`4b0314a`（降级），五道闸过，已推，main 回读一致。
