@@ -135,7 +135,7 @@ out/*
 # （2026-09-29 实测：git add 静默跳过，要 -f 才进库）。临时脚本只出现在
 # 仓库根与 scripts/ 根，锚定后既不误伤 __init__.py 也不漏。
 _*.txt
-_*.html
+/_*.html
 _*.py
 /_*.py
 /scripts/_*.py
@@ -188,9 +188,10 @@ tmp/
 _temp/
 
 # 12-02 案例库首页视觉重设计（dir-2 bento 骨架 + 黄铜配色）那一轮。
-# 12-04 清理后只留 9 个：4 份决策文档 + 5 个 HTML（final.html 是成品唯一副本，
-# 骨架**未**合入 static/index.html —— df2de20 只换了 style.css 的色值）。
-# 不入库；唯一副本已打包 → .workbuddy/backups/design-demos-keep-20261204.tar.gz
+# 成品已入库 docs/design-1202/（9 个文件；其中 final.html 的骨架**未**合入
+# static/index.html —— df2de20 只换了 style.css 的色值，别以为已上线）。
+# 这条规则只防将来在同一路径又生成一次性 demo；本机快照另在
+# .workbuddy/backups/design-demos-keep-20261204.tar.gz（随 .workbuddy/ 忽略）。
 /design-demos/
 
 # 探针缓存：抓下来的真实请求体 / 远端草稿正文（.cache/bili_save_capture.json
