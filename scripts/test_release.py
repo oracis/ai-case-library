@@ -505,6 +505,13 @@ class TestLeakGate(unittest.TestCase):
         self.assertIn("未超阈值", out)
         self.assertNotIn("没有发现未还原的打桩", out)
 
+    def test_warn_with_zero_threshold_is_treated_as_fail(self):
+        """反证：上游返回 warn 但阈值是 0 —— 必须按失败处理，不能说继续。"""
+        got, out, _ = self._gate([], status="warn", total=1)
+        self.assertEqual(got, R.LEAK_GATE_RC)
+        self.assertIn("发版中止", out)
+        self.assertNotIn("发版继续", out)
+
     def test_skip_flag_never_calls(self):
         got, out, calls = self._gate(["--skip-leak-check"], status="fail", total=1)
         self.assertEqual(got, 0)

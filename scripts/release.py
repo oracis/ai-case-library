@@ -382,6 +382,13 @@ def leak_gate(args):
     print(" %.0fs" % (time.time() - t))
 
     text = buf.getvalue()
+
+    # 双保险：阈值 0 没有「放行」这一说。上游就算返回 warn（判据被改坏、
+    # 或别处传了负数被夹成 0），这里也按失败处理 —— 宁可误拦，不可把
+    # 未修的泄漏说成干净。
+    if status == "warn" and max_leaks <= 0:
+        status = "fail"
+
     if status == "ok":
         print("  [OK] 没有发现未还原的打桩")
         return 0

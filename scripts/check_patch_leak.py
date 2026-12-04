@@ -125,10 +125,15 @@ def verdict(total_leak, max_leaks=0):
     ok   = 0 处
     warn = 1..max_leaks 处，放行但告警
     fail = 超过阈值
+
+    **阈值 0 时不存在 warn**：`max_leaks > 0` 是显式条件，不是靠
+    `total_leak <= 0` 的边界「恰好」挡住。否则边界一改（`<=` 写成 `<`）
+    或者调用方传了负数，warn 就会冒出来并自称「在阈值 0 之内 —— 放行」，
+    那正是「把有问题说成干净」。
     """
     if total_leak <= 0:
         return "ok", 0
-    if total_leak <= max_leaks:
+    if max_leaks > 0 and total_leak <= max_leaks:
         return "warn", 0
     return "fail", 1
 
@@ -287,6 +292,10 @@ def check(mods, max_leaks=0, out=None, quiet=False):
     total_tests = sum(r[1] for r in rows)
     total_leak = sum(r[4] for r in rows)
     status, rc = verdict(total_leak, max_leaks)
+    if status == "warn" and max_leaks <= 0:
+        # 不该发生（verdict 已显式要求 max_leaks > 0）。真发生了说明判据
+        # 被改坏了 —— 宁可误拦，也不能让它自称「放行」。
+        status, rc = "fail", 1
     _emit(out, rows, total_tests, total_leak, status, max_leaks)
     return status, rc, total_leak
 
