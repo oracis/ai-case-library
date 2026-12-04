@@ -1038,3 +1038,24 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 - 单元测试 84 项全绿（`test_check_patch_leak` 12→22，`test_release` 59→62）；
 - 三态真实验证（打桩 `_subprocess_mode` 造 1 处泄漏）：阈值 1 → WARN/rc 0；默认 0 → fail/rc 1；阈值 2 → WARN/rc 0；
 - 真实默认跑：**17 模块 / 682 项 / 0 处 / 1m49s**，干净路径未受影响。
+
+## #306 修掉一个真隐患：发版闸原靠 `[WARN]` 文本解析判断「阈值内」
+
+**起因**：用户 review 提问「阈值内发版闸会不会被当成真干净」。
+
+**如实结论**：输出层面不会（`#305` 有单测），**但实现方式有问题** —— 闸是从捕获的 stdout 里找 `startswith("[WARN]")` 来区分「干净」和「阈值内放行」。只要 `check_patch_leak` 的措辞改一个字（比如 `[WARN]` → `WARN:`、或前面多两个空格），闸就会落到 else 分支，打印 `[OK] 没有发现未还原的打桩`，退出码仍是 0。**不报错、不告警、看着和真干净一模一样** —— 正是最难查的那类。
+
+**修法**：判定改为结构化返回，文本只负责展示。
+- `check_patch_leak.check(mods, max_leaks, out, quiet)` → `(status, rc, total_leak)`；`_emit()` 只打印；`main()` 变成「解析参数 → 调 check → 返回 rc」。
+- `release.leak_gate()` 调 `CPL.check(CPL.HOT, n, out=buf, quiet=True)`，按 `status` 分支，**不再 `splitlines()` 找前缀**。warn 与 fail 都把明细整段放出来。
+
+**两条反证锁**：
+- `test_warn_is_never_disguised_as_clean`：让 CPL 输出**故意不含 `[WARN]` 字样**，只要 `status=warn`，闸仍须告警，且断言输出里**不得出现**「没有发现未还原的打桩」。
+- `test_status_is_independent_of_output_text`：把 `_emit` 换成空函数（一个字都不打印），`check()` 仍返回 `warn`。
+
+**如实说明剩余边界**：`warn` 的退出码仍是 0 —— 任何**只看退出码**的外部调用方（CI 步骤、别的脚本）分不清「干净」和「阈值内」。这是阈值语义本身决定的（放行 = 成功）。默认阈值 0 时分不出也没关系：那时 warn 根本不会产生。若以后需要机器可区分，再加 `--json` 输出，暂不做。
+
+**实测**：
+- 单测 89 项全绿（`test_check_patch_leak` 22→26，`test_release` 62→63）；
+- 真实默认跑：17 模块 / 682 项 / 0 处 / 1m48s，CLI 进度与摘要未受影响；
+- 两态实证（打桩 `_subprocess_mode` 造 1 处泄漏）：阈值 2 → 明细 + `[WARN]` + 「发版继续」/rc 0，且**没有**「真干净」那句；阈值 0 → 明细 + 中止 /rc 8。

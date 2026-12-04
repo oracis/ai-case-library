@@ -35,6 +35,7 @@ helper 恢复都识别不到）：
     python -X utf8 scripts/check_patch_leak.py --one=a      # 机器可读单模块
 退出码：0 干净或未超阈值 / 1 超过阈值 / 2 跑不起来或参数错
 """
+import contextlib
 import importlib
 import inspect
 import io
@@ -228,16 +229,66 @@ def _subprocess_mode(mods):
     return rows
 
 
-def _print_details(rows):
+def _print_details(rows, out=None):
     """把「哪个模块哪个属性 → 被换成了什么」逐条列出来（warn 与 fail 共用）。"""
-    print("\n明细（测试跑完仍未还原的属性）：")
+    out = sys.stdout if out is None else out
+    print("\n明细（测试跑完仍未还原的属性）：", file=out)
     for name, n, f, e, a, leaks in rows:
         if not a:
             continue
-        print("\n== %s" % name)
+        print("\n== %s" % name, file=out)
         for l in leaks:
             _, test, mn, at, kinds = l.split("|")
-            print("   %-40s %s.%s  %s" % (test[:40], mn, at, kinds))
+            print("   %-40s %s.%s  %s" % (test[:40], mn, at, kinds), file=out)
+
+
+def _emit(out, rows, total_tests, total_leak, status, max_leaks):
+    """把结论写出来。只负责展示，判定在 verdict()。"""
+    w = lambda *a: print(*a, file=out)            # noqa: E731
+    w("\n%s" % ("─" * 60))
+    w("模块 %d 个 / 用例 %d 项 / A 级泄漏 %d 处%s"
+      % (len(rows), total_tests, total_leak,
+         ("（阈值 %d）" % max_leaks) if max_leaks else ""))
+
+    if status == "ok":
+        w("✓ 没有发现未还原的打桩")
+        return
+
+    _print_details(rows, out)
+    if status == "warn":
+        w("\n[WARN] 在阈值 %d 之内 —— 放行，但这仍是「后续用例可能拿假桩跑绿」"
+          "的隐患，尽快修。" % max_leaks)
+        return
+    if max_leaks:
+        w("\n[!] 超过阈值 %d —— 未还原的打桩会让后面的用例拿假桩跑绿。" % max_leaks)
+    else:
+        w("\n[!] 发现未还原的打桩（阈值 0：一处都不放过）——"
+          "后面的用例会拿假桩跑绿。")
+    w("修法：`模块.属性 = x` 之后补 `self.addCleanup(setattr, 模块, \"属性\", 原值)`，"
+      "\n      或改用 `with mock.patch.object(...)`。")
+
+
+def check(mods, max_leaks=0, out=None, quiet=False):
+    """跑一遍并返回 `(status, rc, total_leak)` —— **判定走返回值，不靠解析打印文本**。
+
+    这一点是被 review 出来的：发版闸原来从 stdout 里找 `[WARN]` 前缀来
+    区分「干净」和「阈值内放行」。CPL 的措辞一改，闸就会静默打印
+    「[OK] 没有发现未还原的打桩」—— 退出码还是 0，没人看得出。
+
+    quiet=True 时吞掉逐模块进度（发版闸不想刷 17 行），但结论仍从返回值拿。
+    """
+    out = sys.stdout if out is None else out
+    if quiet:
+        with contextlib.redirect_stdout(io.StringIO()):
+            rows = _subprocess_mode(mods)
+    else:
+        rows = _subprocess_mode(mods)
+
+    total_tests = sum(r[1] for r in rows)
+    total_leak = sum(r[4] for r in rows)
+    status, rc = verdict(total_leak, max_leaks)
+    _emit(out, rows, total_tests, total_leak, status, max_leaks)
+    return status, rc, total_leak
 
 
 def main(argv):
@@ -262,34 +313,8 @@ def main(argv):
 
     print("查 %d 个模块的打桩泄漏（%s）\n" % (
         len(mods), "全量" if "--all" in args else "热点"))
-    rows = _subprocess_mode(mods)
-
-    total_tests = sum(r[1] for r in rows)
-    total_leak = sum(r[4] for r in rows)
-    status, rc = verdict(total_leak, max_leaks)
-
-    print("\n%s" % ("─" * 60))
-    print("模块 %d 个 / 用例 %d 项 / A 级泄漏 %d 处%s"
-          % (len(rows), total_tests, total_leak,
-             ("（阈值 %d）" % max_leaks) if max_leaks else ""))
-
-    if status == "ok":
-        print("✓ 没有发现未还原的打桩")
-        return 0
-
-    _print_details(rows)
-    if status == "warn":
-        print("\n[WARN] 在阈值 %d 之内 —— 放行，但这仍是「后续用例可能拿假桩跑绿」"
-              "的隐患，尽快修。" % max_leaks)
-        return 0
-    if max_leaks:
-        print("\n[!] 超过阈值 %d —— 未还原的打桩会让后面的用例拿假桩跑绿。" % max_leaks)
-    else:
-        print("\n[!] 发现未还原的打桩（阈值 0：一处都不放过）——"
-              "后面的用例会拿假桩跑绿。")
-    print("修法：`模块.属性 = x` 之后补 `self.addCleanup(setattr, 模块, \"属性\", 原值)`，"
-          "\n      或改用 `with mock.patch.object(...)`。")
-    return 1
+    _status, rc, _n = check(mods, max_leaks, out=sys.stdout)
+    return rc
 
 
 if __name__ == "__main__":

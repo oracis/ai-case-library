@@ -373,31 +373,26 @@ def leak_gate(args):
     max_leaks = max(0, int(getattr(args, "max_leaks", 0) or 0))
     buf = io.StringIO()
     try:
-        with contextlib.redirect_stdout(buf):
-            rc = CPL.main(["--max-leaks=%d" % max_leaks])
-    except SystemExit as e:                       # CPL.main 正常是 return，不 exit
-        rc = e.code if isinstance(e.code, int) else 1
+        # 判定从返回值拿（status），**不解析 stdout**：文本只是给人看的，
+        # 措辞一改不该影响「干净 / 告警 / 失败」的结论（review 抓到的耦合）。
+        status, rc, total_leak = CPL.check(CPL.HOT, max_leaks, out=buf, quiet=True)
     except Exception as e:                        # noqa: BLE001
         print(" 跑不起来（%s: %s）" % (type(e).__name__, e))
         return LEAK_GATE_RC
     print(" %.0fs" % (time.time() - t))
 
     text = buf.getvalue()
-    if not rc:
-        # rc=0 有两种：真干净，或「泄漏数在阈值内」被放行。后者必须留痕，
-        # 否则「阈值」就变成了「静默忽略」。
-        warns = [l for l in text.splitlines() if l.startswith("[WARN]")]
-        if warns:
-            print("  %s" % warns[0])
-            print("  [WARN] 有未还原的打桩但未超阈值 —— 发版继续，尽快修：")
-            print("         python -X utf8 scripts/check_patch_leak.py --max-leaks=%d"
-                  % max_leaks)
-        else:
-            print("  [OK] 没有发现未还原的打桩")
+    if status == "ok":
+        print("  [OK] 没有发现未还原的打桩")
         return 0
 
-    # 失败时把它的明细整段放出来 —— 这行的价值全在「哪个模块哪个属性」。
+    # warn 与 fail 都把明细整段放出来 —— 阈值不是「当没看见」。
     print(text.rstrip())
+    if status == "warn":
+        print("\n  [WARN] 有 %d 处未还原的打桩，未超阈值 %d —— 发版继续，尽快修。"
+              % (total_leak, max_leaks))
+        return 0
+
     print("\n[!] 有未还原的打桩 —— 测试的绿灯不可信，发版中止。")
     print("    修完再发；确需绕过：--skip-leak-check（不建议）。")
     return LEAK_GATE_RC
