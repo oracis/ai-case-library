@@ -839,7 +839,7 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 
 **验证（都跑过，不是「应该行」）**
 
-- 判据真阳性 3/3：`tmp/wx_draft_backup_100000259_POLLUTED_1204.html`、干净前的备份、`tmp/pm_live_body_1204.txt` 全部命中「正文不能有违反公众平台协议」。
+- 判据真阳性 3/3：`tmp/wx_draft_backup_100000259_POLLUTED_1204.html`、干净前的备份、`tmp/pm_live_body_1204.txt` 全部命中「正文不能有违反公众平台协议」。（前两份 html 样本已于 12-04 随 `tmp/` 清理删除，sha256 分别为 `102408b9…c636` / `117edd1e…bd89`；`pm_live_body_1204.txt` 仍在。）
 - **假阳性体检 0/502**：`out/articles/*.html` + `drafts/**/*.md` 共 502 个产物/稿件无一被误伤（重点排了 CSS 里多个 `font-size`、正文里写「字号 12px」）。
 - 九平台 block 全绿；干净正文 0 findings。
 - 新增 `scripts/test_check_wechat_regress.py` **16 项 OK**（含「拒写时不碰浏览器」「判据坏掉必须说出来」「少一个 w 的短链必被抓住」「manifest 嵌套能遍历」）。
@@ -1300,3 +1300,32 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **`verify_restore.py` 同步改造**：A/C 缺失时自动 `git cat-file` 取回，取不到则标 **SKIP**（不计失败）而不是 FAIL —— 这样本目录只带 B 也能跑完整复验。实跑：①2 项 SKIP、②③④⑤ 全 PASS、`rc=0`。
 
 **验证**：`git check-ignore` 对新路径返回空（不再被忽略）；`sha256` 搬家前后一致；复验五项通过（其中 ④ 是用真 `db` 模块在 scratch 库重跑 `#264` 的 bug 路径，导出结果与 B 逐字段相等）。
+
+## #317 campfire 三态全部落盘：#316 的「只存 B」被推翻，复验 0 SKIP
+
+**需求**：用户先问「A 和 C 下次入库会不会也被挡，怎么确认」，确认三道闸都不拦之后：「可以，按 README 的两行原名落到 data 目录并提交」。
+
+**先答「会不会被挡」，三层各取一条硬判据（不是看规则猜）**：
+
+| 层 | 判据 | 实测 |
+|---|---|---|
+| ignore | `git check-ignore -v <path>` | 两条均 `rc=1` 且无输出 ⇒ 262 行规则里无一条命中 |
+| 字节 | `git hash-object` 对 blob / 落盘文件 / `--path` 规范化后三次比对 | A 三列全 `bee9a61b…008bc`，C 全 `12a914ac…5a551`；`tr -dc '\r'` 计数均为 0（纯 LF，`eol=lf` 不会被改写） |
+| 提交闸 | `.githooks/pre-commit` 五道逐条对表 | ① 只扫 `docs/**.md` 与 `tmp/`，不看 `data/*.json`；② 已验 `w/lf`；③ 只扫 `.py` 的 `open()`；④⑤ 与本目录无关 |
+
+**结论：三层都不拦。** 关键在于 `data/<name>_<日期>/` 这个路径本身干净——B 当初被挡是因为躺在 `_backups/`（`.gitignore:174`），不是文件名问题。
+
+**为什么改口径**：#316 写的是「A/C 一条命令可重取，重复存 7.4 MB 无意义」。但那样 `verify_restore.py` 的 ① 两项恒为 SKIP（取 git 后不比本地），三态也只有 B 在仓库里、看不出「只差 campfire 那几个字段」。用户决定都存，`#316` 作为当时的判断保留不改。
+
+**动作**：
+
+| 文件 | 变化 |
+|---|---|
+| `A_mrr_pre_602.cases.json` | 新增 3,698,887 B，`git cat-file -p bee9a61b` 落盘，hash 与 blob 相同 |
+| `C_arr_clean_602.cases.json` | 新增 3,699,502 B，`git cat-file -p 12a914ac` 落盘，同上 |
+| `README.md` | 表格「现在在哪」改为「本目录 + git blob」；文件清单补 A/C；「想把 A/C 落盘」节改为「已被误删时怎么重取」+ PowerShell 重定向的坑 |
+| `verify_restore.py` | 只改 docstring（副本优先、缺失退回 git 的降级逻辑不变） |
+
+**验证**：复验从「① 2 项 SKIP」变成 **6 行全 PASS、0 SKIP、`rc=0`**（①②③④⑤ 逐项，① 因 A/C 落盘展开成两行）。入库后用 `git ls-files -s` 复核 index 里的 blob sha，前 8 位对上 `bee9a61b` / `12a914ac` 才算真原文入账。
+
+**坑（README 已记）**：`git cat-file -p … > file` 必须在 Git Bash / cmd 里跑。PowerShell 的 `>` 写 UTF-16LE + BOM，文件双倍大、`json.load` 直接报错，而 `git check-ignore` 还是绿的——闸全过但文件是废的。

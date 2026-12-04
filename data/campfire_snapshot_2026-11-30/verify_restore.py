@@ -5,14 +5,16 @@
 B 是 2026-11-30 那轮口径纠正留下的唯一不可再生快照（原在 `tmp/`，清理时删除、
 且从未进过 git）。这里验它「确实是当年那个中间态」，五项检查，任一失败 rc=1：
 
-  ① A / C 与 git 对应 blob 逐条相等（原文未走样；A/C 本地没有时取 git）
+  ① A / C 与 git 对应 blob 逐条相等（本目录有副本；缺失时取 git，取不到则 SKIP）
   ② C 按导出口径重新 dump 能与原 blob 逐字节相等（格式保真）
   ③ 对 C 的 campfire 每个 JSON 字段再 dumps 一次 == B（重建规则）
   ④ 用真 db 模块在 scratch 库重现 #264 的 bug，导出结果 == B（经验对齐）
   ⑤ 按 repair_campfire_metrics_doublejson_20261130.py 的 decode_field() 解 B == C
 
-A（mrr 前置态，blob bee9a61b）与 C（arr 净态，blob 12a914ac）git 里都有，
-本目录不存副本：缺失时自动 `git cat-file` 取回，取不到则对应检查标 SKIP（不计失败）。
+A（mrr 前置态，blob bee9a61b）与 C（arr 净态，blob 12a914ac）2026-12-04 起在本目录
+也留了副本（#317），落盘时用 `git hash-object --path` 校过与 blob 全 sha 相同。
+副本被删也不影响复验：自动退回 `git cat-file`，取不到才标 SKIP（2026-12-04 前
+本目录只有 B 时，① 的两条即为 SKIP）。
 
 用法::
     python -X utf8 data/campfire_snapshot_2026-11-30/verify_restore.py
