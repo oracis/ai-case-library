@@ -1,11 +1,4 @@
 {
-  "2026-11-17": [
-    "elyx-ai",
-    "framenet",
-    "native-templates",
-    "sportii-app",
-    "submitsaas"
-  ],
   "2026-11-19": [
     "elyx-ai",
     "framenet",
@@ -52,5 +45,12 @@
     "native-templates",
     "sportii-app",
     "submitsaas"
+  ],
+  "2026-12-02": [
+    "leadstal",
+    "looksmaxxing-psl-face-rating",
+    "simswift",
+    "submitsaas",
+    "vruum"
   ]
 }

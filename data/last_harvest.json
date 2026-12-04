@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-02 22:19:22",
-  "added": 63,
+  "ran_at": "2026-12-04 01:42:53",
+  "added": 59,
   "by_source": {
-    "hn": 53,
-    "trustmrr": 10
+    "hn": 44,
+    "trustmrr": 15
   },
   "inbox_total": 400,
-  "archived_this_run": 63,
-  "archive_total": 2975,
+  "archived_this_run": 59,
+  "archive_total": 3034,
   "top": [
     {
-      "name": "redmatch",
-      "headline": "MRR $258，TrustMRR 第 6601 名",
+      "name": "Mimic Talent",
+      "headline": "近 30 天收入 $3,384",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "移动应用",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/redmatch"
+      "url": "https://trustmrr.com/startup/mimic-talent"
     },
     {
-      "name": "TrueSearch",
-      "headline": "MRR $3,236，TrustMRR 第 1332 名",
+      "name": "Mediaboost",
+      "headline": "近 30 天收入 $7,114",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/truesearch"
+      "url": "https://trustmrr.com/startup/mediaboost"
     },
     {
-      "name": "Era® AI",
-      "headline": "MRR $7,021，TrustMRR 第 1076 名",
+      "name": "Khushu",
+      "headline": "近 30 天收入 $4,754",
       "heat": 0,
-      "category": "Analytics",
+      "category": "移动应用",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/era-ai"
+      "url": "https://trustmrr.com/startup/khushu"
     },
     {
-      "name": "Phrase Cafe",
-      "headline": "近 30 天收入 $731",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/phrase-cafe"
-    },
-    {
-      "name": "JAYMAKER AI LLC",
-      "headline": "近 30 天收入 $17,069",
+      "name": "GigRadar",
+      "headline": "近 30 天收入 $79,983",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/jaymaker-ai-llc"
+      "url": "https://trustmrr.com/startup/gigradar"
     },
     {
-      "name": "PayWords",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://newsatoshi.org/paywords/"
-    },
-    {
-      "name": "Moon Phase Trade",
-      "headline": "TrustMRR 收录（收入未公开）",
+      "name": "CitezMoi",
+      "headline": "累计收入 $57（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
-      "category": "Utilities",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/moon-phase-trade"
+      "url": "https://trustmrr.com/startup/citezmoi"
     },
     {
-      "name": "faceLS",
-      "headline": "近 30 天收入 $1,220",
+      "name": "UseFireApp",
+      "headline": "MRR $287",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/usefireapp"
+    },
+    {
+      "name": "Persimmon",
+      "headline": "近 30 天收入 $920",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/facels"
+      "url": "https://trustmrr.com/startup/persimmon"
+    },
+    {
+      "name": "AgentaOS",
+      "headline": "近 30 天收入 $9,303",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/agentaos"
     }
   ]
 }

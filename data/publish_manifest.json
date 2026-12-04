@@ -1293,9 +1293,11 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000255",
-      "remote_id": "100000255",
-      "state": "draft_saved",
-      "title": "Divine Widgets：一个人做的圣经小组件，锁屏上每天一句"
+      "remote_id": "2247485077",
+      "state": "published",
+      "title": "游戏厅：NetHack",
+      "published_at": "2026-12-03 14:46:45",
+      "note": "12-03 换稿 NetHack（沿用草稿 100000255）：双回读通过"
     },
     "xhs": {
       "at": "2026-09-30 15:20",
@@ -2300,6 +2302,14 @@
       "state": "published",
       "title": "用 C# 重写红警：读 OpenRA 的 Mod 机制",
       "url": "https://cloud.tencent.com/developer/article/2785068"
+    },
+    "toutiao": {
+      "state": "published",
+      "remote_id": "7714950791240434211",
+      "title": "OpenRA：C# 重写的红警",
+      "at": "2026-12-03 14:12",
+      "attempt": 0,
+      "note": "12-03 头条解禁首篇；独立双回读：已发表列表标题命中 gid=7714950791240434211、草稿箱移出；正文 2834 字无错误页脚（原位修复）"
     }
   },
   "ext-ep-013-0-a-d": {
@@ -2353,6 +2363,17 @@
     }
   },
   "ext-ep-014-the-battle-for-wesnoth": {
+    "aliyun": {
+      "at": "2026-12-02 09:56:11",
+      "attempt": 0,
+      "draft_id": "1740866",
+      "note": "草稿 1740866 → 文章 1792618；11:44 复核匿名页 200/标题命中/无审核横幅，auditing→published",
+      "published_at": "2026-12-02 11:44:13",
+      "remote_id": "1792618",
+      "state": "published",
+      "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+      "url": "https://developer.aliyun.com/article/1792618"
+    },
     "bilibili2": {
       "at": "2026-11-21 09:13",
       "attempt": 0,
@@ -2393,17 +2414,6 @@
       "state": "published",
       "title": "六边形战棋的规则怎么落地：拆韦诺之战的引擎分层",
       "url": "https://cloud.tencent.com/developer/article/2790481"
-    },
-    "aliyun": {
-      "at": "2026-12-02 09:56:11",
-      "attempt": 0,
-      "draft_id": "1740866",
-      "note": "草稿 1740866 → 文章 1792618；11:44 复核匿名页 200/标题命中/无审核横幅，auditing→published",
-      "published_at": "2026-12-02 11:44:13",
-      "remote_id": "1792618",
-      "state": "published",
-      "title": "六边形战棋怎么算：读韦诺之战的地形规则",
-      "url": "https://developer.aliyun.com/article/1792618"
     }
   },
   "ext-ep-015-openrct2": {
@@ -2483,8 +2493,10 @@
       "at": "2026-10-15 14:45",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-14 00:22' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "draft_saved",
-      "title": "fastwrite.io：AI写作工具SaaS，辅助学生学术"
+      "state": "published",
+      "title": "fastwrite.io：提升学术写作",
+      "published_at": "2026-12-03 14:53",
+      "note": "12-03 有头 CDP 发表成功，双回读通过"
     }
   },
   "flodesk": {
@@ -3295,6 +3307,18 @@
       "url": "https://developer.aliyun.com/article/1776574"
     }
   },
+  "mausbot": {
+    "bilibili2": {
+      "at": "2026-12-02 09:37",
+      "attempt": 0,
+      "draft_id": "380628",
+      "note": "aid 重分配 380628→54184033；列表延迟后按标题命中补账",
+      "remote_id": "54184033",
+      "state": "published",
+      "title": "桌面代理把重复操作做成订阅生意的形态拆解",
+      "url": "https://www.bilibili.com/read/cv54184033"
+    }
+  },
   "mcdpoints": {
     "bilibili": {
       "at": "2026-10-25 03:16",
@@ -3603,6 +3627,15 @@
       "remote_id": "6aff932e000000002b0254c3",
       "state": "published",
       "title": "Pet Plus Us：AI合成宠物合影"
+    }
+  },
+  "picoo": {
+    "bilibili2": {
+      "at": "2026-12-03 12:49 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-03 12:49",
+      "remote_id": "54204791",
+      "state": "published",
+      "title": "Roblox 里的 AI 代码与模型协作工具形态拆解"
     }
   },
   "pieter-levels": {
@@ -4446,12 +4479,13 @@
   },
   "startclaw": {
     "bilibili": {
-      "at": "2026-10-15 21:49",
+      "at": "2026-12-03 11:43 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342426",
       "note": "｜草稿同步(2026-10-15 21:49): title 认领 aid=342426",
-      "remote_id": "342426",
-      "state": "draft_saved",
+      "published_at": "2026-12-03 11:43",
+      "remote_id": "54203927",
+      "state": "published",
       "title": "StartClaw：零配置跑起自己的 AI 助手",
       "url": ""
     },
@@ -5309,18 +5343,6 @@
       "state": "published",
       "title": "我核了 255 个海外 AI 产品的收入，只有 31 个值得抄",
       "url": "https://mp.weixin.qq.com/s/Kd8uLR9GxQejpK0oZn4rmw"
-    }
-  },
-  "mausbot": {
-    "bilibili2": {
-      "at": "2026-12-02 09:37",
-      "attempt": 0,
-      "draft_id": "380628",
-      "note": "aid 重分配 380628→54184033；列表延迟后按标题命中补账",
-      "remote_id": "54184033",
-      "state": "published",
-      "title": "桌面代理把重复操作做成订阅生意的形态拆解",
-      "url": "https://www.bilibili.com/read/cv54184033"
     }
   }
 }

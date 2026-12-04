@@ -1280,5 +1280,18 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-02 09:23:56"
+ },
+ "3dplotter-2026-12-03-1": {
+  "case": "3dplotter",
+  "title": "把 3D 打印机变成专业绘图仪：买断制工具的形态拆解",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1743626",
+    "url": "https://developer.aliyun.com/article/new?edit=1743626#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-03 09:11:24"
  }
 }
