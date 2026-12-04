@@ -327,5 +327,56 @@ class TestFreeName(unittest.TestCase):
             self.assertTrue(got.name.endswith(".py"))
 
 
+class TestTmpProducts(unittest.TestCase):
+    """第 6 条：`tmp/` 里的 .html 产物只盘点、只 WARN，绝不判 FAIL。
+
+    判据来自「丢了要不要重写」：探针页 / 页面快照是产物，删了重跑一遍就有，
+    所以不进 tmp_candidates。数它只是让人知道 tmp/ 攒了多少可删的东西。
+    """
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self._td = tempfile.TemporaryDirectory()
+        self._old = C.TMP
+        C.TMP = Path(self._td.name)
+
+    def tearDown(self):
+        C.TMP = self._old
+        self._td.cleanup()
+
+    def test_no_html_no_warn(self):
+        (C.TMP / "probe.py").write_text("x = 1\n", encoding="utf-8")
+        warns = []
+        C.check_tmp_products(warns)
+        self.assertEqual(warns, [])
+
+    def test_html_is_warn_not_fail(self):
+        for n in ("_b.html", "_probe_x.html", "snap/case.html"):
+            p = C.TMP / n
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("<html></html>", encoding="utf-8")
+        warns = []
+        C.check_tmp_products(warns)
+        self.assertEqual(len(warns), 1)
+        self.assertIn("⑥", warns[0])
+        self.assertIn("3 个 .html", warns[0])
+        self.assertIn("不拦", warns[0])
+
+    def test_html_never_enters_candidates(self):
+        # 反过来钉死：产物再新也不该被当成「丢了下回要重写」，否则 --archive 会去搬垃圾
+        (C.TMP / "_probe_y.html").write_text("<html></html>", encoding="utf-8")
+        got = C.tmp_candidates()
+        self.assertNotIn("_probe_y.html", got)
+
+    def test_long_list_is_truncated(self):
+        for i in range(10):
+            (C.TMP / ("p%02d.html" % i)).write_text("x", encoding="utf-8")
+        warns = []
+        C.check_tmp_products(warns)
+        self.assertEqual(len(warns), 1)
+        self.assertIn("等 10 个", warns[0])
+
+
 if __name__ == "__main__":
     unittest.main()
