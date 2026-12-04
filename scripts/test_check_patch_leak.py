@@ -61,6 +61,51 @@ class TestCompare(unittest.TestCase):
         self.assertEqual(hits[0][2], "A")
 
 
+class TestVerdict(unittest.TestCase):
+    """阈值三态：0 干净 / 1..N 告警放行 / >N 失败。"""
+
+    def test_clean(self):
+        self.assertEqual(C.verdict(0, 0), ("ok", 0))
+        self.assertEqual(C.verdict(0, 5), ("ok", 0))
+
+    def test_within_threshold_warns_and_passes(self):
+        self.assertEqual(C.verdict(1, 1), ("warn", 0))
+        self.assertEqual(C.verdict(2, 2), ("warn", 0))
+
+    def test_over_threshold_fails(self):
+        self.assertEqual(C.verdict(1, 0), ("fail", 1))
+        self.assertEqual(C.verdict(3, 2), ("fail", 1))
+
+    def test_zero_threshold_never_warns(self):
+        """默认口径：阈值 0 时不存在「告警放行」这条路径。"""
+        for n in range(1, 5):
+            self.assertEqual(C.verdict(n, 0), ("fail", 1))
+
+
+class TestParseMaxLeaks(unittest.TestCase):
+    def test_default_zero(self):
+        self.assertEqual(C.parse_max_leaks([]), (0, ""))
+
+    def test_equals_form(self):
+        self.assertEqual(C.parse_max_leaks(["--max-leaks=3"]), (3, ""))
+
+    def test_space_form(self):
+        self.assertEqual(C.parse_max_leaks(["--max-leaks", "3"]), (3, ""))
+
+    def test_zero_explicit(self):
+        self.assertEqual(C.parse_max_leaks(["--max-leaks=0"]), (0, ""))
+
+    def test_not_an_int(self):
+        v, err = C.parse_max_leaks(["--max-leaks=x"])
+        self.assertIsNone(v)
+        self.assertIn("整数", err)
+
+    def test_negative_rejected(self):
+        v, err = C.parse_max_leaks(["--max-leaks=-1"])
+        self.assertIsNone(v)
+        self.assertIn("负", err)
+
+
 class TestProbeEndToEnd(unittest.TestCase):
     """真的让它看一次「泄漏 → 报告」与「还原 → 静默」。"""
 
