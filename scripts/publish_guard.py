@@ -489,11 +489,14 @@ def scan_title(platform, title, pack=None, published=False):
 
     limit = TITLE_MAX.get(platform, 100)
     if len(t) > limit:
-        out.append({"level": "block", "rule": "标题超平台上限",
+        out.append({"level": "warn" if published else "block",
+                    "rule": "标题超平台上限",
                     "detail": "%d 字 > %s 上限 %d 字 ⇒ 平台会截断或被判标题党"
-                              % (len(t), platform, limit)})
+                              % (len(t), platform, limit)
+                              + ("；已发布稿改标题要重进审核，只提示" if published else "")})
     if len(t) == limit and _CUT_TAIL.search(t):
-        out.append({"level": "block", "rule": "疑似硬截断",
+        out.append({"level": "warn" if published else "block",
+                    "rule": "疑似硬截断",
                     "detail": "长度恰好等于上限且尾字是「%s」⇒ 像是 `t[:%d]` 切出来的"
                               % (t[-1], limit)})
     elif _DANGLING_TAIL.search(t) and len(t) > 12:
@@ -718,8 +721,12 @@ def audit(platform, case, pack=None, db_path=None, sync_path=None):
     }
 
 
-def _published_wechat():
-    """只读公众号已发布集合（三源）。给 `--scan-titles` 区分「已发布不能再改」。
+def _published_pairs():
+    """只读「哪些 (平台, case_id) 已发布」（三源合并）。
+
+    给 `--scan-titles` 区分「已发布，改不动」。2026-12-04 前只认公众号：
+    头条/小红书/B站 的已发稿没有降级通道，带破折号或超一个字的稿子会
+    永远红着 —— 红灯挂久了就被当噪音忽略，等于闸失效。现在按平台查。
 
     与 `wechat_ai_titles.published_ids()` 同口径但**不 import 它**：
     `wechat_ai_titles` 反过来 import 本模块，反向依赖会成环。
@@ -727,24 +734,19 @@ def _published_wechat():
     返回 `(集合, 是否至少读到一个源)`。三源全失败时不能悄悄返回空集 ——
     调用方要能说清「这轮是按『全未发布』在判」，否则读盘坏了没人知道。
     """
-    out = set()
+    pairs = set()
     loaded = 0
     d = os.path.join(ROOT, "data")
-    try:
-        with open(os.path.join(d, "wechat_published.json"), encoding="utf-8") as f:
-            wp = json.load(f)
-        loaded += 1
-        out |= {k for k, v in wp.items()
-                if isinstance(v, dict) and v.get("status") == "published"}
-    except (OSError, ValueError):
-        pass
     try:
         with open(os.path.join(d, "publish_manifest.json"), encoding="utf-8") as f:
             mf = json.load(f)
         loaded += 1
-        out |= {k for k, v in mf.items()
-                if isinstance(v, dict) and isinstance(v.get("wechat"), dict)
-                and v["wechat"].get("state") == "published"}
+        for cid, v in mf.items():
+            if not isinstance(v, dict):
+                continue
+            for plat, pv in v.items():
+                if isinstance(pv, dict) and pv.get("state") == "published":
+                    pairs.add((plat, cid))
     except (OSError, ValueError):
         pass
     db = os.path.join(d, "ledger.db")
@@ -752,19 +754,32 @@ def _published_wechat():
         try:
             conn = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
             loaded += 1
-            out |= {r[0] for r in conn.execute(
-                "SELECT case_id FROM platform_posts "
-                "WHERE platform='wechat' AND state='published'")}
+            pairs |= {(p, c) for p, c in conn.execute(
+                "SELECT platform, case_id FROM platform_posts WHERE state='published'")}
             conn.close()
         except sqlite3.Error:
             pass
-    return out, loaded > 0
+    try:
+        with open(os.path.join(d, "wechat_published.json"), encoding="utf-8") as f:
+            wp = json.load(f)
+        loaded += 1
+        pairs |= {("wechat", k) for k, v in wp.items()
+                  if isinstance(v, dict) and v.get("status") == "published"}
+    except (OSError, ValueError):
+        pass
+    return pairs, loaded > 0
+
+
+def _published_wechat():
+    """公众号已发布集合的薄包装（保留旧调用点，逻辑统一走 `_published_pairs`）。"""
+    pairs, ok = _published_pairs()
+    return {c for p, c in pairs if p == "wechat"}, ok
 
 
 def _scan_all_titles():
     """只读全仓标题体检：按产物所在平台套上限，报超长与模板命中。"""
     import glob
-    pub, pub_ok = _published_wechat()
+    pub, pub_ok = _published_pairs()
     if not pub_ok:
         print("⚠ 已发布集合三源全读不到 ⇒ 本轮按「全未发布」判（结论只会更严，"
               "但已发布稿可能被误报超限）")
@@ -787,14 +802,22 @@ def _scan_all_titles():
                     rows.append((plat, os.path.relpath(p, ROOT), t))
     bad = []
     for plat, rel, t in rows:
-        cid = os.path.basename(rel)[:-5] if rel.endswith(".html") else ""
+        # 目录产物（meta.json / note.json）的 case_id 在**目录名**上。
+        # 改前这里只认 .html，json 形态一律留空串 ⇒ 头条/小红书/B站
+        # 一条都对不上已发布集合，降级写了也等于没写（2026-12-04 补）。
+        if rel.endswith(".json"):
+            cid = os.path.basename(os.path.dirname(rel))
+        else:
+            cid = os.path.splitext(os.path.basename(rel))[0]
         # 已发布、以及「带口径旁注的历史遗留产物」都只提示不判红：
         # 后者是 #52 按用户批准保留没动的 13 篇（台账有记录、改标题会让
         # 已发表列表认亲错位）。新稿不会带旁注（生成器 `_clean_title_hook()`
         # 已修），所以这条豁免不会漏过新问题。
         legacy = bool(re.search(r"TrustMRR\s*(实时)?核对|（非订阅制", t))
-        f = [x for x in scan_title(plat, t,
-                                   published=(plat == "wechat" and (cid in pub or legacy)))
+        published = bool(cid) and ((plat, cid) in pub)
+        if plat == "wechat" and legacy:
+            published = True
+        f = [x for x in scan_title(plat, t, published=published)
              if x["level"] == "block"]
         if f:
             bad.append((plat, rel, t, f))

@@ -74,6 +74,24 @@ class TitleScan(unittest.TestCase):
         t = "用麦当劳官方接口查了一下，我的积分正在悄悄过期" * 2
         self.assertIn("标题超平台上限", self.rules("toutiao", t))
 
+    def test_published_over_limit_is_warn_only(self):
+        """已发布稿改标题要重进审核 ⇒ 超限也只提示，否则体检永远红着。"""
+        t = "商品图转短视频：一个 AI 素材工具怎么做"      # 21 字 > xhs 20
+        self.assertEqual(len(t), 21)
+        self.assertTrue(any(f["level"] == "block"
+                            for f in G.scan_title("xhs", t, published=False)))
+        fs = [x for x in G.scan_title("xhs", t, published=True)
+              if x["rule"] == "标题超平台上限"]
+        self.assertTrue(fs)
+        self.assertEqual(fs[0]["level"], "warn")
+
+    def test_published_hard_cut_is_warn_only(self):
+        t = ("一个把招聘页聚合起来做打分的小工具" * 3)[:29] + "的"
+        fs = [x for x in G.scan_title("toutiao", t, published=True)
+              if x["rule"] == "疑似硬截断"]
+        self.assertTrue(fs)
+        self.assertEqual(fs[0]["level"], "warn")
+
     def test_hard_cut_detected(self):
         # 长度恰好 30 且尾字是虚字 = t[:30] 的形状
         t = ("一个把招聘页聚合起来做打分的小工具" * 3)[:29] + "的"
