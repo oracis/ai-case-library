@@ -106,6 +106,50 @@ class TestParseMaxLeaks(unittest.TestCase):
         self.assertIn("负", err)
 
 
+class TestCheckStructured(unittest.TestCase):
+    """`check()` 必须从**返回值**给出结论 —— 发版闸据此判断，不解析打印文本。"""
+
+    def _run(self, leak, max_leaks):
+        rows = [("test_fake", 1, 0, 0, leak,
+                 ["LEAK|t|m|f|function->function"] if leak else [])]
+        real = C._subprocess_mode
+        C._subprocess_mode = lambda mods: rows
+        try:
+            out = io.StringIO()
+            got = C.check(["test_fake"], max_leaks, out=out)
+        finally:
+            C._subprocess_mode = real
+        return got, out.getvalue()
+
+    def test_ok(self):
+        (status, rc, n), text = self._run(0, 0)
+        self.assertEqual((status, rc, n), ("ok", 0, 0))
+        self.assertIn("没有发现未还原的打桩", text)
+
+    def test_warn_within_threshold(self):
+        (status, rc, n), text = self._run(1, 1)
+        self.assertEqual((status, rc, n), ("warn", 0, 1))
+        self.assertIn("[WARN]", text)
+
+    def test_fail_over_threshold(self):
+        (status, rc, n), text = self._run(2, 1)
+        self.assertEqual((status, rc, n), ("fail", 1, 2))
+        self.assertIn("超过阈值", text)
+
+    def test_status_is_independent_of_output_text(self):
+        """把 _emit 弄哑（不打印任何东西），status 仍然正确 ——
+        证明结论不是从文本里「读」出来的。"""
+        rows = [("test_fake", 1, 0, 0, 1, ["LEAK|t|m|f|function->function"])]
+        real_sub, real_emit = C._subprocess_mode, C._emit
+        C._subprocess_mode = lambda mods: rows
+        C._emit = lambda *a, **k: None
+        try:
+            status, rc, n = C.check(["test_fake"], 2)
+        finally:
+            C._subprocess_mode, C._emit = real_sub, real_emit
+        self.assertEqual((status, rc, n), ("warn", 0, 1))
+
+
 class TestProbeEndToEnd(unittest.TestCase):
     """真的让它看一次「泄漏 → 报告」与「还原 → 静默」。"""
 
