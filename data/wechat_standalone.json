@@ -267,5 +267,18 @@
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致"
+  },
+  "promptmonitor-io": {
+    "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-04 10:34",
+    "status": "published",
+    "appmsgid": "100001441",
+    "file": "promptmonitor-io-clean.html",
+    "published_appmsgid": "2247485090",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致"
   }
 }

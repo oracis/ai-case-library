@@ -319,5 +319,12 @@
     "gid": "7699904459535401510",
     "verified_at": "2026-11-02 20:16",
     "evidence": "send_existing_draft"
+  },
+  {
+    "id": "picoo",
+    "at": "2026-12-04 08:25",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-04 08:25",
+    "gid": "7715238249781903887"
   }
 ]

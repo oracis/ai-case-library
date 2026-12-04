@@ -1602,11 +1602,17 @@ class TestUiPublishReadback(unittest.TestCase):
         mark.assert_not_called()
 
     def test_源码必须保留双路认亲防回退(self):
-        src = inspect.getsource(bp.ui_publish_draft)
-        self.assertIn("before_ids", src)
-        self.assertIn("_norm_title", src)
+        # 2026-12-04：认亲循环从 ui_publish_draft 抽成 settle_published
+        # （窗口 40s→分档退避、草稿 47030 不再当失败），两路判据随之搬家。
+        up = inspect.getsource(bp.ui_publish_draft)
+        st = inspect.getsource(bp.settle_published)
+        self.assertIn("before_ids", up)          # 发布前快照仍要传给认亲
+        self.assertIn("settle_published(", up)
+        self.assertIn('pid == str(aid)', st)     # ① aid 原样命中
+        self.assertIn("_title_like", st)         # ② 标题命中（容忍接口截断）
+        self.assertIn("before_ids", st)          #    且必须排除历史同题文
         # 记账用回读 id，不是草稿 aid
-        self.assertIn("_mark_manifest_published(cid, published_id, title)", src)
+        self.assertIn("_mark_manifest_published(cid, published_id, title)", up)
 
 
 class TestFifoDedupeByCase(unittest.TestCase):

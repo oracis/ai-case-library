@@ -1293,5 +1293,31 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-03 09:11:24"
+ },
+ "anyapi-2026-12-04-1": {
+  "case": "anyapi",
+  "title": "按需付费数据 API 服务的工程形态：计量账本、高可用与接口目录",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "357381",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=357381"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-04 07:32:09"
+ },
+ "ext-ep-015-openrct2-2026-12-04-1": {
+  "case": "ext-ep-015-openrct2",
+  "title": "老游戏怎么被重写：读 OpenRCT2",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1744647",
+    "url": "https://developer.aliyun.com/article/new?edit=1744647#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-04 08:35:25"
  }
 }

@@ -799,3 +799,105 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 修复：先备份 `data/ledger.db` 与 `data/cases.json` 到 `_backups/score-jargon-repair-20261202-145521/`，再用现行评分器补齐两轴与 `composite`。新增 16 条均不在 `SCORES/DELIVERY` 人工表内，按 #11-06 政策走全库中位数并标 `provisional`；未补人工判断、未放宽审计。全量重算后把既有 599 条的 1797 个 `scored_at` 恢复为原快照日，既有评分对象最终只变更 `rank`。`scrub_jargon.py --apply` 清洗 5 处措辞，数字序列校验通过；测试计数更新为 615/150，并同步当前口径注释。
 
 验证：四文件 26/26、87/87、17/17、19/19 全绿；`score_value_parity --check` 615 条、人工 465、兜底 150、0 漂移；`scrub_jargon --verify` 残留 0、旧快照重放 214 处且数字漂移 0；`case_store --check` 镜像一致（3782452 bytes）；`check_eol` 1699 文件 0 违规，`check_write_eol` 0 FAIL / 68 WARN，`git diff --check`、Python/Shell 语法检查通过。全量 `run_all_tests.py` **114 个文件、0 失败**，真值库 + 62 个 JSON 指纹零污染（首次前台运行在 10 分钟工具上限处被终止，已改后台完整重跑，不以中断结果冒充通过）。未调用任何发布或部署端点。
+
+## #296 公众号 promptmonitor：污染正文定位、删除重发与台账回填
+
+用户两次截图反馈已发表文章正文错误。排查确认根因不止一个：
+
+- **短链被截断**：台账与脚本记的短链 `mp.weixin.qq.com/s/Xfz39M6I-Tcs-d8wFxT0G` 少了尾部一个 `w`，正确是 `...FxT0Gw`。用错链回读正文一直是 0 字，还让用户截图看到「参数错误」。
+- **正文被编辑器 UI 污染**：读者视角正文开篇就是「正文不能有违反公众平台协议…请重新编辑」「12px 14px…」「跳转至」「暂无修改建议」「转换为公众号名片」等编辑器工具栏文本。来源是此前用 `#js_editor` **整个容器的 innerHTML** 写回，把 UI 一起塞进了正文。正式脚本 `_set_body` 走官方 API 注入，无此问题——污染来自一次性 tmp 修复脚本。
+
+**就地修改不可行**：微信官方规则已查实——已发表图文每篇正文最多改 20 字、仅 1 次机会（标题 3 字、图片 3 张）。而污染有几千字，20 字额度修不了，只能删除重发。
+
+**处理**：备份台账到 `_backups/wx-promptmonitor-rewrite-1204/`；删除旧文（appmsgid=2247485078，接口回读 `is_deleted:true`、`delete_time` 有值，UI 标「已删除」）；用 `out/articles/promptmonitor-io-clean.html`（9288 字节、864 纯字、零污染）走 `publish --file` 重建草稿 `appmsgid=100001441`，正文注入 969 字 API_OK，封面/原创/赞赏全过。
+
+**双回读验收**（红线 #18）：草稿编辑器回读 969 字，8 项污染串全 False、主体全 True；发表后（发布模式，不推送不占额度，管理员扫码）新文 `appmsgid=2247485090`、短链 `https://mp.weixin.qq.com/s/Nu2K0uYU9c0XIFUOeKNoVg`，公开页读者态再回读仍 969 字、污染串全 False、主体全 True。
+
+**台账回填**（红线 #25）：`wechat_published.json` 与 `publish_manifest.json` 单条更新为真 id 2247485090、url、`state=published`，保留 `draft_id=100000259` 与 `superseded_appmsgid=2247485078` 作历史；两本键数 87/122 未变，未洗账。
+
+⚠ **回填被 send 覆盖一次**：`send_one` 收尾会自动写回 `wechat_published.json`，但 `appmsgid` 字段写的是**草稿 id 100001441**（老行为），真发表 id 2247485090 只落在 `note` 里。事后单条把 `appmsgid` 改回真 id 才与 manifest 对齐。下次手动回填后若又跑过 send，务必再核一遍这条——**send 落库的 appmsgid ≠ 已发表真 id**。
+
+**教训**：改已发表/草稿正文只用 `_set_body`（官方 API），永不写 `#js_editor` 整容器 innerHTML；短链务必逐字核对尾巴，微信 `/s/` 短链少一个字符必报「参数错误」；已发表正文改动前先查微信 20 字硬限，别指望整篇替换。
+
+## #297 公众号污染正文的根因治理：判据进闸、写入拒污染、成因进 pre-commit
+
+#296 只把线上那篇救回来了，属于「修好一次」。本条治的是「为什么会发生、以后怎么不可能再发生」。
+
+**两条根因（都是临时脚本，正式流程本身没写错）**
+
+1. **取正文时读了 `#js_editor` 整个容器的 innerHTML**。容器里除正文还挂着工具栏、提示层、面包屑 ⇒ 一起被当正文写回。正式读法是 `read_draft_body()`（`_BODY_SCAN_JS` + `pick_body_from_blocks`，按块挑 + `expect_title` 校验），当时没人强制用它。
+2. **短链手工转录少一个字符**（`...FxT0G` vs `...FxT0Gw`）⇒ 微信回「参数错误」、用错链回读正文永远 0 字，于是「正文为空」和「页面参数错误」两个假象同时成立，排查方向被带偏很久。
+
+**四层修复**
+
+| 层 | 落点 | 作用 |
+|---|---|---|
+| 判据（唯一源） | `publish_guard.EDITOR_UI_RESIDUE` / `editor_ui_residue()` | 六条编辑器 UI 文案 + 连续 `1Xpx` 字号工具条；**九平台一律 block**，不跟 `strict` 降级（公众号不在 `TECH_PLATFORMS`，warn 会放它过去） |
+| 发布前闸 | `scan_content()` 末尾追加「编辑器UI残留」block | `publish_one` 的 `template` 闸、`fifo_content_gate`（含平台草稿实读正文）自动继承 |
+| 写入前拒写 | `wechat_publish._set_body()` 入口 + `_editor_ui_residue()` | 命中 `POLLUTED:` / 判据不可用 `GUARD_UNAVAILABLE:` 时**一个字节都不写**；两处调用点（`publish` 抛错、`cmd_refresh` 整批 `SystemExit`）从「只打印」改成硬停 |
+| 成因静态闸 | 新 `scripts/check_wechat_regress.py` + `.githooks/pre-commit` | ① `scripts/**.py` 同行出现 `#js_editor` 与 `innerHTML` ⇒ FAIL（可 `wx-body-allow: 原因` 豁免）② 两本台账里 `/s/<id>` 必须 22 字符 ③ `state=published` 却记 9 位草稿 id ⇒ warn 报数（存量 26 条，不拦） |
+
+**验证（都跑过，不是「应该行」）**
+
+- 判据真阳性 3/3：`tmp/wx_draft_backup_100000259_POLLUTED_1204.html`、干净前的备份、`tmp/pm_live_body_1204.txt` 全部命中「正文不能有违反公众平台协议」。
+- **假阳性体检 0/502**：`out/articles/*.html` + `drafts/**/*.md` 共 502 个产物/稿件无一被误伤（重点排了 CSS 里多个 `font-size`、正文里写「字号 12px」）。
+- 九平台 block 全绿；干净正文 0 findings。
+- 新增 `scripts/test_check_wechat_regress.py` **16 项 OK**（含「拒写时不碰浏览器」「判据坏掉必须说出来」「少一个 w 的短链必被抓住」「manifest 嵌套能遍历」）。
+- 既有闸回归：`test_publish_guard` + `test_fifo_content_gate` **92 项 OK**（改 `scan_content` 未打破任何旧规则）。
+- `bash -n .githooks/pre-commit` 通过；钩子实跑先被既有 tmp 泄漏闸拦下（33 个 12-04 一次性脚本未归档），属既有规则、非本次引入。
+
+**边界**：本条修的是「这类错误不再复现」，不修「已发布正文的读取接口」——公众号仍无读正文的官方 API，`read_draft_body()` 依然要开编辑页读 DOM，只是读法被钉在「按块挑 + 标题校验」上。
+
+**待办（未做，需点头）**：33 个 tmp 一次性脚本待 `python -X utf8 scripts/check_tmp_leaks.py --archive` 归档进 `scripts/_oneoff/`，否则任何提交都会被 pre-commit 拦。本次未提交、未推远端。
+
+## #298 B站二号 cooldock「静默扣稿」实为列表延迟误判：补账 + 双回读通过
+
+**现象**（12-04 07:45–08:00 全平台轮）：`publish-ai` 建草稿 380886 后 SIGTERM，`send-draft --case cooldock` 两次 SIGTERM（480s）；回读草稿返 `47030 该草稿已失效`，已发表列表 29 条（8 页全查）无 Cooldock ⇒ 按当时判据记「渠道侧静默扣稿、阻塞、不重发」，db 无行。
+
+**11:00 复查推翻该结论——稿子真发出去了**：
+
+| 判据 | 结果 |
+|---|---|
+| 草稿箱 | 2 条旧稿，cooldock 不在（草稿已被消费） |
+| `draft/view(380886)` | `{"code":47030,"message":"该草稿已失效"}` ← 发布消费的正常表现 |
+| `article/view(380886)` | `-404 啥都木有`（旧 aid 失效） |
+| 空间已发表列表 | **29→30 条，首条 aid=54216166** 标题命中 |
+| `article/view(54216166)` | 正文 **3309 字**，Cooldock/程序坞/数据时点全中；`publish_time=1796342866`=12-04 08:07:46，`ctime`=07:59:18，`state=0`，`edit_times=3` |
+| 公开页 opus 回读 | `opus/1277769770045800465` 文本 3474 字、4 词全中、页面显示 12-04 07:59 |
+
+**aid 重分配**：380886（草稿 id）→ 54216166（真 aid）。与 12-02 mausbot（380628→54184033）**完全同型**：草稿被发布消费后必返 47030，已发表列表有延迟，40s–几十分钟窗口内查不到 ≠ 丢稿。
+
+**处理**：备份 `_backups/bili2-cooldock-backfill-1204/`（db + manifest + kind_log）；`_oneoff/backfill_bili2_cooldock_20261204.py --apply` 写三本账——db `platform_posts` 单行（state=published / remote_id=54216166 / draft_id=380886 / `published_at=2026-12-04 08:07` 取接口 publish_time 真值，非 now）/ `publish_manifest.json` 单条 patch / `publish_kind_log.json` 补 bilibili2 档期一条（kind=ai）。
+
+**验收**：`check_dupe('bilibili2','cooldock')` → `ok:False, level:published, article 54216166`（再发会被拦）；两本账回读字段一致；manifest 忽略空白后真实 diff 50 行（本次新增 12 行，其余为今日未提交的历史改动，无整本重排）。
+
+**教训**：B站二号「草稿 47030 + 旧 aid -404」= **已提交发布**，不是失败；判失败前必须查空间已发表列表，且窗口要给到 10 分钟以上。本轮 8 页全查仍没中，是因为恰在延迟窗口内——同型事故 12-02 已犯过一次，仍未固化成脚本判据，属流程缺口。
+
+## #299 把「草稿 47030 = 已提交」写进发布后回读：窗口 40s→分档退避 + 标题容忍截断 + settle 补救通道
+
+#298 只把 cooldock 那篇的账补回来了。本条治的是「为什么会被判成静默扣稿」，把判据落进代码。
+
+**两个根因（今早 8 页全查没命中是两个叠加的）**
+
+1. **回读窗口只有 40 秒**：`ui_publish_draft` 第 5 步 `end = time.time() + 40`、每 4s 一轮（最多 10 次）。二号列表延迟实测可达十几分钟 ⇒ 必然报「没发出去」。
+2. **列表接口把标题截断到 30 字**：`list_published_articles` 回的 `title` 是 `Cooldock 是一款让 Mac 程序坞支持深度个性化的桌`，稿件真实标题 35 字。原判据 `_norm_title(a) == _norm_title(b)` 精确比较 ⇒ 重分配后**永远认不出**。正常发布路径两边都取接口标题才碰巧一致，所以这个坑只在「用稿件标题去认列表」时暴露。
+
+**改了什么（`scripts/bilibili_publish.py`）**
+
+| 落点 | 内容 |
+|---|---|
+| 新 `probe_aid_state(cdp, aid)` | 判 `draft` / `consumed`(47030 已失效) / `article` / `unknown`；把「草稿已被发布消费」从失败信号改成正向信号 |
+| 新 `settle_published(...)` | 认亲两路（aid 命中 / 新 id + 标题）+ **分档退避**：0–60s 每 4s、60–180s 每 10s、之后每 30s，默认 420s（`BILI_SETTLE_TIMEOUT` 可调）；等的时候打印 aid 状态，日志能看出是在等列表还是真没发 |
+| `ui_publish_draft` 第 5 步 | 换成调用 `settle_published`；失败文案从「去浏览器确认」改成「**待定**：不记账、别原地重发，跑 `settle --aid … --title …` 复核」 |
+| 新 `_title_like(a, b, min_prefix=20)` | 标题认亲容忍截断：短的必须是长的前缀且 ≥20 字（防「AI」这类极短标题乱认） |
+| 新 CLI `settle` | 事后复核 + 补账：`--aid` / `--title` / `--case` / `--port` / `--timeout` / `--dry`；命中即 `_mark_manifest_published`，未命中退 3、反查不到 case 退 4 |
+| 端口保护 | `settle --port` 显式覆盖 `PUB_PORT` 并回写 `CDP_BILI_PORT`；启动打印「账号：bilibili2（端口 9224）」——不带端口跑会落回 9223（一号），拿一号召回 54 条去认二号文章必然认不出，还会把账记错 |
+
+**验证**
+
+- 新增 `scripts/test_bili_settle.py` **16 项 OK**：aid 原样命中 / 重分配+快照认亲 / 历史同题文不冒认 / 无快照不假绿（`allow=False` 与正文核验失败两路）/ 超时诊断必须说出「已提交」/ 四种 aid 状态 / 标题截断四种边界 / 源码不再退回旧 40s 二分文案。
+- 既有 `test_bilibili_publish` **139 项 OK**（`test_源码必须保留双路认亲防回退` 同步搬断言到 `settle_published`，不放松）。
+- **端到端复现今早场景**：`settle --port 9224 --aid 380886 --title '<完整 35 字标题>' --dry` → `✓ 命中：aid=54216166（按标题命中（aid 重分配 380886 → 54216166，等 0s））`。首轮即中，因为截断判据修好了。
+- 反证：不带 `--port` 时它去查了一号（54 条），确实认不出 —— 所以端口保护是必要的，不是装饰。
+
+**边界**：`settle` 只复核与补账，**不发**。真要重发仍需 `send-draft`（且 `check_dupe` 会先拦）。

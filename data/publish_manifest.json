@@ -1174,6 +1174,18 @@
       "title": "把 SOC 2 审计从六个月压到几周"
     }
   },
+  "cooldock": {
+    "bilibili2": {
+      "at": "2026-12-04 08:07",
+      "draft_id": "380886",
+      "note": "publish-ai 建草稿 380886 → send-draft 两次 SIGTERM；草稿回 47030 已失效（发布消费的正常表现）、旧 aid -404；aid 重分配 380886→54216166，列表延迟后按标题命中补账（12-02 mausbot 同型）。双回读：article/view 正文 3309 字；公开页 opus/1277769770045800465 文本 3474 字、4 词全中、页面显示 12-04 07:59（ctime，接口 publish_time=08:07:46）",
+      "published_at": "2026-12-04 08:07",
+      "remote_id": "54216166",
+      "state": "published",
+      "title": "Cooldock 是一款让 Mac 程序坞支持深度个性化的桌面增强工具",
+      "url": "https://www.bilibili.com/read/cv54216166"
+    }
+  },
   "coral": {
     "bilibili": {
       "at": "2026-12-02 08:41 草稿箱→发布（send-draft）",
@@ -1293,11 +1305,11 @@
       "at": "2026-11-20 10:07:47",
       "attempt": 0,
       "draft_id": "100000255",
+      "note": "12-03 换稿 NetHack（沿用草稿 100000255）：双回读通过",
+      "published_at": "2026-12-03 14:46:45",
       "remote_id": "2247485077",
       "state": "published",
-      "title": "游戏厅：NetHack",
-      "published_at": "2026-12-03 14:46:45",
-      "note": "12-03 换稿 NetHack（沿用草稿 100000255）：双回读通过"
+      "title": "游戏厅：NetHack"
     },
     "xhs": {
       "at": "2026-09-30 15:20",
@@ -2304,12 +2316,12 @@
       "url": "https://cloud.tencent.com/developer/article/2785068"
     },
     "toutiao": {
-      "state": "published",
-      "remote_id": "7714950791240434211",
-      "title": "OpenRA：C# 重写的红警",
       "at": "2026-12-03 14:12",
       "attempt": 0,
-      "note": "12-03 头条解禁首篇；独立双回读：已发表列表标题命中 gid=7714950791240434211、草稿箱移出；正文 2834 字无错误页脚（原位修复）"
+      "note": "12-03 头条解禁首篇；独立双回读：已发表列表标题命中 gid=7714950791240434211、草稿箱移出；正文 2834 字无错误页脚（原位修复）",
+      "remote_id": "7714950791240434211",
+      "state": "published",
+      "title": "OpenRA：C# 重写的红警"
     }
   },
   "ext-ep-013-0-a-d": {
@@ -2493,10 +2505,10 @@
       "at": "2026-10-15 14:45",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-14 00:22' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
-      "state": "published",
-      "title": "fastwrite.io：提升学术写作",
+      "note": "12-03 有头 CDP 发表成功，双回读通过",
       "published_at": "2026-12-03 14:53",
-      "note": "12-03 有头 CDP 发表成功，双回读通过"
+      "state": "published",
+      "title": "fastwrite.io：提升学术写作"
     }
   },
   "flodesk": {
@@ -2545,12 +2557,13 @@
   },
   "genius-ai": {
     "bilibili": {
-      "at": "2026-10-10 01:18",
+      "at": "2026-12-04 07:42 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342400",
       "note": "｜草稿同步(2026-10-10 01:18): title 认领 aid=342400",
-      "remote_id": "342400",
-      "state": "draft_saved",
+      "published_at": "2026-12-04 07:42",
+      "remote_id": "54216067",
+      "state": "published",
       "title": "Genius AI：给美发店做预约、收银、发短信的一体化后台",
       "url": ""
     },
@@ -3847,12 +3860,15 @@
       "title": ""
     },
     "wechat": {
-      "at": "2026-11-20 10:07:47",
+      "appmsgid": "2247485090",
+      "at": "2026-12-04 10:34",
       "attempt": 0,
       "draft_id": "100000259",
-      "remote_id": "100000259",
-      "state": "draft_saved",
-      "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意"
+      "note": "1204 重写：原稿正文被编辑器 UI 污染，删除旧文 2247485078 后以干净稿重发",
+      "remote_id": "2247485090",
+      "state": "published",
+      "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意",
+      "url": "https://mp.weixin.qq.com/s/Nu2K0uYU9c0XIFUOeKNoVg"
     },
     "xhs": {
       "at": "2026-10-28 14:54",
