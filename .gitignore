@@ -172,6 +172,9 @@ _shots/
 # 会连当时正在用的 LLM key / admin 签名密钥一起兜住 ——
 # 通配 `secrets.json` 这类精确名根本拦不住（文件名带 .bak 后缀）。
 _backups/
+# ⚠ 要长期留存的快照**别往这里开例外**（上面这条是为了兜住密钥）：
+#   放 data/<name>_<日期>/，与 data/juejin_retired_2026-11-02 同口径入库。
+#   例：data/campfire_snapshot_2026-11-30/（campfire 双重编码中间态，唯一副本）。
 
 # 公众号发布队列（scripts/wechat_publish.py plan 实时生成，文件头就写着「勿手改」）
 # 与 out/ 同理：随时可由 cases.json 重算，提交进来只会天天变。
