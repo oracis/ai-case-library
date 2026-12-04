@@ -901,3 +901,20 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 - 反证：不带 `--port` 时它去查了一号（54 条），确实认不出 —— 所以端口保护是必要的，不是装饰。
 
 **边界**：`settle` 只复核与补账，**不发**。真要重发仍需 `send-draft`（且 `check_dupe` 会先拦）。
+
+## #300 首页重设计留档入库、`tmp/` 产物盘点与清理
+
+**为什么突然要收这一摊**：12-02 用三方向并行做过一轮案例库首页视觉重设计，产物堆在 `design-demos/`（27MB：`node_modules/` 19MB + 40 张截图 + 数据快照）。今天核对 `df2de20` 才发现它**只把黄铜配色换进了 `static/style.css`**，`static/index.html` 仍是旧骨架（`view`/`sec-head` 那套）—— 也就是说 `design-demos/final.html`（275K，dir-2 Linear bento 骨架 + 内嵌 615 条真实数据）是那一版**骨架的唯一副本**，删了就真没了。
+
+**留档（`a6bfd26`）**：清掉依赖/截图/快照后 9 个文件入库 `docs/design-1202/`：`final.html`、`_tpl_final.html`（空模板）、`dir-1/2/3.html`（三方向初稿）、`spec.md`/`directions.md`/`direction-approved.md`/`polish-log.md`（决策链）。删前打包 `.workbuddy/backups/design-demos-keep-20261204.tar.gz`，解包逐字节 **9/9 一致**；入库后从 `origin/main` 取 blob 再比一遍，仍 9/9 —— 两份证据都是独立拿的，不是看本地。
+
+**两处 `.gitignore` 修正**：
+
+1. `b177a22` 加 `/design-demos/`（带前导斜杠，防将来子模块同名目录被误忽略）。上一轮 `_*.html` 没锚定，`docs/design-1202/_tpl_final.html` 被 `git add` 静默跳过 —— 改前实测影响面：只有这一个文件会冒出来，`tmp/*.html` 仍由 `tmp/` 规则兜着；`_*.txt` 不动（`out/_ps.txt`、`out/xhs/_cards_now.txt` 靠它忽略）。
+2. 顺带确认：**`tmp/` 是整目录忽略**，15 个顶层探针页 + 子目录 29 个，一共 44 个 html 从来没进过仓库，也不该靠 `_*.html` 那条通配符。
+
+**新第 6 条闸（`eaddcb1`）**：`check_tmp_leaks.py` 加 `tmp_html_products()` / `check_tmp_products()` —— 递归数 `tmp/**.html`，只 WARN 报总数 + 前 8 个名字（`_brief()` 截断），**不进 `tmp_candidates()`**。为什么不进：那是 `--archive` 的输入源，混进去会让一条命令把几十个探针页搬进 `scripts/_oneoff/`，制造垃圾。测试 `test_check_tmp_leaks` **36 项 OK**（新增 4 项，含「产物不进归档候选」这条反向锁）。
+
+**清理**：`tmp/` 的 44 个 html 按用途分 6 组，留 E（今天公众号污染事故的 4 个物证：`POLLUTED` 污染稿原文 / 干净稿 / 发表后公开页快照 / 匿名页）+ X（2 个公众号原文，26 条 9 位 id 欠账的对账依据）共 6 个；删 A 平台抓取 13 / B 案例站探针 7 / C 失败抓取 8 / D 旧备份 10，38 个 2.12MB。备份 `tmp-html-ABCD-20261204.tar.gz`，逐字节 38/38。⑥ 复跑：**44 → 6**，RC=0。
+
+**一处失误，如实记**：清「那两个目录的截图和 pdf」时，我按目录整棵遍历，把同属 `cleanup_batch2_backup_20261129` 的 3 张 AI 原图（5.8MB）和 17MB PyInstaller 构建产物一起删了 —— 预报 8 个、实删 24 个。三者都可重生成（原图按红线本就不入库、`.pkg` 一条打包命令重建），已完整备份 `tmp-residual-20261204.tar.gz`（23.3MB，24/24 校验），用户选择维持现状不恢复。**教训**：删「某目录下某几类文件」必须按扩展名白名单收，不能按目录整棵 `os.walk`。
