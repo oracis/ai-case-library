@@ -34,6 +34,7 @@ score 必须在 fit 之后（要算的是刚补的判断），build 必须在 sc
 可以自己带参数（比如给 build 传 `--out public`）。
 
 退出码约定：0 全部跑完；非 0 = 在哪一步停的（步骤序号），便于 CI 区分。
+唯一的例外是发版前质量闸：泄漏未修时返回 8（不是步骤号，见 LEAK_GATE_RC）。
 """
 
 import argparse
@@ -41,6 +42,7 @@ import contextlib
 import io
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -49,6 +51,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import build_static                     # noqa: E402
 import candidate_store as CSt            # noqa: E402  候选池唯一读写入口
+import check_patch_leak as CPL           # noqa: E402  发版前的打桩泄漏闸
 import contentpack_ready                # noqa: E402
 import deploy_oss                       # noqa: E402
 import fit_ready                        # noqa: E402
@@ -330,6 +333,66 @@ def preflight(args):
 
 
 # ---------------------------------------------------------------------------
+# 发版前质量闸
+# ---------------------------------------------------------------------------
+
+LEAK_GATE_RC = 8        # 退出码：泄漏未修，别发
+# 为什么不是 4：本文件「非 0 = 停在第几步」，1..6 是步骤序号、7 是线上校验。
+# 用 4 会被读成「停在算分那步」，所以跳到 8 这个不可能等于步骤号的值。
+
+
+def leak_gate(args):
+    """跑打桩泄漏检查（HOT 17 个模块 / 682 项），非 0 就停在发版之前。
+
+    为什么放在发版前：打桩泄漏不会让测试变红，只会让**后面的用例拿假桩
+    跑绿**。它坏的不是某一条用例，而是「测试还值不值得信」这个前提 ——
+    前提不成立时发版，等于闭着眼按了发布。
+
+    为什么跑默认清单就够：12-04 按 patch 密度把 7 个高密度文件并进了
+    `check_patch_leak.HOT`（`test_multiplatform` 等，194 项），所以默认
+    17 个模块已经包含它们，这里不再维护第二份清单。
+
+    为什么不做成第 7 步：六步是「发布一条案例」的产物链，每步都有 after
+    依赖，`selfcheck` 还钉着「六步齐全」。泄漏检查与产物无关，它是进入
+    六步之前的门，不是链上的一环。
+
+    为什么用它的 CLI 而不是直接 import 测试模块：`check_patch_leak` 自己
+    就是逐模块开子进程（避免 sys.exit / 长 sleep / 全局污染互相拖累），
+    这里只复用，release 进程不 import 任何 `test_*`。
+    """
+    if getattr(args, "skip_leak_check", False):
+        print("\n[质量闸] 打桩泄漏检查 —— 跳过（--skip-leak-check）")
+        return 0
+    if args.dry_run:
+        # 预演不写盘也不部署，付 1m45s 只为看一行结论不值；真发时必跑。
+        print("\n[质量闸] 打桩泄漏检查 —— 预演不跑（真发时跑）")
+        return 0
+
+    print("\n[质量闸] 打桩泄漏检查（17 个热点 / 682 项）…", end="", flush=True)
+    t = time.time()
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = CPL.main([])
+    except SystemExit as e:                       # CPL.main 正常是 return，不 exit
+        rc = e.code if isinstance(e.code, int) else 1
+    except Exception as e:                        # noqa: BLE001
+        print(" 跑不起来（%s: %s）" % (type(e).__name__, e))
+        return LEAK_GATE_RC
+    print(" %.0fs" % (time.time() - t))
+
+    if not rc:
+        print("  [OK] 没有发现未还原的打桩")
+        return 0
+
+    # 失败时把它的明细整段放出来 —— 这行的价值全在「哪个模块哪个属性」。
+    print(buf.getvalue().rstrip())
+    print("\n[!] 有未还原的打桩 —— 测试的绿灯不可信，发版中止。")
+    print("    修完再发；确需绕过：--skip-leak-check（不建议）。")
+    return LEAK_GATE_RC
+
+
+# ---------------------------------------------------------------------------
 # 各步的执行
 # ---------------------------------------------------------------------------
 
@@ -530,6 +593,12 @@ def main():
   python scripts/release.py --skip-publish --skip-deploy  # 只重算分并重建本地产物
   python scripts/release.py --only fit,score,build        # 只跑某几步（调试用）
 
+发版前质量闸
+------------
+这趟只要会 deploy（没被 --skip-deploy / --only 排除），进六步之前先跑
+`check_patch_leak`（17 个热点模块 / 682 项，约 1m45s）；有未还原的打桩
+就停在这里，退出码 8。本地重建不发版时不跑；--dry-run 也不跑。
+
 失败即停
 --------
 任何一步非 0 退出，后面都不跑 —— 因为后面的步骤依赖前面的产物。
@@ -552,6 +621,8 @@ def main():
     ap.add_argument("--skip-build", action="store_true", help="跳过构建")
     ap.add_argument("--skip-score", action="store_true", help="跳过算分")
     ap.add_argument("--skip-deploy", action="store_true", help="跳过部署（本地重建用）")
+    ap.add_argument("--skip-leak-check", action="store_true",
+                    help="跳过发版前的打桩泄漏检查（不建议：泄漏会让测试假绿）")
     ap.add_argument("--yes", action="store_true",
                     help="不交互确认（默认就是非交互，这个参数只为脚本里显式表意）")
     args = ap.parse_args()
@@ -592,6 +663,16 @@ def main():
         return 1
 
     skip = skip_set(args)
+
+    # 发版前质量闸：只有这趟真的会部署才需要 —— --skip-deploy / --only build
+    # 这类本地重建不发版，不必付 1m45s。dry-run 由 leak_gate 内部跳过。
+    if "deploy" in skip:
+        print("\n[质量闸] 打桩泄漏检查 —— 跳过（这趟不部署）")
+    else:
+        rc = leak_gate(args)
+        if rc:
+            return rc
+
     print("=" * 66)
     print("  开始发布链路" + ("（--dry-run 预演）" if args.dry_run else ""))
     print("=" * 66)
