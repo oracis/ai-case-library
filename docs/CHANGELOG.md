@@ -1115,3 +1115,34 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 6. `_published_wechat()`：三个源全读失败 → 空集，`--scan-titles` 会把已发布当未发布。
 7. `fifo_content_gate.guard`：找不到正文源 → `ok = not title_blocks`（通常 True），只 warn。PRD #124 的既定口径。
 8. `publish_one.run()` 的 `all(g["ok"] for g in gates)`：空表恒真。当前 `GATES` 保证非空，属潜在项。
+
+## #309 把 #308 的 8 条「观察项」全部收紧：闸没生效不再算通过
+
+**要求**：用户「观察项里那几条也一起收紧，别发出去才知道」。
+
+**统一口径**：判据读不到 = **拦**，不是「跳过」。三态必须可区分：验过干净 / 验过有问题 / 没验过。
+
+| # | 位置 | 改前 | 改后 |
+|---|---|---|---|
+| ① | `_gate_cover_remote` | 模块挂、`none`/`local`、unknown 一律 True | 模块挂 → 拦；unknown **且有台账记录**（过期/id 不符）→ 拦；`none`/`local` → 放行但写「不适用」；unknown 且**从没读过** → 放行并写明「新稿首发正常态，发后立刻 record」 |
+| ② | `_gate_katex` / `_gate_rules` | 非 md → `(True, "非 md，跳过")` | 无产物 / 非 md → 拦，detail 写「闸无法生效」 |
+| ③ | `_gate_title` | 目录取不到标题 → True +「人工复核」 | 拦（先重建产物）；`title_of()` 目录分支补读 `note.json`，小红书/B站才有标题可判 |
+| ④ | `_gate_genre` | 取不到 h1 → 拿 case id 顶替去扫金额词（恒过） | 取不到标题 → 拦 |
+| ⑤ | `check_dupe` | 台账打不开/查询报错 → 静默跳过第 1 路 | 放行但标 `level="db-unknown"`；`_gate_dedupe` 见该 level → **拦**（`--force` 显式放行） |
+| ⑥ | `_published_wechat` | 三源全失败 → 空集，调用方无感 | 返回 `(集合, 是否读到至少一个源)`；全失败时 `--scan-titles` 打印「按全未发布判」 |
+| ⑦ | `fifo_content_gate.guard` | 没正文 → `ok = not title_blocks`（标题空时恒 True） | 正文源存在但读不出 / 标题正文都没拿到 → 拦；孤儿草稿（没有可验的东西）仍按 PRD #90 warn |
+| ⑧ | `run()` 的 `all(g["ok"])` | 空闸表恒真 | `_all_ok()` 要求非空；`run_gates()` 遇空闸表返回失败行 |
+
+**顺手补的同类洞（同一个错误形状）**：
+- `_gate_link` / `_gate_template` / `_gate_tt` 原来对**目录产物**（头条/小红书/B站）一律「未生效」放行——头条的 `article.html`、小红书的 `note.json` 本来就能读。新增 `_pack_body()`（`article.html → note.md → note.json`），三个闸现在真扫；找不到正文才拦。
+- `publish_guard._scan_all_titles()` 只 glob `*/meta.json`，小红书/B站标题写在 `note.json` ⇒ 这两个平台的标题体检**从没扫过一条**。改成两个都 glob，并去重。
+
+**实证（改完立刻发现的真问题）**：
+- 今日头条档期候选 `ext-ep-013-0-a-d` 的产物目录**只有一张 cover.png**，没有正文。改前计划视图写「✓ 可发」（四个闸都在空文本上判通过），改后 4 条拦：link / tt / title / template 全说「正文读不到，闸未生效」。**这就是用户担心的「发出去才知道」。**
+- `--scan-titles` 从「扫不到小红书/B站」变成 642 条标题，多出 1 条真问题：`out/xhs/speel-co` 标题 21 字 > 小红书上限 20 字。
+
+**存量影响（如实报）**：247 个目录产物里 **124 个（50%）** 会被内容闸拦下——按闸分 `tt` 88 / `template` 87 / `link` 17 / `title` 19（一篇可命中多条）。主要规则是「内部核验注记」69 与「内部黑话」14，都是 #124 那类历史欠账；另有 **17 个产物完全没有正文**（头条 15 / 小红书 1 / B站 1）。这些多已发布（dedupe 先拦），不影响已发内容，但**未发的积压稿现在会被如实拦下**，要发得先改稿或重建产物。
+
+**测试**：`test_publish_one` 40 → 56、`test_publish_guard` 64 → 70、`test_fifo_content_gate` 26 → 28，三套 154 项全绿；上下游 340 项（toutiao_settle / multiplatform / handoff_contract / publish_both / wechat_fifo / xhs_send_draft / release / bili_settle / ledger）+ 发布主链路 241 项（bilibili / wechat）全绿；打桩泄漏 154 项 A=0。
+
+**已有的既有口径没动**：`check_dupe` 对「台账读不到」仍然 `ok=True`（B站二号真相在游戏仓，本地库缺失是正常形态，`test_台账缺失也要说出来` 守着），收紧只发生在 `publish_one` 的发布闸一侧。

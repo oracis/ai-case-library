@@ -65,6 +65,33 @@ class Guard(unittest.TestCase):
         self.assertIsNone(v["source"])
         self.assertIn("未生效", v["detail"])
 
+    def test_no_title_no_body_is_blocked(self):
+        """标题和正文都没拿到 = 这道闸一个字都没验 ⇒ 不许盖章放行。
+
+        改前 `ok = not title_blocks`，title 为空时恒 True，日志写「未生效」
+        但调用方只看 ok ⇒ 直接发。
+        """
+        v = F.guard("wechat", "wx-no-such-draft-998877", "")
+        self.assertFalse(v["checked"])
+        self.assertFalse(v["ok"])
+        self.assertEqual([b["rule"] for b in v["blocks"]], ["正文与标题都拿不到"])
+        self.assertIn("正文与标题都拿不到", v["detail"])
+
+    def test_local_source_unreadable_is_blocked(self):
+        """本地有这份稿、却一个字节读不出来 ⇒ 是「该验没验」，不是「没问题」。"""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "case.html")
+            with io.open(p, "w", encoding="utf-8") as f:
+                f.write(CLEAN)
+            with mock.patch.object(F, "local_sources", return_value=[p]), \
+                    mock.patch.object(F, "_read_source",
+                                      side_effect=OSError("Permission denied")):
+                v = F.guard("wechat", "some-case", "标题")
+        self.assertFalse(v["checked"])
+        self.assertFalse(v["ok"])
+        self.assertIn("读不出来", v["blocks"][0]["rule"])
+        self.assertIn("Permission denied", v["blocks"][0]["detail"])
+
     def test_local_html_is_scanned(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "case.html")

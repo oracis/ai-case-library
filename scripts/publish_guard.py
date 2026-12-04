@@ -285,8 +285,16 @@ def title_of(pack):
     if not pack:
         return ""
     if os.path.isdir(pack):
+        # 目录产物有两种标题源：头条/B站写 `meta.json`，小红书/B站二版写
+        # `note.json`。只认 meta.json 时小红书整批返回 ""，`_gate_title`
+        # 于是走「目录无静态标题 ⇒ 人工复核」的放行分支 —— 标题闸对小红书
+        # 从来没生效过（2026-12-04 审计发现）。
         meta = _load_json(os.path.join(pack, "meta.json"), {}) or {}
         t = str(meta.get("title") or "") if isinstance(meta, dict) else ""
+        if not t:
+            note = _load_json(os.path.join(pack, "note.json"), {}) or {}
+            if isinstance(note, dict):
+                t = str(note.get("title") or "")
         return html.unescape(t).strip()
     try:
         with open(pack, encoding="utf-8", errors="replace") as f:
@@ -393,7 +401,16 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
     allow = bool(allow_existing_draft) and platform in CLOUD_DRAFT_PLATFORMS
 
     conn = _ro_conn(db_path)
-    if conn is not None:
+    db_note = ""
+    if conn is None:
+        # 真值以台账为准（红线 #22），但「读不到账」不许直接当「发过」硬拦
+        # （B站二号的真相在游戏仓，本地库缺失是正常形态）。折中：放行，
+        # 但把 level 标成 db-unknown 并在 detail 里写明「判重不完整」——
+        # 调用方（`publish_one._gate_dedupe`）据此在真发时收紧。
+        db_note = ("台账打不开（%s）⇒ 判重只剩 longtail_sync/游戏仓兜底，"
+                   "「查不到」不能当「没发过」"
+                   % (db_path or os.environ.get("LEDGER_DB") or DB_PATH))
+    else:
         try:
             rows = conn.execute(
                 "SELECT case_id, state, remote_id, draft_id, title, updated_at "
@@ -419,8 +436,11 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
                     return {"ok": False, "level": "draft", "hits": hits,
                             "detail": "远端已有草稿%s ⇒ 别再建第二份，直接发这一份"
                                       % (" draftId=%s" % r["draft_id"] if r["draft_id"] else "")}
-        except sqlite3.Error:
-            pass                                  # 表结构未升级时不当「没发过」放行？→ 交给 JSON 兜底
+        except sqlite3.Error as e:
+            # 表结构没升级、库被锁、文件损坏都在这里。和「库缺失」同一口径：
+            # 放行但要标 db-unknown，别让调用方以为判重是全的。
+            db_note = ("查台账出错（%s: %s）⇒ 判重只剩 JSON/游戏仓兜底，"
+                       "「查不到」不能当「没发过」" % (type(e).__name__, str(e)[:80]))
         finally:
             conn.close()
 
@@ -449,6 +469,10 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
 
     # note 非空时直接取代那句笼统的「无记录」：写得清楚点，别让人以为
     # 「游戏仓已有草稿」也算干净（2026-11-06 二号入档期后这条才有内容）。
+    if db_note:
+        # 放行，但**不许说成干净**：level 单独一档，detail 把「判重不完整」写清楚。
+        return {"ok": True, "level": "db-unknown", "hits": [],
+                "detail": "%s%s" % (db_note, ("；" + note) if note else "")}
     return {"ok": True, "level": "ok", "hits": [],
             "detail": note or "无已发/已有草稿记录"}
 
@@ -666,8 +690,10 @@ def check_cover_remote(platform, case):
     try:
         import cover_verify as CV
     except Exception as e:                                 # noqa: BLE001
-        return [{"level": "warn", "rule": "封面未回读",
-                 "detail": "cover_verify 不可用：%s" % str(e)[:80]}]
+        # 模块挂了等于「这一道没跑」，warn 会被读者当成「小提示」翻过去。
+        return [{"level": "block", "rule": "封面回读模块不可用",
+                 "detail": "cover_verify import 失败（%s）⇒ 封面闸没生效，"
+                           "不能当通过" % str(e)[:80]}]
     f = CV.finding(platform, case)
     return [] if f is None else [f]
 
@@ -697,12 +723,17 @@ def _published_wechat():
 
     与 `wechat_ai_titles.published_ids()` 同口径但**不 import 它**：
     `wechat_ai_titles` 反过来 import 本模块，反向依赖会成环。
+
+    返回 `(集合, 是否至少读到一个源)`。三源全失败时不能悄悄返回空集 ——
+    调用方要能说清「这轮是按『全未发布』在判」，否则读盘坏了没人知道。
     """
     out = set()
+    loaded = 0
     d = os.path.join(ROOT, "data")
     try:
         with open(os.path.join(d, "wechat_published.json"), encoding="utf-8") as f:
             wp = json.load(f)
+        loaded += 1
         out |= {k for k, v in wp.items()
                 if isinstance(v, dict) and v.get("status") == "published"}
     except (OSError, ValueError):
@@ -710,6 +741,7 @@ def _published_wechat():
     try:
         with open(os.path.join(d, "publish_manifest.json"), encoding="utf-8") as f:
             mf = json.load(f)
+        loaded += 1
         out |= {k for k, v in mf.items()
                 if isinstance(v, dict) and isinstance(v.get("wechat"), dict)
                 and v["wechat"].get("state") == "published"}
@@ -719,33 +751,40 @@ def _published_wechat():
     if os.path.isfile(db):
         try:
             conn = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
+            loaded += 1
             out |= {r[0] for r in conn.execute(
                 "SELECT case_id FROM platform_posts "
                 "WHERE platform='wechat' AND state='published'")}
             conn.close()
         except sqlite3.Error:
             pass
-    return out
+    return out, loaded > 0
 
 
 def _scan_all_titles():
     """只读全仓标题体检：按产物所在平台套上限，报超长与模板命中。"""
     import glob
-    pub = _published_wechat()
+    pub, pub_ok = _published_wechat()
+    if not pub_ok:
+        print("⚠ 已发布集合三源全读不到 ⇒ 本轮按「全未发布」判（结论只会更严，"
+              "但已发布稿可能被误报超限）")
     rows = []
     for plat in TITLE_MAX:
+        # 小红书 / B站的标题写在 `note.json`，头条与 B站另有 `meta.json`。
+        # 改前只 glob `*/meta.json`，两个平台的标题一个都没扫到（2026-12-04）。
         pats = {
-            "wechat": "out/articles/*.html",
-            "toutiao": "out/toutiao/*/meta.json",
-            "xhs": "out/xhs/*/meta.json",
-            "bilibili": "out/bili/*/meta.json",
-        }.get(plat, "drafts/newbatch/%s/*.md" % plat)
-        for p in glob.glob(os.path.join(ROOT, pats)):
-            # meta.json 要交给「目录」形态的读取分支，否则会被当纯文本扫 `# `
-            src = os.path.dirname(p) if p.endswith("meta.json") else p
-            t = title_of(src)
-            if t:
-                rows.append((plat, os.path.relpath(p, ROOT), t))
+            "wechat": ["out/articles/*.html"],
+            "toutiao": ["out/toutiao/*/meta.json", "out/toutiao/*/note.json"],
+            "xhs": ["out/xhs/*/note.json", "out/xhs/*/meta.json"],
+            "bilibili": ["out/bili/*/note.json", "out/bili/*/meta.json"],
+        }.get(plat, ["drafts/newbatch/%s/*.md" % plat])
+        for pat in pats:
+            for p in glob.glob(os.path.join(ROOT, pat)):
+                # json 要交给「目录」形态的读取分支，否则会被当纯文本扫 `# `
+                src = os.path.dirname(p) if p.endswith(".json") else p
+                t = title_of(src)
+                if t and (plat, os.path.relpath(p, ROOT), t) not in rows:
+                    rows.append((plat, os.path.relpath(p, ROOT), t))
     bad = []
     for plat, rel, t in rows:
         cid = os.path.basename(rel)[:-5] if rel.endswith(".html") else ""

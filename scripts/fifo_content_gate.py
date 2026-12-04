@@ -134,22 +134,47 @@ def guard(platform, case=None, title="", text=None, pack=None, text_src=None):
     if not body and pack:
         body = G.body_of(pack)
         src = pack
+    read_err = ""
     if not body and case:
         for p in local_sources(platform, case):
             if os.path.isfile(p):
-                body = _read_source(p)
+                try:
+                    body = _read_source(p)
+                except OSError as e:          # 文件在、读不出来（锁/权限/编码）
+                    try:                      # Windows 跨盘符（C: 临时目录 vs D: 仓库）
+                        shown = os.path.relpath(p, ROOT)
+                    except ValueError:
+                        shown = p
+                    read_err = "%s（%s）" % (shown, e)
+                    continue
                 try:
                     src = os.path.relpath(p, ROOT)
                 except ValueError:      # Windows 跨盘符（C: 临时目录 vs D: 仓库）
                     src = p
                 break
     if not body:
-        return {"ok": not title_blocks, "checked": False, "source": None,
-                "blocks": title_blocks, "warns": [],
+        # 🚨 改前这里恒 `ok = not title_blocks`（标题为空时就是 True）：
+        #   · 有正文源、但一个字节都读不出来 ⇒ 闸**该验没验**，不是「没问题」；
+        #   · 标题和正文两样都没拿到 ⇒ 这道闸等于没跑，却盖了个放行的章。
+        # 孤儿草稿（case 认不出、本地也确实没有稿）仍按 PRD #90 warn 放行 ——
+        # 那是「没有可验的东西」，不是「有东西验不出来」。
+        extra = []
+        if read_err:
+            extra.append({"level": "block", "rule": "本地正文源读不出来",
+                          "detail": "%s ⇒ 形态闸没验过正文，不能发" % read_err[:160]})
+        elif not title:
+            extra.append({"level": "block", "rule": "正文与标题都拿不到",
+                          "detail": "平台草稿没给正文、本地也没有 case 可选 ⇒ "
+                                    "这道闸完全没生效，不能当通过"})
+        blocks = title_blocks + extra
+        return {"ok": not blocks, "checked": False,
+                "source": None if not extra else src,
+                "blocks": blocks, "warns": [],
                 "detail": "找不到正文源（case=%r，本地产物与平台接口都没给正文）"
-                          "⇒ 本次内容形态闸未生效，不假装验过%s"
+                          "⇒ 本次内容形态闸未生效%s%s"
                           % (case or "",
-                             "；标题破折号闸已独立生效" if title else "")}
+                             "；标题破折号闸已独立生效" if title else "",
+                             ("（%s）" % extra[0]["rule"]) if extra else "")}
 
     fs = G.scan_content(platform, body)
     blocks = title_blocks + [f for f in fs if f["level"] == "block"]
