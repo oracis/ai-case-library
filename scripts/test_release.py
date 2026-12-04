@@ -46,6 +46,7 @@ def parse(argv):
     ap.add_argument("--skip-score", action="store_true")
     ap.add_argument("--skip-deploy", action="store_true")
     ap.add_argument("--skip-leak-check", action="store_true")
+    ap.add_argument("--max-leaks", type=int, default=0)
     ap.add_argument("--yes", action="store_true")
     return ap.parse_args(argv)
 
@@ -475,6 +476,23 @@ class TestLeakGate(unittest.TestCase):
         self.assertEqual(got, R.LEAK_GATE_RC)
         self.assertIn("发版中止", out)
         self.assertIn("LEAK|", out, "明细必须透出来，否则不知道修哪个")
+
+    def test_default_threshold_is_zero(self):
+        """默认口径：一处都不放过。传给 check_patch_leak 的必须是 0。"""
+        _, _, calls = self._gate([])
+        self.assertEqual(calls, [["--max-leaks=0"]])
+
+    def test_threshold_is_passed_through(self):
+        _, _, calls = self._gate(["--max-leaks=2"])
+        self.assertEqual(calls, [["--max-leaks=2"]])
+
+    def test_within_threshold_warns_but_continues(self):
+        """阈值内的泄漏必须留痕 —— 否则「阈值」就成了「静默忽略」。"""
+        got, out, _ = self._gate(["--max-leaks=2"], rc=0,
+                                 text="[WARN] 在阈值 2 之内 —— 放行")
+        self.assertEqual(got, 0)
+        self.assertIn("[WARN]", out)
+        self.assertIn("发版继续", out)
 
     def test_skip_flag_never_calls(self):
         got, out, calls = self._gate(["--skip-leak-check"], rc=1)

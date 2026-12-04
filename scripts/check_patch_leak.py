@@ -18,12 +18,22 @@ helper 恢复都识别不到）：
 只报 A 级。常量变化（数据集路径、缓存 dict 被填）不报 —— 那是正常副作用，
 报出来只会淹掉真问题。
 
+阈值
+----
+默认 0：有一处就失败。需要「先告警、别卡住」时用 `--max-leaks=N`：
+
+  · 泄漏数 <= N → 打 `[WARN]` + 明细，退出码仍为 0（放行）
+  · 泄漏数 > N  → 打明细，退出码 1（失败）
+
+阈值是**放行口，不是修复**：告警留着，账还欠着。
+
 用法：
     python -X utf8 scripts/check_patch_leak.py              # 热点模块（约 1.5 分钟）
+    python -X utf8 scripts/check_patch_leak.py --max-leaks=2  # 容忍 2 处，只告警
     python -X utf8 scripts/check_patch_leak.py --all        # 全部（约 13 分钟）
     python -X utf8 scripts/check_patch_leak.py --mods a,b   # 指定模块
     python -X utf8 scripts/check_patch_leak.py --one=a      # 机器可读单模块
-退出码：0 干净 / 1 有 A 级泄漏 / 2 跑不起来
+退出码：0 干净或未超阈值 / 1 超过阈值 / 2 跑不起来或参数错
 """
 import importlib
 import inspect
@@ -108,6 +118,41 @@ def compare(base, now):
     return out
 
 
+def verdict(total_leak, max_leaks=0):
+    """三态判定 → (状态, 退出码)。判据单独抽出来，是为了能被直接测。
+
+    ok   = 0 处
+    warn = 1..max_leaks 处，放行但告警
+    fail = 超过阈值
+    """
+    if total_leak <= 0:
+        return "ok", 0
+    if total_leak <= max_leaks:
+        return "warn", 0
+    return "fail", 1
+
+
+def parse_max_leaks(args):
+    """取 --max-leaks=N（也认 `--max-leaks N`），默认 0。返回 (值, 错误)。"""
+    argv = list(args)
+    val = 0
+    for i, a in enumerate(argv):
+        if a.startswith("--max-leaks="):
+            raw = a.split("=", 1)[1]
+        elif a == "--max-leaks" and i + 1 < len(argv):
+            raw = argv[i + 1]
+        else:
+            continue
+        try:
+            v = int(raw)
+        except (TypeError, ValueError):
+            return None, "阈值必须是整数：%r" % raw
+        if v < 0:
+            return None, "阈值不能为负：%d" % v
+        val = v
+    return val, ""
+
+
 class Probe(unittest.TextTestResult):
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
@@ -183,10 +228,27 @@ def _subprocess_mode(mods):
     return rows
 
 
+def _print_details(rows):
+    """把「哪个模块哪个属性 → 被换成了什么」逐条列出来（warn 与 fail 共用）。"""
+    print("\n明细（测试跑完仍未还原的属性）：")
+    for name, n, f, e, a, leaks in rows:
+        if not a:
+            continue
+        print("\n== %s" % name)
+        for l in leaks:
+            _, test, mn, at, kinds = l.split("|")
+            print("   %-40s %s.%s  %s" % (test[:40], mn, at, kinds))
+
+
 def main(argv):
     args = list(argv)
     if any(a.startswith("--one=") for a in args):
         return _one_mode([a for a in args if a.startswith("--one=")][0].split("=", 1)[1])
+
+    max_leaks, err = parse_max_leaks(args)
+    if err:
+        print("[!] " + err)
+        return 2
 
     mods = None
     if "--all" in args:
@@ -204,22 +266,30 @@ def main(argv):
 
     total_tests = sum(r[1] for r in rows)
     total_leak = sum(r[4] for r in rows)
+    status, rc = verdict(total_leak, max_leaks)
+
     print("\n%s" % ("─" * 60))
-    print("模块 %d 个 / 用例 %d 项 / A 级泄漏 %d 处" % (len(rows), total_tests, total_leak))
-    if total_leak:
-        print("\n明细（测试跑完仍未还原的属性）：")
-        for name, n, f, e, a, leaks in rows:
-            if not a:
-                continue
-            print("\n== %s" % name)
-            for l in leaks:
-                _, test, mn, at, kinds = l.split("|")
-                print("   %-40s %s.%s  %s" % (test[:40], mn, at, kinds))
-        print("\n修法：`模块.属性 = x` 之后补 `self.addCleanup(setattr, 模块, \"属性\", 原值)`，"
-              "\n      或改用 `with mock.patch.object(...)`。")
-        return 1
-    print("✓ 没有发现未还原的打桩")
-    return 0
+    print("模块 %d 个 / 用例 %d 项 / A 级泄漏 %d 处%s"
+          % (len(rows), total_tests, total_leak,
+             ("（阈值 %d）" % max_leaks) if max_leaks else ""))
+
+    if status == "ok":
+        print("✓ 没有发现未还原的打桩")
+        return 0
+
+    _print_details(rows)
+    if status == "warn":
+        print("\n[WARN] 在阈值 %d 之内 —— 放行，但这仍是「后续用例可能拿假桩跑绿」"
+              "的隐患，尽快修。" % max_leaks)
+        return 0
+    if max_leaks:
+        print("\n[!] 超过阈值 %d —— 未还原的打桩会让后面的用例拿假桩跑绿。" % max_leaks)
+    else:
+        print("\n[!] 发现未还原的打桩（阈值 0：一处都不放过）——"
+              "后面的用例会拿假桩跑绿。")
+    print("修法：`模块.属性 = x` 之后补 `self.addCleanup(setattr, 模块, \"属性\", 原值)`，"
+          "\n      或改用 `with mock.patch.object(...)`。")
+    return 1
 
 
 if __name__ == "__main__":
