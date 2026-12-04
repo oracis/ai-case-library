@@ -6,6 +6,28 @@
 # push / sync 失败都不会撤销 commit，只打印 WARN；离线提交请显式设逃生开关。
 set -u
 
+# ① 改写台账（2026-12-04）：把「曾存在、现已脱离 main 的 sha」追加进台账，只追加不改写。
+# 必须放在 AI_SKIP_AUTOPUSH 判断之前 —— amend 时正是用那个开关跳过推送（非 ff 必撞），
+# 账不能跟着一起跳。没有新的脱离 sha 时不写盘、不输出。
+# 逃生开关：AI_SKIP_LEDGER=1；失败只 WARN，绝不撤销提交。
+if [ "${AI_SKIP_LEDGER:-}" != "1" ]; then
+    LEDGER="$(git rev-parse --show-toplevel)/scripts/rewrite_ledger.py"
+    if [ -f "$LEDGER" ]; then
+        PYL=""
+        if command -v python >/dev/null 2>&1; then
+            PYL="python"
+        elif command -v py >/dev/null 2>&1; then
+            PYL="py -3"
+        fi
+        if [ -n "$PYL" ]; then
+            LEDOUT=$($PYL -X utf8 "$LEDGER" --quiet 2>&1)
+            LEDRC=$?
+            [ -n "$LEDOUT" ] && printf '[post-commit] %s\n' "$LEDOUT"
+            [ "$LEDRC" -ne 0 ] && echo "[post-commit] WARN 改写台账未写入（commit 已保留）" >&2
+        fi
+    fi
+fi
+
 if [ "${AI_SKIP_AUTOPUSH:-}" = "1" ]; then
     echo "[post-commit] 跳过自动推送与同步（AI_SKIP_AUTOPUSH=1）"
     exit 0

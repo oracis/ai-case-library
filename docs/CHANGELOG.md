@@ -1329,3 +1329,35 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **验证**：复验从「① 2 项 SKIP」变成 **6 行全 PASS、0 SKIP、`rc=0`**（①②③④⑤ 逐项，① 因 A/C 落盘展开成两行）。入库后用 `git ls-files -s` 复核 index 里的 blob sha，前 8 位对上 `bee9a61b` / `12a914ac` 才算真原文入账。
 
 **坑（README 已记）**：`git cat-file -p … > file` 必须在 Git Bash / cmd 里跑。PowerShell 的 `>` 写 UTF-16LE + BOM，文件双倍大、`json.load` 直接报错，而 `git check-ignore` 还是绿的——闸全过但文件是废的。
+
+## #318 改写历史自动补台账：reflog 抓脱离 sha，只追加不改写
+
+**背景**：为了把 CHANGELOG 编号与提交数对齐，`#317` 那条内容被 amend 了多次，一天里产生 10 个 sha
+（`a8d7baa` … `c40d0ec`），只有最后一个留在 main 上。中途用 `replace_all` 把日志里的旧 sha 逐个替换成
+新 sha，结果台账只剩最后一版、另外几个记录为 0 —— reflog 里有、文档里没有，两边对不上账。
+
+**做法**（`scripts/rewrite_ledger.py`，零依赖，经 `atomicio.update_text` 加锁写）：
+
+| 决定 | 判据 |
+|---|---|
+| 哪些 sha 算「脱离」 | reflog 出现过的全部值（HEAD + 当前分支两路合并），`git merge-base --is-ancestor <sha> HEAD` 判否 |
+| 相对上一版改了什么 | 同日相邻两版直接 `git diff --shortstat`：amend 后 parent 会变，`--is-ancestor` 判否，但两棵树照样能比 |
+| 只是换 sha 还是真改了 | `%T` 相同即「树全等」；parent 也相同则标「同位 amend」 |
+| 写哪些字段 | 只写不可变事实；**当前 main 头不写** —— 写进去下一次 amend 就自我失效 |
+| 重复跑会不会重复写 | 幂等：按表格第 2 列的 sha 前缀去重，命中的直接跳过 |
+
+「相对上一版」的上一版可以是**台账里已登记的同日末条**，所以连续 amend 会连成链，而不是每次都从「起点」重算
+（这个坑实测踩到过一次：第二次 amend 的上一版已在台账里、不在候选集里，不补这一步就会把 `+1/−0` 记成「起点」）。
+
+**钩子**：`.githooks/post-commit` 每次提交后调用（含 amend），没有新脱离 sha 时不写盘、不输出；
+`AI_SKIP_LEDGER=1` 关掉，失败只 WARN、绝不撤销提交。**调用位置刻意放在 `AI_SKIP_AUTOPUSH` 判断之前** ——
+amend 时正是用那个开关跳过推送（非 ff 必撞），账不能跟着一起跳。
+
+**验证**：
+
+1. 临时仓库连做 3 次 amend，台账自动连成链：`fae5ff5`（起点，父 `5d3bb11`）→ `3baa6f4`（`1 文件 +1/−0`，同位 amend）→ `c5c2cc7`（`1 文件 +1/−0`，同位 amend）；
+2. `--check` 正例 `rc=0`；把台账挪走再跑，报「3 个脱离的 sha 未入账」`rc=1`；
+3. 主仓库实跑 9 条，与手工核对的表逐条一致（含 `+29`、`1 文件 +3/−3`、`1 文件 +0/−62` 等全部数字）。
+
+**局限**：默认写 `.workbuddy/memory/REWRITE-LEDGER.md`，该目录被 `.gitignore:130` 挡住 —— 台账与 reflog
+一样只在本机，换机即失。要跨机器留档用 `--to docs/…`（会进库，按需选）。
