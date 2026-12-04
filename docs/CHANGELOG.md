@@ -1076,3 +1076,42 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 - `leak_gate()` 返回 **8**，输出 `发版中止`，**不含**「发版继续」。
 
 **实测**：单元测试 89 → **93 项**（新增 4：负数阈值不放行 / 阈值 0 输出无「放行」 / check 层降级 / 闸层降级），11.5s 全绿；真实默认跑 17 模块 / 682 项 / 0 处，干净路径未受影响。
+
+## #308 审计「靠边界恰好为假被放行」：抓到 2 处真假绿并修掉
+
+**起因**：用户「再查查还有没有类似靠恰好为假被放行」。
+
+**方法**（只读）：把范围收窄到 32 个闸/守卫脚本（`check_*` / `verify_*` / `*_guard` / `audit_*` / `fifo_*` / `publish_one` / `publish_guard`），扫四类模式：比较边界、`except` 吞错、`if not …: return True`、空集合 `all()`。全仓 `except: pass` 有几百处，但绝大多数是清理临时文件，逐一裁掉后闸类只剩 20 处。
+
+**抓到的真问题**（同一根因：**空正文 = 干净**）：
+
+| 闸 | 改前 | 实证 |
+|---|---|---|
+| `_gate_link` | `_html_of` 读失败 → `""` → `LH.scan("")` 命中 0 → `(True, "干净")` | 传不存在的路径，返回 `(True, '干净')` |
+| `_gate_template` | `body_of` 读失败 → `""` → `scan_content("")` 命中 0 → `(True, "形态干净")` | 同上，返回 `(True, '形态干净')` |
+
+这不是理论风险：**没检查过的稿子会被盖上「干净」的章**，而且日志里没有半个 ⚠。同一个文件的 `_gate_cover_remote` 反而专门写了「否则闸会变成『没记录 = 通过』的假绿发生器」—— 说明这条原则本来就有，只是 link/template 漏了。
+
+**修法**（区分两种「读不到」，方向相反）：
+- **目录产物**（头条/小红书/B站的二版，正文由发布脚本现算）：仍放行，但 detail 改成「闸未生效（发布脚本内各自扫）」，不许说「干净」；
+- **pack 是文件却读不出内容** / pack 为空：判 **False**，拦下。
+
+`_gate_template` 同时改成先把正文读出来再交给 `scan_content(platform, text, pack)`，避免「判空」和「扫描」各读一次、结论可能不一致。
+
+**实测**：不存在路径 → 两闸都 False 且写明「未生效」；正常 md → 仍干净；目录 → True + 「未生效」且不含「干净」；`publish_one` 计划视图里头条（目录）与知乎（md）仍「✓ 可发」，没有误拦。测试 33 → **39 项**，打桩泄漏 39 项 A=0。
+
+**同时确认是 fail-closed 的**（不是同类问题）：
+- `check_gate_scope`：语法错 → `ScopeError` → 退出码 2 → 钩子按「必跑」；
+- `check_tmp_leaks`：基线缺失 → 返回全部文件（更严，不是全放）；
+- `check_eol`：`except OSError: pass` 只清理临时文件，判据已在前面 return；
+- `run_gates`：闸抛 `SystemExit` 一律记 `ok=False`。
+
+**列为观察项、本轮不修**（各有理由，需要时再定）：
+1. `_gate_cover_remote`：`cover_verify` import 失败或 state 为 unknown/none/local → `True` + ⚠。设计上「没回读 ≠ 有封面」，但确实是未知放行。
+2. `_gate_katex` / `_gate_rules`：`not .md` 直接跳过。当前 CSDN/腾讯云/阿里云产物都是 md；若哪天改成 html，这两闸会静默失效。
+3. `_gate_title`：目录产物取不到标题 → True（已知，靠 `audit_cover_title.py` 人工复核）。
+4. `_gate_genre`：取不到 h1 时拿 case 名顶替去扫金额词，等于空转。
+5. `publish_guard.check_dupe`：台账 db 打不开 → 静默少查一层，只靠 `longtail_sync.json` 兜底。
+6. `_published_wechat()`：三个源全读失败 → 空集，`--scan-titles` 会把已发布当未发布。
+7. `fifo_content_gate.guard`：找不到正文源 → `ok = not title_blocks`（通常 True），只 warn。PRD #124 的既定口径。
+8. `publish_one.run()` 的 `all(g["ok"] for g in gates)`：空表恒真。当前 `GATES` 保证非空，属潜在项。
