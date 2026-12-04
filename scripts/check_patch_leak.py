@@ -19,7 +19,7 @@ helper 恢复都识别不到）：
 报出来只会淹掉真问题。
 
 用法：
-    python -X utf8 scripts/check_patch_leak.py              # 热点模块（约 1 分钟）
+    python -X utf8 scripts/check_patch_leak.py              # 热点模块（约 1.5 分钟）
     python -X utf8 scripts/check_patch_leak.py --all        # 全部（约 13 分钟）
     python -X utf8 scripts/check_patch_leak.py --mods a,b   # 指定模块
     python -X utf8 scripts/check_patch_leak.py --one=a      # 机器可读单模块
@@ -40,12 +40,19 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-# 热点：patch 密度高、或曾经出过「打桩泄漏」事故的文件
+# 热点：patch 密度高、或曾经出过「打桩泄漏」事故的文件。
+# 2026-12-04 按 patch 出现次数补入 7 个（HOT 外密度 >= 10），默认 17 模块 682 项。
 HOT = [
+    # 出过事故 / 发布主链路
     "test_bilibili_publish", "test_bili_settle", "test_wechat_publish",
     "test_wechat_fifo", "test_publish_both", "test_publish_one",
     "test_xhs_send_draft", "test_zhihu_strip_slogan",
+    # 台账与 tmp 守卫
     "test_check_tmp_leaks", "test_ledger",
+    # 高密度补充（多平台 / 回填 / 内容闸 / 健康度 / 交接契约 / 头条对账 / B站二号）
+    "test_multiplatform", "test_wx_orphan_backfill", "test_fifo_content_gate",
+    "test_ledger_health", "test_handoff_contract",
+    "test_toutiao_published_reconcile", "test_bili2_ai_channel",
 ]
 
 # 跑起来会连外网 / 起浏览器 / 很久，默认不纳入 --all
