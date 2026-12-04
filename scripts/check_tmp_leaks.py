@@ -12,9 +12,12 @@
   3. `tmp/` 下出现基线之外的新脚本/笔记    → 又开始往临时目录里写修复
   4. `scripts/` 下 `.py` 未被 git 跟踪    → 最隐蔽的一种：本地能跑，clone 就没了
   ⑤ scripts/ 或 docs/ 有未提交改动 / 未推送的提交 → 仅 WARN，不拦提交
+  ⑥ `tmp/` 下残留的 `.html` 产物（探针页 / 页面快照）→ 仅 WARN 报数量，不拦
 
   ⚠ ⑤ 在 pre-commit 钩子里会误报（本次提交的改动处于 staged 态），所以钩子
   传 `--staged-ok`：staged 且工作区干净的条目视为「正在提交」，不计入。
+  ⚠ ⑥ 只是盘点：`.html` 属产物（见 SCRIPT_EXTS 上方的判据），丢了不用重写，
+  所以不拦；数一遍是为了让人知道 tmp/ 攒了多少可以随手删的东西。
 
 光「拦」不够（拦了还得分手搬一次）。`--archive` 是配套的「捞」：
 把第 3 条命中的文件直接移进已跟踪的 `scripts/_oneoff/`，`.py` 自动把
@@ -198,6 +201,43 @@ def check_tmp_new(fails, warns):
         "③ tmp/ 下新增了 %d 个未入库文件 —— tmp/ 不进仓库，写在这里等于下次重写。\n"
         "      一条命令托底：python -X utf8 scripts/check_tmp_leaks.py --archive\n"
         "      %s" % (len(fresh), "\n      ".join(fresh))
+    )
+
+
+def tmp_html_products():
+    """tmp/ 下残留的 .html 产物（探针页 / 页面快照），相对 tmp 的 posix 路径。
+
+    刻意不算进 tmp_candidates：`.html` 是产物，本闸不拦（见 SCRIPT_EXTS 上方
+    的判据）。单独数一遍只为了让人知道 tmp/ 里攒了多少可随手删的东西。
+    """
+    if not TMP.is_dir():
+        return []
+    out = []
+    for p in TMP.rglob("*"):
+        if not p.is_file() or p.suffix.lower() != ".html":
+            continue
+        if any(part in SKIP_DIRS for part in p.parts):
+            continue
+        out.append(p.relative_to(TMP).as_posix())
+    return sorted(out)
+
+
+def _brief(items, limit=8):
+    """一长串文件名压成一行：超过 limit 个只列前 limit 个。"""
+    if len(items) <= limit:
+        return "、".join(items)
+    return "%s 等 %d 个" % ("、".join(items[:limit]), len(items))
+
+
+def check_tmp_products(warns):
+    """第 6 条（仅提醒）：tmp/ 里有多少 .html 产物 —— 已忽略、不拦，用完可删。"""
+    htmls = tmp_html_products()
+    if not htmls:
+        return
+    warns.append(
+        "⑥ tmp/ 下有 %d 个 .html 产物（探针页 / 快照）：已忽略、不拦，"
+        "确认无用可直接删（它们不影响提交）\n      %s"
+        % (len(htmls), _brief(htmls))
     )
 
 
@@ -476,6 +516,7 @@ def main():
         check_tmp_new(fails2, warns2)
         check_tracked(fails2, warns2)
         check_uncommitted(warns2, staged_ok=args.staged_ok)
+        check_tmp_products(warns2)
         for w in warns2:
             print("[WARN] " + w)
         if fails2:
@@ -489,6 +530,7 @@ def main():
     check_tmp_new(fails, warns)
     check_tracked(fails, warns)
     check_uncommitted(warns, staged_ok=args.staged_ok)
+    check_tmp_products(warns)
 
     for w in warns:
         print("[WARN] " + w)
