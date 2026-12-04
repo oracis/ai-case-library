@@ -937,3 +937,9 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **钩子**：`✓ [5/5] B站回归 — Ran 158 tests in 5.0s OK` / 不相关时 `↷ [5/5] B站回归 — 跳过：本次 N 个改动文件都不在 bilibili_publish 的依赖闭包（19 个模块）里`。`GATE_BILI=0` 只跳这一道，`GATE_BILI=1` 强制跑。
 
 **验证**：`test_check_gate_scope` 26 项（含「下游懒加载不进闭包」「判不了必须返回 2 而不是静默跳过」）、`test_bilibili_publish` 142 项、`test_bili_settle` 16 项、`test_check_tmp_leaks` 36 项、`test_publish_guard` 66 项、`test_check_wechat_regress` 17 项全 OK；一次真实提交（staged 命中闭包）确认第 5 道确实跑了并打印耗时。
+
+**后续修正（12-04 12:45，用户「把 _nap 替换掉」）**：`_nap` 这层壳是为测试造的，生产代码不该为测试留接口 —— 已整个撤掉，`publish_all` 恢复成原来的 `time.sleep(4)` / `time.sleep(3)`（对比 `54f5069` 的版本 **diff 为空**，逐字节复原）。改由测试自己替换：`TestPublishAllIdempotent.setUp` 里 `mock.patch.object(bp.time, "sleep", side_effect=...)` 换成本类共用的记录器，两条行为断言照旧钉住「每条 3s」「重试前 4s + 收尾 3s」。
+
+代价说清楚：`bp.time` 就是 `time` 模块本身，这个 patch 在测试期间是**进程级**的，本类跑到的一切 sleep 都变空。本类只跑 `publish_all` 的纯逻辑（`publish_one` 全替换成假的），会 sleep 的正好只有那两处定速，页面渲染 / 保存等待在本类里走不到 —— 所以这个范围是可接受的；换成「拿真实 publish_one 跑」的测试就不能这么干。
+
+复测（各 3 次取中位）：`test_bilibili_publish` **5.86s**（原 18.1s）、连带 `test_bili_settle` **5.87s**，与 `_nap` 版本（6.0s）在噪声范围内一致。测试数 142 → **141**（少的那条是「源码里不许出现 time.sleep」的防回退断言，撤掉 `_nap` 后它自然不成立，pacing 改由两条行为断言钉住）。

@@ -1433,23 +1433,19 @@ class TestPublishAllIdempotent(unittest.TestCase):
         done = bp._local_done_ids()
         self.assertIn("bustem", done)
 
-    # ---- 批间定速：必须走 _nap，否则钩子每次多等十几秒（2026-12-04）----
+    # ---- 批间定速：单测里把 time.sleep 换掉（2026-12-04）----
     def setUp(self):
         # 每条 id 之间停 3s、重试前停 4s 是对平台的礼貌，在单测里就是白等：
-        # 139 项测试曾因此耗掉 12 秒（17s → 5s）。只替换 `_nap`，其它真实
-        # 等待（等页面渲染、等保存请求）照常跑，不会被一起瞒掉。
-        self.naps = []
-        p = mock.patch.object(bp, "_nap", side_effect=self.naps.append)
+        # 139 项测试曾因此耗掉 12 秒（17s → 5s）。本类只跑 `publish_all` 的
+        # 纯逻辑（publish_one 全是假的），会走到 sleep 的正好就是这两处定速，
+        # 所以直接替换 time.sleep；页面渲染 / 保存请求那些真实等待在本类里
+        # 根本走不到，谈不上被瞒掉。
+        self.sleeps = []
+        p = mock.patch.object(bp.time, "sleep", side_effect=self.sleeps.append)
         p.start()
         self.addCleanup(p.stop)
 
-    def test_publish_all里不再直接time_sleep(self):
-        """防回退：再写 time.sleep，每次提交就白等 3s/条。"""
-        src = inspect.getsource(bp.publish_all)
-        self.assertNotIn("time.sleep", src, "批间停顿必须走 _nap，便于测试替换")
-        self.assertIn("_nap(", src)
-
-    def test_每条之间停一次且走_nap(self):
+    def test_每条之间停一次(self):
         old = (bp.list_ids, bp._local_done_ids, bp.publish_one)
         bp.list_ids = lambda: ["a", "b"]
         bp._local_done_ids = lambda: set()
@@ -1459,10 +1455,10 @@ class TestPublishAllIdempotent(unittest.TestCase):
         finally:
             bp.list_ids, bp._local_done_ids, bp.publish_one = old
         self.assertEqual((ok, failed), (2, []))
-        self.assertEqual(self.naps, [3, 3], "每发完一条停 3s，且必须走 _nap")
+        self.assertEqual(self.sleeps, [3, 3], "每发完一条停 3s（批间定速）")
 
-    def test_重试前的停顿也走_nap(self):
-        """失败一次 → 重试前 4s、收尾 3s，两处都得是 _nap。"""
+    def test_重试前的停顿(self):
+        """失败一次 → 重试前 4s、收尾 3s，两处定速都要在。"""
         old = (bp.list_ids, bp._local_done_ids, bp.publish_one)
         bp.list_ids = lambda: ["a"]
         bp._local_done_ids = lambda: set()
@@ -1477,7 +1473,7 @@ class TestPublishAllIdempotent(unittest.TestCase):
         finally:
             bp.list_ids, bp._local_done_ids, bp.publish_one = old
         self.assertEqual((ok, failed), (0, ["a"]))
-        self.assertEqual(self.naps, [4, 3], "重试前 4s + 收尾 3s")
+        self.assertEqual(self.sleeps, [4, 3], "重试前 4s + 收尾 3s")
 
 
 class TestBili2LedgerWrite(unittest.TestCase):
