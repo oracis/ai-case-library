@@ -947,3 +947,28 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **再补一条锁（12-04 12:48，用户「拿真实 publish_one 跑一遍」）**：手工复核实测 —— `publish_all` 配**真实 `publish_one`**（只把平台写入口 `save_via_api` 换成假的、`wp.CDP` 制造连接失败，不落任何平台数据），2 条耗时 **6.00s**、条间间隔 **3.00s**；接着在同一进程里跑完 `TestPublishAllIdempotent`（7 项 0 失败），`bp.time.sleep` 确认已复原，再跑一遍仍是 **6.00s / 3.00s** —— pacing 没被替换，补丁也没外溢。
 
 顺手把「补丁不许泄漏」变成永久锁：`TestZzSleepPatchDoesNotLeak`（类名带 `Zz`，unittest 按名排序时排最后，正好检查收尾状态）。反证过：故意 `patch.object(bp.time,"sleep")` 不 `stop`，这条锁红 1；恢复后 0。测试 141 → **142 项**。
+
+## #302 全量查「打桩没还原」：抓出 2 处，工具化常驻
+
+**为什么查**：#301 那条 `TestZzSleepPatchDoesNotLeak` 只锁住了 `time.sleep` 一处。同一个坑在别处是否也存在，没人知道 —— 而打桩泄漏比测试失败更坏：**它不会红，只会让后面的用例拿假桩跑绿**，看起来一切正常。
+
+**为什么不用静态扫描**：先写了 AST 扫描（`模块.属性 = x` 找恢复语句），117 个文件报 76 处可疑，逐条看下来几乎全是误报 —— 元组赋值（`a, b = old_a, old_b`）、helper 里恢复、`setUp` 存 `self._old` 再 `tearDown` 还原，全是正确写法却被判成"没恢复"。静态追踪"这个值后来有没有被还原"本质上做不准，误报率高到没法用。
+
+**改用运行时快照**：跑测试前给 `scripts/` 下所有已加载模块拍一次快照，**每跑完一个用例**再拍一次，和套件基线比对。判据只有一类 —— 原本是函数/类的属性被换成了别的（lambda / Mock / 字符串 / 另一个函数）= A 级泄漏。常量变化（数据集路径、缓存 dict 被填）不报，否则真问题会被淹掉。
+
+**结果**：117 个模块 / **2653 项**逐个跑（每模块独立子进程，避免 `sys.exit` 与长 sleep 互相拖累），抓到 **2 处**真泄漏：
+
+| 位置 | 泄漏的属性 | 成因 |
+|---|---|---|
+| `test_wechat_publish._mock_send` | `send_one` / `CDP` / `_connect_mp` | 直接赋值三件套，无任何还原 |
+| `test_publish_both.TestWechatDoneIds` | `load_published` | 三个用例各自赋值，跑完仍是 `lambda: {}` |
+
+两处都是"知道规矩但漏了一处"：`test_wechat_publish` 同文件 855 行照规矩存了 `orig` 再还原，`test_publish_both` 文件头两段注释专门记录过漏还原导致的 3 项全红事故。人眼 review 抓不住这种。
+
+**危害评估（如实）**：故意保留泄漏后跑 `test_wechat_fifo` / `test_xhs_send_draft` / `test_publish_both`，**仍是 0 失败** —— 说明这两处目前没有真的造成假通过，是隐患而非已发生的错误。修复后同模块 115 项全绿，即没有任何用例**依赖**这些假桩活着（依赖的话修复后会立刻红，那才是更大的问题）。
+
+**修法**：`self.addCleanup(setattr, 模块, "属性", 原值)`，与文件内既有写法一致。
+
+**工具化**：`scripts/check_patch_leak.py` —— 默认跑 10 个 hotspot（487 项 / 约 1 分钟），`--all` 全量（2653 项 / 13 分钟），`--mods=a,b` 指定，`--one=x` 出机器可读行。判据单测 `test_check_patch_leak.py` 12 项（含"函数换另一个函数也算 A"、"新增键不报"、"基线必须在泄漏之前拍"这个自己踩过的坑）。**不进 pre-commit**：1 分钟对每次提交都太贵，钩子留给 4 道快闸 + 按改动面触发的 B 站回归。
+
+**顺手加固**：`test_xhs_send_draft.TestPickDraft` 原用 `tearDown` 停两个 patch，若 `setUp` 里第二个 `start()` 抛错，`tearDown` 根本不会跑，第一个就永久泄漏 —— 改成 `addCleanup`，每个 start 紧跟着一个 cleanup。

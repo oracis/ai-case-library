@@ -47,6 +47,16 @@ class TestArticleHtml(unittest.TestCase):
 
 
 class TestWechatDoneIds(unittest.TestCase):
+    """`pb.wp.load_published` 是模块级函数，打桩必须还原。
+
+    2026-12-04 运行时探针实测：本类三项直接赋值后不还原，跑完 `load_published`
+    仍是个返回 `{}` 的 lambda —— 同进程里任何依赖真实台账的用例都会假通过。
+    （本文件已因同类问题踩过两次：find_article 漏还原导致 3 项全红。）
+    """
+
+    def setUp(self):
+        self.addCleanup(setattr, pb.wp, "load_published", pb.wp.load_published)
+
     def test_set(self):
         pb.wp.load_published = lambda: {"a": {}, "b": {}}
         self.assertEqual(pb._wechat_done_ids(), {"a", "b"})

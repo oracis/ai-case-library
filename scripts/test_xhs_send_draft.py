@@ -161,16 +161,16 @@ class TestPickDraft(unittest.TestCase):
     """
 
     def setUp(self):
+        # addCleanup 而不是 tearDown：两个 patch 在 setUp 里连续 start，
+        # 若第二个抛错，tearDown 根本不会跑到，第一个就永久泄漏了。
         self._p1 = mock.patch.object(x, "_published_case_ids_union",
                                      return_value=set())
+        self._p1.start()
+        self.addCleanup(self._p1.stop)
         self._p2 = mock.patch.object(x, "match_drafts",
                                      return_value=([], []))
-        self._p1.start()
         self._p2.start()
-
-    def tearDown(self):
-        self._p2.stop()
-        self._p1.stop()
+        self.addCleanup(self._p2.stop)
 
     def test_默认取最久(self):
         d, why = x.pick_draft(DRAFTS)
