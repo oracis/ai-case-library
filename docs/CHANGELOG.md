@@ -1146,3 +1146,30 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **测试**：`test_publish_one` 40 → 56、`test_publish_guard` 64 → 70、`test_fifo_content_gate` 26 → 28，三套 154 项全绿；上下游 340 项（toutiao_settle / multiplatform / handoff_contract / publish_both / wechat_fifo / xhs_send_draft / release / bili_settle / ledger）+ 发布主链路 241 项（bilibili / wechat）全绿；打桩泄漏 154 项 A=0。
 
 **已有的既有口径没动**：`check_dupe` 对「台账读不到」仍然 `ok=True`（B站二号真相在游戏仓，本地库缺失是正常形态，`test_台账缺失也要说出来` 守着），收紧只发生在 `publish_one` 的发布闸一侧。
+
+## #310 小红书/B站标题体检补扫：139 条此前从未进闸，并堵住覆盖表标题绕过长度守卫
+
+**需求**：用户「小红书和 B 站标题体检也补扫一遍」。
+
+**为什么之前等于没扫**：`_scan_all_titles()` 改前只 glob `*/meta.json`，而这两个平台的标题**只写在 `note.json`**。实测 `out/xhs` 77 个目录里 `meta.json` 为 **0** 个、`out/bili` 64 个目录里也是 **0** 个 —— 两个平台的标题体检此前扫到 0 条，`#309` 补的 glob 让 139 条（xhs 76 + bili 63）第一次进闸，全仓 642 条。
+
+**结果**：
+
+| 平台 | 标题数 | block | warn | 字数 / 上限 |
+|---|---|---|---|---|
+| 小红书 | 76 | 1 | 1 | 5–21 / 20（13 条正好卡在 20） |
+| B 站 | 63 | 0 | 0 | 8–30 / 80 |
+
+- 唯一 block 是 `out/xhs/speel-co`「商品图转短视频：一个 AI 素材工具怎么做」21 字。该稿 **2026-11-04 已在小红书发布**（note_id `6aeabdf4…`），产物即线上真值，按红线 #9 不动。
+- 唯一 warn 是 `ext-ep-002-2048`「2048：一个网页就能玩的数字合并」，尾字启发式把「合并」当半截词，假阳性。
+- 未发的 19 条 xhs draft + 14 条 bili draft（带 aid 的 draft_saved）标题全部合规 —— 没有「发出去才知道」的积压。
+
+**根因与修法**：`xhs_publish.build_note()` 里 `ov.get("title")` 是**原样返回**，绕过了 `_raw_make_xhs_title()` 那道 `4 <= len <= 20` 守卫。两张覆盖表（`data/xhs_note_overrides.json` / `data/xhs_title_overrides.json`）里 speel-co 都是同一句 21 字，于是走了没守卫的那条路；文件无写入方脚本（人工/AI 直改），写入侧没有校验点。
+
+新增 `_check_override_title()`，按产物是否已存在分流（用户选定口径）：
+- **已有 `note.json`** ⇒ 保留原文，打印 `[!] … ⇒ 已有产物，按线上真值保留（不截断、不新建）`。截断会让已发内容和产物变成两个样子；
+- **首次构建** ⇒ `SystemExit` 停建，报错指出改哪个文件、上限几字，不许超限标题进新产物。
+
+**实测**：`build_note({"id": "speel-co"})` 走保留分支并打出上面那行；打桩覆盖表造超限标题且无产物时 `SystemExit`，信息含「上限 20 字」「data/xhs_note_overrides.json」「首次构建停在这里」。
+
+**测试**：`test_xhs_publish` 73 → **77 项**（新增 4：首次构建拦 / 重建保留且不含「干净」/ 正好 20 字静默 / 规则路径不进校验），与 `test_xhs_send_draft`、`test_xhs_draftbox`、`test_multiplatform` 合计 249 项全绿（skip 1）；打桩泄漏 77 项 A=0。
