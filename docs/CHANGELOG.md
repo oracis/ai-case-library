@@ -972,3 +972,11 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **工具化**：`scripts/check_patch_leak.py` —— 默认跑 10 个 hotspot（487 项 / 约 1 分钟），`--all` 全量（2653 项 / 13 分钟），`--mods=a,b` 指定，`--one=x` 出机器可读行。判据单测 `test_check_patch_leak.py` 12 项（含"函数换另一个函数也算 A"、"新增键不报"、"基线必须在泄漏之前拍"这个自己踩过的坑）。**不进 pre-commit**：1 分钟对每次提交都太贵，钩子留给 4 道快闸 + 按改动面触发的 B 站回归。
 
 **顺手加固**：`test_xhs_send_draft.TestPickDraft` 原用 `tearDown` 停两个 patch，若 `setUp` 里第二个 `start()` 抛错，`tearDown` 根本不会跑，第一个就永久泄漏 —— 改成 `addCleanup`，每个 start 紧跟着一个 cleanup。
+
+**后续修正（12-04 13:40，用户「把那条备份路径也纳入 patch 范围」）**：`test_zhihu_strip_slogan` 会往 `tmp/` 写盘。`_backup()` 是这里唯一的写盘点，原来只有 `TestDoOne.setUp` 打了桩，`TestRun` 走 `R.run(go=True)` → `do_one` → 真 `_backup`，每跑一次落几个 `zhihu_slogan_<aid>_<时间戳>.json`。清出来 **12 个**（12-02 的 4 个 + 12-04 的 8 个，两个测试 aid 各一份）—— 说明这个洞至少存在了一周，期间测试一直全绿，只是仓库慢慢变脏。
+
+修法是加基类 `_BackupPatched`，三个测试类都继承，`setUp` 里逐例 patch + `addCleanup` 恢复。**没有用 `setUpModule`**：模块级 patch 要活到整个模块结束，期间任何「测试跑完后的状态检查」都会把它误判成泄漏 —— 事实上一开始我就是这么写的，被 `check_patch_leak.py` 报了一条 A 级，才知道口径对不对。
+
+配套锁 `TestRun.test_不在tmp留备份文件`：跑 `R.run(go=True)` 前后比 `tmp/` 的文件名集合，不相等就红。反证过：把基类 `setUp` 换成空函数 → 红 1 并直接点出写出的文件名（`zhihu_slogan_..._133959.json`）；恢复 → 绿。
+
+顺带确认面：热点 10 个模块（488 项）整体跑一遍，前后比对 `tmp/` 快照，**新增 0 个文件** —— 别的测试模块没有同类问题。
