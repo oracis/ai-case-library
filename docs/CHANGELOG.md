@@ -918,3 +918,22 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **清理**：`tmp/` 的 44 个 html 按用途分 6 组，留 E（今天公众号污染事故的 4 个物证：`POLLUTED` 污染稿原文 / 干净稿 / 发表后公开页快照 / 匿名页）+ X（2 个公众号原文，26 条 9 位 id 欠账的对账依据）共 6 个；删 A 平台抓取 13 / B 案例站探针 7 / C 失败抓取 8 / D 旧备份 10，38 个 2.12MB。备份 `tmp-html-ABCD-20261204.tar.gz`，逐字节 38/38。⑥ 复跑：**44 → 6**，RC=0。
 
 **一处失误，如实记**：清「那两个目录的截图和 pdf」时，我按目录整棵遍历，把同属 `cleanup_batch2_backup_20261129` 的 3 张 AI 原图（5.8MB）和 17MB PyInstaller 构建产物一起删了 —— 预报 8 个、实删 24 个。三者都可重生成（原图按红线本就不入库、`.pkg` 一条打包命令重建），已完整备份 `tmp-residual-20261204.tar.gz`（23.3MB，24/24 校验），用户选择维持现状不恢复。**教训**：删「某目录下某几类文件」必须按扩展名白名单收，不能按目录整棵 `os.walk`。
+
+## #301 第 5 道闸：B 站回归进 pre-commit，但只在相关改动时跑
+
+**为什么要加**：`test_bilibili_publish` 139 项 + `test_bili_settle` 16 项，覆盖的正是「错了要去平台删稿」的地方 —— 重复草稿的幂等（无 `--only`/`--replace` 时按本地清单过滤）、aid 重分配后的双路认亲、表格转 KV 不漏真表格、标题去金额。这些以前只有人手跑，等于没闸。
+
+**为什么不能"每次都跑"**：整套 18.1s。改个文档也等 18 秒，闸迟早被 `--no-verify` 绕开 —— 这比没有闸更坏。
+
+两件事拆开做：
+
+**① 先让它快（`bilibili_publish._nap`）**：18.1s 里有 12s 是 `publish_all` 的**批间定速**在裸跑 —— 每条 id 之间停 3s、重试前 4s，对平台是礼貌，在单测里就是纯等待（`test_只发没存过的` 一条占 6s）。把这两处包成 `_nap(sec)`，测试 `patch.object(bp, "_nap")` 换成记录器。**只**这一处的节奏可替换，等页面渲染、等保存请求那些真实等待照跑，不会被顺手一起瞒掉。配套两条锁：`inspect.getsource(publish_all)` 里**不许再出现 `time.sleep`**（防回退成慢），以及「每发完一条停一次 3s」「失败重试前 4s + 收尾 3s」两条行为断言。**18.1s → 6.0s**，测试 139 → 142 项。
+
+**② 再让它只在相关时跑（`check_gate_scope.py`）**：从入口模块出发用 `ast` 静态求依赖闭包（不 import，不碰浏览器），staged 文件命中闭包才跑；判不了（入口不存在 / 语法错 / 读不到暂存区）返回 2，钩子按「必须跑」处理 —— 宁可慢一次，不可漏一次。闭包两层口径：
+
+- **入口自己的懒加载算**（`publish_one` 里 `import fifo_content_gate` 是真会跑到的路径）→ 闭包 19 个模块，含 `publish_guard`、`ledger`、`fifo_dedupe`、`chrome_cdp_launch`
+- **下游的懒加载不算**（`wechat_publish` 函数里 import `wechat_sync`/`xhs_publish` 是命令分发）→ 否则闭包从 19 膨胀到 41，「按改动面决定」失去意义
+
+**钩子**：`✓ [5/5] B站回归 — Ran 158 tests in 5.0s OK` / 不相关时 `↷ [5/5] B站回归 — 跳过：本次 N 个改动文件都不在 bilibili_publish 的依赖闭包（19 个模块）里`。`GATE_BILI=0` 只跳这一道，`GATE_BILI=1` 强制跑。
+
+**验证**：`test_check_gate_scope` 26 项（含「下游懒加载不进闭包」「判不了必须返回 2 而不是静默跳过」）、`test_bilibili_publish` 142 项、`test_bili_settle` 16 项、`test_check_tmp_leaks` 36 项、`test_publish_guard` 66 项、`test_check_wechat_regress` 17 项全 OK；一次真实提交（staged 命中闭包）确认第 5 道确实跑了并打印耗时。
