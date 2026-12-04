@@ -78,8 +78,15 @@ class TestVerdict(unittest.TestCase):
 
     def test_zero_threshold_never_warns(self):
         """默认口径：阈值 0 时不存在「告警放行」这条路径。"""
-        for n in range(1, 5):
-            self.assertEqual(C.verdict(n, 0), ("fail", 1))
+        for n in range(0, 11):
+            self.assertIn(C.verdict(n, 0), (("ok", 0), ("fail", 1)),
+                          "阈值 0 下只有 ok / fail，不能出现 warn")
+
+    def test_warn_requires_positive_threshold(self):
+        """负数阈值也不放行 —— 只有正数才存在「在阈值内」。"""
+        for n in (1, 2, 3):
+            for m in (0, -1, -10):
+                self.assertEqual(C.verdict(n, m), ("fail", 1))
 
 
 class TestParseMaxLeaks(unittest.TestCase):
@@ -135,6 +142,26 @@ class TestCheckStructured(unittest.TestCase):
         (status, rc, n), text = self._run(2, 1)
         self.assertEqual((status, rc, n), ("fail", 1, 2))
         self.assertIn("超过阈值", text)
+
+    def test_zero_threshold_never_says_pass(self):
+        """阈值 0 下出现泄漏：必须是失败口径，输出里不许出现「放行」。"""
+        (status, rc, n), text = self._run(1, 0)
+        self.assertEqual((status, rc, n), ("fail", 1, 1))
+        self.assertIn("[!]", text)
+        self.assertNotIn("放行", text)
+        self.assertNotIn("没有发现未还原的打桩", text)
+
+    def test_warn_with_zero_threshold_is_downgraded(self):
+        """反证：就算 verdict 被改坏返回 warn，阈值 0 也必须当失败。"""
+        rows = [("test_fake", 1, 0, 0, 1, ["LEAK|t|m|f|function->function"])]
+        real_sub, real_verdict = C._subprocess_mode, C.verdict
+        C._subprocess_mode = lambda mods: rows
+        C.verdict = lambda n, m: ("warn", 0)
+        try:
+            status, rc, _ = C.check(["x"], 0, out=io.StringIO())
+        finally:
+            C._subprocess_mode, C.verdict = real_sub, real_verdict
+        self.assertEqual((status, rc), ("fail", 1))
 
     def test_status_is_independent_of_output_text(self):
         """把 _emit 弄哑（不打印任何东西），status 仍然正确 ——
