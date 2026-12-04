@@ -72,7 +72,26 @@ class FakeApi(object):
         return {"id": aid}
 
 
-class TestStripContent(unittest.TestCase):
+class _BackupPatched(unittest.TestCase):
+    """所有用例的基类：`_backup` 是这里唯一会写盘的地方，逐例打桩。
+
+    2026-12-04 实测：`TestRun` 走 `R.run(go=True)`，内部经 `do_one` 调真
+    `_backup`，每跑一次就往 `tmp/` 落几个 `zhihu_slogan_<aid>_<时间戳>.json`
+    —— 12-02 留下 4 个、12-04 又留 8 个，说明这个洞已存在一周，只是没人注意
+    （测试一直全绿，仓库慢慢变脏）。原来只有 `TestDoOne` 自己 patch。
+
+    放基类而不是 `setUpModule`：逐例恢复，任何一个用例跑完 tmp 立刻干净；
+    模块级 patch 要活到整个模块结束，期间任何"测试结束后的状态检查"（比如
+    `check_patch_leak.py` 的探针）都会把它误判成泄漏。
+    """
+
+    def setUp(self):
+        p = mock.patch.object(R, "_backup", return_value="tmp/fake.json")
+        p.start()
+        self.addCleanup(p.stop)
+
+
+class TestStripContent(_BackupPatched):
     def test_只删那一段_其余逐字不变(self):
         new, why = R.strip_content(CONTENT)
         self.assertIsNotNone(new)
@@ -110,12 +129,7 @@ class TestStripContent(unittest.TestCase):
         self.assertNotIn("游戏厅", new)
 
 
-class TestDoOne(unittest.TestCase):
-    def setUp(self):
-        self.patcher = mock.patch.object(R, "_backup", return_value="tmp/fake.json")
-        self.patcher.start()
-        self.addCleanup(self.patcher.stop)
-
+class TestDoOne(_BackupPatched):
     def test_summary自动重算_成功且双回读(self):
         api = FakeApi(recompute_summary=True)
         ok, why = R.do_one(AID, "x", api)
@@ -161,7 +175,7 @@ class TestDoOne(unittest.TestCase):
         self.assertEqual(api.d[AID]["content"], CONTENT)
 
 
-class TestRun(unittest.TestCase):
+class TestRun(_BackupPatched):
     def test_干跑不发PATCH(self):
         api = FakeApi()
         rc = R.run(go=False, out=io.StringIO(), api=api)
@@ -181,6 +195,21 @@ class TestRun(unittest.TestCase):
         self.assertEqual(R.run(check=True, out=io.StringIO(), api=api), 0)
         for d in api.d.values():
             self.assertNotIn("游戏厅", d["content"])
+
+    def test_不在tmp留备份文件(self):
+        """锁住模块级 `_backup` 打桩：删了它，测试会静默往 tmp 写文件。
+
+        判据是「跑前跑后 tmp 的文件名集合相等」。没有这条锁的话，谁把
+        `setUpModule` 删了/改了，测试照样全绿，只是仓库一点点变脏
+        （2026-12-04 就是这样积了 5 个 zhihu_slogan_*.json 才发现）。
+        """
+        def names():
+            d = os.path.join(ROOT, "tmp")
+            return set(os.listdir(d)) if os.path.isdir(d) else set()
+
+        before = names()
+        self.assertEqual(R.run(go=True, out=io.StringIO(), api=FakeApi()), 0)
+        self.assertEqual(names() - before, set(), "测试往 tmp 写了文件")
 
 
 if __name__ == "__main__":
