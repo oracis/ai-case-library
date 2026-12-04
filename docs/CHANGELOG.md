@@ -1253,3 +1253,30 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **测试**：`test_publish_guard` 72 → **74**（新增「台账读取带破折号」「跳过草稿与非标题」两条，临时 sqlite + patch `G.ROOT`，不碰真库），全绿。
 
 **落账**：commit `24ab3e2`，五道闸过，已推，main 回读一致。
+
+## #315 找回 campfire 快照里唯一不可再生的中间态（重建 + 实证复现）
+
+**需求**：用户「那 5 份 cases.json 里差的那条中间态，帮我补回来」——`tmp/` 清理时 5 份 `campfire_*_pre_*` 快照整目录删除，其中「双重编码中间态」从未进 git。
+
+**先查还有什么能真找回（三条路都走了一遍）**：
+
+| 线索 | 结果 |
+|---|---|
+| git 历史 blob（74 个 `cases.json` 对象） | 有 `bee9a61b`（602 条 `caliber=mrr`）与 `12a914ac`（602 条 `caliber=arr` 净态，提交 `ba17b8b` 11-30 21:10）⇒ **两份可原文取回** |
+| 全库搜双重编码特征 `"metrics": "{\"` | **74 个里 0 个命中** ⇒ 中间态从未被提交 |
+| 悬空 blob（`git fsck --unreachable`，131 个） | 只有 2 个 >2MB：`f3525b70` 是带 `<<<<<<< main` 未解冲突的产物（`cat_roundtrip_check` 那批），不是快照；`e4b1e9d` 是 564 条的老态 |
+
+**结论：5 份快照其实只有 3 种内容**——`mrr` 态（21:06:48）、双重编码态（21:07:20 / 21:08:10 两份内容相同）、净态（21:08:27）。丢的就是中间那种。
+
+**重建方法（不是猜）**：`#264` 的 bug 路径是确定的——脚本把 `SELECT *` 拿到的 JSON **字符串**（外加手 `dumps` 的 `metrics`）整行回传 `upsert_case()`，后者再 `dumps` 一次。所以中间态 = 对净态同一对象**再做一次** `json.dumps(obj, ensure_ascii=False)`，非 JSON 字段原样。
+
+**四项校验（`_backups/campfire_snapshots_restore_20261204/verify_restore.py` 可复跑）**：
+
+1. **格式保真**：净态按导出口径重 dump 与原 blob **逐字节相等**（2,713,976 B）⇒ 重建件与原文只差 `campfire` 那几个字段；
+2. **16 个 JSON 字段**被编码成字符串，与 `#264` 记录的现象一致；
+3. **重现 bug**：用真 `db` 模块在 scratch 库走一遍当年路径（raw 字符串 → `upsert_case` → `export_cases_to_json`），导出结果与重建值**逐字段相等**——这条是关键，等于用同一份代码把 bug 又跑了一遍；
+4. **反向解码**：按 `repair_campfire_metrics_doublejson_20261130.py` 的 `decode_field()` 解中间态，**36/36 字段**还原成净态。
+
+**产物**（`_backups/` 在 `.gitignore:174`，不进仓库）：`A_mrr_pre_602.cases.json`（原文 3,698,887 B）、`C_arr_clean_602.cases.json`（原文 3,699,502 B）、`B_doubleencoded_602.cases.json`（重建 3,699,072 B）、`campfire_B_record.json`（单条 7 KB）、`README.md`（口径与局限）、`verify_restore.py`（5 项检查，rc=0）。
+
+**如实记的局限**：B 的**字节**无法证明与当年完全一致（当年未落 hash）；能证明的是语义与导出口径一致，且格式本身可逐字节复现。另 `f3525b70` 那份冲突标记产物属 `cat_roundtrip_check` 遗留，非快照，未纳入。
