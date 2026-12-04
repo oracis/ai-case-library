@@ -187,6 +187,12 @@ tmp/
 # 11-22 三方向并行出稿到 _temp/design-demos/，属一次性视觉参考，不入库。
 _temp/
 
+# 12-02 案例库首页视觉重设计（dir-2 bento 骨架 + 黄铜配色）那一轮。
+# 12-04 清理后只留 9 个：4 份决策文档 + 5 个 HTML（final.html 是成品唯一副本，
+# 骨架**未**合入 static/index.html —— df2de20 只换了 style.css 的色值）。
+# 不入库；唯一副本已打包 → .workbuddy/backups/design-demos-keep-20261204.tar.gz
+/design-demos/
+
 # 探针缓存：抓下来的真实请求体 / 远端草稿正文（.cache/bili_save_capture.json
 # 是 draft/add 的抓包样本，.cache/wechat_drafts.json 是 32 条草稿正文全文）。
 # 都可由 `probe_*` / `wechat_reconcile.py --fetch` 随时重抓，且含账号内容。
