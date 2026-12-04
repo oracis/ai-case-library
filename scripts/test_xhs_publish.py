@@ -121,11 +121,12 @@ class TestBody(unittest.TestCase):
 
 
 class TestOverrideTitleCap(unittest.TestCase):
-    """覆盖表标题绕过了长度守卫：首次构建停建、重建保留线上真值。
+    """覆盖表标题绕过了长度守卫：超限照实构建，只提示、不停手。
 
     背景（2026-12-04）：`build_note` 里 `ov.get("title")` 是原样返回的，
     而 `_raw_make_xhs_title()` 才有 `4 <= len <= 20` 守卫。两张覆盖表里
     speel-co 都是 21 字，于是超限标题照样出了产物。
+    用户口径：**不许因为长度停下构建**，产物要能完整重建、能跟线上对账。
     """
 
     def setUp(self):
@@ -139,18 +140,23 @@ class TestOverrideTitleCap(unittest.TestCase):
     def _ov(self, title):
         x.note_override = lambda cid: {"title": title}
 
-    def test_first_build_blocks_over_limit(self):
-        self._ov("商" * (x.TITLE_MAX + 1))
+    def test_first_build_over_limit_still_builds(self):
+        long_title = "商" * (x.TITLE_MAX + 1)
+        self._ov(long_title)
         buf = io.StringIO()
-        with self.assertRaises(SystemExit) as cm, \
-                contextlib.redirect_stdout(buf):
-            x.build_note(_mkc(id="no-artifact-yet"))
-        msg = str(cm.exception)
-        self.assertIn("上限 %d 字" % x.TITLE_MAX, msg)
-        self.assertIn("data/xhs_note_overrides.json", msg, "得告诉人改哪个文件")
-        self.assertIn("首次构建停在这里", msg)
+        with contextlib.redirect_stdout(buf):
+            note = x.build_note(_mkc(id="no-artifact-yet"))
+        # 关键：没抛异常，产物字段齐全
+        self.assertEqual(note["title"], long_title, "不许截断人工标题")
+        self.assertTrue(note["body"])
+        self.assertTrue(note["tags"])
+        out = buf.getvalue()
+        self.assertIn("[!]", out)
+        self.assertIn("上限 %d 字" % x.TITLE_MAX, out)
+        self.assertIn("照实构建", out)
+        self.assertIn("no-artifact-yet", out, "得指明是哪个案例")
 
-    def test_rebuild_keeps_existing_and_says_so(self):
+    def test_rebuild_over_limit_same_behavior(self):
         cid = "already-built"
         d = os.path.join(self._tmp, cid)
         os.makedirs(d)
@@ -161,11 +167,8 @@ class TestOverrideTitleCap(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             note = x.build_note(_mkc(id=cid))
-        self.assertEqual(note["title"], long_title, "已发布产物不许被截断")
-        out = buf.getvalue()
-        self.assertIn("[!]", out)
-        self.assertIn("按线上真值保留", out)
-        self.assertNotIn("干净", out)
+        self.assertEqual(note["title"], long_title, "重建与首建同一口径")
+        self.assertIn("照实构建", buf.getvalue())
 
     def test_at_limit_passes_silently(self):
         title = "商" * x.TITLE_MAX
@@ -177,10 +180,13 @@ class TestOverrideTitleCap(unittest.TestCase):
         self.assertEqual(buf.getvalue(), "", "合规就不该刷提示")
 
     def test_rule_generated_title_not_checked(self):
-        """没走覆盖表时不进这条校验（生成器自己保证 <= 20）。"""
+        """没走覆盖表时不进这条提示（生成器自己保证 <= 20）。"""
         x.note_override = lambda cid: {}
-        note = x.build_note(_mkc(id="rule-path"))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            note = x.build_note(_mkc(id="rule-path"))
         self.assertLessEqual(len(note["title"]), x.TITLE_MAX)
+        self.assertEqual(buf.getvalue(), "")
 
 
 class TestDesc(unittest.TestCase):
