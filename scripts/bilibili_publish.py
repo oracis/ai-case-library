@@ -48,17 +48,6 @@ import bili_draft_api as bili_api  # noqa: E402  草稿箱接口层（读/写/�
 import link_hygiene as _lh  # noqa: E402  外链卫生硬闸（2026-11-02）
 import db  # noqa: E402  SQLite 统一台账：bilibili 发布记录写 platform_posts (platform='bilibili')
 
-def _nap(seconds):
-    """批与批之间的定速停顿（对平台的礼貌，不是逻辑）。
-
-    单独包一层只为「让测试能换掉它」：`publish_all` 每发完一条停 3s、重试前
-    再停 4s，单测里每条 id 就白等 3s —— 139 项测试曾因此耗掉 12 秒（总时长
-    17s），挂进 pre-commit 后每次提交都要多等。**只**这一处的节奏可替换；
-    等页面渲染、等保存请求那些真实等待仍照常跑，不会被顺手一起瞒掉。
-    """
-    time.sleep(seconds)
-
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out", "bili")
 OUT_ART = os.path.join(ROOT, "out", "articles")
@@ -1085,7 +1074,7 @@ def publish_all(replace=False, retries=1, only=None, use_api=True):
                         _close_stale_bili_tabs(wp.CDP(PUB_PORT))
                 except Exception:                # noqa: BLE001
                     pass
-                _nap(4)
+                time.sleep(4)
                 print("    ↻ 重试第 %d 次" % attempt)
             try:
                 if publish_one(cid, replace=replace, use_api=use_api, cdp=cdp):
@@ -1098,7 +1087,7 @@ def publish_all(replace=False, retries=1, only=None, use_api=True):
             ok += 1
         else:
             failed.append(cid)
-        _nap(3)
+        time.sleep(3)
     print("完成 %d/%d" % (ok, len(ids)))
     if failed:
         # 用**空格**分隔（不是逗号）：`--only` 的参数是逗号分隔，失败清单
