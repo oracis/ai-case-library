@@ -776,9 +776,45 @@ def _published_wechat():
     return {c for p, c in pairs if p == "wechat"}, ok
 
 
+_NOT_A_TITLE = re.compile(r"^(?:https?://|\S+\.\S+/)|pgc_id=")
+
+
+def _published_titles():
+    """读已发布行记下的线上标题（只读）：{platform: [(case_id, title)]}。
+
+    产物里的 `<h1>` 会被重建流程改掉，跟线上真值不是一回事
+    （2026-12-04 实测：`checkvibe` 产物写「CheckVibe：6 周 $3,400 收入」，
+    线上是「扫描 vibe-coded 应用的安全漏洞——转换率翻三倍…」）。只扫产物，
+    这批历史欠账就永远看不见 —— `platform_posts.title` 才是发布时的快照。
+    """
+    out = {}
+    db = os.path.join(ROOT, "data", "ledger.db")
+    if not os.path.isfile(db):
+        return out
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
+        for p, cid, t in conn.execute(
+                "SELECT platform, case_id, title FROM platform_posts "
+                "WHERE state='published' AND title<>''"):
+            t = (t or "").strip()
+            if not t or _NOT_A_TITLE.search(t):
+                continue
+            out.setdefault(p, []).append((cid, t))
+        conn.close()
+    except sqlite3.Error:
+        pass
+    return out
+
+
 def _scan_all_titles():
-    """只读全仓标题体检：按产物所在平台套上限，报超长与模板命中。"""
+    """只读全仓标题体检：产物 + 已发布台账，两路都扫。
+
+    产物这一路判 block（未发布，必须改）；台账这一路一律判「已发布」，
+    只提示不拦 —— 线上稿改标题要重进审核，微信更是改不了，只能留档。
+    两路都扫才能避免「产物改得漂亮 ⇒ 体检全绿 ⇒ 历史欠账消失」的假干净。
+    """
     import glob
+    from collections import Counter
     pub, pub_ok = _published_pairs()
     if not pub_ok:
         print("⚠ 已发布集合三源全读不到 ⇒ 本轮按「全未发布」判（结论只会更严，"
@@ -798,9 +834,10 @@ def _scan_all_titles():
                 # json 要交给「目录」形态的读取分支，否则会被当纯文本扫 `# `
                 src = os.path.dirname(p) if p.endswith(".json") else p
                 t = title_of(src)
-                if t and (plat, os.path.relpath(p, ROOT), t) not in rows:
-                    rows.append((plat, os.path.relpath(p, ROOT), t))
-    bad = []
+                rel = os.path.relpath(p, ROOT)
+                if t and (plat, rel, t) not in rows:
+                    rows.append((plat, rel, t))
+    bad, debts, seen = [], [], set()
     for plat, rel, t in rows:
         # 目录产物（meta.json / note.json）的 case_id 在**目录名**上。
         # 改前这里只认 .html，json 形态一律留空串 ⇒ 头条/小红书/B站
@@ -817,15 +854,46 @@ def _scan_all_titles():
         published = bool(cid) and ((plat, cid) in pub)
         if plat == "wechat" and legacy:
             published = True
-        f = [x for x in scan_title(plat, t, published=published)
-             if x["level"] == "block"]
-        if f:
-            bad.append((plat, rel, t, f))
-    print("扫到 %d 个标题，命中 block %d 条" % (len(rows), len(bad)))
+        seen.add((plat, cid, t))
+        if published:
+            # 已发布稿的欠账统一由台账那一路出（台账才是线上真值）：
+            # 这里再报一次，会把同一句算两条，61 条里一半是重复。
+            continue
+        blk = [x for x in scan_title(plat, t, published=False)
+               if x["level"] == "block"]
+        if blk:
+            bad.append((plat, rel, t, blk))
+
+    for plat, items in _published_titles().items():
+        if plat not in TITLE_MAX:
+            continue
+        for cid, t in items:
+            # 「尾字可疑」是给待发稿的提醒，对已发出的标题没有行动价值。
+            fs = [x for x in scan_title(plat, t, published=True)
+                  if x["level"] in ("block", "warn")
+                  and x["rule"] != "标题尾字可疑"]
+            if fs:
+                debts.append((plat, cid, t, fs))
+
+    print("产物标题 %d 条 ⇒ block %d 条；已发布台账欠账 %d 条"
+          % (len(rows), len(bad), len(debts)))
     for plat, rel, t, fs in bad[:40]:
-        print("  [%s] %s (%d 字) %s" % (plat, rel, len(t), t[:60]))
+        print("  [block][%s] %s (%d 字) %s" % (plat, rel, len(t), t[:60]))
         for x in fs:
             print("      └ %s：%s" % (x["rule"], x["detail"][:90]))
+    if debts:
+        cnt = Counter(f["rule"] for _, _, _, fs in debts for f in fs)
+        print("  已发布欠账（线上已发，改不动，仅留档）："
+              + " / ".join("%s %d" % kv for kv in cnt.most_common()))
+        dash = [d for d in debts if any(f["rule"] == "标题含破折号" for f in d[3])]
+        for plat, cid, t, _ in dash:
+            print("    [破折号][%s] %s  %s" % (plat, cid, t))
+        rest = [d for d in debts if not any(f["rule"] == "标题含破折号" for f in d[3])]
+        for plat, cid, t, fs in rest[:6]:
+            print("    [%s][%s] %s (%d 字) %s"
+                  % (fs[0]["rule"], plat, cid, len(t), t[:48]))
+        if len(rest) > 6:
+            print("    …另 %d 条同类欠账（历史稿，未逐条列出）" % (len(rest) - 6))
     return 0
 
 

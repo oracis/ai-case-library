@@ -1232,3 +1232,24 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **验证**：`--scan-titles` 642 条 **block 2 → 0**；反证未发布仍 block（破折号 / 21 字超限各测一遍）；`test_publish_guard` 70 → 72 项、`test_publish_one` 56、`test_check_patch_leak` 29、`test_make_article` 87 全绿。
 
 **落账**：commit `b64eea2`（清查）、`4b0314a`（降级），五道闸过，已推，main 回读一致。
+
+## #314 标题体检补台账来源：产物 h1 与线上对不上，历史破折号不许消失
+
+**需求**：用户「h1 和线上标题对不上，把台账补上历史破折号」。
+
+**问题**：`#313` 把 block 从 2 降到 0，看着全绿，但那是因为体检只扫产物。实测 `checkvibe` 产物 `<h1>` 是「CheckVibe：6 周 $3,400 收入」，线上是「CheckVibe：扫描 vibe-coded 应用的安全漏洞——…」——产物早被重建流程改写过。只扫产物 ⇒ 微信 3 篇 + 头条 2 篇的线上破折号一条都看不见，等于把历史欠账洗成干净。
+
+**改法**：
+
+| 改动 | 作用 |
+|---|---|
+| 新增 `_published_titles()` | 只读 `platform_posts` 里 `state='published'` 的 `title`，滤掉非标题（URL、`pgc_id=` 占位、空串） |
+| `_scan_all_titles` 改两路 | 产物路判 block（未发布必须改）；台账路一律 `published=True`，只提示不拦 |
+| 产物路不再重复报已发布稿 | 否则同一句在产物与台账各算一条 |
+| 输出分段 | block 明细 / 欠账按规则计数 / **破折号逐条列出** |
+
+**结果**：产物 642 条 ⇒ block **0**；台账 414 条已发布标题 ⇒ 欠账 **33 条**（金额 20 / 超限 10 / 破折号 **5** / 模板标题 1 / 硬截断 1）。5 条破折号：头条 `publbee`、`wpconvert`，微信 `checkvibe`、`rezi`、`marc-lou-portfolio`，全部如实列出。
+
+**测试**：`test_publish_guard` 72 → **74**（新增「台账读取带破折号」「跳过草稿与非标题」两条，临时 sqlite + patch `G.ROOT`，不碰真库），全绿。
+
+**落账**：commit `8a0e6ee`，五道闸过，已推，main 回读一致。
