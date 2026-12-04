@@ -22,13 +22,17 @@
 用法：
 
   python -X utf8 scripts/rewrite_ledger.py --dry-run   # 只打印将追加的内容
-  python -X utf8 scripts/rewrite_ledger.py             # 追加（默认动作）
+  python -X utf8 scripts/rewrite_ledger.py             # 追加（默认写 docs/rewrite-ledger.md）
   python -X utf8 scripts/rewrite_ledger.py --check     # 只核对，有未入账时 rc=1
   python -X utf8 scripts/rewrite_ledger.py --scan 0    # 扫全部 reflog（默认最近 80 条）
-  python -X utf8 scripts/rewrite_ledger.py --to docs/rewrite-ledger.md
+  python -X utf8 scripts/rewrite_ledger.py --to /tmp/x.md
 
-钩子：`.githooks/post-commit` 每次提交后调用（含 amend）。正常提交没有新的脱离 sha 时
-不写盘、不输出；`AI_SKIP_LEDGER=1` 关掉，失败只 WARN、绝不撤销提交。
+台账进 git（`docs/rewrite-ledger.md`），因此能随仓库传到别的机器；reflog 只在本机，
+所以另一台机器上跑 `--check` 只会核对已有条目的对象是否可达，不会凭空补出新条目。
+
+钩子：`.githooks/post-commit` 每次提交后调用（含 amend），写入后 `git add` 台账，
+随下一次提交入库。没有新的脱离 sha 时不写盘、不输出；`AI_SKIP_LEDGER=1` 关掉，
+失败只 WARN、绝不撤销提交。
 """
 import argparse
 import re
@@ -41,7 +45,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import atomicio  # noqa: E402  项目内唯一的写盘入口（带文件锁 + 行尾不改写）
 
 REPO = ROOT  # 可被 --repo 改写，便于在临时仓库里验证
-DEFAULT_LEDGER = ROOT / ".workbuddy" / "memory" / "REWRITE-LEDGER.md"
+# 台账默认落 docs/ —— 跟着仓库走，clone / 换机都带得过去。
+# 早先放 .workbuddy/memory/（被 .gitignore:130 挡住），与 reflog 一样只在本机，换机即失。
+DEFAULT_LEDGER = ROOT / "docs" / "rewrite-ledger.md"
 SEP = "\x1f"
 ROW_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*`([0-9a-f]{7,40})`\s*\|")
 TABLE_HEAD = "| # | sha | committer | 相对上一版 | CHANGELOG | tree | subject |"
@@ -59,6 +65,9 @@ PREAMBLE = """# 改写台账（git 历史）
 
 捞回任意一版：`git show <sha>:docs/CHANGELOG.md`（只看内容）或
 `git push --force-with-lease origin <sha>:main`（整体回退）。
+
+本文件进 git，可随仓库搬到别的机器；但 reflog 只在本机，所以换机后 `--check`
+只能核对「已记条目的对象是否可达」，补不出新条目 —— 要补得在原机器上跑。
 """
 
 

@@ -22,8 +22,18 @@ if [ "${AI_SKIP_LEDGER:-}" != "1" ]; then
         if [ -n "$PYL" ]; then
             LEDOUT=$($PYL -X utf8 "$LEDGER" --quiet 2>&1)
             LEDRC=$?
-            [ -n "$LEDOUT" ] && printf '[post-commit] %s\n' "$LEDOUT"
-            [ "$LEDRC" -ne 0 ] && echo "[post-commit] WARN 改写台账未写入（commit 已保留）" >&2
+            if [ "$LEDRC" -ne 0 ]; then
+                echo "[post-commit] WARN 改写台账未写入（commit 已保留）" >&2
+            elif [ -n "$LEDOUT" ]; then
+                printf '[post-commit] %s\n' "$LEDOUT"
+                # 台账在 docs/ 下、要随仓库走：只 add 不 commit，提交时机仍由人决定。
+                TOP=$(git rev-parse --show-toplevel)
+                if git add -- "$TOP/docs/rewrite-ledger.md" 2>/dev/null; then
+                    echo "[post-commit] 台账已暂存，下次提交会带上 docs/rewrite-ledger.md"
+                else
+                    echo "[post-commit] WARN 台账未能暂存（不影响本次提交）" >&2
+                fi
+            fi
         fi
     fi
 fi
