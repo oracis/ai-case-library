@@ -980,3 +980,15 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 配套锁 `TestRun.test_不在tmp留备份文件`：跑 `R.run(go=True)` 前后比 `tmp/` 的文件名集合，不相等就红。反证过：把基类 `setUp` 换成空函数 → 红 1 并直接点出写出的文件名（`zhihu_slogan_..._133959.json`）；恢复 → 绿。
 
 顺带确认面：热点 10 个模块（488 项）整体跑一遍，前后比对 `tmp/` 快照，**新增 0 个文件** —— 别的测试模块没有同类问题。
+
+## #303 热点泄漏检查扩到 17 个模块：补进 7 个高密度文件
+
+**动机**：`#302` 的默认 HOT 只有 10 个模块，是按「出过事故 + 发布主链路」挑的。用户要求「热点 10 个模块也跑一遍，确认没漏」，顺手按 patch 密度重排了一遍：HOT 之外有 7 个测试文件 `mock.patch` / `addCleanup(setattr)` 出现次数 ≥10，密度与 HOT 里较低的模块相当，属于「同样容易漏还原、但从来没被扫到」的盲区。
+
+补跑结果（`--mods` 7 个模块）：**194 项 / A 级 0 处**。加上原 HOT 的 488 项，17 个模块 682 项全干净。
+
+**并入 HOT 的 7 个**：`test_multiplatform`(89) / `test_fifo_content_gate`(26) / `test_ledger_health`(26) / `test_toutiao_published_reconcile`(15) / `test_wx_orphan_backfill`(14) / `test_bili2_ai_channel`(13) / `test_handoff_contract`(11)。都在 `--all` 的范围内、不属于 `SKIP_ALL`（不连外网、不开浏览器），子进程隔离跑安全。
+
+**代价**：默认耗时 1m45s（原 ~1m），用例 488 → 682。`test_check_patch_leak.py` 12 项不依赖 HOT 内容，改完仍全绿。
+
+**仍然不进 pre-commit**：1m45s 对每次提交还是太贵，钩子保持 4 道快闸 + 按依赖闭包触发的 B 站回归。这项按需手动跑 / 发版前跑。
