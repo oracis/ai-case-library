@@ -1433,6 +1433,52 @@ class TestPublishAllIdempotent(unittest.TestCase):
         done = bp._local_done_ids()
         self.assertIn("bustem", done)
 
+    # ---- 批间定速：必须走 _nap，否则钩子每次多等十几秒（2026-12-04）----
+    def setUp(self):
+        # 每条 id 之间停 3s、重试前停 4s 是对平台的礼貌，在单测里就是白等：
+        # 139 项测试曾因此耗掉 12 秒（17s → 5s）。只替换 `_nap`，其它真实
+        # 等待（等页面渲染、等保存请求）照常跑，不会被一起瞒掉。
+        self.naps = []
+        p = mock.patch.object(bp, "_nap", side_effect=self.naps.append)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_publish_all里不再直接time_sleep(self):
+        """防回退：再写 time.sleep，每次提交就白等 3s/条。"""
+        src = inspect.getsource(bp.publish_all)
+        self.assertNotIn("time.sleep", src, "批间停顿必须走 _nap，便于测试替换")
+        self.assertIn("_nap(", src)
+
+    def test_每条之间停一次且走_nap(self):
+        old = (bp.list_ids, bp._local_done_ids, bp.publish_one)
+        bp.list_ids = lambda: ["a", "b"]
+        bp._local_done_ids = lambda: set()
+        bp.publish_one = lambda cid, **kw: True
+        try:
+            ok, failed = bp.publish_all(replace=False, only=None, use_api=False)
+        finally:
+            bp.list_ids, bp._local_done_ids, bp.publish_one = old
+        self.assertEqual((ok, failed), (2, []))
+        self.assertEqual(self.naps, [3, 3], "每发完一条停 3s，且必须走 _nap")
+
+    def test_重试前的停顿也走_nap(self):
+        """失败一次 → 重试前 4s、收尾 3s，两处都得是 _nap。"""
+        old = (bp.list_ids, bp._local_done_ids, bp.publish_one)
+        bp.list_ids = lambda: ["a"]
+        bp._local_done_ids = lambda: set()
+        bp.publish_one = lambda cid, **kw: False
+        try:
+            with mock.patch.object(bp, "_close_stale_bili_tabs",
+                                   return_value=None), \
+                 mock.patch.object(bp.wp, "CDP",
+                                   side_effect=RuntimeError("no cdp")):
+                ok, failed = bp.publish_all(replace=False, only=None,
+                                            use_api=False)
+        finally:
+            bp.list_ids, bp._local_done_ids, bp.publish_one = old
+        self.assertEqual((ok, failed), (0, ["a"]))
+        self.assertEqual(self.naps, [4, 3], "重试前 4s + 收尾 3s")
+
 
 class TestBili2LedgerWrite(unittest.TestCase):
     """二号发布要补写游戏仓台账；一号不许串账（2026-11-06）。

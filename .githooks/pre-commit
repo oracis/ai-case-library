@@ -1,15 +1,17 @@
 #!/bin/sh
-# 提交前四道闸。每一道都打印结果 —— 成功时静默会让人以为「没跑」，
+# 提交前五道闸。每一道都打印结果 —— 成功时静默会让人以为「没跑」，
 # 2026-12-04 实测踩过：只看得到第一道闸的 WARN，其余三道被 $(...) || {} 吞掉输出。
 #
-# 四道闸：
-#   1/4 tmp 泄漏（check_tmp_leaks）      —— 修复脚本躺在 tmp/ 里等于下次重写
-#   2/4 行尾（check_eol）                —— 工作区 CRLF 而 .gitattributes 要 LF
-#   3/4 写入源（check_write_eol）         —— 看「原因」：open() 没给 newline=
-#   4/4 公众号回归（check_wechat_regress）—— #js_editor 整容器读写 / 短链少字符
+# 五道闸：
+#   1/5 tmp 泄漏（check_tmp_leaks）      —— 修复脚本躺在 tmp/ 里等于下次重写
+#   2/5 行尾（check_eol）                —— 工作区 CRLF 而 .gitattributes 要 LF
+#   3/5 写入源（check_write_eol）         —— 看「原因」：open() 没给 newline=
+#   4/5 公众号回归（check_wechat_regress）—— #js_editor 整容器读写 / 短链少字符
+#   5/5 B站回归（test_bilibili_publish）  —— 发布幂等 / 认亲 / 表格转换，139 项
 #
 # 每道闸的详细说明见被调用脚本的文件头，这里只放「怎么修」。
 # 临时跳过（不推荐）：git commit --no-verify
+# 只跳第 5 道：GATE_BILI=0（强制跑：GATE_BILI=1）
 
 set -e
 
@@ -19,7 +21,7 @@ if ! command -v "$PY" >/dev/null 2>&1; then
     if command -v py >/dev/null 2>&1; then
         PY="py -3"
     else
-        echo "[pre-commit] 未找到 python，跳过四道闸"
+        echo "[pre-commit] 未找到 python，跳过五道闸"
         exit 0
     fi
 fi
@@ -27,7 +29,7 @@ fi
 cd "$(git rev-parse --show-toplevel)"
 
 START=$SECONDS
-echo "──── 提交前四道闸 ────"
+echo "──── 提交前五道闸 ────"
 
 # ① tmp 泄漏（CHANGELOG #138 / #139 / #300）
 #    --staged-ok：本次提交的改动在钩子运行时处于 staged 态，⑤ 若不豁免
@@ -36,7 +38,7 @@ if ! TMP_OUT="$($PY -X utf8 scripts/check_tmp_leaks.py --staged-ok 2>&1)"; then
     echo "$TMP_OUT"
     echo ""
     echo "──────────────────────────────────────────────────────────"
-    echo "闸 1/4 未过：上面的问题都是「文件留不住」类。"
+    echo "闸 1/5 未过：上面的问题都是「文件留不住」类。"
     echo "  · 只是 tmp/ 里新脚本 → python -X utf8 scripts/check_tmp_leaks.py --archive"
     echo "    （自动搬进 scripts/_oneoff/、修 ROOT 层级、git add，然后重新提交）"
     echo "  · 是 docs 引用了不存在的路径 → 把引用改成现址"
@@ -44,7 +46,7 @@ if ! TMP_OUT="$($PY -X utf8 scripts/check_tmp_leaks.py --staged-ok 2>&1)"; then
     echo "──────────────────────────────────────────────────────────"
     exit 1
 fi
-echo "✓ [1/4] tmp 泄漏"
+echo "✓ [1/5] tmp 泄漏"
 # 这道闸的 WARN（⑥ tmp 里有多少 .html 产物 / ③ 基线缺失）有用，而正常时
 # 只有一行 [OK]，所以整段带缩进打出来也不会刷屏
 printf '%s\n' "$TMP_OUT" | awk 'NF{print "    " $0} !NF{print ""}'
@@ -58,14 +60,14 @@ if ! EOL_OUT="$($PY -X utf8 scripts/check_eol.py --staged 2>&1)"; then
     echo "$EOL_OUT"
     echo ""
     echo "──────────────────────────────────────────────────────────"
-    echo "闸 2/4 未过：上面这些文件的工作区行尾与 .gitattributes 的 eol=lf 不符。"
+    echo "闸 2/5 未过：上面这些文件的工作区行尾与 .gitattributes 的 eol=lf 不符。"
     echo "  · 修法 → python -X utf8 scripts/check_eol.py --fix"
     echo "    （字节级归一，有真实内容改动的文件跳过，不会覆盖你的修改）"
     echo "  · 确认无关想跳过 → git commit --no-verify（后果自负）"
     echo "──────────────────────────────────────────────────────────"
     exit 1
 fi
-echo "✓ [2/4] 行尾 — $(printf '%s\n' "$EOL_OUT" | tail -n 1)"
+echo "✓ [2/5] 行尾 — $(printf '%s\n' "$EOL_OUT" | tr -d '\r' | tail -n 1)"
 
 # ③ 写入源（CHANGELOG #290）：上面那道看「结果」，这道看「原因」。
 # 结果闸要等脚本跑完才生效；而 CRLF 一旦写进被跟踪文件，git 会因为
@@ -77,14 +79,14 @@ if ! SRC_OUT="$($PY -X utf8 scripts/check_write_eol.py --staged 2>&1)"; then
     echo "$SRC_OUT"
     echo ""
     echo "──────────────────────────────────────────────────────────"
-    echo "闸 3/4 未过：上面这些写入点会在 Windows 上把 \\n 翻成 CRLF。"
-    echo "  · 修法 → open(..., newline=\"\") / Path.write_text(..., newline=\"\\\\n\")"
-    echo "  · 或改走 atomicio.write_text / write_json（默认 newline=\"\"）"
+    echo "闸 3/5 未过：上面这些写入点会在 Windows 上把 \\n 翻成 CRLF。"
+    echo '  · 修法 → open(..., newline="") / Path.write_text(..., newline="\n")'
+    echo '  · 或改走 atomicio.write_text / write_json（默认 newline=""）'
     echo "  · 确需跟随别的仓库行尾 → 该行或上方 3 行加 eol-allow: 原因"
     echo "──────────────────────────────────────────────────────────"
     exit 1
 fi
-echo "✓ [3/4] 写入源 — $(printf '%s\n' "$SRC_OUT" | tail -n 1)"
+echo "✓ [3/5] 写入源 — $(printf '%s\n' "$SRC_OUT" | tr -d '\r' | tail -n 1)"
 
 # ④ 公众号回归（CHANGELOG #297）：12-04 公众号正文被编辑器工具栏文案污染，
 # 读者第一屏是「正文不能有违反公众平台协议」「暂无修改建议」；同一篇的短链
@@ -98,13 +100,57 @@ if ! WX_OUT="$($PY -X utf8 scripts/check_wechat_regress.py --staged 2>&1)"; then
     echo "$WX_OUT"
     echo ""
     echo "──────────────────────────────────────────────────────────"
-    echo "闸 4/4 未过：公众号两类历史错误的成因又出现了。"
+    echo "闸 4/5 未过：公众号两类历史错误的成因又出现了。"
     echo "  · ① 读正文 → wechat_publish.read_draft_body()；写正文 → _set_body()"
     echo "  · ② 短链从接口原样复制，手抄少一个字符微信就回「参数错误」"
     echo "  · 确需如此 → 该行或上方 3 行写 wx-body-allow: 原因"
     echo "──────────────────────────────────────────────────────────"
     exit 1
 fi
-echo "✓ [4/4] 公众号回归 — $(printf '%s\n' "$WX_OUT" | tail -n 1)"
+echo "✓ [4/5] 公众号回归 — $(printf '%s\n' "$WX_OUT" | tr -d '\r' | tail -n 1)"
 
-echo "──── 四道闸全过（$((SECONDS - START))s）────"
+# ⑤ B站回归（CHANGELOG #301）：`test_bilibili_publish` 139 项 + `test_bili_settle`
+# 16 项，覆盖发布幂等（重复草稿的配方）、aid 重分配后的认亲、表格转 KV、标题
+# 去金额 —— 全是「错了就要去平台删稿」的地方，值得每次相关改动都跑一遍。
+#
+# 但「每次提交都跑」不行：改个文档也等几秒，闸迟早被 --no-verify 绕开。所以
+# 先判改动面 —— 只有 staged 文件落在 B 站链路的依赖闭包里才跑（闭包由
+# check_gate_scope 用 ast 静态求，见该脚本文件头；判不了时它返回 2，这里按
+# 「必须跑」处理，宁可慢一次不可漏一次）。
+#   强制跑：GATE_BILI=1    只跳这道：GATE_BILI=0
+BILI_RC=0
+if [ "${GATE_BILI:-}" = "0" ]; then
+    BILI_RC=10
+    SCOPE_OUT="[SKIP] GATE_BILI=0 强制跳过"
+elif [ "${GATE_BILI:-}" = "1" ]; then
+    SCOPE_OUT="[RUN] GATE_BILI=1 强制运行"
+else
+    SCOPE_OUT="$($PY -X utf8 scripts/check_gate_scope.py --staged \
+        --entry bilibili_publish \
+        --also scripts/test_bilibili_publish.py scripts/test_bili_settle.py \
+        2>&1)" && BILI_RC=0 || BILI_RC=$?
+fi
+
+if [ "$BILI_RC" = "10" ]; then
+    echo "↷ [5/5] B站回归 — 跳过：$(printf '%s\n' "$SCOPE_OUT" | tr -d '\r' | tail -n 1)"
+else
+    if [ "$BILI_RC" != "0" ]; then
+        echo "  （范围判定没给出结论，按「必须跑」处理）"
+    fi
+    if ! BILI_OUT="$(cd scripts && $PY -X utf8 -m unittest test_bilibili_publish test_bili_settle 2>&1)"; then
+        echo ""
+        printf '%s\n' "$BILI_OUT" | tr -d '\r' | tail -n 25
+        echo ""
+        echo "──────────────────────────────────────────────────────────"
+        echo "闸 5/5 未过：B 站发布链路的回归测试挂了。"
+        echo "  · 看全貌 → cd scripts && python -X utf8 -m unittest \\"
+        echo "      test_bilibili_publish test_bili_settle -v"
+        echo "  · 这些测试全离线，连浏览器才有的症状说明是代码动了别处，别直接 --no-verify"
+        echo "──────────────────────────────────────────────────────────"
+        exit 1
+    fi
+    echo "✓ [5/5] B站回归 — $(printf '%s\n' "$BILI_OUT" | grep -E '^(Ran|OK)' \
+        | tr -d '\r' | tr '\n' ' ' | sed 's/ *$//')"
+fi
+
+echo "──── 五道闸全过（$((SECONDS - START))s）────"
