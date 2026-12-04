@@ -943,3 +943,7 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 代价说清楚：`bp.time` 就是 `time` 模块本身，这个 patch 在测试期间是**进程级**的，本类跑到的一切 sleep 都变空。本类只跑 `publish_all` 的纯逻辑（`publish_one` 全替换成假的），会 sleep 的正好只有那两处定速，页面渲染 / 保存等待在本类里走不到 —— 所以这个范围是可接受的；换成「拿真实 publish_one 跑」的测试就不能这么干。
 
 复测（各 3 次取中位）：`test_bilibili_publish` **5.86s**（原 18.1s）、连带 `test_bili_settle` **5.87s**，与 `_nap` 版本（6.0s）在噪声范围内一致。测试数 142 → **141**（少的那条是「源码里不许出现 time.sleep」的防回退断言，撤掉 `_nap` 后它自然不成立，pacing 改由两条行为断言钉住）。
+
+**再补一条锁（12-04 12:48，用户「拿真实 publish_one 跑一遍」）**：手工复核实测 —— `publish_all` 配**真实 `publish_one`**（只把平台写入口 `save_via_api` 换成假的、`wp.CDP` 制造连接失败，不落任何平台数据），2 条耗时 **6.00s**、条间间隔 **3.00s**；接着在同一进程里跑完 `TestPublishAllIdempotent`（7 项 0 失败），`bp.time.sleep` 确认已复原，再跑一遍仍是 **6.00s / 3.00s** —— pacing 没被替换，补丁也没外溢。
+
+顺手把「补丁不许泄漏」变成永久锁：`TestZzSleepPatchDoesNotLeak`（类名带 `Zz`，unittest 按名排序时排最后，正好检查收尾状态）。反证过：故意 `patch.object(bp.time,"sleep")` 不 `stop`，这条锁红 1；恢复后 0。测试 141 → **142 项**。
