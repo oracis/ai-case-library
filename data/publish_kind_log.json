@@ -46,6 +46,12 @@
    {
     "at": "2026-11-02",
     "case_id": "ext-ep-011-minetest"
+   },
+   {
+    "case_id": "picoo",
+    "kind": "ai",
+    "at": "2026-12-04 07:45",
+    "note": "重写空壳稿后 API 重发成功（审核中→published，08:25）"
    }
   ],
   "zhihu": [
@@ -130,6 +136,12 @@
     "case_id": "ext-ep-007-openttd",
     "kind": "game",
     "note": "积压消化最久一篇，publish_one 入口未走故补记"
+   },
+   {
+    "case_id": "ext-ep-009-lichess",
+    "kind": "game",
+    "at": "2026-12-04 07:32",
+    "note": "积压最久草稿发表"
    }
   ],
   "csdn": [
@@ -218,6 +230,12 @@
     "case_id": "autocontent-api",
     "kind": "ai",
     "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
+   },
+   {
+    "case_id": "downconvert-sketchup-files",
+    "kind": "ai",
+    "at": "2026-12-04 07:45",
+    "note": "补稿·同类连发"
    }
   ],
   "wechat": [
@@ -366,6 +384,12 @@
     "case_id": "coral",
     "kind": "ai",
     "note": "FIFO 最久草稿 send-draft 真发"
+   },
+   {
+    "case_id": "genius-ai",
+    "kind": "ai",
+    "at": "2026-12-04 07:45",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "cnblogs": [
@@ -394,6 +418,12 @@
     "case_id": "backlinker-ai",
     "kind": "ai",
     "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
+   },
+   {
+    "case_id": "visualizee-ai",
+    "kind": "ai",
+    "at": "2026-12-04 07:45",
+    "note": "补稿·同类连发"
    }
   ],
   "xhs": [
@@ -486,6 +516,12 @@
     "case_id": "growingupvideo",
     "kind": "ai",
     "note": "FIFO 实际发 GrowingUpVideo（dry-run 把投注建议 saved 刷成最新导致选稿偏移）"
+   },
+   {
+    "case_id": "1lookup",
+    "kind": "ai",
+    "at": "2026-12-04 08:42",
+    "note": "send-draft FIFO 发表·已发表列表命中"
    }
   ],
   "aliyun": [
@@ -509,6 +545,12 @@
     "case_id": "ext-ep-014-the-battle-for-wesnoth",
     "kind": "game",
     "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
+   },
+   {
+    "case_id": "ext-ep-015-openrct2",
+    "kind": "game",
+    "at": "2026-12-04 08:41",
+    "note": "有头建稿+滑块发表·审核中占额度"
    }
   ],
   "bilibili2": [
@@ -571,6 +613,12 @@
     "case_id": "mausbot",
     "kind": "ai",
     "note": "publish-ai 真发 aid 重分配 342398→54184033；初次查列表延迟误判悬空，延迟后命中补账"
+   },
+   {
+    "case_id": "cooldock",
+    "kind": "ai",
+    "at": "2026-12-04 08:07",
+    "note": "列表延迟误判为阻塞，补账；aid 380886→54216166"
    }
   ],
   "tencentcloud": [
@@ -579,6 +627,12 @@
     "case_id": "calendesk-tc",
     "kind": "ai",
     "note": "手写深度稿/现成稿补发，--allow-same-kind 回退AI；publish_one 入口未走故补记"
+   },
+   {
+    "case_id": "anyapi",
+    "kind": "ai",
+    "at": "2026-12-04 07:45",
+    "note": "补稿·同类连发·审核中"
    }
   ]
  }

@@ -415,6 +415,13 @@
   }
  },
  "ext-ep-015-openrct2": {
+  "aliyun": {
+   "at": "2026-12-04 08:36:16",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_6cfa3c537bea4eb5b873cbeeeca96c06.png",
+   "remote_id": "1793668",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "bilibili2": {
    "at": "2026-11-24 01:51:33",
    "evidence": "aid=379673 草稿在，但 origin_image_urls / image_urls 全空",

@@ -199,6 +199,47 @@ VERIFY_NOTE = re.compile(
     r"我去核了一遍|所给原文(?:中|里)?不存在|无任何来源|查无实据|核对用来源")
 
 
+# -------------------------------------------------- 编辑器 UI 残留（2026-12-04）
+# 🚨 事故（CHANGELOG #297）：公众号已发表文章正文被编辑器工具栏文案污染，
+#   读者看到的第一屏是「正文不能有违反公众平台协议…请重新编辑」「继续保存
+#   下一处」「当前为开放转载文章，不支持修改」「暂无修改建议」「转换为公众号
+#   名片」。根因不是注入函数写错，而是**取正文时读了 `#js_editor` 整个容器**
+#   的 innerHTML —— 容器里除了正文还挂着工具栏、提示层、面包屑，一起被当成
+#   正文写回去了。
+#
+# 判据为什么不跟 strict 降级：这些串是编辑器自己的 UI 文案，**任何一篇正常
+# 文章的正文都不可能包含**，与「内部核验注记」同一性质 ⇒ 九平台一律 block。
+# 只 warn 的话，公众号（不在 TECH_PLATFORMS）这条正是会放行的那个平台。
+EDITOR_UI_RESIDUE = re.compile(
+    r"正文不能有违反公众平台协议"
+    r"|暂无修改建议"
+    r"|转换为公众号名片"
+    r"|清除引用格式"
+    r"|继续保存下一处"
+    r"|当前为开放转载文章")
+
+# 字号工具条（12px 14px 15px 16px…）只以纯文本形式出现在编辑器 UI 里。
+# 要求**三个字号 token 相邻**（中间只允许空白与标签），避开正文里正常写
+# 「字号 12px」以及 CSS `font-size:12px;line-height:1.6` 这类写法。
+_FONT_TOOLBAR = re.compile(
+    r"1[0-9]px(?:\s|</?[a-zA-Z][^<>]{0,40}>){0,3}"
+    r"1[0-9]px(?:\s|</?[a-zA-Z][^<>]{0,40}>){0,3}1[0-9]px")
+
+
+def editor_ui_residue(text):
+    """正文里混进公众号编辑器 UI 文案时返回证据串，干净返回 None。
+
+    单一判据源：`scan_content()`（发布前闸）与 `wechat_publish._set_body()`
+    （写入前的最后一道）都调这里，不各写一套。
+    """
+    m = EDITOR_UI_RESIDUE.search(text or "")
+    if m:
+        return m.group(0)
+    if _FONT_TOOLBAR.search(text or ""):
+        return "字号工具条（连续 1Xpx）"
+    return None
+
+
 # ---------------------------------------------------------------- 工具
 
 def norm_id(case):
@@ -537,6 +578,17 @@ def scan_content(platform, text, pack=None):
                               "金额是抓取日快照、会变，读者会当现值。新稿由 "
                               "`make_article.timepoint_row()` 自动带；手写长稿要人工补一句"
                               "（形如「以下数字为 2026-11-04 抓取时的快照」）"})
+    # 编辑器 UI 残留（2026-12-04，CHANGELOG #297）：正文里出现编辑器工具栏/
+    # 提示层文案 ⇒ 一定是「读了整容器 innerHTML 当正文」造成的。九平台一律
+    # block，理由与「内部核验注记」相同：读者看到这些字只会以为页面坏了。
+    ev = editor_ui_residue(s)
+    if ev:
+        out.append({"level": "block", "rule": "编辑器UI残留",
+                    "detail": "命中「%s」⇒ 这是公众号编辑器的工具栏/提示文案，"
+                              "被当成正文写了进去（根因通常是读 `#js_editor` "
+                              "整个容器 innerHTML）。改正文只走 "
+                              "`wechat_publish._set_body`（官方 API），"
+                              "别读容器。见 CHANGELOG #297" % ev})
     return out
 
 
