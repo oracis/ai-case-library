@@ -1280,3 +1280,23 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 **产物**（`_backups/` 在 `.gitignore:174`，不进仓库）：`A_mrr_pre_602.cases.json`（原文 3,698,887 B）、`C_arr_clean_602.cases.json`（原文 3,699,502 B）、`B_doubleencoded_602.cases.json`（重建 3,699,072 B）、`campfire_B_record.json`（单条 7 KB）、`README.md`（口径与局限）、`verify_restore.py`（5 项检查，rc=0）。
 
 **如实记的局限**：B 的**字节**无法证明与当年完全一致（当年未落 hash）；能证明的是语义与导出口径一致，且格式本身可逐字节复现。另 `f3525b70` 那份冲突标记产物属 `cat_roundtrip_check` 遗留，非快照，未纳入。
+
+## #316 campfire 中间态入库：不开 `_backups/` 的例外，改放 `data/<name>_<日期>/`
+
+**需求**：用户「把 B 纳入 git，别再被 gitignore 挡着」。
+
+**为什么不改 `.gitignore`**：`_backups/`（第 174 行）被整目录排除是有据的 —— 注释写明「这类目录里的 `*.bak` 是清理**之前**的快照，会连当时正在用的 LLM key / admin 签名密钥一起兜住，通配 `secrets.json` 这类精确名根本拦不住」。为一份快照把这条规则改成 `_backups/*` + 否定项，等于给「忽略区里的可入库文件」开口子，日后误 `git add` 会连密钥一起进历史。
+
+**改法**（按 `data/juejin_retired_2026-11-02/` 的既有先例）：
+
+| 动作 | 内容 |
+|---|---|
+| 新建 `data/campfire_snapshot_2026-11-30/` | `B_doubleencoded_602.cases.json`（3,699,072 B）、`campfire_B_record.json`（7 KB）、`README.md`、`verify_restore.py` |
+| 入库范围 | **只 B**（唯一副本）+ 说明 + 复验脚本 |
+| 不入库 A / C | 它们是 git blob `bee9a61b` / `12a914ac` 的原文，`git cat-file -p` 一条命令即可取回，重复存 7.4 MB 无意义 |
+| `_backups/` 下原件 | 已删（B 已按 sha256 `d0eb3512…5817` 校验搬到新位置，A/C 本就在 git 里） |
+| `.gitignore` | 只在 `_backups/` 后补三行警示注释：要留存的快照放 `data/<name>_<日期>/`，规则不动 |
+
+**`verify_restore.py` 同步改造**：A/C 缺失时自动 `git cat-file` 取回，取不到则标 **SKIP**（不计失败）而不是 FAIL —— 这样本目录只带 B 也能跑完整复验。实跑：①2 项 SKIP、②③④⑤ 全 PASS、`rc=0`。
+
+**验证**：`git check-ignore` 对新路径返回空（不再被忽略）；`sha256` 搬家前后一致；复验五项通过（其中 ④ 是用真 `db` 模块在 scratch 库重跑 `#264` 的 bug 路径，导出结果与 B 逐字段相等）。
