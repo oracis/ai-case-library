@@ -2126,6 +2126,21 @@ def _body_len(cdp):
         return -1
 
 
+def _editor_ui_residue(html):
+    """调发布前闸的同一判据（`publish_guard.editor_ui_residue`）。
+
+    返回 `(evidence, err)`。err 非空表示**判据本身拿不到**。
+
+    ⚠ 判据拿不到时不静默放行：正文注入是全流程唯一写入口，闭着眼写进去
+    正是 2026-12-04 那次事故的形态（CHANGELOG #297）。宁可停，不许脏写。
+    """
+    try:
+        import publish_guard as _G
+        return _G.editor_ui_residue(html), None
+    except Exception as e:                               # noqa: BLE001
+        return None, "%s: %s" % (type(e).__name__, e)
+
+
 def _set_body(cdp, html, min_len=50):
     """正文注入：官方 API 优先，失败/没落库再退回 execCommand('insertHTML')。
 
@@ -2136,7 +2151,18 @@ def _set_body(cdp, html, min_len=50):
     个别版本是 `__pmViewDesc`），用 `view.domParser` 解析后 dispatch 一个
     `tr.replaceWith(...)` 事务。但既然官方 `mp_editor_set_content` 能用，
     优先用它，样式保留率还更高。
+
+    🚨 两道拒绝（2026-12-04，CHANGELOG #297）：进函数先判传入的 html 里有没有
+    编辑器 UI 残留。有这个串 ⇒ 说明调用方把 `#js_editor` **整个容器**的
+    innerHTML 当正文传进来了（容器里还挂着工具栏/提示层/面包屑）。这种情况
+    **一个字节都不写**，直接返回 `POLLUTED:` / `GUARD_UNAVAILABLE:` ——
+    写进去就是把工具栏渲染给读者看，比不写更糟。
     """
+    ev, err = _editor_ui_residue(html)
+    if err:
+        return "GUARD_UNAVAILABLE:%s" % err
+    if ev:
+        return "POLLUTED:%s" % ev
     api = _set_body_via_api(cdp, html)
     if isinstance(api, str) and api.startswith("API_TRIGGERED"):
         time.sleep(1.5)
@@ -2990,7 +3016,8 @@ def publish_one(cdp, c, art, dry=False, no=0, summary_override=None):
         _fill_input(cdp, "#js_description", summary[:120])
     # 正文：优先走官方 JS API（样式保留率更高），失败再退 execCommand。
     r = _set_body(cdp, body_html) or ""
-    if r.startswith("TOO_SHORT:") or r.startswith("FAIL:"):
+    if (r.startswith("TOO_SHORT:") or r.startswith("FAIL:")
+            or r.startswith("POLLUTED:") or r.startswith("GUARD_UNAVAILABLE:")):
         raise RuntimeError("正文注入失败：%s" % r)
     try:
         n = int(re.search(r":(\d+)", r).group(1))
@@ -5061,6 +5088,19 @@ def cmd_refresh(args):
                 time.sleep(1)
             r = _set_body(cdp, body)
             print("  set_body: %s" % r)
+            # 脏正文一个字都不许落库（2026-12-04 事故形态：#297）。
+            # 这里是「只打印不判」的老写法，必须整批停住 —— 一条脏稿意味着
+            # 调用方取的正文源就是错的，接着改下一条只会继续污染。
+            if (str(r).startswith("POLLUTED:")
+                    or str(r).startswith("GUARD_UNAVAILABLE:")):
+                raise SystemExit(
+                    "✗ 拒绝写入：%s\n"
+                    "  ⇒ 传进来的 html 里带着公众号编辑器 UI 文案（工具栏/提示层）。\n"
+                    "     不要读 `#js_editor` 整个容器当正文，改用 "
+                    "`read_draft_body()`；\n"
+                    "     更不许把容器的完整 innerHTML 写回——那会把工具栏也写进去。\n"
+                    "     判据见 publish_guard.editor_ui_residue（CHANGELOG #297）。"
+                    % r)
             time.sleep(2)
             # --cover：正文替换会把正文里那张封面图一并抹掉，封面字段却还指着
             # 旧图。所以要重画一张、重新上传（同时进素材库），再强制换封面。

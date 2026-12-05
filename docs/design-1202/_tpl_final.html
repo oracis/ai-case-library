@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拆解海外 · 工作台</title>
+<!--
+  正式版 · dir-2 骨架 + 黄铜账本配色（用户 2026-12-02 选定）
+  骨架：bento 模块墙 / 1px 发丝边界 / 不等宽网格
+  配色：深炭棕 + 黄铜金，单一暖强调；发光只收在「已验证收入」块
+  数据：从 data/cases.json + public/data.json 生成的真实快照，615 案例 / 91 曲线 / 33 反例 / 22 墓碑
+  form 来自内容：这是「每个数字都要标可信度」的案例库首页 —— bento 是数据仪表盘的天然容器，
+  黄铜账本呼应「证据、账本、可核对」的隐喻；发光只给已验证收入，因为那是全站最该被信任的数字。
+  自包含单文件：数据内嵌，file:// 双击即可运行，不依赖后端。
+-->
+<style>
+/* ============ 黄铜账本 bento ============ */
+:root{
+  --bg:#100D0A; --bg2:#16110C; --panel:#1C1610; --panel2:#241C14;
+  --line:#33291E; --line2:#453728;
+  --tx:#F4ECE0; --tx2:#B5A391; --tx3:#7A6A59;
+  --accent:#E6B450; --accent-2:#C98A32; --accent-d:#4A3618;
+  --green:var(--accent); --blue:#D9A05B; --red:#D97A5A;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:var(--sans)}
+body{font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse 70% 40% at 50% -10%,rgba(230,180,80,.08),transparent 70%)}
+button{font-family:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+
+/* sidebar */
+.side{border-right:1px solid var(--line);padding:22px 14px;background:var(--bg2);position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 22px}
+.brand img{width:32px;height:32px;display:block;filter:sepia(1) saturate(2.4) hue-rotate(-12deg) brightness(.95)}
+.brand b{font-size:14px;letter-spacing:-.2px;display:block}
+.brand span{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.nav button{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;color:var(--tx2);
+  font:inherit;font-size:13px;padding:9px 11px;border-radius:8px;cursor:pointer;text-align:left;width:100%}
+.nav button:hover{background:var(--panel);color:var(--tx)}
+.nav button.on{background:var(--panel2);border-color:var(--line2);color:var(--tx)}
+.nav .ic{width:16px;text-align:center;color:var(--tx3);font-size:13px}
+.nav button.on .ic{color:var(--blue)}
+.nav .ct{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.side-foot{margin-top:26px;padding:14px 10px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--tx3);line-height:1.8}
+.side-foot b{color:var(--green)}
+
+/* main */
+.main{padding:30px 34px 60px;min-width:0;max-width:1500px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:-.7px;margin:0;font-weight:650}
+.top .sub{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-left:2px}
+.top .pill{font-family:var(--mono);font-size:10px;color:var(--tx2);border:1px solid var(--line2);border-radius:20px;padding:4px 10px}
+.top .pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px}
+.search{margin-left:auto;background:var(--panel);border:1px solid var(--line2);color:var(--tx);font:inherit;font-size:13px;
+  padding:9px 14px;border-radius:8px;outline:none;min-width:250px}
+.search:focus{border-color:var(--blue)}
+.search::placeholder{color:var(--tx3)}
+
+/* bento grid */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:20px}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;overflow:hidden;min-width:0}
+.cell:hover{border-color:var(--line2)}
+.cell .lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tx3);margin-bottom:10px}
+.hero-cell{grid-column:span 6;background:linear-gradient(150deg,#211A10 0%,#16110C 60%);border-color:#4A3618}
+.hero-cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,rgba(230,180,80,.16),transparent 55%);pointer-events:none}
+.bignum-wrap{display:flex;align-items:baseline;gap:8px;position:relative}
+.hero-cell .big{font-family:var(--mono);font-size:64px;font-weight:700;letter-spacing:-4px;line-height:1;
+  background:linear-gradient(120deg,#FFF4DC,#E6B450);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bignum-wrap small{font-family:var(--sans);font-size:17px;font-weight:500;letter-spacing:0;color:var(--tx2)}
+.hero-cell h2{font-size:19px;letter-spacing:-.5px;margin:14px 0 8px;font-weight:650;position:relative}
+.hero-cell p{color:var(--tx2);font-size:13px;margin:0;position:relative;line-height:1.7}
+.hero-cell p b{color:var(--green)}
+.rank-cell{grid-column:span 6;border-color:#4A3618;background:linear-gradient(160deg,#1E170E,#16110C)}
+.rank-cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 100%,rgba(230,180,80,.14),transparent 60%);pointer-events:none}
+.rank-list{position:relative;display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.rk{display:flex;align-items:center;gap:9px;font-size:12px}
+.rk .rn{font-family:var(--mono);font-size:10px;color:var(--tx3);width:16px}
+.rk .rname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;cursor:pointer}
+.rk .rname:hover{color:var(--green)}
+.rk .rbar{height:4px;border-radius:3px;background:var(--line2);width:52px;overflow:hidden}
+.rk .rbar i{display:block;height:100%;background:linear-gradient(90deg,#8A6320,var(--green));border-radius:3px}
+.rk .rv{font-family:var(--mono);font-size:11px;color:var(--green);font-weight:700}
+.mini{grid-column:span 4;display:flex;flex-direction:column;justify-content:space-between;min-height:120px}
+.mini .v{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-1.5px}
+.mini .v.b{color:var(--blue)}.mini .v.g{color:var(--green)}
+.mini .l{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.5px;white-space:nowrap}
+.mini:not(:last-of-type){border-right:1px solid var(--line)}
+.quad-cell{grid-column:span 4}
+.quads{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.qd{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:var(--bg2)}
+.qd b{font-size:12px;display:block;margin-bottom:3px}
+.qd span{font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.qd.go{border-color:#4A3618;background:#1E170E}.qd.go b{color:var(--green)}
+.qd.skip{border-color:#4A2626;background:#1C1010}.qd.skip b{color:var(--red)}
+.dist-cell{grid-column:span 8}
+.dist{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px}
+.dist i{flex:1;background:linear-gradient(180deg,var(--blue),var(--accent-d));border-radius:2px 2px 0 0;opacity:.8;min-height:3px;cursor:help}
+.dist i.hi{background:linear-gradient(180deg,var(--green),#6B4A18);opacity:1}
+.dist-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:6px}
+
+/* list panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list-h .lbl{margin:0}
+.list-h .cnt{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.sort{display:flex;gap:4px}
+.sort button{background:var(--bg2);border:1px solid var(--line2);color:var(--tx3);font-family:var(--mono);font-size:10px;
+  padding:4px 9px;border-radius:6px;cursor:pointer}
+.sort button.on{color:var(--green);border-color:#4A3618;background:#1E170E}
+.row{display:grid;grid-template-columns:2.2fr 1fr 1fr 1.6fr;gap:12px;align-items:center;padding:14px 20px;
+  border-bottom:1px solid var(--line);cursor:pointer;transition:background .13s}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--panel2)}
+.row .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;font-family:var(--mono);font-size:10px;color:var(--tx3);font-weight:400;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .mn{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
+.row .mn.ok{color:var(--green)}
+.row .sc{font-family:var(--mono);font-size:12px}
+.row .sc b{color:var(--blue)}
+.vtag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;border-radius:20px;padding:3px 8px;border:1px solid var(--line2);color:var(--tx2)}
+.vtag .d{width:6px;height:6px;border-radius:50%}
+.vtag.stripe{border-color:#4A3618;color:var(--green)}.vtag.stripe .d{background:var(--green)}
+.vtag.founder{border-color:#4A3A1E;color:#C9A227}.vtag.founder .d{background:#C9A227}
+.vtag.official{border-color:#463A2A;color:var(--blue)}.vtag.official .d{background:var(--blue)}
+.vtag.partial{border-color:#3C362C;color:var(--tx2)}.vtag.partial .d{background:var(--tx3)}
+.vtag.disputed{border-color:#4A2626;color:var(--red)}.vtag.disputed .d{background:var(--red)}
+/* generic card list (墓碑/反例) */
+.cards{padding:16px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gcard{border:1px solid var(--line);border-radius:10px;padding:15px 16px;background:var(--bg2);cursor:pointer;transition:border-color .15s,background .15s}
+.gcard:hover{border-color:#4A3618;background:#1E170E}
+.gcard h4{margin:0 0 6px;font-size:14px;letter-spacing:-.2px}
+.gcard .meta{font-family:var(--mono);font-size:9.5px;color:var(--tx3);margin-bottom:8px}
+.gcard p{margin:0;font-size:12px;color:var(--tx2);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gcard .loss{font-family:var(--mono);font-size:11px;color:var(--red);margin-top:8px}
+.gcard .vol{font-family:var(--mono);font-size:9.5px;color:var(--green);margin-top:8px}
+.empty{padding:70px 20px;text-align:center;color:var(--tx3)}
+.empty .en{font-family:var(--mono);font-size:44px;opacity:.35;margin-bottom:10px}
+.empty b{color:var(--tx2);display:block;margin-bottom:6px;font-size:14px}
+.empty span{font-size:12px}
+.more{display:block;width:100%;padding:14px;background:var(--bg2);border:0;border-top:1px solid var(--line);
+  color:var(--tx2);font-family:var(--mono);font-size:11px;cursor:pointer}
+.more:hover{background:var(--panel2);color:var(--green)}
+/* footer */
+.foot{margin-top:22px;font-family:var(--mono);font-size:10px;color:var(--tx3);display:flex;justify-content:space-between}
+
+/* drawer */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:49;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--panel);border-left:1px solid var(--line2);
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.2,1);z-index:50;overflow-y:auto;padding:30px}
+.drawer.on{transform:none}
+.dx-close{position:absolute;top:18px;right:20px;background:var(--panel2);border:1px solid var(--line2);color:var(--tx2);
+  width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px}
+.drawer h3{font-size:23px;letter-spacing:-.6px;margin:6px 40px 4px 0;line-height:1.25}
+.dx-en{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-bottom:22px}
+.dx-big{font-family:var(--mono);font-size:26px;color:var(--green);font-weight:700;letter-spacing:-1px}
+.dx-row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:88px 1fr;gap:12px}
+.dx-row .k{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);padding-top:3px}
+.dx-row .v{font-size:13px;color:var(--tx2);line-height:1.6}
+.dx-row .v b{color:var(--tx)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:9.5px;border:1px solid var(--line2);border-radius:20px;padding:3px 9px;color:var(--tx2)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:56px;margin-top:8px}
+.spark i{flex:1;background:linear-gradient(180deg,var(--green),#6B4A18);border-radius:1px 1px 0 0;min-height:2px;cursor:help}
+
+@media(max-width:1080px){
+  .hero-cell{grid-column:span 12}.rank-cell{grid-column:span 12}
+  .mini{grid-column:span 3}.quad-cell{grid-column:span 12}.dist-cell{grid-column:span 12}
+  .row{grid-template-columns:2fr 1fr 1fr}.row .cell-q{display:none}
+}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .nav button{width:auto;white-space:nowrap;padding:8px 12px}
+  .nav .ct,.side-foot{display:none}
+  .main{padding:20px 16px 44px}
+  .top h1{font-size:19px}
+  .search{margin-left:0;width:100%;min-width:0}
+  .mini{grid-column:span 6}
+  .cards{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr auto;gap:6px}
+  .row .cell-sc,.row .cell-q{display:none}
+  .row .mn{text-align:right}
+  .foot{flex-direction:column;gap:5px}
+  .sort{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmY2ZmQwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0YjhmIi8+PC9saW5lYXJHcmFkaWVudD48bWFzayBpZD0iY3V0Ij48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjMyLjk4NzMiIHk9IjMwLjg2MDciIHdpZHRoPSIxOC43MTM5IiBoZWlnaHQ9IjIuMzgxOCIgcng9IjEuMTkwOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjQ2LjU5NzUiIHk9IjYwLjAzNzUiIHdpZHRoPSIyMi4xMTY1IiBoZWlnaHQ9IjIuMzgxOCIgcng9IjEuMTkwOSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9InVybCgjYmcpIi8+PGcgbWFzaz0idXJsKCNjdXQpIj48cmVjdCB4PSIyNS43NTY5IiB5PSIyMy4yMDUwIiB3aWR0aD0iNDguNDg2MSIgaGVpZ2h0PSIyNC40MTMyIiByeD02Ljk3NTIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI5LjE1OTUiIHk9IjUyLjM4MTgiIHdpZHRoPSI0OC40ODYxIiBoZWlnaHQ9IjI0LjQxMzIiIHJ4PTYuOTc1MiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPg==" alt="">
+    <div><b>拆解海外</b><span>Overseas Teardowns</span></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot" id="sidefoot"></div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <h1 id="viewtitle">工作台</h1>
+    <span class="sub" id="viewsub"></span>
+    <span class="pill"><i></i>数字每天回源核对</span>
+    <input class="search" id="q" placeholder="搜公司名 / 一句话 / 品类…">
+  </div>
+  <div id="bento"></div>
+  <div class="panel">
+    <div class="list-h" id="list-h"></div>
+    <div id="content"></div>
+  </div>
+  <div class="foot"><span>拆解海外 · 万物解释者</span><span>case.ydtgo.top · 数据为快照，非现值</span></div>
+</main>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer"><div id="dbody"></div></aside>
+
+<script>
+/*__DATA__*/
+const NAV=[
+  {k:'cases', ic:'▦', t:'精写案例', n:STATS.total, title:'工作台', sub:'全部案例 · 按综合分'},
+  {k:'dual',  ic:'◈', t:'综合排行', n:STATS.dual, title:'综合排行', sub:'个人可做 × 国内移植 · 短板占 6 成'},
+  {k:'china', ic:'⇈', t:'移植排行', n:STATS.china, title:'移植排行', sub:'国内移植性 · 能不能搬到中国'},
+  {k:'grave', ic:'⚑', t:'创业墓碑', n:STATS.grave, title:'创业墓碑', sub:'失败样本 · 钱是怎么烧掉的'},
+  {k:'anti',  ic:'⊘', t:'这些别照做', n:STATS.anti, title:'这些别照做', sub:'看着能抄、其实抄不动'},
+  {k:'cand',  ic:'◫', t:'候选池', n:STATS.candidates, title:'候选池', sub:'待入库的候选'},
+  {k:'inbox', ic:'▤', t:'采集队列', n:STATS.inbox, title:'采集队列', sub:'每日采集的线索'}
+];
+const VIEWS={};
+let cur='cases', query='', sortKey='comp', shown=60;
+
+const esc=s=>String(s==null?'':s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=h=>{const m=String(h||'').match(/\$[\d][\d,.]*/);return m?m[0]:(String(h||'').split('；')[0].split('，')[0])};
+const fmt=n=>Number(n||0).toLocaleString();
+const vlabel={stripe:['支付网关','#E6B450'],official:['官方披露','#D9A05B'],founder:['创始人自报','#C9A227'],
+  partial:['口径待核','#B5A391'],disputed:['数字有出入','#D97A5A'],unverified:['未核实','#7A6A59']};
+// 反例门槛：内部 key → 中文名（与 data/anti_cases.json 的 volumes 标题逐键一致）
+const VOL_LABEL={bill:'用钱买来的规模',headcount:'人力就是交付能力',grunt:'每个系统都要重做一遍',
+  community:'买不到、只能攒的分发',trust:'首单靠上一家公司',license:'缺的不是能力，是那张证',caliber:'那个数根本不是收入'};
+function vtag(v){const x=vlabel[v]||vlabel.unverified;return '<span class="vtag '+v+'"><span class="d" style="background:'+x[1]+'"></span>'+x[0]+'</span>'}
+
+/* ---------- 数据视图 ---------- */
+VIEWS.cases = CASES.slice();
+VIEWS.dual  = CASES.filter(c=>c.comp>0).sort((a,b)=>b.comp-a.comp);
+VIEWS.china = CASES.filter(c=>c.china>0).sort((a,b)=>b.china-a.china);
+VIEWS.grave = GRAVE.slice();
+VIEWS.anti  = ANTI.slice();
+VIEWS.cand  = [];
+VIEWS.inbox = [];
+
+/* ---------- 导航 ---------- */
+document.getElementById('nav').innerHTML=NAV.map((n,i)=>
+  '<button data-k="'+n.k+'" class="'+(i===0?'on':'')+'"><span class="ic">'+n.ic+'</span>'+n.t+'<span class="ct">'+n.n+'</span></button>').join('');
+document.getElementById('sidefoot').innerHTML=STATS.total+' 案例 · <b>6 级核实</b><br>已验证收入 <b>'+STATS.verified+'</b> · 快照非现值';
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setView(b.dataset.k));
+function setView(k){
+  cur=k; query=''; sortKey=(k==='china'?'china':k==='dual'?'comp':'comp'); shown=60;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+  const nv=NAV.find(n=>n.k===k);
+  document.getElementById('viewtitle').textContent=nv.title;
+  document.getElementById('viewsub').textContent=nv.sub;
+  document.getElementById('q').value='';
+  render();
+}
+
+/* ---------- bento（仅工作台视图） ---------- */
+function renderBento(){
+  const el=document.getElementById('bento');
+  if(cur!=='cases'){el.innerHTML='';return}
+  const max=Math.max(...TL.slice(0,6).map(x=>x.mrr||0))||1;
+  const rank=TL.slice(0,6).map((t,i)=>{
+    const vs=t.v==='stripe'?'网关':'官方';
+    return '<div class="rk"><span class="rn">'+(i+1)+'</span><span class="rname" data-n="'+esc(t.n)+'">'+esc(t.n)+'</span>'+
+    '<span style="font-family:var(--mono);font-size:9px;color:var(--tx3)">'+vs+'</span>'+
+    '<span class="rbar"><i style="width:'+Math.round((t.mrr||0)/max*100)+'%"></i></span>'+
+    '<span class="rv">$'+fmt(t.mrr)+'</span></div>';
+  }).join('');
+  const bins=STATS.bins, bmax=Math.max(...bins)||1;
+  const dist=bins.map((b,i)=>'<i class="'+(i>=3?'hi':'')+'" style="height:'+Math.max(3,b/bmax*100)+'%" title="'+['<50 分','50–60 分','60–70 分','70–80 分','80+ 分'][i]+'：'+b+' 个"></i>').join('');
+  el.innerHTML='<div class="bento">'+
+    '<div class="cell hero-cell"><div class="lbl">Cases Teardown Down</div>'+
+      '<div class="bignum-wrap"><span class="big">'+STATS.total+'</span><small> 例已拆解</small></div>'+
+      '<h2>被拆开的海外软件生意</h2>'+
+      '<p>每个数字都标了<b>可信到什么程度</b>：支付网关直读，还是创始人自报。看徽章就知道。</p></div>'+
+    '<div class="cell rank-cell"><div class="lbl" style="color:var(--green)">近 30 天 · 已验证收入（网关直读 / 官方披露）</div>'+
+      '<div class="rank-list">'+rank+'</div></div>'+
+    '<div class="cell mini"><div class="v b">'+STATS.dual+'</div><div class="l">综合榜 · 木桶分</div></div>'+
+    '<div class="cell mini"><div class="v g">'+STATS.timeline+'</div><div class="l">有月度曲线</div></div>'+
+    '<div class="cell mini"><div class="v">'+STATS.anti+'</div><div class="l">抄不动的反例</div></div>'+
+    '<div class="cell quad-cell"><div class="lbl">四象限 · 能不能抄</div><div class="quads">'+
+      '<div class="qd go"><b>可以开干</b><span>能做 × 有市场</span></div>'+
+      '<div class="qd"><b>有市场，啃不动</b><span>需团队 / 销售</span></div>'+
+      '<div class="qd"><b>能做，别在国内卖</b><span>市场在海外</span></div>'+
+      '<div class="qd skip"><b>别碰</b><span>短板太多</span></div></div></div>'+
+    '<div class="cell dist-cell"><div class="lbl">综合分分布 · 短板占 6 权重</div>'+
+      '<div class="dist">'+dist+'</div>'+
+      '<div class="dist-x"><span>&lt;50</span><span>50–60</span><span>60–70</span><span>70–80</span><span>80+</span></div></div>'+
+    '</div>';
+  el.querySelectorAll('.rname').forEach(x=>x.onclick=()=>{
+    const c=CASES.find(c=>c.n===x.dataset.n); if(c)openCase(c);
+  });
+}
+
+/* ---------- 列表 ---------- */
+function filtered(){
+  let list=VIEWS[cur].slice();
+  if(query){
+    const q=query.toLowerCase();
+    if(cur==='grave') list=list.filter(x=>(x.n+x.sum+(x.ind||'')).toLowerCase().includes(q));
+    else if(cur==='anti') list=list.filter(x=>(x.n+x.one+(x.cat||'')+(x.why||'')).toLowerCase().includes(q));
+    else list=list.filter(c=>(c.n+c.one+c.cat+c.v+c.q).toLowerCase().includes(q));
+  }
+  if(cur==='cases'||cur==='dual'||cur==='china'){
+    const key=cur==='china'?'china':'comp';
+    list.sort((a,b)=>(b[key]||0)-(a[key]||0));
+  }
+  return list;
+}
+function render(){
+  renderBento();
+  const list=filtered();
+  const h=document.getElementById('list-h'), c=document.getElementById('content');
+  if(cur==='cases'||cur==='dual'||cur==='china'){
+    const sorts=cur==='china'
+      ? [['china','移植分'],['comp','综合分'],['solo','可做分']]
+      : [['comp','综合分'],['china','移植分'],['solo','可做分'],['mrr','收入']];
+    h.innerHTML='<span class="lbl">案例 · 证据流</span>'+
+      '<div class="sort">'+sorts.map(s=>'<button data-k="'+s[0]+'" class="'+(sortKey===s[0]?'on':'')+'">'+s[1]+'</button>').join('')+'</div>'+
+      '<span class="cnt">'+list.length+' / '+VIEWS[cur].length+'</span>';
+    h.querySelectorAll('.sort button').forEach(b=>b.onclick=()=>{sortKey=b.dataset.k;shown=60;sortRows()});
+    window.__list=list; renderRows();
+  } else if(cur==='grave'||cur==='anti'){
+    h.innerHTML='<span class="lbl">'+(cur==='grave'?'失败样本':'反例清单')+'</span><span class="cnt">'+list.length+' / '+VIEWS[cur].length+'</span>';
+    c.innerHTML=list.length?'<div class="cards">'+list.map((x,i)=>{
+      if(cur==='grave') return '<div class="gcard" data-i="'+i+'"><h4>'+esc(x.n)+'</h4>'+
+        '<div class="meta">'+esc(x.ind||'—')+' · '+esc(x.years||'')+' · '+esc(x.o||'')+'</div>'+
+        '<p>'+esc(x.sum)+'</p>'+
+        (x.loss?'<div class="loss">损失量级 $'+fmt(x.loss)+'</div>':'')+'</div>';
+      return '<div class="gcard" data-i="'+i+'"><h4>'+esc(x.n)+'</h4>'+
+        '<div class="meta">'+esc(x.cat||'—')+' · '+esc(x.o||'')+'</div>'+
+        '<p>'+esc(x.one)+'</p>'+(x.vol?'<div class="vol">'+esc(VOL_LABEL[x.vol]||x.vol)+'</div>':'')+'</div>';
+    }).join('')+'</div>':emptyState();
+    c.querySelectorAll('.gcard').forEach(el=>el.onclick=()=>{
+      const x=list[+el.dataset.i]; cur==='grave'?openGrave(x):openAnti(x);
+    });
+  } else {
+    h.innerHTML='<span class="lbl">'+(cur==='cand'?'候选池':'采集队列')+'</span><span class="cnt">'+VIEWS[cur].length+'</span>';
+    c.innerHTML=emptyState();
+  }
+}
+function sortRows(){
+  const l=window.__list.slice();
+  l.sort((a,b)=>{
+    if(sortKey==='mrr')return(b.mrr||0)-(a.mrr||0);
+    return (b[sortKey]||0)-(a[sortKey]||0);
+  });
+  window.__list=l; renderRows();
+}
+function renderRows(){
+  const l=window.__list, part=l.slice(0,shown), c=document.getElementById('content');
+  c.innerHTML=part.length?part.map((x,i)=>{
+    const idx=CASES.indexOf(x);
+    return '<div class="row" data-i="'+idx+'">'+
+      '<div class="nm">'+esc(x.n)+'<small>'+esc(x.cat)+' · '+esc(x.o)+' · '+esc(x.one)+'</small></div>'+
+      '<div class="mn '+(x.v==='stripe'?'ok':'')+'">'+esc(money(x.h)||'—')+'</div>'+
+      '<div>'+vtag(x.v)+'</div>'+
+      '<div class="cell-sc sc"><b>'+(x.solo||0).toFixed(1)+'</b> / '+(x.china||0).toFixed(1)+' <span style="color:var(--tx3)">· '+esc(x.q)+'</span></div>'+
+    '</div>';
+  }).join('')+(l.length>shown?'<button class="more" id="more">显示更多 · 还有 '+(l.length-shown)+' 条 ↓</button>':'')
+    :emptyState();
+  c.querySelectorAll('.row').forEach(r=>r.onclick=()=>openCase(CASES[+r.dataset.i]));
+  const mb=document.getElementById('more'); if(mb)mb.onclick=()=>{shown+=60;renderRows()};
+}
+function emptyState(){
+  if(query)return '<div class="empty"><div class="en">⌕</div><b>没找到匹配项</b><span>换个关键词试试</span></div>';
+  const msg=cur==='cand'?'候选池目前为空 —— 采集队列里的线索还没晋升进来。':
+    '采集队列的 '+STATS.inbox+' 条线索由每日采集写入，此只读快照不展示明细。';
+  return '<div class="empty"><div class="en">◌</div><b>这里暂时没有内容</b><span>'+msg+'</span></div>';
+}
+
+/* ---------- 抽屉 ---------- */
+function drawer(html){
+  document.getElementById('dbody').innerHTML='<button class="dx-close" id="dxc">×</button>'+html;
+  document.getElementById('drawer').classList.add('on');document.getElementById('mask').classList.add('on');
+  document.getElementById('dxc').onclick=closeD;
+}
+function openCase(c){
+  const tl=TL.find(t=>t.n===c.n);
+  const spark=tl?'<div class="spark">'+tl.s.map(v=>'<i style="height:'+Math.max(3,Math.min(100,(v/(Math.max(...tl.s)||1))*100))+'%" title="$'+fmt(v)+'"></i>').join('')+'</div>'+
+    '<div style="font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:6px">月度收入曲线 · '+tl.m[0]+' → '+tl.m[tl.m.length-1]+'</div>':'';
+  drawer('<h3>'+esc(c.n)+'</h3><div class="dx-en">'+esc(c.o)+' · '+esc(c.cat)+'</div>'+
+   '<div class="dx-row"><div class="k">收入</div><div class="v"><span class="dx-big">'+esc(c.h||'未披露')+'</span></div></div>'+
+   '<div class="dx-row"><div class="k">核实</div><div class="v">'+vtag(c.v)+'</div></div>'+
+   '<div class="dx-row"><div class="k">一句话</div><div class="v"><b>'+esc(c.one)+'</b></div></div>'+
+   '<div class="dx-row"><div class="k">双轴</div><div class="v">可做 <b>'+(c.solo||0).toFixed(1)+'</b> · 移植 <b>'+(c.china||0).toFixed(1)+'</b> · 综合 <b>'+(c.comp||0).toFixed(1)+'</b></div></div>'+
+   (spark?'<div class="dx-row"><div class="k">曲线</div><div class="v">'+spark+'</div></div>':'')+
+   '<div class="dx-row"><div class="k">结论</div><div class="v">'+esc(c.q)+'</div></div>'+
+   (c.g?'<div class="dx-row"><div class="k">增长</div><div class="v">'+esc(c.g)+'</div></div>':'')+
+   (c.tags&&c.tags.length?'<div class="dx-row"><div class="k">标签</div><div class="v"><div class="tags">'+c.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div></div>':'')+
+   '<div class="dx-row"><div class="k">口径</div><div class="v">收入是快照不是现值；近 30 天含一次性与用量收入，勿当经常性收入引用。</div></div>');
+}
+function openGrave(x){
+  drawer('<h3>'+esc(x.n)+'</h3><div class="dx-en">'+esc(x.ind||'')+' · '+esc(x.years||'')+' · '+esc(x.o||'')+'</div>'+
+   '<div class="dx-row"><div class="k">怎么死的</div><div class="v"><b>'+esc(x.sum)+'</b></div></div>'+
+   (x.loss?'<div class="dx-row"><div class="k">损失量级</div><div class="v"><span class="dx-big" style="color:var(--red)">$'+fmt(x.loss)+'</span></div></div>':'')+
+   '<div class="dx-row"><div class="k">口径</div><div class="v">损失为累计净亏损量级，不同口径统计差异大，待核 —— 不当作精确值引用。</div></div>');
+}
+function openAnti(x){
+  drawer('<h3>'+esc(x.n)+'</h3><div class="dx-en">'+esc(x.cat||'')+' · '+esc(x.o||'')+'</div>'+
+   '<div class="dx-row"><div class="k">是什么</div><div class="v"><b>'+esc(x.one)+'</b></div></div>'+
+   '<div class="dx-row"><div class="k">为什么别抄</div><div class="v">'+esc(x.why)+'</div></div>'+
+   (x.vol?'<div class="dx-row"><div class="k">门槛篇</div><div class="v">'+esc(VOL_LABEL[x.vol]||x.vol)+'</div></div>':''));
+}
+function closeD(){document.getElementById('drawer').classList.remove('on');document.getElementById('mask').classList.remove('on')}
+document.getElementById('mask').onclick=closeD;
+document.onkeydown=e=>{if(e.key==='Escape')closeD()};
+document.getElementById('q').oninput=e=>{query=e.target.value.trim();shown=60;render()};
+
+render();
+</script>
+</body>
+</html>

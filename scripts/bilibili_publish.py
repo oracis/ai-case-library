@@ -1865,6 +1865,148 @@ def _draft_case_id(title, by_title, plat, cases, games_cache=None):
     return ""
 
 
+def probe_aid_state(cdp, aid):
+    """判一个 `aid` 现在处在什么状态，返回 `(state, detail)`。
+
+    2026-12-04 加。二号 cooldock 那次「草稿箱消失 + 已发表列表查不到」被判成
+    「渠道侧静默扣稿」，其实稿子早发出去了。同型事故 12-02 mausbot 已经犯过
+    一次（380628→54184033），当天又犯（380886→54216166），共同信号就两条：
+
+      · `draft/view(aid)` 回 `47030 该草稿已失效`
+      · `article/view(aid)` 回 `-404 啥都木有`
+
+    **这两条不是失败**，是「草稿被发布动作消费掉」的正常表现 —— 真发出去的
+    那篇拿到了**新 id**（aid 重分配），旧 id 两边自然都读不到。
+
+    state 取值：`draft` 草稿还在 / `consumed` 已被发布消费 / `article` aid
+    本身就是已发表 id / `unknown` 判据不足（别据此断言成功或失败）。
+    """
+    consumed = False
+    try:
+        dv = bili_api.view_draft(cdp, aid)
+        if dv:
+            body = dv.get("content") or ""
+            return ("draft", "draft/view 正常，草稿仍在（正文 %d 字）" % len(body))
+    except Exception as e:                                  # noqa: BLE001
+        msg = str(e)
+        consumed = ("47030" in msg) or ("已失效" in msg)
+
+    art_msg = ""
+    try:
+        import bili_edit_published as bep
+        av = bep.article_view(cdp, aid)
+        if av and (av.get("title") or av.get("content")):
+            return ("article", "article/view 正常（标题 %r）"
+                    % (av.get("title") or "")[:24])
+    except Exception as e:                                  # noqa: BLE001
+        art_msg = str(e)[:90]
+
+    if consumed:
+        return ("consumed",
+                "draft/view 回 47030 该草稿已失效 ⇒ 草稿已被发布消费")
+    return ("unknown", "draft/view 与 article/view 都读不到（%s）" % art_msg)
+
+
+def _verify_published_body(cdp, pid, title="", min_len=200):
+    """`article/view` 核验一篇是否真是我们要的那篇（标题一致 + 正文非空）。
+
+    只在「没有发布前快照、只能按标题认亲」时用：光凭标题会把历史同题旧文
+    认成这次发的（假绿），再核一遍正文才敢记账。
+    """
+    try:
+        import bili_edit_published as bep
+        av = bep.article_view(cdp, pid)
+    except Exception:                                       # noqa: BLE001
+        return False
+    if not av:
+        return False
+    if title and not _title_like(av.get("title"), title):
+        return False
+    return len(av.get("content") or "") >= min_len
+
+
+def settle_published(cdp, aid, title="", before_ids=None, timeout=None,
+                     allow_title_without_snapshot=False, quiet=False):
+    """发布后回读：等已发表列表出现这一篇，返回 `(published_id, how, diag)`。
+
+    认亲两路（沿用 2026-11-07 定的口径）：
+      ① `id == aid` —— 没重分配；
+      ② 标题精确命中 **且** 该 id 不在 `before_ids`（发布前快照）里 —— 重分配。
+
+    `before_ids is None`（发布前快照没抓到）时默认**不做**标题认亲，宁可报
+    待定也不假绿；只有 `allow_title_without_snapshot=True`（事后补救通道
+    `settle` 子命令）才放行，并且必须再用 `_verify_published_body` 核正文。
+
+    🚨 窗口从 40s 拉长（2026-12-04）：0–60s 每 4s、60–180s 每 10s、之后每
+    30s，默认 420s（`BILI_SETTLE_TIMEOUT` 可覆盖）。二号实测列表延迟可达
+    十几分钟，原来 40s 窗口必然把「已发」判成「没发出去」，然后人工复核时
+    草稿又回 47030 ⇒ 二次误判成「静默扣稿」。等的时候把 aid 状态打出来，
+    日志上一眼能看出是「在等列表」还是「真没发」。
+    """
+    if timeout is None:
+        try:
+            timeout = int(os.environ.get("BILI_SETTLE_TIMEOUT", "420"))
+        except ValueError:
+            timeout = 420
+
+    t0 = time.time()
+    probe = None
+    last_n = -1
+    while True:
+        elapsed = time.time() - t0
+        try:
+            pub = bili_api.list_published_articles(cdp, max_page=5) or []
+        except Exception as e:                              # noqa: BLE001
+            pub = []
+            if not quiet:
+                print("    [settle] 拉已发表列表失败：%s" % str(e)[:90])
+
+        for a in pub:
+            pid = str(a.get("id"))
+            if pid == str(aid):
+                return (pid, "按草稿 aid 命中（等 %ds）" % elapsed, "aid 未重分配")
+            if not title or not _title_like(a.get("title"), title):
+                continue
+            fresh = (before_ids is None) or (pid not in before_ids)
+            if not fresh:
+                continue
+            if before_ids is None:
+                if not allow_title_without_snapshot:
+                    continue
+                if not _verify_published_body(cdp, pid, title):
+                    continue
+            return (pid,
+                    "按标题命中（aid 重分配 %s → %s，等 %ds）"
+                    % (aid, pid, elapsed),
+                    "草稿被发布消费，新 id 已重分配")
+
+        # 只探一次，用来在日志里区分「草稿还在（可能没点成功）」与
+        # 「草稿已被消费（已提交，纯等列表）」。
+        if probe is None and elapsed >= 8:
+            try:
+                probe = probe_aid_state(cdp, aid)
+                if not quiet:
+                    print("    [settle] aid=%s 状态：%s — %s"
+                          % (aid, probe[0], probe[1]))
+            except Exception as e:                          # noqa: BLE001
+                probe = ("unknown", "探测失败：%s" % str(e)[:70])
+
+        if elapsed >= timeout:
+            break
+        if not quiet and len(pub) != last_n:
+            print("    [settle] 已等 %ds / %ds，列表 %d 条，未命中"
+                  % (elapsed, timeout, len(pub)))
+            last_n = len(pub)
+        time.sleep(4 if elapsed < 60 else (10 if elapsed < 180 else 30))
+
+    diag = "等满 %ds 仍未在已发表列表命中" % timeout
+    if probe:
+        diag += "；aid 状态 %s（%s）" % (probe[0], probe[1])
+        if probe[0] == "consumed":
+            diag += " —— 草稿已被发布消费，**大概率已提交**，只是列表还没出"
+    return None, "", diag
+
+
 def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
                      keep_tab=False):
     """**真发布**一条已有草稿（编辑器 UI 点「发布」）。返回 (ok, 说明)。
@@ -1946,31 +2088,21 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
             print("    编辑器提示：%s" % hint)
 
         # 5) 回读：aid 原样命中，或「标题精确 + 列表里新出现的 id」命中。
+        #    2026-12-04：窗口从 40s 改成 settle_published 的分档退避（默认
+        #    420s），并且**草稿回 47030 不再当失败** —— 那是「已提交、等列表
+        #    出结果」的信号。二号两次同型误判（12-02 mausbot、12-04 cooldock）
+        #    都死在这 40s 上：等不到 → 报没发出去 → 人工复核看到草稿 47030
+        #    → 记成「渠道静默扣稿」。
         _api_tab(cdp)
-        published_id, how = None, ""
-        end = time.time() + 40
-        while time.time() < end:
-            try:
-                pub = bili_api.list_published_articles(cdp, max_page=3) or []
-            except Exception:                      # noqa: BLE001
-                pub = []
-            for a in pub:
-                pid = str(a.get("id"))
-                if pid == str(aid):
-                    published_id, how = pid, "按草稿 aid 命中"
-                    break
-                if (before_ids is not None and pid not in before_ids and title
-                        and _norm_title(a.get("title")) == _norm_title(title)):
-                    published_id, how = pid, ("按标题命中（aid 重分配 %s → %s）"
-                                              % (aid, pid))
-                    break
-            if published_id:
-                break
-            time.sleep(4)
+        published_id, how, settle_diag = settle_published(
+            cdp, aid, title=title, before_ids=before_ids)
         if not published_id:
-            return False, ("点了发布但已发表列表里既没有 aid=%s，也没有新增的"
-                           "同标题文章 —— **不记账**，去浏览器确认（可能撞了"
-                           "当日额度或列表接口延迟）" % aid)
+            hint = ("bilibili_publish.py settle --aid %s" % aid)
+            if title:
+                hint += " --title %s" % json.dumps(title, ensure_ascii=False)
+            return False, ("待定：%s —— **不记账、别原地重发**。"
+                           "复核跑 `%s`（草稿已失效 + 旧 aid -404 就说明"
+                           "已经提交发布，只是列表还没出）" % (settle_diag, hint))
 
         # ⚠ 记账用回读到的真实 id：草稿 aid 在发表后已作废（2026-11-07 实测）。
         _mark_manifest_published(cid, published_id, title)
@@ -1998,6 +2130,49 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
                 cdp.close()
             except Exception:                      # noqa: BLE001
                 pass
+
+
+def cmd_settle(args):
+    """事后复核 + 补账：发布进程被 SIGTERM、或回读返回「待定」之后用。
+
+    🚨 铁律：这种情况**绝不重发**。先确认稿子到底发没发 —— `draft/view` 回
+    47030 已失效 + 旧 `article/view` 回 -404，等于「已提交发布」，只是已发表
+    列表还没刷出来。等列表命中再记账才是正解（2026-12-02 mausbot /
+    12-04 cooldock 两次都栽在「先判失败、再当丢稿」上）。
+    """
+    cdp = wp.CDP(PUB_PORT)
+    try:
+        _api_tab(cdp)
+        aid = str(args.aid)
+        title = args.title or ""
+        if not title:
+            print("  ⚠ 没给 --title：只能按 aid 认亲，一旦重分配就必然认不出")
+        pid, how, diag = settle_published(
+            cdp, aid, title=title, before_ids=None,
+            allow_title_without_snapshot=True, timeout=args.timeout)
+        if not pid:
+            print("  ✗ 未命中：%s" % diag)
+            print("  ⇒ 不记账、不重发；刚点过发布的，隔几分钟再跑一次本命令")
+            return 3
+        print("  ✓ 命中：aid=%s（%s）" % (pid, how))
+        if args.dry:
+            print("  [dry] 不记账")
+            return 0
+        cid = args.case
+        if not cid and title:
+            cid = _draft_case_id(title, {}, _plat(), load_cases(), {})
+        if not cid:
+            print("  ⚠ 反查不到 case（清单标题/案例名/游戏仓期次都没匹配上），"
+                  "只报 id 不记账；加 --case 后重跑即可记账")
+            return 4
+        _mark_manifest_published(cid, pid, title)
+        print("  ✓ 已记账 %s / %s → %s" % (cid, _plat(), pid))
+        return 0
+    finally:
+        try:
+            cdp.close()
+        except Exception:                                   # noqa: BLE001
+            pass
 
 
 def send_draft(cdp=None, dry=False, cid=None):
@@ -2820,6 +2995,27 @@ def _norm_title(s):
     return re.sub(r"\s+", "", (s or "").lower())
 
 
+def _title_like(a, b, min_prefix=20):
+    """两个标题是否指同一篇 —— 容忍列表接口把标题**截断**。
+
+    2026-12-04 实测：`list_published_articles` 回的 `title` 只有前 30 字
+    （`Cooldock 是一款让 Mac 程序坞支持深度个性化的桌`），而稿件真实标题
+    是 35 字。原判据 `_norm_title(a) == _norm_title(b)` 精确比较 ⇒ **永远认
+    不出**。今早 cooldock「8 页全查无命中」有两个原因叠加：列表延迟 + 这个
+    截断。只有两边都来自同一接口（草稿箱 vs 列表）时长度才碰巧一致。
+
+    `min_prefix` 是防误判下限：短的那侧至少 20 字才认前缀，避免「AI」这类
+    极短标题把一堆文章都认下来。
+    """
+    na, nb = _norm_title(a), _norm_title(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    short, longer = (na, nb) if len(na) <= len(nb) else (nb, na)
+    return len(short) >= min_prefix and longer.startswith(short)
+
+
 def find_duplicate_drafts(cdp, tid):
     """回读草稿箱，按标题分组，返回 {归一标题: [(article_id, 标题, raw), ...]}。
 
@@ -2996,6 +3192,19 @@ def main():
     d.add_argument("--keep", type=int, default=1,
                    help="同标题保留几条（默认 1，即删到只剩一条）")
     d.add_argument("--max-del", type=int, default=20)
+    st = sub.add_parser(
+        "settle",
+        help="事后复核一次发布到底成没成（SIGTERM / 「待定」后用，绝不重发）："
+             "认 aid 或「重分配后的新 id + 标题」，命中即补账")
+    st.add_argument("--aid", required=True, help="当时那条草稿的 article_id")
+    st.add_argument("--title", default="", help="当时的标题（认重分配必需）")
+    st.add_argument("--case", default=None, help="case id（不给则按标题反查）")
+    st.add_argument("--port", type=int, default=None,
+                    help="CDP 端口（二号固定 9224；不给则用 CDP_BILI_PORT，"
+                         "缺省 9223=一号 —— 给错会把账记到另一个账号）")
+    st.add_argument("--timeout", type=int, default=900,
+                    help="等已发表列表刷新的上限秒数（默认 900）")
+    st.add_argument("--dry", action="store_true", help="只复核不记账")
     s = sub.add_parser("send-draft",
                        help="从草稿箱挑存入最久的一条公开发布（默认最久；"
                             "--case 指定）。本账号额度 1 篇/天（lv0~lv3 档，"
@@ -3031,6 +3240,20 @@ def main():
                     help="强制新建一条草稿（默认同标题既有草稿就地更新，"
                          "避免档期重跑/超时重试堆重复稿、白烧额度）")
     args = ap.parse_args()
+
+    # `settle` 是事后复核：最容易踩的坑是「端口给错 ⇒ 查的是另一个账号的列表」。
+    # 2026-12-04 实测：不带端口跑 settle，PUB_PORT 落回 9223（一号），拿一号召回
+    # 54 条去认二号的文章，必然认不出，还会把账记到 `bilibili`（一号）名下。
+    # 所以允许显式 --port，并在记账平台键上留痕。
+    if getattr(args, "port", None):
+        global PUB_PORT
+        PUB_PORT = int(args.port)
+        os.environ["CDP_BILI_PORT"] = str(PUB_PORT)
+        if PUB_PORT == 9224:
+            os.environ.setdefault("CDP_PLAT_PROFILE",
+                                  os.path.expandvars(
+                                      r"%USERPROFILE%\chrome-bili2-profile"))
+        print("[settle] 账号：%s（端口 %d）" % (_plat(), PUB_PORT))
 
     # 127.0.0.1 必须绕开系统代理，否则 websocket 连 Chrome 调试端口会被掐
     # （WinError 10053）。本脚本直接 import wechat_publish 复用 wp.CDP，从不走
@@ -3099,6 +3322,9 @@ def main():
         # 2026-09-30 用户授权：删重复不用再问，默认直接删。--dry 仍保留
         # 用来「先看清单再删」，--delete 变成兼容旧调用的冗余开关。
         dedup(keep=args.keep, dry=args.dry, max_del=args.max_del)
+    elif args.cmd == "settle":
+        # 事后复核：命中就记账，未命中退 3、反查不到 case 退 4（都不是「发送失败」）
+        sys.exit(cmd_settle(args))
     elif args.cmd == "send-draft":
         ok, _c, aid, title = send_draft(
             dry=args.dry, cid=getattr(args, "case", None))
@@ -3125,7 +3351,12 @@ def main():
         else:
             ok, _c, _aid, _title = send_draft(cid=args.case)
             if not ok:
-                print("  ✗ 草稿已建但没发出去：先按标题查已发表列表，别原地重跑")
+                print("  ✗ 草稿已建但没回读到已发表记录：**别原地重跑**。")
+                print("    先复核一次（草稿 47030 已失效 = 已提交，只是列表延迟）：")
+                print("      python -X utf8 scripts/bilibili_publish.py settle "
+                      "--aid %s --title %s%s"
+                      % (_aid, json.dumps(_title or "", ensure_ascii=False),
+                         (" --case %s" % args.case) if args.case else ""))
                 sys.exit(1)
     else:
         ap.print_help()

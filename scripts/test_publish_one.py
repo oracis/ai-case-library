@@ -493,5 +493,212 @@ class MissingPack(unittest.TestCase):
         self.assertTrue(all("detail" in r for r in rows))
 
 
+class ContentGateReadFailure(unittest.TestCase):
+    """「正文读不到」不许判成「干净」—— 2026-12-04 实证的假绿。
+
+    改前 `_gate_link` / `_gate_template` 对不存在的路径都返回
+    `(True, "干净")` / `(True, "形态干净")`：`LH.scan("")` 与
+    `scan_content("")` 命中 0 条，于是「没检查过」被盖上「干净」的章。
+
+    目录产物（头条/小红书/B站的二版）确实静态取不到正文，这条要保留；
+    但它必须说「闸未生效」，不能冒充「干净」。
+    """
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def test_link_读不到判失败(self):
+        ok, why = P._gate_link("wechat", "c", os.path.join(self.dir, "nope.md"))
+        self.assertFalse(ok)
+        self.assertIn("未生效", why)
+
+    def test_template_读不到判失败(self):
+        ok, why = P._gate_template("wechat", "c", os.path.join(self.dir, "nope.md"))
+        self.assertFalse(ok)
+        self.assertIn("未生效", why)
+
+    def test_link_pack为空判失败(self):
+        ok, _ = P._gate_link("wechat", "c", None)
+        self.assertFalse(ok)
+
+    def test_空目录产物判失败(self):
+        """空目录 = 产物残缺，「没有正文」不是放行理由（2026-12-04 收紧）。"""
+        ok, why = P._gate_link("toutiao", "c", self.dir)
+        self.assertFalse(ok)
+        self.assertIn("未生效", why)
+
+        ok, why = P._gate_template("toutiao", "c", self.dir)
+        self.assertFalse(ok)
+        self.assertIn("未生效", why)
+
+    def test_目录产物有正文就真扫(self):
+        """头条 `article.html` / 小红书 `note.json` 都能读，必须真扫。
+
+        改前 `_gate_template` 对目录整条 return「未生效」，这三个平台的内容
+        形态闸从来没验过一个字；`_gate_tt` 更是 `scan("")` 命中 0 打印「干净」。
+        """
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "article.html"), "w", encoding="utf-8") as f:
+            f.write("<p>我去核了一遍：这条内部注记不该发出去。</p>")
+        ok, why = P._gate_tt("toutiao", "c", d)
+        self.assertFalse(ok)
+        self.assertIn("内部核验", why)
+        ok, why = P._gate_template("toutiao", "c", d)
+        self.assertFalse(ok)
+        self.assertIn("内部核验", why)
+
+        d2 = tempfile.mkdtemp()
+        with open(os.path.join(d2, "note.json"), "w", encoding="utf-8") as f:
+            f.write('{"title": "干净标题", "body": "正文一段，没有推广痕迹。"}')
+        self.assertTrue(P._gate_link("xhs", "c", d2)[0])
+        self.assertTrue(P._gate_template("xhs", "c", d2)[0])
+
+    def test_正常md仍然判干净(self):
+        p = os.path.join(self.dir, "a.md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# 标题\n正文一段，没有推广痕迹。\n")
+        self.assertTrue(P._gate_link("wechat", "c", p)[0])
+        self.assertTrue(P._gate_template("wechat", "c", p)[0])
+
+    def test_读到正文后照常走扫描(self):
+        """防线不能把「读到了」也拦掉：读成功就照旧交给扫描器。"""
+        p = os.path.join(self.dir, "b.md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# 标题\n正文。\n")
+        with mock.patch.object(P.LH, "scan", return_value=[("某推广痕迹", 1)]) as m:
+            ok, why = P._gate_link("wechat", "c", p)
+        self.assertFalse(ok)
+        self.assertIn("推广痕迹", why)
+        m.assert_called_once()
+
+
+class ObservedGatesTightened(unittest.TestCase):
+    """#308 列为「观察项」的几条，2026-12-04 按用户要求一起收紧。
+
+    共同的错误形状：**闸没生效 / 没取到判据 → 返回 True**，日志里是绿色 ✓。
+    """
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    # ---- ② 产物不是 md：公式闸 / CSDN 规范闸
+    def test_katex_非md判失败(self):
+        p = os.path.join(self.dir, "a.html")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("<p>x</p>")
+        ok, why = P._gate_katex("csdn", "c", p)
+        self.assertFalse(ok, "产物换 html 时「跳过」= 这道闸消失")
+        self.assertIn("无法生效", why)
+
+    def test_katex_没有产物判失败(self):
+        self.assertFalse(P._gate_katex("csdn", "c", None)[0])
+        self.assertFalse(P._gate_rules("csdn", "c", None)[0])
+
+    def test_rules_非md判失败(self):
+        p = os.path.join(self.dir, "a.txt")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("x")
+        ok, why = P._gate_rules("csdn", "c", p)
+        self.assertFalse(ok)
+        self.assertIn("无法生效", why)
+
+    # ---- ③ 目录产物取不到标题
+    def test_title_目录无标题判失败(self):
+        ok, why = P._gate_title("toutiao", "c", self.dir)
+        self.assertFalse(ok)
+        self.assertIn("取不到标题", why)
+
+    def test_title_目录读note_json标题(self):
+        """小红书/ B站二版的标题在 note.json；改前只认 meta.json ⇒ 整批放行。"""
+        with open(os.path.join(self.dir, "note.json"), "w", encoding="utf-8") as f:
+            f.write('{"title": "1Lookup：一个 API 查电话邮箱"}')
+        ok, why = P._gate_title("xhs", "c", self.dir)
+        self.assertTrue(ok, why)
+        self.assertIn("干净", why)
+
+    def test_title_目录超上限仍然拦(self):
+        with open(os.path.join(self.dir, "note.json"), "w", encoding="utf-8") as f:
+            f.write('{"title": "%s"}' % ("长" * 80))
+        self.assertFalse(P._gate_title("xhs", "c", self.dir)[0])
+
+    # ---- ④ 体裁闸不许拿 case id 顶替
+    def test_genre_正文读不到判失败(self):
+        ok, why = P._gate_genre("tencentcloud", "some-money-case", None)
+        self.assertFalse(ok)
+        self.assertIn("无法生效", why)
+
+    def test_genre_读得到h1照常判(self):
+        p = os.path.join(self.dir, "a.md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# 用 Go 重写调度器\n正文。\n")
+        self.assertTrue(P._gate_genre("tencentcloud", "c", p)[0])
+
+    # ---- ① 封面回读
+    def test_cover_remote_模块不可用判失败(self):
+        real = P.__dict__.get("_gate_cover_remote")
+        with mock.patch.dict("sys.modules", {"cover_verify": None}):
+            ok, why = real("wechat", "c", None)
+        self.assertFalse(ok)
+        self.assertIn("无法判", why)
+
+    def test_cover_remote_有记录但证据失效判失败(self):
+        fake = mock.MagicMock()
+        fake.verify.return_value = {"state": "unknown", "evidence": "",
+                                    "detail": "回读记录已 40 天 ⇒ 降级"}
+        fake.get_record.return_value = {"state": "ok", "at": "2026-10-01"}
+        with mock.patch.dict("sys.modules", {"cover_verify": fake}):
+            ok, why = P._gate_cover_remote("csdn", "c", None)
+        self.assertFalse(ok, "「以前读过、现在证据失效」不是首发")
+        self.assertIn("旧证据", why)
+
+    def test_cover_remote_从没读过只告警(self):
+        fake = mock.MagicMock()
+        fake.verify.return_value = {"state": "unknown", "evidence": "",
+                                    "detail": "台账没有回读记录"}
+        fake.get_record.return_value = {}
+        with mock.patch.dict("sys.modules", {"cover_verify": fake}):
+            ok, why = P._gate_cover_remote("csdn", "c", None)
+        self.assertTrue(ok, "新稿首发本来就没有记录，不能拦")
+        self.assertIn("首发", why)
+
+    def test_cover_remote_不适用平台放行(self):
+        fake = mock.MagicMock()
+        fake.verify.return_value = {"state": "none", "evidence": "",
+                                    "detail": "脚本不上封面"}
+        with mock.patch.dict("sys.modules", {"cover_verify": fake}):
+            ok, why = P._gate_cover_remote("wechat", "c", None)
+        self.assertTrue(ok)
+        self.assertIn("不适用", why)
+
+    # ---- ⑧ 空闸表
+    def test_空闸表不算通过(self):
+        self.assertFalse(P._all_ok([]))
+        self.assertTrue(P._all_ok([{"ok": True}]))
+
+    def test_run_gates_闸表为空返回失败行(self):
+        with mock.patch.dict(P.GATES, {"weird": []}):
+            rows = P.run_gates("weird", "c", None)
+        self.assertEqual(len(rows), 1)
+        self.assertFalse(rows[0]["ok"])
+        self.assertIn("空的", rows[0]["detail"])
+
+    # ---- ⑤ 台账读不到：check_dupe 放行但标记，发布闸收紧
+    def test_台账读不到时发布闸收紧(self):
+        fake = {"ok": True, "level": "db-unknown", "hits": [],
+                "detail": "台账打不开 ⇒ 判重只剩兜底"}
+        with mock.patch.object(P.G, "check_dupe", return_value=fake):
+            ok, why = P._gate_dedupe("wechat", "c", None)
+        self.assertFalse(ok, "发布闸不能把「判重不完整」当通过")
+        self.assertIn("--force", why)
+
+    def test_台账读不到时force可放行(self):
+        fake = {"ok": True, "level": "db-unknown", "hits": [],
+                "detail": "台账打不开 ⇒ 判重只剩兜底"}
+        with mock.patch.object(P.G, "check_dupe", return_value=fake):
+            ok, why = P._gate_dedupe("wechat", "c", None, force=True)
+        self.assertTrue(ok)
+        self.assertIn("--force", why)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

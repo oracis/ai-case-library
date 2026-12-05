@@ -130,10 +130,15 @@
   },
   "promptmonitor-io": {
     "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000259",
-    "file": ""
+    "published_at": "2026-12-04 10:34",
+    "status": "published",
+    "appmsgid": "2247485090",
+    "file": "promptmonitor-io-clean.html",
+    "url": "https://mp.weixin.qq.com/s/Nu2K0uYU9c0XIFUOeKNoVg",
+    "draft_id": "100000259",
+    "superseded_appmsgid": "2247485078",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485090",
+    "verified_at": "2026-12-04 10:34"
   },
   "divine-widgets": {
     "title": "游戏厅：NetHack",

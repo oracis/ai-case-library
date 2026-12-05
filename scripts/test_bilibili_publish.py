@@ -22,6 +22,9 @@ sys.path.insert(0, HERE)
 
 import bilibili_publish as bp  # noqa: E402
 
+# 在任何人打补丁之前先抓住真的那份，给 `TestZzSleepPatchDoesNotLeak` 比对
+_REAL_SLEEP = __import__("time").sleep
+
 ART = """<section>
 <h1>1Lookup：MRR $244,029；累计收入 $4,985,134（Stripe 直连验证）</h1>
 <blockquote>导语：一门接口生意。</blockquote>
@@ -1433,6 +1436,48 @@ class TestPublishAllIdempotent(unittest.TestCase):
         done = bp._local_done_ids()
         self.assertIn("bustem", done)
 
+    # ---- 批间定速：单测里把 time.sleep 换掉（2026-12-04）----
+    def setUp(self):
+        # 每条 id 之间停 3s、重试前停 4s 是对平台的礼貌，在单测里就是白等：
+        # 139 项测试曾因此耗掉 12 秒（17s → 5s）。本类只跑 `publish_all` 的
+        # 纯逻辑（publish_one 全是假的），会走到 sleep 的正好就是这两处定速，
+        # 所以直接替换 time.sleep；页面渲染 / 保存请求那些真实等待在本类里
+        # 根本走不到，谈不上被瞒掉。
+        self.sleeps = []
+        p = mock.patch.object(bp.time, "sleep", side_effect=self.sleeps.append)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_每条之间停一次(self):
+        old = (bp.list_ids, bp._local_done_ids, bp.publish_one)
+        bp.list_ids = lambda: ["a", "b"]
+        bp._local_done_ids = lambda: set()
+        bp.publish_one = lambda cid, **kw: True
+        try:
+            ok, failed = bp.publish_all(replace=False, only=None, use_api=False)
+        finally:
+            bp.list_ids, bp._local_done_ids, bp.publish_one = old
+        self.assertEqual((ok, failed), (2, []))
+        self.assertEqual(self.sleeps, [3, 3], "每发完一条停 3s（批间定速）")
+
+    def test_重试前的停顿(self):
+        """失败一次 → 重试前 4s、收尾 3s，两处定速都要在。"""
+        old = (bp.list_ids, bp._local_done_ids, bp.publish_one)
+        bp.list_ids = lambda: ["a"]
+        bp._local_done_ids = lambda: set()
+        bp.publish_one = lambda cid, **kw: False
+        try:
+            with mock.patch.object(bp, "_close_stale_bili_tabs",
+                                   return_value=None), \
+                 mock.patch.object(bp.wp, "CDP",
+                                   side_effect=RuntimeError("no cdp")):
+                ok, failed = bp.publish_all(replace=False, only=None,
+                                            use_api=False)
+        finally:
+            bp.list_ids, bp._local_done_ids, bp.publish_one = old
+        self.assertEqual((ok, failed), (0, ["a"]))
+        self.assertEqual(self.sleeps, [4, 3], "重试前 4s + 收尾 3s")
+
 
 class TestBili2LedgerWrite(unittest.TestCase):
     """二号发布要补写游戏仓台账；一号不许串账（2026-11-06）。
@@ -1602,11 +1647,17 @@ class TestUiPublishReadback(unittest.TestCase):
         mark.assert_not_called()
 
     def test_源码必须保留双路认亲防回退(self):
-        src = inspect.getsource(bp.ui_publish_draft)
-        self.assertIn("before_ids", src)
-        self.assertIn("_norm_title", src)
+        # 2026-12-04：认亲循环从 ui_publish_draft 抽成 settle_published
+        # （窗口 40s→分档退避、草稿 47030 不再当失败），两路判据随之搬家。
+        up = inspect.getsource(bp.ui_publish_draft)
+        st = inspect.getsource(bp.settle_published)
+        self.assertIn("before_ids", up)          # 发布前快照仍要传给认亲
+        self.assertIn("settle_published(", up)
+        self.assertIn('pid == str(aid)', st)     # ① aid 原样命中
+        self.assertIn("_title_like", st)         # ② 标题命中（容忍接口截断）
+        self.assertIn("before_ids", st)          #    且必须排除历史同题文
         # 记账用回读 id，不是草稿 aid
-        self.assertIn("_mark_manifest_published(cid, published_id, title)", src)
+        self.assertIn("_mark_manifest_published(cid, published_id, title)", up)
 
 
 class TestFifoDedupeByCase(unittest.TestCase):
@@ -1673,6 +1724,19 @@ class TestFifoDedupeByCase(unittest.TestCase):
             [{"id": "coral", "name": "Coral"}]), "coral")
         self.assertEqual(bp._draft_case_id(
             "孤儿", by_title, "bilibili", []), "")
+
+
+class TestZzSleepPatchDoesNotLeak(unittest.TestCase):
+    """`TestPublishAllIdempotent.setUp` 把 `time.sleep` 换成了记录器。
+
+    那个 patch 是**进程级**的（`bp.time` 就是 `time` 模块本身），一旦哪天忘了
+    恢复，后面所有测试都会「静默不睡」—— 慢的假象消失，真问题也一起消失。
+    类名特意带 `Zz`：unittest 按名字排序加载，本类排在最后，跑得到收尾状态。
+    """
+
+    def test_sleep已恢复成标准库(self):
+        self.assertIs(bp.time.sleep, _REAL_SLEEP,
+                      "time.sleep 没被复原，测试会静默跳过所有等待")
 
 
 if __name__ == "__main__":

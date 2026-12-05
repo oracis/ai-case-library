@@ -799,3 +799,582 @@ staged 内容为零 ⇒ 证明「行尾归一不产生任何仓库侧改动」�
 修复：先备份 `data/ledger.db` 与 `data/cases.json` 到 `_backups/score-jargon-repair-20261202-145521/`，再用现行评分器补齐两轴与 `composite`。新增 16 条均不在 `SCORES/DELIVERY` 人工表内，按 #11-06 政策走全库中位数并标 `provisional`；未补人工判断、未放宽审计。全量重算后把既有 599 条的 1797 个 `scored_at` 恢复为原快照日，既有评分对象最终只变更 `rank`。`scrub_jargon.py --apply` 清洗 5 处措辞，数字序列校验通过；测试计数更新为 615/150，并同步当前口径注释。
 
 验证：四文件 26/26、87/87、17/17、19/19 全绿；`score_value_parity --check` 615 条、人工 465、兜底 150、0 漂移；`scrub_jargon --verify` 残留 0、旧快照重放 214 处且数字漂移 0；`case_store --check` 镜像一致（3782452 bytes）；`check_eol` 1699 文件 0 违规，`check_write_eol` 0 FAIL / 68 WARN，`git diff --check`、Python/Shell 语法检查通过。全量 `run_all_tests.py` **114 个文件、0 失败**，真值库 + 62 个 JSON 指纹零污染（首次前台运行在 10 分钟工具上限处被终止，已改后台完整重跑，不以中断结果冒充通过）。未调用任何发布或部署端点。
+
+## #296 公众号 promptmonitor：污染正文定位、删除重发与台账回填
+
+用户两次截图反馈已发表文章正文错误。排查确认根因不止一个：
+
+- **短链被截断**：台账与脚本记的短链 `mp.weixin.qq.com/s/Xfz39M6I-Tcs-d8wFxT0G` 少了尾部一个 `w`，正确是 `...FxT0Gw`。用错链回读正文一直是 0 字，还让用户截图看到「参数错误」。
+- **正文被编辑器 UI 污染**：读者视角正文开篇就是「正文不能有违反公众平台协议…请重新编辑」「12px 14px…」「跳转至」「暂无修改建议」「转换为公众号名片」等编辑器工具栏文本。来源是此前用 `#js_editor` **整个容器的 innerHTML** 写回，把 UI 一起塞进了正文。正式脚本 `_set_body` 走官方 API 注入，无此问题——污染来自一次性 tmp 修复脚本。
+
+**就地修改不可行**：微信官方规则已查实——已发表图文每篇正文最多改 20 字、仅 1 次机会（标题 3 字、图片 3 张）。而污染有几千字，20 字额度修不了，只能删除重发。
+
+**处理**：备份台账到 `_backups/wx-promptmonitor-rewrite-1204/`；删除旧文（appmsgid=2247485078，接口回读 `is_deleted:true`、`delete_time` 有值，UI 标「已删除」）；用 `out/articles/promptmonitor-io-clean.html`（9288 字节、864 纯字、零污染）走 `publish --file` 重建草稿 `appmsgid=100001441`，正文注入 969 字 API_OK，封面/原创/赞赏全过。
+
+**双回读验收**（红线 #18）：草稿编辑器回读 969 字，8 项污染串全 False、主体全 True；发表后（发布模式，不推送不占额度，管理员扫码）新文 `appmsgid=2247485090`、短链 `https://mp.weixin.qq.com/s/Nu2K0uYU9c0XIFUOeKNoVg`，公开页读者态再回读仍 969 字、污染串全 False、主体全 True。
+
+**台账回填**（红线 #25）：`wechat_published.json` 与 `publish_manifest.json` 单条更新为真 id 2247485090、url、`state=published`，保留 `draft_id=100000259` 与 `superseded_appmsgid=2247485078` 作历史；两本键数 87/122 未变，未洗账。
+
+⚠ **回填被 send 覆盖一次**：`send_one` 收尾会自动写回 `wechat_published.json`，但 `appmsgid` 字段写的是**草稿 id 100001441**（老行为），真发表 id 2247485090 只落在 `note` 里。事后单条把 `appmsgid` 改回真 id 才与 manifest 对齐。下次手动回填后若又跑过 send，务必再核一遍这条——**send 落库的 appmsgid ≠ 已发表真 id**。
+
+**教训**：改已发表/草稿正文只用 `_set_body`（官方 API），永不写 `#js_editor` 整容器 innerHTML；短链务必逐字核对尾巴，微信 `/s/` 短链少一个字符必报「参数错误」；已发表正文改动前先查微信 20 字硬限，别指望整篇替换。
+
+## #297 公众号污染正文的根因治理：判据进闸、写入拒污染、成因进 pre-commit
+
+#296 只把线上那篇救回来了，属于「修好一次」。本条治的是「为什么会发生、以后怎么不可能再发生」。
+
+**两条根因（都是临时脚本，正式流程本身没写错）**
+
+1. **取正文时读了 `#js_editor` 整个容器的 innerHTML**。容器里除正文还挂着工具栏、提示层、面包屑 ⇒ 一起被当正文写回。正式读法是 `read_draft_body()`（`_BODY_SCAN_JS` + `pick_body_from_blocks`，按块挑 + `expect_title` 校验），当时没人强制用它。
+2. **短链手工转录少一个字符**（`...FxT0G` vs `...FxT0Gw`）⇒ 微信回「参数错误」、用错链回读正文永远 0 字，于是「正文为空」和「页面参数错误」两个假象同时成立，排查方向被带偏很久。
+
+**四层修复**
+
+| 层 | 落点 | 作用 |
+|---|---|---|
+| 判据（唯一源） | `publish_guard.EDITOR_UI_RESIDUE` / `editor_ui_residue()` | 六条编辑器 UI 文案 + 连续 `1Xpx` 字号工具条；**九平台一律 block**，不跟 `strict` 降级（公众号不在 `TECH_PLATFORMS`，warn 会放它过去） |
+| 发布前闸 | `scan_content()` 末尾追加「编辑器UI残留」block | `publish_one` 的 `template` 闸、`fifo_content_gate`（含平台草稿实读正文）自动继承 |
+| 写入前拒写 | `wechat_publish._set_body()` 入口 + `_editor_ui_residue()` | 命中 `POLLUTED:` / 判据不可用 `GUARD_UNAVAILABLE:` 时**一个字节都不写**；两处调用点（`publish` 抛错、`cmd_refresh` 整批 `SystemExit`）从「只打印」改成硬停 |
+| 成因静态闸 | 新 `scripts/check_wechat_regress.py` + `.githooks/pre-commit` | ① `scripts/**.py` 同行出现 `#js_editor` 与 `innerHTML` ⇒ FAIL（可 `wx-body-allow: 原因` 豁免）② 两本台账里 `/s/<id>` 必须 22 字符 ③ `state=published` 却记 9 位草稿 id ⇒ warn 报数（存量 26 条，不拦） |
+
+**验证（都跑过，不是「应该行」）**
+
+- 判据真阳性 3/3：`tmp/wx_draft_backup_100000259_POLLUTED_1204.html`、干净前的备份、`tmp/pm_live_body_1204.txt` 全部命中「正文不能有违反公众平台协议」。（前两份 html 样本已于 12-04 随 `tmp/` 清理删除，sha256 分别为 `102408b9…c636` / `117edd1e…bd89`；`pm_live_body_1204.txt` 仍在。）
+- **假阳性体检 0/502**：`out/articles/*.html` + `drafts/**/*.md` 共 502 个产物/稿件无一被误伤（重点排了 CSS 里多个 `font-size`、正文里写「字号 12px」）。
+- 九平台 block 全绿；干净正文 0 findings。
+- 新增 `scripts/test_check_wechat_regress.py` **16 项 OK**（含「拒写时不碰浏览器」「判据坏掉必须说出来」「少一个 w 的短链必被抓住」「manifest 嵌套能遍历」）。
+- 既有闸回归：`test_publish_guard` + `test_fifo_content_gate` **92 项 OK**（改 `scan_content` 未打破任何旧规则）。
+- `bash -n .githooks/pre-commit` 通过；钩子实跑先被既有 tmp 泄漏闸拦下（33 个 12-04 一次性脚本未归档），属既有规则、非本次引入。
+
+**边界**：本条修的是「这类错误不再复现」，不修「已发布正文的读取接口」——公众号仍无读正文的官方 API，`read_draft_body()` 依然要开编辑页读 DOM，只是读法被钉在「按块挑 + 标题校验」上。
+
+**待办（未做，需点头）**：33 个 tmp 一次性脚本待 `python -X utf8 scripts/check_tmp_leaks.py --archive` 归档进 `scripts/_oneoff/`，否则任何提交都会被 pre-commit 拦。本次未提交、未推远端。
+
+## #298 B站二号 cooldock「静默扣稿」实为列表延迟误判：补账 + 双回读通过
+
+**现象**（12-04 07:45–08:00 全平台轮）：`publish-ai` 建草稿 380886 后 SIGTERM，`send-draft --case cooldock` 两次 SIGTERM（480s）；回读草稿返 `47030 该草稿已失效`，已发表列表 29 条（8 页全查）无 Cooldock ⇒ 按当时判据记「渠道侧静默扣稿、阻塞、不重发」，db 无行。
+
+**11:00 复查推翻该结论——稿子真发出去了**：
+
+| 判据 | 结果 |
+|---|---|
+| 草稿箱 | 2 条旧稿，cooldock 不在（草稿已被消费） |
+| `draft/view(380886)` | `{"code":47030,"message":"该草稿已失效"}` ← 发布消费的正常表现 |
+| `article/view(380886)` | `-404 啥都木有`（旧 aid 失效） |
+| 空间已发表列表 | **29→30 条，首条 aid=54216166** 标题命中 |
+| `article/view(54216166)` | 正文 **3309 字**，Cooldock/程序坞/数据时点全中；`publish_time=1796342866`=12-04 08:07:46，`ctime`=07:59:18，`state=0`，`edit_times=3` |
+| 公开页 opus 回读 | `opus/1277769770045800465` 文本 3474 字、4 词全中、页面显示 12-04 07:59 |
+
+**aid 重分配**：380886（草稿 id）→ 54216166（真 aid）。与 12-02 mausbot（380628→54184033）**完全同型**：草稿被发布消费后必返 47030，已发表列表有延迟，40s–几十分钟窗口内查不到 ≠ 丢稿。
+
+**处理**：备份 `_backups/bili2-cooldock-backfill-1204/`（db + manifest + kind_log）；`_oneoff/backfill_bili2_cooldock_20261204.py --apply` 写三本账——db `platform_posts` 单行（state=published / remote_id=54216166 / draft_id=380886 / `published_at=2026-12-04 08:07` 取接口 publish_time 真值，非 now）/ `publish_manifest.json` 单条 patch / `publish_kind_log.json` 补 bilibili2 档期一条（kind=ai）。
+
+**验收**：`check_dupe('bilibili2','cooldock')` → `ok:False, level:published, article 54216166`（再发会被拦）；两本账回读字段一致；manifest 忽略空白后真实 diff 50 行（本次新增 12 行，其余为今日未提交的历史改动，无整本重排）。
+
+**教训**：B站二号「草稿 47030 + 旧 aid -404」= **已提交发布**，不是失败；判失败前必须查空间已发表列表，且窗口要给到 10 分钟以上。本轮 8 页全查仍没中，是因为恰在延迟窗口内——同型事故 12-02 已犯过一次，仍未固化成脚本判据，属流程缺口。
+
+## #299 把「草稿 47030 = 已提交」写进发布后回读：窗口 40s→分档退避 + 标题容忍截断 + settle 补救通道
+
+#298 只把 cooldock 那篇的账补回来了。本条治的是「为什么会被判成静默扣稿」，把判据落进代码。
+
+**两个根因（今早 8 页全查没命中是两个叠加的）**
+
+1. **回读窗口只有 40 秒**：`ui_publish_draft` 第 5 步 `end = time.time() + 40`、每 4s 一轮（最多 10 次）。二号列表延迟实测可达十几分钟 ⇒ 必然报「没发出去」。
+2. **列表接口把标题截断到 30 字**：`list_published_articles` 回的 `title` 是 `Cooldock 是一款让 Mac 程序坞支持深度个性化的桌`，稿件真实标题 35 字。原判据 `_norm_title(a) == _norm_title(b)` 精确比较 ⇒ 重分配后**永远认不出**。正常发布路径两边都取接口标题才碰巧一致，所以这个坑只在「用稿件标题去认列表」时暴露。
+
+**改了什么（`scripts/bilibili_publish.py`）**
+
+| 落点 | 内容 |
+|---|---|
+| 新 `probe_aid_state(cdp, aid)` | 判 `draft` / `consumed`(47030 已失效) / `article` / `unknown`；把「草稿已被发布消费」从失败信号改成正向信号 |
+| 新 `settle_published(...)` | 认亲两路（aid 命中 / 新 id + 标题）+ **分档退避**：0–60s 每 4s、60–180s 每 10s、之后每 30s，默认 420s（`BILI_SETTLE_TIMEOUT` 可调）；等的时候打印 aid 状态，日志能看出是在等列表还是真没发 |
+| `ui_publish_draft` 第 5 步 | 换成调用 `settle_published`；失败文案从「去浏览器确认」改成「**待定**：不记账、别原地重发，跑 `settle --aid … --title …` 复核」 |
+| 新 `_title_like(a, b, min_prefix=20)` | 标题认亲容忍截断：短的必须是长的前缀且 ≥20 字（防「AI」这类极短标题乱认） |
+| 新 CLI `settle` | 事后复核 + 补账：`--aid` / `--title` / `--case` / `--port` / `--timeout` / `--dry`；命中即 `_mark_manifest_published`，未命中退 3、反查不到 case 退 4 |
+| 端口保护 | `settle --port` 显式覆盖 `PUB_PORT` 并回写 `CDP_BILI_PORT`；启动打印「账号：bilibili2（端口 9224）」——不带端口跑会落回 9223（一号），拿一号召回 54 条去认二号文章必然认不出，还会把账记错 |
+
+**验证**
+
+- 新增 `scripts/test_bili_settle.py` **16 项 OK**：aid 原样命中 / 重分配+快照认亲 / 历史同题文不冒认 / 无快照不假绿（`allow=False` 与正文核验失败两路）/ 超时诊断必须说出「已提交」/ 四种 aid 状态 / 标题截断四种边界 / 源码不再退回旧 40s 二分文案。
+- 既有 `test_bilibili_publish` **139 项 OK**（`test_源码必须保留双路认亲防回退` 同步搬断言到 `settle_published`，不放松）。
+- **端到端复现今早场景**：`settle --port 9224 --aid 380886 --title '<完整 35 字标题>' --dry` → `✓ 命中：aid=54216166（按标题命中（aid 重分配 380886 → 54216166，等 0s））`。首轮即中，因为截断判据修好了。
+- 反证：不带 `--port` 时它去查了一号（54 条），确实认不出 —— 所以端口保护是必要的，不是装饰。
+
+**边界**：`settle` 只复核与补账，**不发**。真要重发仍需 `send-draft`（且 `check_dupe` 会先拦）。
+
+## #300 首页重设计留档入库、`tmp/` 产物盘点与清理
+
+**为什么突然要收这一摊**：12-02 用三方向并行做过一轮案例库首页视觉重设计，产物堆在 `design-demos/`（27MB：`node_modules/` 19MB + 40 张截图 + 数据快照）。今天核对 `df2de20` 才发现它**只把黄铜配色换进了 `static/style.css`**，`static/index.html` 仍是旧骨架（`view`/`sec-head` 那套）—— 也就是说 `design-demos/final.html`（275K，dir-2 Linear bento 骨架 + 内嵌 615 条真实数据）是那一版**骨架的唯一副本**，删了就真没了。
+
+**留档（`a6bfd26`）**：清掉依赖/截图/快照后 9 个文件入库 `docs/design-1202/`：`final.html`、`_tpl_final.html`（空模板）、`dir-1/2/3.html`（三方向初稿）、`spec.md`/`directions.md`/`direction-approved.md`/`polish-log.md`（决策链）。删前打包 `.workbuddy/backups/design-demos-keep-20261204.tar.gz`，解包逐字节 **9/9 一致**；入库后从 `origin/main` 取 blob 再比一遍，仍 9/9 —— 两份证据都是独立拿的，不是看本地。
+
+**两处 `.gitignore` 修正**：
+
+1. `b177a22` 加 `/design-demos/`（带前导斜杠，防将来子模块同名目录被误忽略）。上一轮 `_*.html` 没锚定，`docs/design-1202/_tpl_final.html` 被 `git add` 静默跳过 —— 改前实测影响面：只有这一个文件会冒出来，`tmp/*.html` 仍由 `tmp/` 规则兜着；`_*.txt` 不动（`out/_ps.txt`、`out/xhs/_cards_now.txt` 靠它忽略）。
+2. 顺带确认：**`tmp/` 是整目录忽略**，15 个顶层探针页 + 子目录 29 个，一共 44 个 html 从来没进过仓库，也不该靠 `_*.html` 那条通配符。
+
+**新第 6 条闸（`eaddcb1`）**：`check_tmp_leaks.py` 加 `tmp_html_products()` / `check_tmp_products()` —— 递归数 `tmp/**.html`，只 WARN 报总数 + 前 8 个名字（`_brief()` 截断），**不进 `tmp_candidates()`**。为什么不进：那是 `--archive` 的输入源，混进去会让一条命令把几十个探针页搬进 `scripts/_oneoff/`，制造垃圾。测试 `test_check_tmp_leaks` **36 项 OK**（新增 4 项，含「产物不进归档候选」这条反向锁）。
+
+**清理**：`tmp/` 的 44 个 html 按用途分 6 组，留 E（今天公众号污染事故的 4 个物证：`POLLUTED` 污染稿原文 / 干净稿 / 发表后公开页快照 / 匿名页）+ X（2 个公众号原文，26 条 9 位 id 欠账的对账依据）共 6 个；删 A 平台抓取 13 / B 案例站探针 7 / C 失败抓取 8 / D 旧备份 10，38 个 2.12MB。备份 `tmp-html-ABCD-20261204.tar.gz`，逐字节 38/38。⑥ 复跑：**44 → 6**，RC=0。
+
+**一处失误，如实记**：清「那两个目录的截图和 pdf」时，我按目录整棵遍历，把同属 `cleanup_batch2_backup_20261129` 的 3 张 AI 原图（5.8MB）和 17MB PyInstaller 构建产物一起删了 —— 预报 8 个、实删 24 个。三者都可重生成（原图按红线本就不入库、`.pkg` 一条打包命令重建），已完整备份 `tmp-residual-20261204.tar.gz`（23.3MB，24/24 校验），用户选择维持现状不恢复。**教训**：删「某目录下某几类文件」必须按扩展名白名单收，不能按目录整棵 `os.walk`。
+
+## #301 第 5 道闸：B 站回归进 pre-commit，但只在相关改动时跑
+
+**为什么要加**：`test_bilibili_publish` 139 项 + `test_bili_settle` 16 项，覆盖的正是「错了要去平台删稿」的地方 —— 重复草稿的幂等（无 `--only`/`--replace` 时按本地清单过滤）、aid 重分配后的双路认亲、表格转 KV 不漏真表格、标题去金额。这些以前只有人手跑，等于没闸。
+
+**为什么不能"每次都跑"**：整套 18.1s。改个文档也等 18 秒，闸迟早被 `--no-verify` 绕开 —— 这比没有闸更坏。
+
+两件事拆开做：
+
+**① 先让它快（`bilibili_publish._nap`）**：18.1s 里有 12s 是 `publish_all` 的**批间定速**在裸跑 —— 每条 id 之间停 3s、重试前 4s，对平台是礼貌，在单测里就是纯等待（`test_只发没存过的` 一条占 6s）。把这两处包成 `_nap(sec)`，测试 `patch.object(bp, "_nap")` 换成记录器。**只**这一处的节奏可替换，等页面渲染、等保存请求那些真实等待照跑，不会被顺手一起瞒掉。配套两条锁：`inspect.getsource(publish_all)` 里**不许再出现 `time.sleep`**（防回退成慢），以及「每发完一条停一次 3s」「失败重试前 4s + 收尾 3s」两条行为断言。**18.1s → 6.0s**，测试 139 → 142 项。
+
+**② 再让它只在相关时跑（`check_gate_scope.py`）**：从入口模块出发用 `ast` 静态求依赖闭包（不 import，不碰浏览器），staged 文件命中闭包才跑；判不了（入口不存在 / 语法错 / 读不到暂存区）返回 2，钩子按「必须跑」处理 —— 宁可慢一次，不可漏一次。闭包两层口径：
+
+- **入口自己的懒加载算**（`publish_one` 里 `import fifo_content_gate` 是真会跑到的路径）→ 闭包 19 个模块，含 `publish_guard`、`ledger`、`fifo_dedupe`、`chrome_cdp_launch`
+- **下游的懒加载不算**（`wechat_publish` 函数里 import `wechat_sync`/`xhs_publish` 是命令分发）→ 否则闭包从 19 膨胀到 41，「按改动面决定」失去意义
+
+**钩子**：`✓ [5/5] B站回归 — Ran 158 tests in 5.0s OK` / 不相关时 `↷ [5/5] B站回归 — 跳过：本次 N 个改动文件都不在 bilibili_publish 的依赖闭包（19 个模块）里`。`GATE_BILI=0` 只跳这一道，`GATE_BILI=1` 强制跑。
+
+**验证**：`test_check_gate_scope` 26 项（含「下游懒加载不进闭包」「判不了必须返回 2 而不是静默跳过」）、`test_bilibili_publish` 142 项、`test_bili_settle` 16 项、`test_check_tmp_leaks` 36 项、`test_publish_guard` 66 项、`test_check_wechat_regress` 17 项全 OK；一次真实提交（staged 命中闭包）确认第 5 道确实跑了并打印耗时。
+
+**后续修正（12-04 12:45，用户「把 _nap 替换掉」）**：`_nap` 这层壳是为测试造的，生产代码不该为测试留接口 —— 已整个撤掉，`publish_all` 恢复成原来的 `time.sleep(4)` / `time.sleep(3)`（对比 `54f5069` 的版本 **diff 为空**，逐字节复原）。改由测试自己替换：`TestPublishAllIdempotent.setUp` 里 `mock.patch.object(bp.time, "sleep", side_effect=...)` 换成本类共用的记录器，两条行为断言照旧钉住「每条 3s」「重试前 4s + 收尾 3s」。
+
+代价说清楚：`bp.time` 就是 `time` 模块本身，这个 patch 在测试期间是**进程级**的，本类跑到的一切 sleep 都变空。本类只跑 `publish_all` 的纯逻辑（`publish_one` 全替换成假的），会 sleep 的正好只有那两处定速，页面渲染 / 保存等待在本类里走不到 —— 所以这个范围是可接受的；换成「拿真实 publish_one 跑」的测试就不能这么干。
+
+复测（各 3 次取中位）：`test_bilibili_publish` **5.86s**（原 18.1s）、连带 `test_bili_settle` **5.87s**，与 `_nap` 版本（6.0s）在噪声范围内一致。测试数 142 → **141**（少的那条是「源码里不许出现 time.sleep」的防回退断言，撤掉 `_nap` 后它自然不成立，pacing 改由两条行为断言钉住）。
+
+**再补一条锁（12-04 12:48，用户「拿真实 publish_one 跑一遍」）**：手工复核实测 —— `publish_all` 配**真实 `publish_one`**（只把平台写入口 `save_via_api` 换成假的、`wp.CDP` 制造连接失败，不落任何平台数据），2 条耗时 **6.00s**、条间间隔 **3.00s**；接着在同一进程里跑完 `TestPublishAllIdempotent`（7 项 0 失败），`bp.time.sleep` 确认已复原，再跑一遍仍是 **6.00s / 3.00s** —— pacing 没被替换，补丁也没外溢。
+
+顺手把「补丁不许泄漏」变成永久锁：`TestZzSleepPatchDoesNotLeak`（类名带 `Zz`，unittest 按名排序时排最后，正好检查收尾状态）。反证过：故意 `patch.object(bp.time,"sleep")` 不 `stop`，这条锁红 1；恢复后 0。测试 141 → **142 项**。
+
+## #302 全量查「打桩没还原」：抓出 2 处，工具化常驻
+
+**为什么查**：#301 那条 `TestZzSleepPatchDoesNotLeak` 只锁住了 `time.sleep` 一处。同一个坑在别处是否也存在，没人知道 —— 而打桩泄漏比测试失败更坏：**它不会红，只会让后面的用例拿假桩跑绿**，看起来一切正常。
+
+**为什么不用静态扫描**：先写了 AST 扫描（`模块.属性 = x` 找恢复语句），117 个文件报 76 处可疑，逐条看下来几乎全是误报 —— 元组赋值（`a, b = old_a, old_b`）、helper 里恢复、`setUp` 存 `self._old` 再 `tearDown` 还原，全是正确写法却被判成"没恢复"。静态追踪"这个值后来有没有被还原"本质上做不准，误报率高到没法用。
+
+**改用运行时快照**：跑测试前给 `scripts/` 下所有已加载模块拍一次快照，**每跑完一个用例**再拍一次，和套件基线比对。判据只有一类 —— 原本是函数/类的属性被换成了别的（lambda / Mock / 字符串 / 另一个函数）= A 级泄漏。常量变化（数据集路径、缓存 dict 被填）不报，否则真问题会被淹掉。
+
+**结果**：117 个模块 / **2653 项**逐个跑（每模块独立子进程，避免 `sys.exit` 与长 sleep 互相拖累），抓到 **2 处**真泄漏：
+
+| 位置 | 泄漏的属性 | 成因 |
+|---|---|---|
+| `test_wechat_publish._mock_send` | `send_one` / `CDP` / `_connect_mp` | 直接赋值三件套，无任何还原 |
+| `test_publish_both.TestWechatDoneIds` | `load_published` | 三个用例各自赋值，跑完仍是 `lambda: {}` |
+
+两处都是"知道规矩但漏了一处"：`test_wechat_publish` 同文件 855 行照规矩存了 `orig` 再还原，`test_publish_both` 文件头两段注释专门记录过漏还原导致的 3 项全红事故。人眼 review 抓不住这种。
+
+**危害评估（如实）**：故意保留泄漏后跑 `test_wechat_fifo` / `test_xhs_send_draft` / `test_publish_both`，**仍是 0 失败** —— 说明这两处目前没有真的造成假通过，是隐患而非已发生的错误。修复后同模块 115 项全绿，即没有任何用例**依赖**这些假桩活着（依赖的话修复后会立刻红，那才是更大的问题）。
+
+**修法**：`self.addCleanup(setattr, 模块, "属性", 原值)`，与文件内既有写法一致。
+
+**工具化**：`scripts/check_patch_leak.py` —— 默认跑 10 个 hotspot（487 项 / 约 1 分钟），`--all` 全量（2653 项 / 13 分钟），`--mods=a,b` 指定，`--one=x` 出机器可读行。判据单测 `test_check_patch_leak.py` 12 项（含"函数换另一个函数也算 A"、"新增键不报"、"基线必须在泄漏之前拍"这个自己踩过的坑）。**不进 pre-commit**：1 分钟对每次提交都太贵，钩子留给 4 道快闸 + 按改动面触发的 B 站回归。
+
+**顺手加固**：`test_xhs_send_draft.TestPickDraft` 原用 `tearDown` 停两个 patch，若 `setUp` 里第二个 `start()` 抛错，`tearDown` 根本不会跑，第一个就永久泄漏 —— 改成 `addCleanup`，每个 start 紧跟着一个 cleanup。
+
+**后续修正（12-04 13:40，用户「把那条备份路径也纳入 patch 范围」）**：`test_zhihu_strip_slogan` 会往 `tmp/` 写盘。`_backup()` 是这里唯一的写盘点，原来只有 `TestDoOne.setUp` 打了桩，`TestRun` 走 `R.run(go=True)` → `do_one` → 真 `_backup`，每跑一次落几个 `zhihu_slogan_<aid>_<时间戳>.json`。清出来 **12 个**（12-02 的 4 个 + 12-04 的 8 个，两个测试 aid 各一份）—— 说明这个洞至少存在了一周，期间测试一直全绿，只是仓库慢慢变脏。
+
+修法是加基类 `_BackupPatched`，三个测试类都继承，`setUp` 里逐例 patch + `addCleanup` 恢复。**没有用 `setUpModule`**：模块级 patch 要活到整个模块结束，期间任何「测试跑完后的状态检查」都会把它误判成泄漏 —— 事实上一开始我就是这么写的，被 `check_patch_leak.py` 报了一条 A 级，才知道口径对不对。
+
+配套锁 `TestRun.test_不在tmp留备份文件`：跑 `R.run(go=True)` 前后比 `tmp/` 的文件名集合，不相等就红。反证过：把基类 `setUp` 换成空函数 → 红 1 并直接点出写出的文件名（`zhihu_slogan_..._133959.json`）；恢复 → 绿。
+
+顺带确认面：热点 10 个模块（488 项）整体跑一遍，前后比对 `tmp/` 快照，**新增 0 个文件** —— 别的测试模块没有同类问题。
+
+## #303 热点泄漏检查扩到 17 个模块：补进 7 个高密度文件
+
+**动机**：`#302` 的默认 HOT 只有 10 个模块，是按「出过事故 + 发布主链路」挑的。用户要求「热点 10 个模块也跑一遍，确认没漏」，顺手按 patch 密度重排了一遍：HOT 之外有 7 个测试文件 `mock.patch` / `addCleanup(setattr)` 出现次数 ≥10，密度与 HOT 里较低的模块相当，属于「同样容易漏还原、但从来没被扫到」的盲区。
+
+补跑结果（`--mods` 7 个模块）：**194 项 / A 级 0 处**。加上原 HOT 的 488 项，17 个模块 682 项全干净。
+
+**并入 HOT 的 7 个**：`test_multiplatform`(89) / `test_fifo_content_gate`(26) / `test_ledger_health`(26) / `test_toutiao_published_reconcile`(15) / `test_wx_orphan_backfill`(14) / `test_bili2_ai_channel`(13) / `test_handoff_contract`(11)。都在 `--all` 的范围内、不属于 `SKIP_ALL`（不连外网、不开浏览器），子进程隔离跑安全。
+
+**代价**：默认耗时 1m45s（原 ~1m），用例 488 → 682。`test_check_patch_leak.py` 12 项不依赖 HOT 内容，改完仍全绿。
+
+**仍然不进 pre-commit**：1m45s 对每次提交还是太贵，钩子保持 4 道快闸 + 按依赖闭包触发的 B 站回归。这项按需手动跑 / 发版前跑。
+
+## #304 发版前质量闸：`release.py` 进六步之前先跑一遍打桩泄漏检查
+
+**动机**：用户「发版前也顺手跑一遍这 7 个模块」。`#303` 已把这 7 个并进 `check_patch_leak.HOT`（默认 17 模块 / 682 项），所以闸只需调默认入口，不维护第二份清单。
+
+**位置**：`release.py` 的 `preflight` 之后、六步循环之前。**没有做成第 7 步** —— 六步是「发布一条案例」的产物链，每步都有 `after` 依赖，`selfcheck` 还钉着「六步齐全」；泄漏检查与产物无关，它是进入六步之前的门。
+
+**触发条件**（三条都要满足才跑）：
+1. 这趟会 `deploy`（`--skip-deploy` / `--only build` 这类本地重建不发版，不付 1m45s）；
+2. 不是 `--dry-run`（预演不写盘不部署，只为一行结论等两分钟不值）；
+3. 没给 `--skip-leak-check`（紧急绕过口，help 里标了「不建议」）。
+
+**退出码 8，不是 4**：`release.py` 的约定是「非 0 = 停在第几步」，1..6 是步骤号、7 是线上校验。用 4 会被日志读成「停在算分那步」，所以取 8。
+
+**失败时**：把它捕获的明细整段放出来（哪个模块哪个属性、`function->function`），并明确写「测试的绿灯不可信，发版中止」。闸自己跑挂（子进程起不来等）同样按失败处理，不静默放过。
+
+**实测**：
+- 真跑一次 `leak_gate`：**111s / 682 项 / rc 0**（`[OK] 没有发现未还原的打桩`）；
+- 两条跳过分支输出正确：`--only deploy --dry-run` → 「预演不跑」；`--only deploy --skip-deploy` → 「跳过（这趟不部署）」；
+- `--selfcheck` 6 项仍全过；
+- `test_release.py` 53 → **59 项**（新增 6 项：默认跑一次 / 泄漏退出 8 且透明细 / 开关不跑 / 预演不跑 / 抛异常按失败 / 退出码不撞步骤号），11.2s 全绿。
+
+**既有用例改动**：`test_deploy_failure_reports_step_six` 走 `--only deploy`，现在会先撞上闸，所以补了 `--skip-leak-check` —— 它验的是 deploy 的退出码，不该为它付 1m45s，也不该让结论依赖「当前测试是否全绿」。
+
+## #305 泄漏检查加阈值：`--max-leaks=N`，阈值内先告警、超了才拦
+
+**需求**：用户「泄漏检查能加个阈值，漏了先告警」。口径确认后默认取 **0 处（严格）** —— 默认行为不悄悄放宽，要放行得显式给 N。
+
+**三态判定**（`check_patch_leak.verdict()`，抽成纯函数以便直接测）：
+
+| 泄漏数 | 结果 | 退出码 | 输出 |
+|---|---|---|---|
+| 0 | ok | 0 | `✓ 没有发现未还原的打桩` |
+| 1..N | warn | 0 | `[WARN] 在阈值 N 之内 —— 放行` + 明细 |
+| > N | fail | 1 | `[!] 超过阈值 N` + 明细 + 修法 |
+
+**关键取舍**：warn 也必须打**明细**（哪个模块哪个属性、`function->function`），否则「阈值」就退化成「静默忽略」。阈值是放行口，不是修复。
+
+**参数**：`--max-leaks=N` / `--max-leaks N` 两种写法都认；非整数、负数 → 退出码 2 并说明原因（不让 `--max-leaks=-1` 变成「永远失败」的哑巴配置）。默认 0。
+
+**串进发版闸**：`release.py` 加同名 `--max-leaks`（默认 0），原样透传给 `check_patch_leak`；捕获输出里若有 `[WARN]` 行，闸会把它打出来并写明「发版继续，尽快修」，不会把阈值内当成「真干净」。`--skip-leak-check` 仍是完全跳过。
+
+**实测**：
+- 单元测试 84 项全绿（`test_check_patch_leak` 12→22，`test_release` 59→62）；
+- 三态真实验证（打桩 `_subprocess_mode` 造 1 处泄漏）：阈值 1 → WARN/rc 0；默认 0 → fail/rc 1；阈值 2 → WARN/rc 0；
+- 真实默认跑：**17 模块 / 682 项 / 0 处 / 1m49s**，干净路径未受影响。
+
+## #306 修掉一个真隐患：发版闸原靠 `[WARN]` 文本解析判断「阈值内」
+
+**起因**：用户 review 提问「阈值内发版闸会不会被当成真干净」。
+
+**如实结论**：输出层面不会（`#305` 有单测），**但实现方式有问题** —— 闸是从捕获的 stdout 里找 `startswith("[WARN]")` 来区分「干净」和「阈值内放行」。只要 `check_patch_leak` 的措辞改一个字（比如 `[WARN]` → `WARN:`、或前面多两个空格），闸就会落到 else 分支，打印 `[OK] 没有发现未还原的打桩`，退出码仍是 0。**不报错、不告警、看着和真干净一模一样** —— 正是最难查的那类。
+
+**修法**：判定改为结构化返回，文本只负责展示。
+- `check_patch_leak.check(mods, max_leaks, out, quiet)` → `(status, rc, total_leak)`；`_emit()` 只打印；`main()` 变成「解析参数 → 调 check → 返回 rc」。
+- `release.leak_gate()` 调 `CPL.check(CPL.HOT, n, out=buf, quiet=True)`，按 `status` 分支，**不再 `splitlines()` 找前缀**。warn 与 fail 都把明细整段放出来。
+
+**两条反证锁**：
+- `test_warn_is_never_disguised_as_clean`：让 CPL 输出**故意不含 `[WARN]` 字样**，只要 `status=warn`，闸仍须告警，且断言输出里**不得出现**「没有发现未还原的打桩」。
+- `test_status_is_independent_of_output_text`：把 `_emit` 换成空函数（一个字都不打印），`check()` 仍返回 `warn`。
+
+**如实说明剩余边界**：`warn` 的退出码仍是 0 —— 任何**只看退出码**的外部调用方（CI 步骤、别的脚本）分不清「干净」和「阈值内」。这是阈值语义本身决定的（放行 = 成功）。默认阈值 0 时分不出也没关系：那时 warn 根本不会产生。若以后需要机器可区分，再加 `--json` 输出，暂不做。
+
+**实测**：
+- 单测 89 项全绿（`test_check_patch_leak` 22→26，`test_release` 62→63）；
+- 真实默认跑：17 模块 / 682 项 / 0 处 / 1m48s，CLI 进度与摘要未受影响；
+- 两态实证（打桩 `_subprocess_mode` 造 1 处泄漏）：阈值 2 → 明细 + `[WARN]` + 「发版继续」/rc 0，且**没有**「真干净」那句；阈值 0 → 明细 + 中止 /rc 8。
+
+## #307 阈值 0 的硬保证：不存在「在阈值 0 之内 —— 放行」
+
+**要求**：用户「阈值 0 时 warn 也正常输出，别被当成真干净」。
+
+**改前的真实状态**：阈值 0 下 warn 其实不可达，但**只是「边界恰好挡住」** —— `total_leak <= max_leaks` 在 `max_leaks=0`、泄漏 ≥1 时自然为假。这种「靠巧合正确」的判据，`<=` 写成 `<`、或上游传了负数、或有人重排分支，warn 就会冒出来，并自称「在阈值 0 之内 —— 放行」。字面上完全像合法放行。
+
+**三层硬化**：
+1. `verdict()` 把条件写成 `max_leaks > 0 and total_leak <= max_leaks` —— 阈值 0 在**判据层面**就不存在 warn 分支，不再依赖边界巧合。
+2. `check()` 加降级：若拿到 `warn` 而 `max_leaks <= 0`（判据被改坏），按 `fail` 处理。
+3. `release.leak_gate()` 再加一道：上游谎报 `warn` 时同样转 `fail`。宁可误拦，不可把未修的泄漏说成干净。
+
+**反证（真的让它说谎）**：把 `verdict` 打桩成 `lambda n, m: ("warn", 0)`，同时阈值 0 ——
+- `check()` 返回 `("fail", 1)`，输出是 `[!] 发现未还原的打桩（阈值 0：一处都不放过）`，**不含**「放行」；
+- `leak_gate()` 返回 **8**，输出 `发版中止`，**不含**「发版继续」。
+
+**实测**：单元测试 89 → **93 项**（新增 4：负数阈值不放行 / 阈值 0 输出无「放行」 / check 层降级 / 闸层降级），11.5s 全绿；真实默认跑 17 模块 / 682 项 / 0 处，干净路径未受影响。
+
+## #308 审计「靠边界恰好为假被放行」：抓到 2 处真假绿并修掉
+
+**起因**：用户「再查查还有没有类似靠恰好为假被放行」。
+
+**方法**（只读）：把范围收窄到 32 个闸/守卫脚本（`check_*` / `verify_*` / `*_guard` / `audit_*` / `fifo_*` / `publish_one` / `publish_guard`），扫四类模式：比较边界、`except` 吞错、`if not …: return True`、空集合 `all()`。全仓 `except: pass` 有几百处，但绝大多数是清理临时文件，逐一裁掉后闸类只剩 20 处。
+
+**抓到的真问题**（同一根因：**空正文 = 干净**）：
+
+| 闸 | 改前 | 实证 |
+|---|---|---|
+| `_gate_link` | `_html_of` 读失败 → `""` → `LH.scan("")` 命中 0 → `(True, "干净")` | 传不存在的路径，返回 `(True, '干净')` |
+| `_gate_template` | `body_of` 读失败 → `""` → `scan_content("")` 命中 0 → `(True, "形态干净")` | 同上，返回 `(True, '形态干净')` |
+
+这不是理论风险：**没检查过的稿子会被盖上「干净」的章**，而且日志里没有半个 ⚠。同一个文件的 `_gate_cover_remote` 反而专门写了「否则闸会变成『没记录 = 通过』的假绿发生器」—— 说明这条原则本来就有，只是 link/template 漏了。
+
+**修法**（区分两种「读不到」，方向相反）：
+- **目录产物**（头条/小红书/B站的二版，正文由发布脚本现算）：仍放行，但 detail 改成「闸未生效（发布脚本内各自扫）」，不许说「干净」；
+- **pack 是文件却读不出内容** / pack 为空：判 **False**，拦下。
+
+`_gate_template` 同时改成先把正文读出来再交给 `scan_content(platform, text, pack)`，避免「判空」和「扫描」各读一次、结论可能不一致。
+
+**实测**：不存在路径 → 两闸都 False 且写明「未生效」；正常 md → 仍干净；目录 → True + 「未生效」且不含「干净」；`publish_one` 计划视图里头条（目录）与知乎（md）仍「✓ 可发」，没有误拦。测试 33 → **39 项**，打桩泄漏 39 项 A=0。
+
+**同时确认是 fail-closed 的**（不是同类问题）：
+- `check_gate_scope`：语法错 → `ScopeError` → 退出码 2 → 钩子按「必跑」；
+- `check_tmp_leaks`：基线缺失 → 返回全部文件（更严，不是全放）；
+- `check_eol`：`except OSError: pass` 只清理临时文件，判据已在前面 return；
+- `run_gates`：闸抛 `SystemExit` 一律记 `ok=False`。
+
+**列为观察项、本轮不修**（各有理由，需要时再定）：
+1. `_gate_cover_remote`：`cover_verify` import 失败或 state 为 unknown/none/local → `True` + ⚠。设计上「没回读 ≠ 有封面」，但确实是未知放行。
+2. `_gate_katex` / `_gate_rules`：`not .md` 直接跳过。当前 CSDN/腾讯云/阿里云产物都是 md；若哪天改成 html，这两闸会静默失效。
+3. `_gate_title`：目录产物取不到标题 → True（已知，靠 `audit_cover_title.py` 人工复核）。
+4. `_gate_genre`：取不到 h1 时拿 case 名顶替去扫金额词，等于空转。
+5. `publish_guard.check_dupe`：台账 db 打不开 → 静默少查一层，只靠 `longtail_sync.json` 兜底。
+6. `_published_wechat()`：三个源全读失败 → 空集，`--scan-titles` 会把已发布当未发布。
+7. `fifo_content_gate.guard`：找不到正文源 → `ok = not title_blocks`（通常 True），只 warn。PRD #124 的既定口径。
+8. `publish_one.run()` 的 `all(g["ok"] for g in gates)`：空表恒真。当前 `GATES` 保证非空，属潜在项。
+
+## #309 把 #308 的 8 条「观察项」全部收紧：闸没生效不再算通过
+
+**要求**：用户「观察项里那几条也一起收紧，别发出去才知道」。
+
+**统一口径**：判据读不到 = **拦**，不是「跳过」。三态必须可区分：验过干净 / 验过有问题 / 没验过。
+
+| # | 位置 | 改前 | 改后 |
+|---|---|---|---|
+| ① | `_gate_cover_remote` | 模块挂、`none`/`local`、unknown 一律 True | 模块挂 → 拦；unknown **且有台账记录**（过期/id 不符）→ 拦；`none`/`local` → 放行但写「不适用」；unknown 且**从没读过** → 放行并写明「新稿首发正常态，发后立刻 record」 |
+| ② | `_gate_katex` / `_gate_rules` | 非 md → `(True, "非 md，跳过")` | 无产物 / 非 md → 拦，detail 写「闸无法生效」 |
+| ③ | `_gate_title` | 目录取不到标题 → True +「人工复核」 | 拦（先重建产物）；`title_of()` 目录分支补读 `note.json`，小红书/B站才有标题可判 |
+| ④ | `_gate_genre` | 取不到 h1 → 拿 case id 顶替去扫金额词（恒过） | 取不到标题 → 拦 |
+| ⑤ | `check_dupe` | 台账打不开/查询报错 → 静默跳过第 1 路 | 放行但标 `level="db-unknown"`；`_gate_dedupe` 见该 level → **拦**（`--force` 显式放行） |
+| ⑥ | `_published_wechat` | 三源全失败 → 空集，调用方无感 | 返回 `(集合, 是否读到至少一个源)`；全失败时 `--scan-titles` 打印「按全未发布判」 |
+| ⑦ | `fifo_content_gate.guard` | 没正文 → `ok = not title_blocks`（标题空时恒 True） | 正文源存在但读不出 / 标题正文都没拿到 → 拦；孤儿草稿（没有可验的东西）仍按 PRD #90 warn |
+| ⑧ | `run()` 的 `all(g["ok"])` | 空闸表恒真 | `_all_ok()` 要求非空；`run_gates()` 遇空闸表返回失败行 |
+
+**顺手补的同类洞（同一个错误形状）**：
+- `_gate_link` / `_gate_template` / `_gate_tt` 原来对**目录产物**（头条/小红书/B站）一律「未生效」放行——头条的 `article.html`、小红书的 `note.json` 本来就能读。新增 `_pack_body()`（`article.html → note.md → note.json`），三个闸现在真扫；找不到正文才拦。
+- `publish_guard._scan_all_titles()` 只 glob `*/meta.json`，小红书/B站标题写在 `note.json` ⇒ 这两个平台的标题体检**从没扫过一条**。改成两个都 glob，并去重。
+
+**实证（改完立刻发现的真问题）**：
+- 今日头条档期候选 `ext-ep-013-0-a-d` 的产物目录**只有一张 cover.png**，没有正文。改前计划视图写「✓ 可发」（四个闸都在空文本上判通过），改后 4 条拦：link / tt / title / template 全说「正文读不到，闸未生效」。**这就是用户担心的「发出去才知道」。**
+- `--scan-titles` 从「扫不到小红书/B站」变成 642 条标题，多出 1 条真问题：`out/xhs/speel-co` 标题 21 字 > 小红书上限 20 字。
+
+**存量影响（如实报）**：247 个目录产物里 **124 个（50%）** 会被内容闸拦下——按闸分 `tt` 88 / `template` 87 / `link` 17 / `title` 19（一篇可命中多条）。主要规则是「内部核验注记」69 与「内部黑话」14，都是 #124 那类历史欠账；另有 **17 个产物完全没有正文**（头条 15 / 小红书 1 / B站 1）。这些多已发布（dedupe 先拦），不影响已发内容，但**未发的积压稿现在会被如实拦下**，要发得先改稿或重建产物。
+
+**测试**：`test_publish_one` 40 → 56、`test_publish_guard` 64 → 70、`test_fifo_content_gate` 26 → 28，三套 154 项全绿；上下游 340 项（toutiao_settle / multiplatform / handoff_contract / publish_both / wechat_fifo / xhs_send_draft / release / bili_settle / ledger）+ 发布主链路 241 项（bilibili / wechat）全绿；打桩泄漏 154 项 A=0。
+
+**已有的既有口径没动**：`check_dupe` 对「台账读不到」仍然 `ok=True`（B站二号真相在游戏仓，本地库缺失是正常形态，`test_台账缺失也要说出来` 守着），收紧只发生在 `publish_one` 的发布闸一侧。
+
+## #310 小红书/B站标题体检补扫：139 条此前从未进闸，并堵住覆盖表标题绕过长度守卫
+
+**需求**：用户「小红书和 B 站标题体检也补扫一遍」。
+
+**为什么之前等于没扫**：`_scan_all_titles()` 改前只 glob `*/meta.json`，而这两个平台的标题**只写在 `note.json`**。实测 `out/xhs` 77 个目录里 `meta.json` 为 **0** 个、`out/bili` 64 个目录里也是 **0** 个 —— 两个平台的标题体检此前扫到 0 条，`#309` 补的 glob 让 139 条（xhs 76 + bili 63）第一次进闸，全仓 642 条。
+
+**结果**：
+
+| 平台 | 标题数 | block | warn | 字数 / 上限 |
+|---|---|---|---|---|
+| 小红书 | 76 | 1 | 1 | 5–21 / 20（13 条正好卡在 20） |
+| B 站 | 63 | 0 | 0 | 8–30 / 80 |
+
+- 唯一 block 是 `out/xhs/speel-co`「商品图转短视频：一个 AI 素材工具怎么做」21 字。该稿 **2026-11-04 已在小红书发布**（note_id `6aeabdf4…`），产物即线上真值，按红线 #9 不动。
+- 唯一 warn 是 `ext-ep-002-2048`「2048：一个网页就能玩的数字合并」，尾字启发式把「合并」当半截词，假阳性。
+- 未发的 19 条 xhs draft + 14 条 bili draft（带 aid 的 draft_saved）标题全部合规 —— 没有「发出去才知道」的积压。
+
+**根因与修法**：`xhs_publish.build_note()` 里 `ov.get("title")` 是**原样返回**，绕过了 `_raw_make_xhs_title()` 那道 `4 <= len <= 20` 守卫。两张覆盖表（`data/xhs_note_overrides.json` / `data/xhs_title_overrides.json`）里 speel-co 都是同一句 21 字，于是走了没守卫的那条路；文件无写入方脚本（人工/AI 直改），写入侧没有校验点。
+
+新增 `_check_override_title()`，按产物是否已存在分流（用户选定口径）：
+- **已有 `note.json`** ⇒ 保留原文，打印 `[!] … ⇒ 已有产物，按线上真值保留（不截断、不新建）`。截断会让已发内容和产物变成两个样子；
+- **首次构建** ⇒ `SystemExit` 停建，报错指出改哪个文件、上限几字，不许超限标题进新产物。
+
+**实测**：`build_note({"id": "speel-co"})` 走保留分支并打出上面那行；打桩覆盖表造超限标题且无产物时 `SystemExit`，信息含「上限 20 字」「data/xhs_note_overrides.json」「首次构建停在这里」。
+
+**测试**：`test_xhs_publish` 73 → **77 项**（新增 4：首次构建拦 / 重建保留且不含「干净」/ 正好 20 字静默 / 规则路径不进校验），与 `test_xhs_send_draft`、`test_xhs_draftbox`、`test_multiplatform` 合计 249 项全绿（skip 1）；打桩泄漏 77 项 A=0。
+
+## #311 撤掉「首次构建停建」：超限标题照实构建，只提示
+
+**起因**：`#310` 按「重建保留、首次构建报错」实现后，用户判定这条不对 —— 「为什么要首次构建就报错呢？完整构建就可以」。
+
+**结论：`#310` 的停建分支取消。** 长度不是构建的门槛，产物要能完整重建、能跟线上对账；`SystemExit` 会让一条文案问题挡住整批构建（`build` 循环是逐条串行、无 per-case 容错），代价远大于收益。
+
+**现在的行为**：`_check_override_title()` → `_warn_override_title()`，超限时只打印一行，**return 正常返回**，`title/body/tags` 全部照常产出：
+
+```
+[!] 覆盖表标题 21 字 > 小红书上限 20 字：商品图转短视频：一个 AI 素材工具怎么做
+    ⇒ 照实构建；发之前改文案（data/xhs_note_overrides.json 或 data/xhs_title_overrides.json），case=speel-co
+```
+
+首次构建与重建**同一口径**，不再分两种行为；正好 20 字仍然静默（不刷提示）。
+
+**谁还管长度**：`--scan-titles` 体检（`#309` 已让小红书/B站进闸）、以及发布侧的平台截断本身。构建阶段只负责把事实写出来，不替人做取舍 —— 已发布稿本来就只让小改（红线 #9），截断反而让产物和线上变成两个样子。
+
+**测试**：`test_xhs_publish` 仍 77 项（原来那条 `assertRaises(SystemExit)` 换成「首建也照常产出、`title/body/tags` 齐全、打印含案例 id」，重建用例断言与首建同口径），全绿；打桩泄漏 77 项 A=0。
+
+## #312 微信 bloxg 标题改掉破折号（发布前，三处同步）
+
+**需求**：用户「微信那条也一起改掉，别等发布」。`#311` 的体检里它是唯一**还没发布**却带破折号的稿（`BLOXG — Roblox Marketing Agency 不是网红市场，而是为开发者提供预订服务`，51 字 / 上限 64），发布后微信只让改 3 个字，事后改不动。
+
+**只改产物不够**：真正决定标题的是 `data/wechat_title_overrides.json`（`make_article.ai_title_overrides()` 读它，重建产物时覆盖模板），只改 `<h1>` 一重建就会被冲回去。三处同改：
+
+| 位置 | 作用 |
+|---|---|
+| `out/articles/bloxg-roblox-marketing-agency.html` 的 `<h1>` | 产物本体（发布时进正文） |
+| `data/wechat_title_overrides.json` → `titles["bloxg-roblox-marketing-agency"]` | 生成器优先级最高的一层，防重建回退 |
+| `scripts/retone_drafts.py` → `HTML_TITLES` | 该表要求「与产物 `<h1>` 逐字一致」，不改 `test_retone_plan_is_idempotent` 会红 |
+
+**改法**：`BLOXG — Roblox Marketing Agency` → `BLOXG：Roblox Marketing Agency`，破折号换成冒号，其余一字不动；51 → **49 字**（上限 64）。用字节级替换，HTML 保持纯 LF、只动这一行（`git diff` 三个文件各 1 行）。
+
+**没改 `name`**：`data/cases.json` 里产品名就是 `BLOXG — Roblox Marketing Agency`（TrustMRR 上的真实名称），红线管的是**标题**不是产品名，改名会让来源对不上。
+
+**验证**：`scan_title("wechat", 新标题)` 无 finding；全仓 `--scan-titles` block **4 → 3**（剩 publbee / cod-dex / speel-co 三条，都已发布）；`test_platform_tone` 17 项、`test_make_article` + `test_publish_guard` 70 项全绿；重建链路口径由覆盖表兜住，不会再退回破折号。
+
+## #313 破折号全仓清查 + 标题体检补「已发布降级」
+
+**需求**：用户「其他稿子也查一遍有没有同样的破折号」——`#312` 只处理了 bloxg 一条，要确认别处还有没有。
+
+**清查口径**：642 个标题（产物 `<h1>` / `meta.json` / `note.json`）+ 全部标题覆盖表 + `out/articles/*.md` 与 `drafts/**/*.md` 首行 + 生成器 `TITLE_OVERRIDES`，字符集 `— – ― ‒ ─ － − --`。
+
+**修掉 11 处（3 个文件，都还没发布/不生效）**：
+
+| 位置 | 处数 | 说明 |
+|---|---|---|
+| `scripts/make_article.py` → `TITLE_OVERRIDES` | 7 | 生成器源表；含 publbee 一段**重复键死值**（后被 330 行的新版覆盖，改它只为不留破折号） |
+| `out/articles/bloxg-...md` 首行 + 2 条备选注释 | 3 | html 早改了、md 没改，从 md 重建会把破折号和 `$4,804` 一起带回来 |
+| `drafts/newbatch/aliyun/cod-dex.md` 首行 | 1 | 已发稿的旧底稿，线上标题早已是另一句 |
+
+**判定为「不动」**：publbee 头条（10-17）、speel-co 小红书（11-04）两条已发布 —— 用户拍板不改线上（头条改标题重进审核、小红书等于改线上笔记）。微信 3 篇（checkvibe / rezi / marc-lou）台账 title 也带破折号，但**微信标题发布后不可改**，只能删重发，同样不动。
+
+**顺带修掉一个盲区**：`_scan_all_titles` 原来只给公众号传 `published=True`，且 cid 对 json 产物取空串 ⇒ 头条/小红书/B站 的已发稿**从来没有降级通道**，会一直红着。改成 `_published_pairs()`（manifest + `platform_posts` + `wechat_published.json` 三源合并，按 `(platform, case_id)` 匹配），json 形态的 cid 取目录名；超限/疑似硬截断也跟破折号、金额同口径降 `warn`。
+
+**验证**：`--scan-titles` 642 条 **block 2 → 0**；反证未发布仍 block（破折号 / 21 字超限各测一遍）；`test_publish_guard` 70 → 72 项、`test_publish_one` 56、`test_check_patch_leak` 29、`test_make_article` 87 全绿。
+
+**落账**：commit `b64eea2`（清查）、`4b0314a`（降级），五道闸过，已推，main 回读一致。
+
+## #314 标题体检补台账来源：产物 h1 与线上对不上，历史破折号不许消失
+
+**需求**：用户「h1 和线上标题对不上，把台账补上历史破折号」。
+
+**问题**：`#313` 把 block 从 2 降到 0，看着全绿，但那是因为体检只扫产物。实测 `checkvibe` 产物 `<h1>` 是「CheckVibe：6 周 $3,400 收入」，线上是「CheckVibe：扫描 vibe-coded 应用的安全漏洞——…」——产物早被重建流程改写过。只扫产物 ⇒ 微信 3 篇 + 头条 2 篇的线上破折号一条都看不见，等于把历史欠账洗成干净。
+
+**改法**：
+
+| 改动 | 作用 |
+|---|---|
+| 新增 `_published_titles()` | 只读 `platform_posts` 里 `state='published'` 的 `title`，滤掉非标题（URL、`pgc_id=` 占位、空串） |
+| `_scan_all_titles` 改两路 | 产物路判 block（未发布必须改）；台账路一律 `published=True`，只提示不拦 |
+| 产物路不再重复报已发布稿 | 否则同一句在产物与台账各算一条 |
+| 输出分段 | block 明细 / 欠账按规则计数 / **破折号逐条列出** |
+
+**结果**：产物 642 条 ⇒ block **0**；台账 414 条已发布标题 ⇒ 欠账 **33 条**（金额 20 / 超限 10 / 破折号 **5** / 模板标题 1 / 硬截断 1）。5 条破折号：头条 `publbee`、`wpconvert`，微信 `checkvibe`、`rezi`、`marc-lou-portfolio`，全部如实列出。
+
+**测试**：`test_publish_guard` 72 → **74**（新增「台账读取带破折号」「跳过草稿与非标题」两条，临时 sqlite + patch `G.ROOT`，不碰真库），全绿。
+
+**落账**：commit `24ab3e2`，五道闸过，已推，main 回读一致。
+
+## #315 找回 campfire 快照里唯一不可再生的中间态（重建 + 实证复现）
+
+**需求**：用户「那 5 份 cases.json 里差的那条中间态，帮我补回来」——`tmp/` 清理时 5 份 `campfire_*_pre_*` 快照整目录删除，其中「双重编码中间态」从未进 git。
+
+**先查还有什么能真找回（三条路都走了一遍）**：
+
+| 线索 | 结果 |
+|---|---|
+| git 历史 blob（74 个 `cases.json` 对象） | 有 `bee9a61b`（602 条 `caliber=mrr`）与 `12a914ac`（602 条 `caliber=arr` 净态，提交 `ba17b8b` 11-30 21:10）⇒ **两份可原文取回** |
+| 全库搜双重编码特征 `"metrics": "{\"` | **74 个里 0 个命中** ⇒ 中间态从未被提交 |
+| 悬空 blob（`git fsck --unreachable`，131 个） | 只有 2 个 >2MB：`f3525b70` 是带 `<<<<<<< main` 未解冲突的产物（`cat_roundtrip_check` 那批），不是快照；`e4b1e9d` 是 564 条的老态 |
+
+**结论：5 份快照其实只有 3 种内容**——`mrr` 态（21:06:48）、双重编码态（21:07:20 / 21:08:10 两份内容相同）、净态（21:08:27）。丢的就是中间那种。
+
+**重建方法（不是猜）**：`#264` 的 bug 路径是确定的——脚本把 `SELECT *` 拿到的 JSON **字符串**（外加手 `dumps` 的 `metrics`）整行回传 `upsert_case()`，后者再 `dumps` 一次。所以中间态 = 对净态同一对象**再做一次** `json.dumps(obj, ensure_ascii=False)`，非 JSON 字段原样。
+
+**四项校验（`_backups/campfire_snapshots_restore_20261204/verify_restore.py` 可复跑）**：
+
+1. **格式保真**：净态按导出口径重 dump 与原 blob **逐字节相等**（2,713,976 B）⇒ 重建件与原文只差 `campfire` 那几个字段；
+2. **16 个 JSON 字段**被编码成字符串，与 `#264` 记录的现象一致；
+3. **重现 bug**：用真 `db` 模块在 scratch 库走一遍当年路径（raw 字符串 → `upsert_case` → `export_cases_to_json`），导出结果与重建值**逐字段相等**——这条是关键，等于用同一份代码把 bug 又跑了一遍；
+4. **反向解码**：按 `repair_campfire_metrics_doublejson_20261130.py` 的 `decode_field()` 解中间态，**36/36 字段**还原成净态。
+
+**产物**（`_backups/` 在 `.gitignore:174`，不进仓库）：`A_mrr_pre_602.cases.json`（原文 3,698,887 B）、`C_arr_clean_602.cases.json`（原文 3,699,502 B）、`B_doubleencoded_602.cases.json`（重建 3,699,072 B）、`campfire_B_record.json`（单条 7 KB）、`README.md`（口径与局限）、`verify_restore.py`（5 项检查，rc=0）。
+
+**如实记的局限**：B 的**字节**无法证明与当年完全一致（当年未落 hash）；能证明的是语义与导出口径一致，且格式本身可逐字节复现。另 `f3525b70` 那份冲突标记产物属 `cat_roundtrip_check` 遗留，非快照，未纳入。
+
+## #316 campfire 中间态入库：不开 `_backups/` 的例外，改放 `data/<name>_<日期>/`
+
+**需求**：用户「把 B 纳入 git，别再被 gitignore 挡着」。
+
+**为什么不改 `.gitignore`**：`_backups/`（第 174 行）被整目录排除是有据的 —— 注释写明「这类目录里的 `*.bak` 是清理**之前**的快照，会连当时正在用的 LLM key / admin 签名密钥一起兜住，通配 `secrets.json` 这类精确名根本拦不住」。为一份快照把这条规则改成 `_backups/*` + 否定项，等于给「忽略区里的可入库文件」开口子，日后误 `git add` 会连密钥一起进历史。
+
+**改法**（按 `data/juejin_retired_2026-11-02/` 的既有先例）：
+
+| 动作 | 内容 |
+|---|---|
+| 新建 `data/campfire_snapshot_2026-11-30/` | `B_doubleencoded_602.cases.json`（3,699,072 B）、`campfire_B_record.json`（7 KB）、`README.md`、`verify_restore.py` |
+| 入库范围 | **只 B**（唯一副本）+ 说明 + 复验脚本 |
+| 不入库 A / C | 它们是 git blob `bee9a61b` / `12a914ac` 的原文，`git cat-file -p` 一条命令即可取回，重复存 7.4 MB 无意义 |
+| `_backups/` 下原件 | 已删（B 已按 sha256 `d0eb3512…5817` 校验搬到新位置，A/C 本就在 git 里） |
+| `.gitignore` | 只在 `_backups/` 后补三行警示注释：要留存的快照放 `data/<name>_<日期>/`，规则不动 |
+
+**`verify_restore.py` 同步改造**：A/C 缺失时自动 `git cat-file` 取回，取不到则标 **SKIP**（不计失败）而不是 FAIL —— 这样本目录只带 B 也能跑完整复验。实跑：①2 项 SKIP、②③④⑤ 全 PASS、`rc=0`。
+
+**验证**：`git check-ignore` 对新路径返回空（不再被忽略）；`sha256` 搬家前后一致；复验五项通过（其中 ④ 是用真 `db` 模块在 scratch 库重跑 `#264` 的 bug 路径，导出结果与 B 逐字段相等）。
+
+## #317 campfire 三态全部落盘：#316 的「只存 B」被推翻，复验 0 SKIP
+
+**需求**：用户先问「A 和 C 下次入库会不会也被挡，怎么确认」，确认三道闸都不拦之后：「可以，按 README 的两行原名落到 data 目录并提交」。
+
+**先答「会不会被挡」，三层各取一条硬判据（不是看规则猜）**：
+
+| 层 | 判据 | 实测 |
+|---|---|---|
+| ignore | `git check-ignore -v <path>` | 两条均 `rc=1` 且无输出 ⇒ 262 行规则里无一条命中 |
+| 字节 | `git hash-object` 对 blob / 落盘文件 / `--path` 规范化后三次比对 | A 三列全 `bee9a61b…008bc`，C 全 `12a914ac…5a551`；`tr -dc '\r'` 计数均为 0（纯 LF，`eol=lf` 不会被改写） |
+| 提交闸 | `.githooks/pre-commit` 五道逐条对表 | ① 只扫 `docs/**.md` 与 `tmp/`，不看 `data/*.json`；② 已验 `w/lf`；③ 只扫 `.py` 的 `open()`；④⑤ 与本目录无关 |
+
+**结论：三层都不拦。** 关键在于 `data/<name>_<日期>/` 这个路径本身干净——B 当初被挡是因为躺在 `_backups/`（`.gitignore:174`），不是文件名问题。
+
+**为什么改口径**：#316 写的是「A/C 一条命令可重取，重复存 7.4 MB 无意义」。但那样 `verify_restore.py` 的 ① 两项恒为 SKIP（取 git 后不比本地），三态也只有 B 在仓库里、看不出「只差 campfire 那几个字段」。用户决定都存，`#316` 作为当时的判断保留不改。
+
+**动作**：
+
+| 文件 | 变化 |
+|---|---|
+| `A_mrr_pre_602.cases.json` | 新增 3,698,887 B，`git cat-file -p bee9a61b` 落盘，hash 与 blob 相同 |
+| `C_arr_clean_602.cases.json` | 新增 3,699,502 B，`git cat-file -p 12a914ac` 落盘，同上 |
+| `README.md` | 表格「现在在哪」改为「本目录 + git blob」；文件清单补 A/C；「想把 A/C 落盘」节改为「已被误删时怎么重取」+ PowerShell 重定向的坑 |
+| `verify_restore.py` | 只改 docstring（副本优先、缺失退回 git 的降级逻辑不变） |
+
+**验证**：复验从「① 2 项 SKIP」变成 **6 行全 PASS、0 SKIP、`rc=0`**（①②③④⑤ 逐项，① 因 A/C 落盘展开成两行）。入库后用 `git ls-files -s` 复核 index 里的 blob sha，前 8 位对上 `bee9a61b` / `12a914ac` 才算真原文入账。
+
+**坑（README 已记）**：`git cat-file -p … > file` 必须在 Git Bash / cmd 里跑。PowerShell 的 `>` 写 UTF-16LE + BOM，文件双倍大、`json.load` 直接报错，而 `git check-ignore` 还是绿的——闸全过但文件是废的。
+
+## #318 改写历史自动补台账：reflog 抓脱离 sha，只追加不改写
+
+**背景**：为了把 CHANGELOG 编号与提交数对齐，`#317` 那条内容被 amend 了多次，一天里产生 10 个 sha
+（`a8d7baa` … `c40d0ec`），只有最后一个留在 main 上。中途用 `replace_all` 把日志里的旧 sha 逐个替换成
+新 sha，结果台账只剩最后一版、另外几个记录为 0 —— reflog 里有、文档里没有，两边对不上账。
+
+**做法**（`scripts/rewrite_ledger.py`，零依赖，经 `atomicio.update_text` 加锁写）：
+
+| 决定 | 判据 |
+|---|---|
+| 哪些 sha 算「脱离」 | reflog 出现过的全部值（HEAD + 当前分支两路合并），`git merge-base --is-ancestor <sha> HEAD` 判否 |
+| 相对上一版改了什么 | 同日相邻两版直接 `git diff --shortstat`：amend 后 parent 会变，`--is-ancestor` 判否，但两棵树照样能比 |
+| 只是换 sha 还是真改了 | `%T` 相同即「树全等」；parent 也相同则标「同位 amend」 |
+| 写哪些字段 | 只写不可变事实；**当前 main 头不写** —— 写进去下一次 amend 就自我失效 |
+| 重复跑会不会重复写 | 幂等：按表格第 2 列的 sha 前缀去重，命中的直接跳过 |
+
+「相对上一版」的上一版可以是**台账里已登记的同日末条**，所以连续 amend 会连成链，而不是每次都从「起点」重算
+（这个坑实测踩到过一次：第二次 amend 的上一版已在台账里、不在候选集里，不补这一步就会把 `+1/−0` 记成「起点」）。
+
+**钩子**：`.githooks/post-commit` 每次提交后调用（含 amend），没有新脱离 sha 时不写盘、不输出；
+`AI_SKIP_LEDGER=1` 关掉，失败只 WARN、绝不撤销提交。**调用位置刻意放在 `AI_SKIP_AUTOPUSH` 判断之前** ——
+amend 时正是用那个开关跳过推送（非 ff 必撞），账不能跟着一起跳。
+
+**验证**：
+
+1. 临时仓库连做 3 次 amend，台账自动连成链：`fae5ff5`（起点，父 `5d3bb11`）→ `3baa6f4`（`1 文件 +1/−0`，同位 amend）→ `c5c2cc7`（`1 文件 +1/−0`，同位 amend）；
+2. `--check` 正例 `rc=0`；把台账挪走再跑，报「3 个脱离的 sha 未入账」`rc=1`；
+3. 主仓库实跑 9 条，与手工核对的表逐条一致（含 `+29`、`1 文件 +3/−3`、`1 文件 +0/−62` 等全部数字）。
+
+**局限**：默认写 `.workbuddy/memory/REWRITE-LEDGER.md`，该目录被 `.gitignore:130` 挡住 —— 台账与 reflog
+一样只在本机，换机即失。要跨机器留档用 `--to docs/…`（会进库，按需选）。
+
+## #319 改写台账改落 docs/：进 git，能随仓库搬机器
+
+`#318` 把台账写进 `.workbuddy/memory/`，那里被 `.gitignore:130` 整目录挡住 —— 与 reflog 一样只在本机，
+换机就没了，与「记下来」的初衷不合。改两处：
+
+| 改动 | 说明 |
+|---|---|
+| 默认落点 | `.workbuddy/memory/REWRITE-LEDGER.md` → **`docs/rewrite-ledger.md`** |
+| 钩子 | 写入后 `git add` 台账（只暂存、不提交，提交时机仍由人定），并打一行提示 |
+
+**迁移无损**：先在新位置重跑一遍，再与旧文件逐行 `diff` —— 表格 9 条完全一致，差异只有 PREAMBLE
+新增的两段说明（「相对上一版」的口径、本文件可搬运）。
+
+**换机后能做什么、不能做什么**：`--check` 仍会核对已记条目的对象是否可达，但**补不出新条目** ——
+reflog 只存在于原机器的 `.git` 里。要在别的机器上继续记账，得从那台有 reflog 的机器的克隆或备份恢复。
+这条限制写进了台账开头，免得后来人以为跑一遍就能自动补齐。

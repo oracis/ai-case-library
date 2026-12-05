@@ -199,6 +199,47 @@ VERIFY_NOTE = re.compile(
     r"我去核了一遍|所给原文(?:中|里)?不存在|无任何来源|查无实据|核对用来源")
 
 
+# -------------------------------------------------- 编辑器 UI 残留（2026-12-04）
+# 🚨 事故（CHANGELOG #297）：公众号已发表文章正文被编辑器工具栏文案污染，
+#   读者看到的第一屏是「正文不能有违反公众平台协议…请重新编辑」「继续保存
+#   下一处」「当前为开放转载文章，不支持修改」「暂无修改建议」「转换为公众号
+#   名片」。根因不是注入函数写错，而是**取正文时读了 `#js_editor` 整个容器**
+#   的 innerHTML —— 容器里除了正文还挂着工具栏、提示层、面包屑，一起被当成
+#   正文写回去了。
+#
+# 判据为什么不跟 strict 降级：这些串是编辑器自己的 UI 文案，**任何一篇正常
+# 文章的正文都不可能包含**，与「内部核验注记」同一性质 ⇒ 九平台一律 block。
+# 只 warn 的话，公众号（不在 TECH_PLATFORMS）这条正是会放行的那个平台。
+EDITOR_UI_RESIDUE = re.compile(
+    r"正文不能有违反公众平台协议"
+    r"|暂无修改建议"
+    r"|转换为公众号名片"
+    r"|清除引用格式"
+    r"|继续保存下一处"
+    r"|当前为开放转载文章")
+
+# 字号工具条（12px 14px 15px 16px…）只以纯文本形式出现在编辑器 UI 里。
+# 要求**三个字号 token 相邻**（中间只允许空白与标签），避开正文里正常写
+# 「字号 12px」以及 CSS `font-size:12px;line-height:1.6` 这类写法。
+_FONT_TOOLBAR = re.compile(
+    r"1[0-9]px(?:\s|</?[a-zA-Z][^<>]{0,40}>){0,3}"
+    r"1[0-9]px(?:\s|</?[a-zA-Z][^<>]{0,40}>){0,3}1[0-9]px")
+
+
+def editor_ui_residue(text):
+    """正文里混进公众号编辑器 UI 文案时返回证据串，干净返回 None。
+
+    单一判据源：`scan_content()`（发布前闸）与 `wechat_publish._set_body()`
+    （写入前的最后一道）都调这里，不各写一套。
+    """
+    m = EDITOR_UI_RESIDUE.search(text or "")
+    if m:
+        return m.group(0)
+    if _FONT_TOOLBAR.search(text or ""):
+        return "字号工具条（连续 1Xpx）"
+    return None
+
+
 # ---------------------------------------------------------------- 工具
 
 def norm_id(case):
@@ -244,8 +285,16 @@ def title_of(pack):
     if not pack:
         return ""
     if os.path.isdir(pack):
+        # 目录产物有两种标题源：头条/B站写 `meta.json`，小红书/B站二版写
+        # `note.json`。只认 meta.json 时小红书整批返回 ""，`_gate_title`
+        # 于是走「目录无静态标题 ⇒ 人工复核」的放行分支 —— 标题闸对小红书
+        # 从来没生效过（2026-12-04 审计发现）。
         meta = _load_json(os.path.join(pack, "meta.json"), {}) or {}
         t = str(meta.get("title") or "") if isinstance(meta, dict) else ""
+        if not t:
+            note = _load_json(os.path.join(pack, "note.json"), {}) or {}
+            if isinstance(note, dict):
+                t = str(note.get("title") or "")
         return html.unescape(t).strip()
     try:
         with open(pack, encoding="utf-8", errors="replace") as f:
@@ -352,7 +401,16 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
     allow = bool(allow_existing_draft) and platform in CLOUD_DRAFT_PLATFORMS
 
     conn = _ro_conn(db_path)
-    if conn is not None:
+    db_note = ""
+    if conn is None:
+        # 真值以台账为准（红线 #22），但「读不到账」不许直接当「发过」硬拦
+        # （B站二号的真相在游戏仓，本地库缺失是正常形态）。折中：放行，
+        # 但把 level 标成 db-unknown 并在 detail 里写明「判重不完整」——
+        # 调用方（`publish_one._gate_dedupe`）据此在真发时收紧。
+        db_note = ("台账打不开（%s）⇒ 判重只剩 longtail_sync/游戏仓兜底，"
+                   "「查不到」不能当「没发过」"
+                   % (db_path or os.environ.get("LEDGER_DB") or DB_PATH))
+    else:
         try:
             rows = conn.execute(
                 "SELECT case_id, state, remote_id, draft_id, title, updated_at "
@@ -378,8 +436,11 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
                     return {"ok": False, "level": "draft", "hits": hits,
                             "detail": "远端已有草稿%s ⇒ 别再建第二份，直接发这一份"
                                       % (" draftId=%s" % r["draft_id"] if r["draft_id"] else "")}
-        except sqlite3.Error:
-            pass                                  # 表结构未升级时不当「没发过」放行？→ 交给 JSON 兜底
+        except sqlite3.Error as e:
+            # 表结构没升级、库被锁、文件损坏都在这里。和「库缺失」同一口径：
+            # 放行但要标 db-unknown，别让调用方以为判重是全的。
+            db_note = ("查台账出错（%s: %s）⇒ 判重只剩 JSON/游戏仓兜底，"
+                       "「查不到」不能当「没发过」" % (type(e).__name__, str(e)[:80]))
         finally:
             conn.close()
 
@@ -408,6 +469,10 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
 
     # note 非空时直接取代那句笼统的「无记录」：写得清楚点，别让人以为
     # 「游戏仓已有草稿」也算干净（2026-11-06 二号入档期后这条才有内容）。
+    if db_note:
+        # 放行，但**不许说成干净**：level 单独一档，detail 把「判重不完整」写清楚。
+        return {"ok": True, "level": "db-unknown", "hits": [],
+                "detail": "%s%s" % (db_note, ("；" + note) if note else "")}
     return {"ok": True, "level": "ok", "hits": [],
             "detail": note or "无已发/已有草稿记录"}
 
@@ -424,11 +489,14 @@ def scan_title(platform, title, pack=None, published=False):
 
     limit = TITLE_MAX.get(platform, 100)
     if len(t) > limit:
-        out.append({"level": "block", "rule": "标题超平台上限",
+        out.append({"level": "warn" if published else "block",
+                    "rule": "标题超平台上限",
                     "detail": "%d 字 > %s 上限 %d 字 ⇒ 平台会截断或被判标题党"
-                              % (len(t), platform, limit)})
+                              % (len(t), platform, limit)
+                              + ("；已发布稿改标题要重进审核，只提示" if published else "")})
     if len(t) == limit and _CUT_TAIL.search(t):
-        out.append({"level": "block", "rule": "疑似硬截断",
+        out.append({"level": "warn" if published else "block",
+                    "rule": "疑似硬截断",
                     "detail": "长度恰好等于上限且尾字是「%s」⇒ 像是 `t[:%d]` 切出来的"
                               % (t[-1], limit)})
     elif _DANGLING_TAIL.search(t) and len(t) > 12:
@@ -537,6 +605,17 @@ def scan_content(platform, text, pack=None):
                               "金额是抓取日快照、会变，读者会当现值。新稿由 "
                               "`make_article.timepoint_row()` 自动带；手写长稿要人工补一句"
                               "（形如「以下数字为 2026-11-04 抓取时的快照」）"})
+    # 编辑器 UI 残留（2026-12-04，CHANGELOG #297）：正文里出现编辑器工具栏/
+    # 提示层文案 ⇒ 一定是「读了整容器 innerHTML 当正文」造成的。九平台一律
+    # block，理由与「内部核验注记」相同：读者看到这些字只会以为页面坏了。
+    ev = editor_ui_residue(s)
+    if ev:
+        out.append({"level": "block", "rule": "编辑器UI残留",
+                    "detail": "命中「%s」⇒ 这是公众号编辑器的工具栏/提示文案，"
+                              "被当成正文写了进去（根因通常是读 `#js_editor` "
+                              "整个容器 innerHTML）。改正文只走 "
+                              "`wechat_publish._set_body`（官方 API），"
+                              "别读容器。见 CHANGELOG #297" % ev})
     return out
 
 
@@ -614,8 +693,10 @@ def check_cover_remote(platform, case):
     try:
         import cover_verify as CV
     except Exception as e:                                 # noqa: BLE001
-        return [{"level": "warn", "rule": "封面未回读",
-                 "detail": "cover_verify 不可用：%s" % str(e)[:80]}]
+        # 模块挂了等于「这一道没跑」，warn 会被读者当成「小提示」翻过去。
+        return [{"level": "block", "rule": "封面回读模块不可用",
+                 "detail": "cover_verify import 失败（%s）⇒ 封面闸没生效，"
+                           "不能当通过" % str(e)[:80]}]
     f = CV.finding(platform, case)
     return [] if f is None else [f]
 
@@ -640,78 +721,179 @@ def audit(platform, case, pack=None, db_path=None, sync_path=None):
     }
 
 
-def _published_wechat():
-    """只读公众号已发布集合（三源）。给 `--scan-titles` 区分「已发布不能再改」。
+def _published_pairs():
+    """只读「哪些 (平台, case_id) 已发布」（三源合并）。
+
+    给 `--scan-titles` 区分「已发布，改不动」。2026-12-04 前只认公众号：
+    头条/小红书/B站 的已发稿没有降级通道，带破折号或超一个字的稿子会
+    永远红着 —— 红灯挂久了就被当噪音忽略，等于闸失效。现在按平台查。
 
     与 `wechat_ai_titles.published_ids()` 同口径但**不 import 它**：
     `wechat_ai_titles` 反过来 import 本模块，反向依赖会成环。
+
+    返回 `(集合, 是否至少读到一个源)`。三源全失败时不能悄悄返回空集 ——
+    调用方要能说清「这轮是按『全未发布』在判」，否则读盘坏了没人知道。
     """
-    out = set()
+    pairs = set()
+    loaded = 0
     d = os.path.join(ROOT, "data")
-    try:
-        with open(os.path.join(d, "wechat_published.json"), encoding="utf-8") as f:
-            wp = json.load(f)
-        out |= {k for k, v in wp.items()
-                if isinstance(v, dict) and v.get("status") == "published"}
-    except (OSError, ValueError):
-        pass
     try:
         with open(os.path.join(d, "publish_manifest.json"), encoding="utf-8") as f:
             mf = json.load(f)
-        out |= {k for k, v in mf.items()
-                if isinstance(v, dict) and isinstance(v.get("wechat"), dict)
-                and v["wechat"].get("state") == "published"}
+        loaded += 1
+        for cid, v in mf.items():
+            if not isinstance(v, dict):
+                continue
+            for plat, pv in v.items():
+                if isinstance(pv, dict) and pv.get("state") == "published":
+                    pairs.add((plat, cid))
     except (OSError, ValueError):
         pass
     db = os.path.join(d, "ledger.db")
     if os.path.isfile(db):
         try:
             conn = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
-            out |= {r[0] for r in conn.execute(
-                "SELECT case_id FROM platform_posts "
-                "WHERE platform='wechat' AND state='published'")}
+            loaded += 1
+            pairs |= {(p, c) for p, c in conn.execute(
+                "SELECT platform, case_id FROM platform_posts WHERE state='published'")}
             conn.close()
         except sqlite3.Error:
             pass
+    try:
+        with open(os.path.join(d, "wechat_published.json"), encoding="utf-8") as f:
+            wp = json.load(f)
+        loaded += 1
+        pairs |= {("wechat", k) for k, v in wp.items()
+                  if isinstance(v, dict) and v.get("status") == "published"}
+    except (OSError, ValueError):
+        pass
+    return pairs, loaded > 0
+
+
+def _published_wechat():
+    """公众号已发布集合的薄包装（保留旧调用点，逻辑统一走 `_published_pairs`）。"""
+    pairs, ok = _published_pairs()
+    return {c for p, c in pairs if p == "wechat"}, ok
+
+
+_NOT_A_TITLE = re.compile(r"^(?:https?://|\S+\.\S+/)|pgc_id=")
+
+
+def _published_titles():
+    """读已发布行记下的线上标题（只读）：{platform: [(case_id, title)]}。
+
+    产物里的 `<h1>` 会被重建流程改掉，跟线上真值不是一回事
+    （2026-12-04 实测：`checkvibe` 产物写「CheckVibe：6 周 $3,400 收入」，
+    线上是「扫描 vibe-coded 应用的安全漏洞——转换率翻三倍…」）。只扫产物，
+    这批历史欠账就永远看不见 —— `platform_posts.title` 才是发布时的快照。
+    """
+    out = {}
+    db = os.path.join(ROOT, "data", "ledger.db")
+    if not os.path.isfile(db):
+        return out
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
+        for p, cid, t in conn.execute(
+                "SELECT platform, case_id, title FROM platform_posts "
+                "WHERE state='published' AND title<>''"):
+            t = (t or "").strip()
+            if not t or _NOT_A_TITLE.search(t):
+                continue
+            out.setdefault(p, []).append((cid, t))
+        conn.close()
+    except sqlite3.Error:
+        pass
     return out
 
 
 def _scan_all_titles():
-    """只读全仓标题体检：按产物所在平台套上限，报超长与模板命中。"""
+    """只读全仓标题体检：产物 + 已发布台账，两路都扫。
+
+    产物这一路判 block（未发布，必须改）；台账这一路一律判「已发布」，
+    只提示不拦 —— 线上稿改标题要重进审核，微信更是改不了，只能留档。
+    两路都扫才能避免「产物改得漂亮 ⇒ 体检全绿 ⇒ 历史欠账消失」的假干净。
+    """
     import glob
-    pub = _published_wechat()
+    from collections import Counter
+    pub, pub_ok = _published_pairs()
+    if not pub_ok:
+        print("⚠ 已发布集合三源全读不到 ⇒ 本轮按「全未发布」判（结论只会更严，"
+              "但已发布稿可能被误报超限）")
     rows = []
     for plat in TITLE_MAX:
+        # 小红书 / B站的标题写在 `note.json`，头条与 B站另有 `meta.json`。
+        # 改前只 glob `*/meta.json`，两个平台的标题一个都没扫到（2026-12-04）。
         pats = {
-            "wechat": "out/articles/*.html",
-            "toutiao": "out/toutiao/*/meta.json",
-            "xhs": "out/xhs/*/meta.json",
-            "bilibili": "out/bili/*/meta.json",
-        }.get(plat, "drafts/newbatch/%s/*.md" % plat)
-        for p in glob.glob(os.path.join(ROOT, pats)):
-            # meta.json 要交给「目录」形态的读取分支，否则会被当纯文本扫 `# `
-            src = os.path.dirname(p) if p.endswith("meta.json") else p
-            t = title_of(src)
-            if t:
-                rows.append((plat, os.path.relpath(p, ROOT), t))
-    bad = []
+            "wechat": ["out/articles/*.html"],
+            "toutiao": ["out/toutiao/*/meta.json", "out/toutiao/*/note.json"],
+            "xhs": ["out/xhs/*/note.json", "out/xhs/*/meta.json"],
+            "bilibili": ["out/bili/*/note.json", "out/bili/*/meta.json"],
+        }.get(plat, ["drafts/newbatch/%s/*.md" % plat])
+        for pat in pats:
+            for p in glob.glob(os.path.join(ROOT, pat)):
+                # json 要交给「目录」形态的读取分支，否则会被当纯文本扫 `# `
+                src = os.path.dirname(p) if p.endswith(".json") else p
+                t = title_of(src)
+                rel = os.path.relpath(p, ROOT)
+                if t and (plat, rel, t) not in rows:
+                    rows.append((plat, rel, t))
+    bad, debts, seen = [], [], set()
     for plat, rel, t in rows:
-        cid = os.path.basename(rel)[:-5] if rel.endswith(".html") else ""
+        # 目录产物（meta.json / note.json）的 case_id 在**目录名**上。
+        # 改前这里只认 .html，json 形态一律留空串 ⇒ 头条/小红书/B站
+        # 一条都对不上已发布集合，降级写了也等于没写（2026-12-04 补）。
+        if rel.endswith(".json"):
+            cid = os.path.basename(os.path.dirname(rel))
+        else:
+            cid = os.path.splitext(os.path.basename(rel))[0]
         # 已发布、以及「带口径旁注的历史遗留产物」都只提示不判红：
         # 后者是 #52 按用户批准保留没动的 13 篇（台账有记录、改标题会让
         # 已发表列表认亲错位）。新稿不会带旁注（生成器 `_clean_title_hook()`
         # 已修），所以这条豁免不会漏过新问题。
         legacy = bool(re.search(r"TrustMRR\s*(实时)?核对|（非订阅制", t))
-        f = [x for x in scan_title(plat, t,
-                                   published=(plat == "wechat" and (cid in pub or legacy)))
-             if x["level"] == "block"]
-        if f:
-            bad.append((plat, rel, t, f))
-    print("扫到 %d 个标题，命中 block %d 条" % (len(rows), len(bad)))
+        published = bool(cid) and ((plat, cid) in pub)
+        if plat == "wechat" and legacy:
+            published = True
+        seen.add((plat, cid, t))
+        if published:
+            # 已发布稿的欠账统一由台账那一路出（台账才是线上真值）：
+            # 这里再报一次，会把同一句算两条，61 条里一半是重复。
+            continue
+        blk = [x for x in scan_title(plat, t, published=False)
+               if x["level"] == "block"]
+        if blk:
+            bad.append((plat, rel, t, blk))
+
+    for plat, items in _published_titles().items():
+        if plat not in TITLE_MAX:
+            continue
+        for cid, t in items:
+            # 「尾字可疑」是给待发稿的提醒，对已发出的标题没有行动价值。
+            fs = [x for x in scan_title(plat, t, published=True)
+                  if x["level"] in ("block", "warn")
+                  and x["rule"] != "标题尾字可疑"]
+            if fs:
+                debts.append((plat, cid, t, fs))
+
+    print("产物标题 %d 条 ⇒ block %d 条；已发布台账欠账 %d 条"
+          % (len(rows), len(bad), len(debts)))
     for plat, rel, t, fs in bad[:40]:
-        print("  [%s] %s (%d 字) %s" % (plat, rel, len(t), t[:60]))
+        print("  [block][%s] %s (%d 字) %s" % (plat, rel, len(t), t[:60]))
         for x in fs:
             print("      └ %s：%s" % (x["rule"], x["detail"][:90]))
+    if debts:
+        cnt = Counter(f["rule"] for _, _, _, fs in debts for f in fs)
+        print("  已发布欠账（线上已发，改不动，仅留档）："
+              + " / ".join("%s %d" % kv for kv in cnt.most_common()))
+        dash = [d for d in debts if any(f["rule"] == "标题含破折号" for f in d[3])]
+        for plat, cid, t, _ in dash:
+            print("    [破折号][%s] %s  %s" % (plat, cid, t))
+        rest = [d for d in debts if not any(f["rule"] == "标题含破折号" for f in d[3])]
+        for plat, cid, t, fs in rest[:6]:
+            print("    [%s][%s] %s (%d 字) %s"
+                  % (fs[0]["rule"], plat, cid, len(t), t[:48]))
+        if len(rest) > 6:
+            print("    …另 %d 条同类欠账（历史稿，未逐条列出）" % (len(rest) - 6))
     return 0
 
 

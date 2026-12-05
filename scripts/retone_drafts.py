@@ -55,7 +55,7 @@ HTML_TITLES = {
     "out/articles/avenue-ticketing-inc.html":
         "Avenue Ticketing, Inc.：Avenue 卖的不是传统票务，而是科技票务加本地生活入口",
     "out/articles/bloxg-roblox-marketing-agency.html":
-        "BLOXG — Roblox Marketing Agency 不是网红市场，而是为开发者提供预订服务",
+        "BLOXG：Roblox Marketing Agency 不是网红市场，而是为开发者提供预订服务",
     "out/articles/cbt-artificial-intelligence-technology-inc-dba-zuuz.html":
         "CBT ARTIFICIAL INTELLIGENCE TECHNOLOGY INC DBA ZUUZ：ZUUZ 将客户邮件转化",
     "out/articles/coaching-marketing-kit.html":

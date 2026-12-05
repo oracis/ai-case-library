@@ -586,13 +586,36 @@ def cover_headline(headline, budget=24):
     return out
 
 
+def _warn_override_title(cid, title):
+    """覆盖表标题超限：照实构建，只提示，不拦（2026-12-04 用户口径）。
+
+    覆盖表的 `title` 是**原样返回**的，绕过了 `_raw_make_xhs_title()` 里那道
+    `4 <= len <= 20` 守卫 —— 两张覆盖表里 speel-co 都是 21 字，走的就是这条
+    没守卫的路（补扫标题体检时抓到）。
+
+    用户明确：**不许因为长度停下构建**。产物要能完整重建、能跟线上对账，
+    长度问题在构建时打一行提醒、在 `--scan-titles` 体检里照实报出来即可，
+    改不改文案由人定（已发布稿本来就只让小改，红线 #9）。
+    """
+    if len(title) <= XHS_TITLE_MAX:
+        return
+    print("  [!] 覆盖表标题 %d 字 > 小红书上限 %d 字：%s\n"
+          "      ⇒ 照实构建；发之前改文案（data/xhs_note_overrides.json 或 "
+          "data/xhs_title_overrides.json），case=%s"
+          % (len(title), XHS_TITLE_MAX, title, cid))
+
+
 def build_note(c, used=None):
     # 2026-10-01：覆盖表优先级最高（title/body/tags 都可覆盖）。
     # 为什么不改 cases.json —— 那是四平台共用源，改了要重建全部 37 条公众号
     # HTML 并重跑 refresh；违规只是小红书单平台的问题。
-    ov = note_override(c.get("id") or "") or {}
+    cid = c.get("id") or ""
+    ov = note_override(cid) or {}
+    title = ov.get("title") or make_xhs_title(c, used)
+    if ov.get("title"):
+        _warn_override_title(cid, title)
     return {
-        "title": ov.get("title") or make_xhs_title(c, used),
+        "title": title,
         "body": ov.get("body") or build_body(c),
         "tags": ov.get("tags") or build_tags(c),
     }

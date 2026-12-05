@@ -74,6 +74,24 @@ class TitleScan(unittest.TestCase):
         t = "用麦当劳官方接口查了一下，我的积分正在悄悄过期" * 2
         self.assertIn("标题超平台上限", self.rules("toutiao", t))
 
+    def test_published_over_limit_is_warn_only(self):
+        """已发布稿改标题要重进审核 ⇒ 超限也只提示，否则体检永远红着。"""
+        t = "商品图转短视频：一个 AI 素材工具怎么做"      # 21 字 > xhs 20
+        self.assertEqual(len(t), 21)
+        self.assertTrue(any(f["level"] == "block"
+                            for f in G.scan_title("xhs", t, published=False)))
+        fs = [x for x in G.scan_title("xhs", t, published=True)
+              if x["rule"] == "标题超平台上限"]
+        self.assertTrue(fs)
+        self.assertEqual(fs[0]["level"], "warn")
+
+    def test_published_hard_cut_is_warn_only(self):
+        t = ("一个把招聘页聚合起来做打分的小工具" * 3)[:29] + "的"
+        fs = [x for x in G.scan_title("toutiao", t, published=True)
+              if x["rule"] == "疑似硬截断"]
+        self.assertTrue(fs)
+        self.assertEqual(fs[0]["level"], "warn")
+
     def test_hard_cut_detected(self):
         # 长度恰好 30 且尾字是虚字 = t[:30] 的形状
         t = ("一个把招聘页聚合起来做打分的小工具" * 3)[:29] + "的"
@@ -134,6 +152,66 @@ class TitleScan(unittest.TestCase):
             self.assertIn("标题与产物首行不一致", {x["rule"] for x in fs})
         finally:
             os.remove(path)
+
+    def test_dir_title_reads_note_json(self):
+        """小红书/B站二版的标题在 note.json —— 改前目录分支只认 meta.json。
+
+        返回 "" 时 `publish_one._gate_title` 走「目录无静态标题 ⇒ 人工复核」
+        的放行分支，等于标题闸对这两个平台从未生效（2026-12-04 审计）。
+        """
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "note.json"), "w", encoding="utf-8") as f:
+            json.dump({"title": "1Lookup：一个 API 查电话邮箱"}, f,
+                      ensure_ascii=False)
+        self.assertEqual(G.title_of(d), "1Lookup：一个 API 查电话邮箱")
+
+    def test_dir_title_prefers_meta_json(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump({"title": "头条标题"}, f, ensure_ascii=False)
+        with open(os.path.join(d, "note.json"), "w", encoding="utf-8") as f:
+            json.dump({"title": "小红书标题"}, f, ensure_ascii=False)
+        self.assertEqual(G.title_of(d), "头条标题")
+
+    def test_dir_without_any_title_returns_empty(self):
+        self.assertEqual(G.title_of(tempfile.mkdtemp()), "")
+
+
+class PublishedTitles(unittest.TestCase):
+    """台账里的线上标题也要进体检：产物被重建改写过，只有台账记着线上那句。"""
+
+    def _with_db(self, rows):
+        d = tempfile.mkdtemp(prefix="guard_titles_")
+        os.makedirs(os.path.join(d, "data"))
+        c = sqlite3.connect(os.path.join(d, "data", "ledger.db"))
+        c.execute("CREATE TABLE platform_posts "
+                  "(case_id TEXT, platform TEXT, state TEXT, title TEXT)")
+        c.executemany("INSERT INTO platform_posts VALUES (?,?,?,?)", rows)
+        c.commit()
+        c.close()
+        old, G.ROOT = G.ROOT, d
+        try:
+            return G._published_titles()
+        finally:
+            G.ROOT = old
+
+    def test_reads_published_rows_with_dash(self):
+        out = self._with_db([
+            ("checkvibe", "wechat", "published", "CheckVibe：扫描漏洞——付费墙的写法"),
+            ("publbee", "toutiao", "published", "自助出版作者愿意付钱——撑不起大生意"),
+        ])
+        self.assertEqual([c for c, _ in out["wechat"]], ["checkvibe"])
+        self.assertEqual([c for c, _ in out["toutiao"]], ["publbee"])
+        self.assertIn("——", out["wechat"][0][1])
+
+    def test_skips_drafts_and_non_titles(self):
+        out = self._with_db([
+            ("a", "toutiao", "draft", "草稿标题——还没发"),
+            ("b", "juejin", "published", "juejin.cn/post/7702736770072821795"),
+            ("c", "toutiao", "published", "Codédex（pgc_id=7703129188911383055）"),
+            ("d", "toutiao", "published", ""),
+        ])
+        self.assertEqual(out, {})
 
 
 # ---------------------------------------------------------------- 内容形态
@@ -309,6 +387,19 @@ class Dedupe(unittest.TestCase):
 
     def test_no_record_ok(self):
         self.assertTrue(G.check_dupe("csdn", "brand-new")["ok"])
+
+    def test_台账读不到放行但标db_unknown(self):
+        """不许硬拦（B站二号的真相在游戏仓），但也不许说成「干净」。
+
+        `publish_one._gate_dedupe` 靠这个 level 在真发时收紧 —— 见
+        `test_publish_one.ObservedGatesTightened.test_台账读不到时发布闸收紧`。
+        """
+        r = G.check_dupe("csdn", "brand-new",
+                         db_path=os.path.join(self.tmp, "nope.db"),
+                         sync_path=os.path.join(self.tmp, "nope.json"))
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["level"], "db-unknown")
+        self.assertIn("判重只剩", r["detail"])
 
     def test_published_blocked(self):
         self._add("chessigma", "csdn", "published", remote_id="169850647")

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拆解海外 · Bento</title>
+<style>
+/* ============ dir-2 · 黄铜账本 bento ============
+   骨架：bento 模块墙 / 1px 发丝边界 / 不等宽网格（沿用）
+   配色：深炭棕 + 黄铜金，单一暖强调；发光只收在「已验证收入」块
+   ---------------------------------------------- */
+:root{
+  --bg:#100D0A; --bg2:#16110C; --panel:#1C1610; --panel2:#241C14;
+  --line:#33291E; --line2:#453728;
+  --tx:#F4ECE0; --tx2:#B5A391; --tx3:#7A6A59;
+  --accent:#E6B450; --accent-2:#C98A32; --accent-d:#4A3618;
+  --green:var(--accent); /* 语义变量沿用，实际取金色 */
+  --blue:#D9A05B; /* 辅助暖色（官方披露徽标/次柱），非蓝 */
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:var(--sans)}
+body{font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse 70% 40% at 50% -10%,rgba(230,180,80,.08),transparent 70%)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+
+/* sidebar */
+.side{border-right:1px solid var(--line);padding:22px 14px;background:var(--bg2);position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 22px}
+.brand img{width:32px;height:32px;border-radius:8px;display:block}
+.brand b{font-size:14px;letter-spacing:-.2px;display:block}
+.brand span{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.nav button{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;color:var(--tx2);
+  font:inherit;font-size:13px;padding:9px 11px;border-radius:8px;cursor:pointer;text-align:left;width:100%}
+.nav button:hover{background:var(--panel);color:var(--tx)}
+.nav button.on{background:var(--panel2);border-color:var(--line2);color:var(--tx)}
+.nav .ic{width:16px;text-align:center;color:var(--tx3);font-size:13px}
+.nav button.on .ic{color:var(--blue)}
+.nav .ct{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.side-foot{margin-top:26px;padding:14px 10px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--tx3);line-height:1.8}
+.side-foot b{color:var(--green)}
+
+/* main */
+.main{padding:30px 34px 60px;min-width:0;max-width:1500px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:-.7px;margin:0;font-weight:650}
+.top .pill{font-family:var(--mono);font-size:10px;color:var(--tx2);border:1px solid var(--line2);border-radius:20px;padding:4px 10px}
+.top .pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px}
+.search{margin-left:auto;background:var(--panel);border:1px solid var(--line2);color:var(--tx);font:inherit;font-size:13px;
+  padding:9px 14px;border-radius:8px;outline:none;min-width:260px}
+.search:focus{border-color:var(--blue)}
+.search::placeholder{color:var(--tx3)}
+
+/* bento grid */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;overflow:hidden;min-width:0}
+.cell:hover{border-color:var(--line2)}
+.cell .lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tx3);margin-bottom:10px}
+/* hero 大数字块 — 跨 6 栏，带蓝色微光 */
+.hero-cell{grid-column:span 6;background:linear-gradient(150deg,#211A10 0%,#16110C 60%);border-color:#4A3618}
+.hero-cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,rgba(230,180,80,.16),transparent 55%);pointer-events:none}
+.hero-cell .big{font-family:var(--mono);font-size:64px;font-weight:700;letter-spacing:-4px;line-height:1;position:relative;
+  background:linear-gradient(120deg,#FFF4DC,#E6B450);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-cell .big small{font-size:20px;letter-spacing:-1px}
+.hero-cell h2{font-size:19px;letter-spacing:-.5px;margin:14px 0 8px;font-weight:650;position:relative}
+.hero-cell p{color:var(--tx2);font-size:13px;margin:0;position:relative;line-height:1.7}
+.hero-cell p b{color:var(--green)}
+/* 已验证收入榜 — 跨 6 栏，绿色发光锚点 */
+.rank-cell{grid-column:span 6;border-color:#4A3618;background:linear-gradient(160deg,#1E170E,#16110C)}
+.rank-cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 100%,rgba(230,180,80,.14),transparent 60%);pointer-events:none}
+.rank-list{position:relative;display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.rk{display:flex;align-items:center;gap:9px;font-size:12px}
+.rk .rn{font-family:var(--mono);font-size:10px;color:var(--tx3);width:16px}
+.rk .rname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.rk .rbar{height:4px;border-radius:3px;background:var(--line2);width:52px;overflow:hidden}
+.rk .rbar i{display:block;height:100%;background:linear-gradient(90deg,#8A6320,var(--green));border-radius:3px}
+.rk .rv{font-family:var(--mono);font-size:11px;color:var(--green);font-weight:700}
+/* 统计小格 — 3 个（各跨 1 栏太窄会挤竖排，改为 4 栏放 3 格） */
+.mini{grid-column:span 4;display:flex;flex-direction:column;justify-content:space-between;min-height:120px}
+.mini .v{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-1.5px}
+.mini .v.b{color:var(--blue)}.mini .v.g{color:var(--green)}
+.mini .l{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.5px;white-space:nowrap}
+.mini:not(:last-of-type){border-right:1px solid var(--line)}
+/* 四象限 — 跨 4 */
+.quad-cell{grid-column:span 4}
+.quads{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.qd{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:var(--bg2)}
+.qd b{font-size:12px;display:block;margin-bottom:3px}
+.qd span{font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.qd.go{border-color:#4A3618;background:#1E170E}.qd.go b{color:var(--green)}
+.qd.skip{border-color:#4A2626;background:#1C1010}.qd.skip b{color:#D97A5A}
+/* 双轴评分分布 — 跨 8 */
+.dist-cell{grid-column:span 8}
+.dist{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px}
+.dist i{flex:1;background:linear-gradient(180deg,var(--blue),var(--blue-d));border-radius:2px 2px 0 0;opacity:.8;min-height:3px}
+.dist i.hi{background:linear-gradient(180deg,var(--green),#6B4A18);opacity:1}
+.dist-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:6px}
+/* 案例列表 — 跨 12 */
+.list-cell{grid-column:span 12;padding:0}
+.list-h{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.list-h .lbl{margin:0}
+.list-h .cnt{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.row{display:grid;grid-template-columns:2.2fr 1fr 1fr 1.6fr;gap:12px;align-items:center;padding:14px 20px;
+  border-bottom:1px solid var(--line);cursor:pointer;transition:background .13s}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--panel2)}
+.row .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;font-family:var(--mono);font-size:10px;color:var(--tx3);font-weight:400;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .mn{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
+.row .mn.ok{color:var(--green)}
+.row .sc{font-family:var(--mono);font-size:12px}
+.row .sc b{color:var(--blue)}
+.vtag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;border-radius:20px;padding:3px 8px;border:1px solid var(--line2);color:var(--tx2)}
+.vtag .d{width:6px;height:6px;border-radius:50%}
+.vtag.stripe{border-color:#4A3618;color:var(--green)}.vtag.stripe .d{background:var(--green)}
+.vtag.founder{border-color:#4A3A1E;color:#C9A227}.vtag.founder .d{background:#C9A227}
+.vtag.official{border-color:#463A2A;color:var(--blue)}.vtag.official .d{background:var(--blue)}
+/* footer */
+.foot{margin-top:22px;font-family:var(--mono);font-size:10px;color:var(--tx3);display:flex;justify-content:space-between}
+
+/* drawer */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:49;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--panel);border-left:1px solid var(--line2);
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.2,1);z-index:50;overflow-y:auto;padding:30px}
+.drawer.on{transform:none}
+.dx-close{position:absolute;top:18px;right:20px;background:var(--panel2);border:1px solid var(--line2);color:var(--tx2);
+  width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px}
+.drawer h3{font-size:23px;letter-spacing:-.6px;margin:6px 40px 4px 0;line-height:1.25}
+.dx-en{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-bottom:22px}
+.dx-big{font-family:var(--mono);font-size:26px;color:var(--green);font-weight:700;letter-spacing:-1px}
+.dx-row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:88px 1fr;gap:12px}
+.dx-row .k{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);padding-top:3px}
+.dx-row .v{font-size:13px;color:var(--tx2);line-height:1.6}
+.dx-row .v b{color:var(--tx)}
+
+@media(max-width:1080px){
+  .hero-cell{grid-column:span 12}.rank-cell{grid-column:span 12}
+  .mini{grid-column:span 3}.quad-cell{grid-column:span 12}.dist-cell{grid-column:span 12}
+  .row{grid-template-columns:2fr 1fr 1fr}
+  .row .cell-q{display:none}
+}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .nav{flex-direction:row;overflow-x:auto;gap:6px}
+  .nav button{width:auto;white-space:nowrap;padding:8px 12px}
+  .nav .ct,.side-foot{display:none}
+  .main{padding:20px 16px 44px}
+  .search{margin-left:0;width:100%;min-width:0}
+  .mini{grid-column:span 6}
+  .row{grid-template-columns:1fr auto;gap:6px}
+  .row .cell-sc,.row .cell-q{display:none}
+  .row .mn{text-align:right}
+  .foot{flex-direction:column;gap:5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmY2ZmQwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0YjhmIi8+PC9saW5lYXJHcmFkaWVudD48bWFzayBpZD0iY3V0Ij48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjMyLjk4NzMiIHk9IjMwLjg2MDciIHdpZHRoPSIxOC43MTM5IiBoZWlnaHQ9IjIuMzgxOCIgcng9IjEuMTkwOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjQ2LjU5NzUiIHk9IjYwLjAzNzUiIHdpZHRoPSIyMi4xMTY1IiBoZWlnaHQ9IjIuMzgxOCIgcng9IjEuMTkwOSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9InVybCgjYmcpIi8+PGcgbWFzaz0idXJsKCNjdXQpIj48cmVjdCB4PSIyNS43NTY5IiB5PSIyMy4yMDUwIiB3aWR0aD0iNDguNDg2MSIgaGVpZ2h0PSIyNC40MTMyIiByeD02Ljk3NTIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI5LjE1OTUiIHk9IjUyLjM4MTgiIHdpZHRoPSI0OC40ODYxIiBoZWlnaHQ9IjI0LjQxMzIiIHJ4PTYuOTc1MiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPg==" alt="">
+    <div><b>拆解海外</b><span>Overseas Teardowns</span></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">615 案例 · <b>6 级核实</b><br>数据均为快照 · 非现值</div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <h1>工作台</h1>
+    <span class="pill"><i></i>数字每天回源核对</span>
+    <input class="search" id="q" placeholder="搜公司名 / 一句话 / 品类…">
+  </div>
+
+  <div class="bento">
+    <div class="cell hero-cell">
+      <div class="lbl">Cases Teardown Down</div>
+      <div class="big" id="bignum">615<small> 个</small></div>
+      <h2>被拆开的海外软件生意</h2>
+      <p>每个数字都标了<b>可信到什么程度</b>：支付网关直读，还是创始人自报。看徽章就知道。</p>
+    </div>
+
+    <div class="cell rank-cell">
+      <div class="lbl" style="color:var(--green)">近 30 天 · 网关已验证收入</div>
+      <div class="rank-list" id="ranklist"></div>
+    </div>
+
+    <div class="cell mini"><div class="v b">274</div><div class="l">综合榜 · 木桶分</div></div>
+    <div class="cell mini"><div class="v g">91</div><div class="l">有月度曲线</div></div>
+    <div class="cell mini"><div class="v">33</div><div class="l">抄不动的反例</div></div>
+
+    <div class="cell quad-cell">
+      <div class="lbl">四象限 · 能不能抄</div>
+      <div class="quads">
+        <div class="qd go"><b>可以开干</b><span>能做 × 有市场</span></div>
+        <div class="qd"><b>有市场，啃不动</b><span>需团队 / 销售</span></div>
+        <div class="qd"><b>能做，别在国内卖</b><span>市场在海外</span></div>
+        <div class="qd skip"><b>别碰</b><span>短板太多</span></div>
+      </div>
+    </div>
+
+    <div class="cell dist-cell">
+      <div class="lbl">综合分分布 · 短板占 6 权重</div>
+      <div class="dist" id="dist"></div>
+      <div class="dist-x"><span>&lt;50</span><span>50–60</span><span>60–70</span><span>70–80</span><span>80+</span></div>
+    </div>
+
+    <div class="cell list-cell">
+      <div class="list-h"><span class="lbl">精写案例 · 证据流</span><span class="cnt" id="cnt">—</span></div>
+      <div id="rows"></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>拆解海外 · 万物解释者</span><span>case.ydtgo.top</span></div>
+</main>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer"><div id="dbody"></div></aside>
+
+<script>
+const CASES=[{"n":"Visualizee.ai","o":"未披露","one":"给建筑师和室内设计师做效果图渲染，两年卡在 $150/月，一次转型跳到 $8.6K","cat":"AI 工具","v":"founder","h":"$8,600 MRR","mrr":8600,"china":79.1,"solo":80.3,"comp":79.3,"q":"可以开干","tags":["SEO复利","垂直定位","长期主义"],"g":"前两年停在约 $150/月；调整产品后到 $8,600 MRR"},{"n":"DOWNCONVERT SKETCHUP FILES","o":"阿联酋","one":"SketchUp 文件版本转换工具，月收入 $3,748","cat":"企业服务","v":"official","h":"MRR $3,748，TrustMRR 第 1055 名","mrr":3747.96,"china":76.2,"solo":85.2,"comp":78.0,"q":"可以开干","tags":["SketchUp","文件转换","企业服务"],"g":"-21.0%（近 30 天）"},{"n":"ClawLink","o":"斯里兰卡","one":"MRR $2,219，连接100+应用，自动化工作流","cat":"开发者工具","v":"stripe","h":"MRR $2,219，TrustMRR 实时核对","mrr":2219.0,"china":77.7,"solo":72.4,"comp":73.5,"q":"可以开干","tags":[],"g":""},{"n":"MagicSlides.app","o":"未披露","one":"AI 一键生成演示文稿","cat":"AI 工具","v":"stripe","h":"MRR $11,332；累计收入 $714,537（Stripe API 验证）","mrr":11332,"china":71.9,"solo":77.2,"comp":73.0,"q":"可以开干","tags":["一人公司","借壳交付","高频场景"],"g":""},{"n":"Business Freelance","o":"法国","one":"近30天已验证收入$2,628，构建在线课程平台。","cat":"垂直行业 SaaS","v":"stripe","h":"近 30 天收入 $2,628，TrustMRR 实时核对（非订阅制，MRR 恒 0）","mrr":0.0,"china":74.2,"solo":72.4,"comp":72.8,"q":"可以开干","tags":[],"g":""},{"n":"Coaching Marketing Kit","o":"英国","one":"为数字创作者提供可定制的 Canva 模板，近 30 天收入 $2,893。","cat":"创作者经济","v":"stripe","h":"近 30 天收入 $2,893，TrustMRR 实时核对（非订阅制，MRR 恒 0）","mrr":0.0,"china":74.2,"solo":72.4,"comp":72.8,"q":"可以开干","tags":[],"g":""},{"n":"myterrace.net","o":"英国","one":"为足球俱乐部提供即时比赛日图形，MRR $792","cat":"创作者经济","v":"stripe","h":"MRR $792，TrustMRR 实时核对","mrr":792.0,"china":71.3,"solo":77.2,"comp":72.5,"q":"可以开干","tags":[],"g":""},{"n":"3dplotter","o":"希腊","one":"将 3D 打印机转化为专业绘图仪，近 30 天收入 $2,179","cat":"创作者经济","v":"stripe","h":"近 30 天收入 $2,179，TrustMRR 实时核对（非订阅制，MRR 恒 0）","mrr":0.0,"china":71.3,"solo":77.2,"comp":72.5,"q":"可以开干","tags":[],"g":""},{"n":"Chronoid","o":"越南","one":"Chronoid，每月$2,634，为Mac用户提供自动时间跟踪和生产力工具","cat":"企业服务","v":"stripe","h":"近 30 天收入 $2,634，TrustMRR 实时核对（非订阅制，MRR 恒 0）","mrr":0.0,"china":71.3,"solo":77.2,"comp":72.5,"q":"可以开干","tags":[],"g":""},{"n":"Uizze","o":"—","one":"MRR $1,720，为AI编码代理提供UI参考和设计材料","cat":"Design Tools","v":"stripe","h":"MRR $1,720，TrustMRR 实时核对","mrr":1720.0,"china":71.3,"solo":77.2,"comp":72.5,"q":"可以开干","tags":[],"g":""},{"n":"Cooldock","o":"保加利亚","one":"Mac Dock 个性化增强，近 30 天收入 $3,746","cat":"企业服务","v":"stripe","h":"近 30 天收入 $3,746，TrustMRR 实时核对（非订阅制，MRR 恒 0）","mrr":0.0,"china":71.3,"solo":76.9,"comp":72.4,"q":"可以开干","tags":[],"g":""},{"n":"AnyAPI","o":"美国","one":"提供按需付费的数据 API 服务，近30天收入$8,320","cat":"AI 工具","v":"stripe","h":"近 30 天收入 $8,320，TrustMRR 实时核对（非订阅制，MRR 恒 0）","mrr":0.0,"china":71.3,"solo":73.8,"comp":71.8,"q":"可以开干","tags":[],"g":""},{"n":"AI Smart Decor","o":"—","one":"MRR $431，AI智能室内设计工具，让用户预览装修效果","cat":"AI 工具","v":"stripe","h":"MRR $431，TrustMRR 实时核对","mrr":431.0,"china":71.3,"solo":73.4,"comp":71.7,"q":"可以开干","tags":[],"g":""},{"n":"AI Baby Generator","o":"—","one":"MRR $424，AI Baby Generator让父母通过上传照片预测未来宝宝的样子","cat":"AI 工具","v":"stripe","h":"MRR $424，TrustMRR 实时核对","mrr":424.0,"china":71.3,"solo":73.4,"comp":71.7,"q":"可以开干","tags":[],"g":""},{"n":"CHIPTUNE","o":"法国","one":"MRR $623，为汽车专业人士提供一体化模拟器工具","cat":"垂直行业 SaaS","v":"stripe","h":"MRR $623，TrustMRR 实时核对","mrr":623.0,"china":71.3,"solo":73.4,"comp":71.7,"q":"可以开干","tags":[],"g":""},{"n":"Calsy","o":"—","one":"MRR $587，Calzy用AI计算食物热量，帮助用户改善饮食。","cat":"Mobile Apps","v":"stripe","h":"MRR $587，TrustMRR 实时核对","mrr":587.0,"china":71.3,"solo":73.4,"comp":71.7,"q":"可以开干","tags":[],"g":""}];
+const TL=[{"n":"ChatDash, LLC","h":"MRR $17,847","mrr":17847.0,"v":"stripe","s":[50323.0,44824.0,39462.0,34589.0,34394.0,27142.0,21520.0,24370.0,23989.0,18930.0,19934.0,5691.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]},{"n":"Cosmo","h":"MRR $15,950","mrr":15950.0,"v":"official","s":[11.99,11.99,11.99,11.99,12.98,4.95,1139.0,44514.0,24279.0,22913.0,17486.0,12131.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]},{"n":"Stat AI","h":"近 30 天收入 $15,469","mrr":13330.0,"v":"stripe","s":[18276.0,36115.0,24967.0,20977.0,21017.0,22229.0,18487.0,13762.0,12781.0,13513.0,11352.0],"m":["12","01","02","03","04","05","06","07","08","09","10"]},{"n":"AIWriteBook","h":"MRR $12,218","mrr":12218.0,"v":"stripe","s":[0.0,2785.0,6305.0,13377.0,22593.0,29291.0,37910.0,22609.0,13169.0,9187.0,3500.0],"m":["12","01","02","03","04","05","06","07","08","09","10"]},{"n":"Akari Tickets","h":"近 30 天收入 $10,459","mrr":10083.0,"v":"stripe","s":[45802.0,41543.0,41282.0,30495.0,30710.0,25105.0,23399.0,20612.0,18775.0,18247.0,15710.0,6178.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]},{"n":"AI MONEY GROUP","h":"MRR $9,724","mrr":9724.0,"v":"stripe","s":[24935.0,25053.0,10109.0,19273.0,21064.0,21418.0,12131.0,6040.0,7743.0,22564.0,1885.0,527.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]},{"n":"Brainrot.mov","h":"MRR $6,400","mrr":6400.0,"v":"stripe","s":[305.0,415.0,5790.0,6163.0,36456.0,26405.0,19104.0,14102.0,10693.0,7014.0,4733.0,1089.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]},{"n":"Blabla","h":"MRR $5,769","mrr":5769.0,"v":"stripe","s":[4453.0,5519.0,6320.0,5726.0,6757.0,4575.0,9550.0,3740.0,2647.0,3687.0,3467.0,858.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]},{"n":"Bibly","h":"MRR $5,014","mrr":5014.0,"v":"stripe","s":[0.0,2339.0,20349.0,6925.0,12046.0,8655.0,4592.0,2997.0,3364.0,2357.0,2024.0],"m":["12","01","02","03","04","05","06","07","08","09","10"]},{"n":"FitCal","h":"MRR $4,403","mrr":4403.0,"v":"stripe","s":[12239.0,8040.0,11120.0,8293.0,6848.0,1051.0,296.0,3843.0,3724.0,2020.0,669.0,656.0],"m":["11","12","01","02","03","04","05","06","07","08","09","10"]}];
+const NAV=[['▦','精写案例','615'],['◈','综合排行','274'],['⇈','移植排行','274'],['⚑','创业墓碑','—'],['⊘','这些别照做','33'],['◫','候选池','0'],['▤','采集队列','—']];
+document.getElementById('nav').innerHTML=NAV.map((n,i)=>`<button class="${i===0?'on':''}"><span class="ic">${n[0]}</span>${n[1]}<span class="ct">${n[2]}</span></button>`).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=h=>{const m=String(h||'').match(/\$[\d][\d,.]*/);return m?m[0]:(String(h||'').split('；')[0].split('，')[0])};
+const vlabel={stripe:['支付网关','#E6B450'],official:['官方披露','#D9A05B'],founder:['创始人自报','#C9A227'],partial:['口径待核','#B5A391'],disputed:['数字有出入','#D97A5A'],unverified:['未核实','#7A6A59']};
+function vtag(v){const x=vlabel[v]||vlabel.unverified;return `<span class="vtag ${v}"><span class="d" style="background:${x[1]}"></span>${x[0]}</span>`}
+
+/* 近30天榜取 TL 里数值 */
+document.getElementById('ranklist').innerHTML=TL.slice(0,6).map((t,i)=>{
+  const max=Math.max(...TL.slice(0,6).map(x=>x.mrr||0))||1;
+  return `<div class="rk"><span class="rn">${i+1}</span><span class="rname">${esc(t.n)}</span><span class="rbar"><i style="width:${Math.round((t.mrr||0)/max*100)}%"></i></span><span class="rv">$${(t.mrr||0).toLocaleString()}</span></div>`;
+}).join('');
+
+/* 分布直方图 — 全量 615 条的真实分布（62/162/355/36/0），非仅抽样的16条 */
+(function(){const bins=[62,162,355,36,0];
+ const max=Math.max(...bins)||1;document.getElementById('dist').innerHTML=bins.map((b,i)=>`<i class="${i>=3?'hi':''}" style="height:${Math.max(3,b/max*100)}%" title="${b} 个"></i>`).join('');})();
+
+function renderRows(list){
+  document.getElementById('cnt').textContent=list.length+' / 615';
+  document.getElementById('rows').innerHTML=list.map(c=>`<div class="row" data-i="${CASES.indexOf(c)}">
+    <div class="nm">${esc(c.n)}<small>${esc(c.cat)} · ${esc(c.o)} · ${esc(c.one)}</small></div>
+    <div class="mn ${c.v==='stripe'?'ok':''}">${esc(money(c.h))}</div>
+    <div>${vtag(c.v)}</div>
+    <div class="cell-sc sc"><b>${c.solo.toFixed(1)}</b> / ${c.china.toFixed(1)} <span style="color:var(--tx3)">· ${esc(c.q)}</span></div>
+  </div>`).join('');
+  document.querySelectorAll('#rows .row').forEach(r=>r.onclick=()=>openD(CASES[+r.dataset.i]));
+}
+renderRows(CASES);
+document.getElementById('q').oninput=e=>{const q=e.target.value.toLowerCase();renderRows(CASES.filter(c=>(c.n+c.one+c.cat+c.v).toLowerCase().includes(q)))};
+
+function openD(c){
+  document.getElementById('dbody').innerHTML=`<button class="dx-close" id="dxc">×</button>
+   <h3>${esc(c.n)}</h3><div class="dx-en">${esc(c.o)} · ${esc(c.cat)}</div>
+   <div class="dx-row"><div class="k">收入</div><div class="v"><span class="dx-big">${esc(c.h)}</span></div></div>
+   <div class="dx-row"><div class="k">核实</div><div class="v">${vtag(c.v)} <span style="font-size:11px;color:var(--tx3);margin-left:6px">${esc((vlabel[c.v]||vlabel.unverified)[0])}</span></div></div>
+   <div class="dx-row"><div class="k">一句话</div><div class="v"><b>${esc(c.one)}</b></div></div>
+   <div class="dx-row"><div class="k">双轴</div><div class="v">可做 <b>${c.solo.toFixed(1)}</b> · 移植 <b>${c.china.toFixed(1)}</b> · 综合 <b>${c.comp.toFixed(1)}</b></div></div>
+   <div class="dx-row"><div class="k">结论</div><div class="v">${esc(c.q)}</div></div>
+   <div class="dx-row"><div class="k">增长</div><div class="v">${esc(c.g||'—')}</div></div>
+   <div class="dx-row"><div class="k">口径</div><div class="v">收入是快照不是现值；近 30 天含一次性与用量收入，勿当经常性收入引用。</div></div>`;
+  document.getElementById('drawer').classList.add('on');document.getElementById('mask').classList.add('on');
+  document.getElementById('dxc').onclick=closeD;
+}
+function closeD(){document.getElementById('drawer').classList.remove('on');document.getElementById('mask').classList.remove('on')}
+document.getElementById('mask').onclick=closeD;document.onkeydown=e=>{if(e.key==='Escape')closeD()};
+</script>
+</body>
+</html>

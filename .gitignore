@@ -135,7 +135,7 @@ out/*
 # （2026-09-29 实测：git add 静默跳过，要 -f 才进库）。临时脚本只出现在
 # 仓库根与 scripts/ 根，锚定后既不误伤 __init__.py 也不漏。
 _*.txt
-_*.html
+/_*.html
 _*.py
 /_*.py
 /scripts/_*.py
@@ -172,6 +172,9 @@ _shots/
 # 会连当时正在用的 LLM key / admin 签名密钥一起兜住 ——
 # 通配 `secrets.json` 这类精确名根本拦不住（文件名带 .bak 后缀）。
 _backups/
+# ⚠ 要长期留存的快照**别往这里开例外**（上面这条是为了兜住密钥）：
+#   放 data/<name>_<日期>/，与 data/juejin_retired_2026-11-02 同口径入库。
+#   例：data/campfire_snapshot_2026-11-30/（campfire 双重编码中间态，唯一副本）。
 
 # 公众号发布队列（scripts/wechat_publish.py plan 实时生成，文件头就写着「勿手改」）
 # 与 out/ 同理：随时可由 cases.json 重算，提交进来只会天天变。
@@ -186,6 +189,13 @@ tmp/
 # 设计方向探索的临时 Demo（单文件 HTML + 系统 Chrome 截图，随时可重生成）。
 # 11-22 三方向并行出稿到 _temp/design-demos/，属一次性视觉参考，不入库。
 _temp/
+
+# 12-02 案例库首页视觉重设计（dir-2 bento 骨架 + 黄铜配色）那一轮。
+# 成品已入库 docs/design-1202/（9 个文件；其中 final.html 的骨架**未**合入
+# static/index.html —— df2de20 只换了 style.css 的色值，别以为已上线）。
+# 这条规则只防将来在同一路径又生成一次性 demo；本机快照另在
+# .workbuddy/backups/design-demos-keep-20261204.tar.gz（随 .workbuddy/ 忽略）。
+/design-demos/
 
 # 探针缓存：抓下来的真实请求体 / 远端草稿正文（.cache/bili_save_capture.json
 # 是 draft/add 的抓包样本，.cache/wechat_drafts.json 是 32 条草稿正文全文）。

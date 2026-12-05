@@ -45,6 +45,8 @@ def parse(argv):
     ap.add_argument("--skip-build", action="store_true")
     ap.add_argument("--skip-score", action="store_true")
     ap.add_argument("--skip-deploy", action="store_true")
+    ap.add_argument("--skip-leak-check", action="store_true")
+    ap.add_argument("--max-leaks", type=int, default=0)
     ap.add_argument("--yes", action="store_true")
     return ap.parse_args(argv)
 
@@ -435,6 +437,116 @@ class TestPublishGate(unittest.TestCase):
         self.assertFalse(ok, "--only publish 要发布，必须拦")
 
 
+class TestLeakGate(unittest.TestCase):
+    """发版前质量闸：默认跑、只读，有泄漏就停。
+
+    打桩的是 `CPL.check`（返回 `(status, rc, total_leak)`），不是它的输出
+    文本 —— 闸的结论必须来自返回值。真跑是 1m45s 的 17 个模块，单测不能等；
+    `check_patch_leak` 本身对不对，有它自己的 22 项判据测试。
+    """
+
+    def _gate(self, argv, status="ok", total=0, text=""):
+        real = R.CPL.check
+        calls = []
+
+        def fake(mods, max_leaks=0, out=None, quiet=False):
+            calls.append({"mods": list(mods), "max_leaks": max_leaks,
+                          "quiet": quiet})
+            if text:
+                print(text, file=out)
+            return status, (0 if status != "fail" else 1), total
+
+        R.CPL.check = fake
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                got = R.leak_gate(parse(argv))
+        finally:
+            R.CPL.check = real
+        return got, buf.getvalue(), calls
+
+    def test_clean_passes_and_calls_once(self):
+        got, out, calls = self._gate([])
+        self.assertEqual(got, 0)
+        self.assertEqual(len(calls), 1, "默认要跑，且只跑一次")
+        self.assertIn("没有发现未还原的打桩", out)
+
+    def test_leak_blocks_with_gate_rc(self):
+        got, out, _ = self._gate(
+            [], status="fail", total=1,
+            text="LEAK|t_x|bilibili_publish|list_ids|function->function")
+        self.assertEqual(got, R.LEAK_GATE_RC)
+        self.assertIn("发版中止", out)
+        self.assertIn("LEAK|", out, "明细必须透出来，否则不知道修哪个")
+
+    def test_default_threshold_is_zero(self):
+        """默认口径：一处都不放过。传给 check 的阈值必须是 0。"""
+        _, _, calls = self._gate([])
+        self.assertEqual(calls[0]["max_leaks"], 0)
+
+    def test_threshold_is_passed_through(self):
+        _, _, calls = self._gate(["--max-leaks=2"])
+        self.assertEqual(calls[0]["max_leaks"], 2)
+
+    def test_within_threshold_warns_but_continues(self):
+        """阈值内的泄漏必须留痕 —— 否则「阈值」就成了「静默忽略」。"""
+        got, out, _ = self._gate(["--max-leaks=2"], status="warn", total=2)
+        self.assertEqual(got, 0)
+        self.assertIn("未超阈值", out)
+        self.assertIn("发版继续", out)
+
+    def test_warn_is_never_disguised_as_clean(self):
+        """反证「靠文本判断」：CPL 输出里**一个字都没有 [WARN]**，
+        只要 status=warn，闸就必须告警，且绝不能打「没有发现未还原的打桩」。
+        结论来自返回值，措辞怎么变都不影响。"""
+        got, out, _ = self._gate(["--max-leaks=2"], status="warn", total=2,
+                                 text="（任意措辞，故意不含 WARN 字样）")
+        self.assertEqual(got, 0)
+        self.assertIn("未超阈值", out)
+        self.assertNotIn("没有发现未还原的打桩", out)
+
+    def test_warn_with_zero_threshold_is_treated_as_fail(self):
+        """反证：上游返回 warn 但阈值是 0 —— 必须按失败处理，不能说继续。"""
+        got, out, _ = self._gate([], status="warn", total=1)
+        self.assertEqual(got, R.LEAK_GATE_RC)
+        self.assertIn("发版中止", out)
+        self.assertNotIn("发版继续", out)
+
+    def test_skip_flag_never_calls(self):
+        got, out, calls = self._gate(["--skip-leak-check"], status="fail", total=1)
+        self.assertEqual(got, 0)
+        self.assertEqual(calls, [], "显式跳过时不许偷偷跑")
+        self.assertIn("跳过", out)
+
+    def test_dry_run_never_calls(self):
+        got, out, calls = self._gate(["--dry-run"], status="fail", total=1)
+        self.assertEqual(got, 0)
+        self.assertEqual(calls, [])
+        self.assertIn("预演不跑", out)
+
+    def test_exception_is_blocking_not_silent(self):
+        """闸自己跑挂（子进程起不来等）必须当失败，不能当成「没问题」。"""
+        real = R.CPL.check
+
+        def boom(*a, **k):
+            raise RuntimeError("子进程挂了")
+
+        R.CPL.check = boom
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                got = R.leak_gate(parse([]))
+        finally:
+            R.CPL.check = real
+        self.assertEqual(got, R.LEAK_GATE_RC)
+        self.assertIn("跑不起来", buf.getvalue())
+
+    def test_rc_is_not_a_step_number(self):
+        """1..6 是步骤号、7 是线上校验；闸的退出码不能撞上，否则日志误导。"""
+        self.assertEqual(R.LEAK_GATE_RC, 8)
+        self.assertNotIn(R.LEAK_GATE_RC, range(1, 8))
+
+
 class TestRunFunctions(unittest.TestCase):
     """各步的执行函数在缺配置时的行为。**dry-run 与真跑要区别对待**：
     预演是来看「会怎样」的，报出缺什么比直接退出有用。"""
@@ -530,11 +642,17 @@ class TestExitCodes(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout)
 
     def test_deploy_failure_reports_step_six(self):
-        """用 --only deploy 且不给 bucket：应停在第 6 步（退出码 6）。"""
+        """用 --only deploy 且不给 bucket：应停在第 6 步（退出码 6）。
+
+        必须带 --skip-leak-check：`--only deploy` 属于发版，正常会先跑
+        1m45s 的泄漏闸；这个用例验的是 deploy 自身的退出码，不该为它
+        付这份时间，也不该让结论依赖「当前测试是否全绿」。
+        """
         import subprocess
         p = subprocess.run(
             [sys.executable, "-X", "utf8",
-             os.path.join(ROOT, "scripts", "release.py"), "--only", "deploy"],
+             os.path.join(ROOT, "scripts", "release.py"), "--only", "deploy",
+             "--skip-leak-check"],
             capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
         self.assertEqual(p.returncode, 6, p.stdout)
         self.assertIn("第 6 步", p.stdout)

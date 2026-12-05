@@ -29,7 +29,13 @@
 | `title` | 标题超平台上限 / 硬截断 / 空壳模板 / AI 套话 / 金额与 `$` | `publish_guard.scan_title()` |
 | `template` | 管线水印 / 罐头来源句 / 每篇同一串栏目 / 知乎导流 | `publish_guard.scan_content()` |
 | `cover` | 本地无封面资源，或发布命令没带 `--cover` | `publish_guard.check_cover()` |
+| `cover_remote` | 平台侧封面字段为空 / 回读证据已失效 / 回读模块挂了 | `cover_verify.verify()` |
 | `remote` | 两朵云没有远端草稿 id（还没上传过） | `data/yun_finalize.json` |
+
+🚨 **判据读不到 = 拦，不是「跳过」**（2026-12-04 统一口径）。产物是目录时
+按 `article.html → note.md → note.json` 找正文真扫；`katex`/`rules` 这类只读 md
+的闸遇到非 md 产物判失败，不再静默跳过；闸表为空（`GATES[x] == []`）也判失败
+—— 「没验过」和「验过没问题」必须是两种结果。
 
 ⚠ `cover` 闸只保证「本地有资源 + 命令会带参数」；**平台侧封面是否真的落库**
 必须按 `VERIFY_HINT` 回读（腾讯云 `tc_manage.py status`、CSDN `csdn_list_drafts.py`）。
@@ -234,18 +240,67 @@ def _gate_draft(platform, case, pack, **kw):
                    % (platform, case, GAME_FILE.get(platform, "?")))
 
 
+def _pack_body(pack):
+    """读产物的**真实正文**，目录产物按 `article.html → note.md → note.json` 找。
+
+    头条的正文在 `<dir>/article.html`，小红书在 `note.json` 的 body 里。
+    改前 `_gate_tt` 直接 `_html_of(dir)` —— 打开目录抛 OSError、返回 ""，
+    `TT.scan("")` 命中 0 ⇒ 打印「干净」。头条那一道合规闸对目录产物
+    **从来没验过一个字**（2026-12-04 审计）。
+
+    返回 `(text, is_html, src)`；找不到返回 `("", False, None)`。
+    """
+    if not pack:
+        return "", False, None
+    if not os.path.isdir(pack):
+        text, is_html = _html_of(pack)
+        return text, is_html, (pack if text.strip() else None)
+    for name in ("article.html", "note.md"):
+        p = os.path.join(pack, name)
+        if os.path.isfile(p):
+            text, is_html = _html_of(p)
+            if text.strip():
+                return text, is_html, p
+    p = os.path.join(pack, "note.json")
+    if os.path.isfile(p):
+        d = G._load_json(p, {}) or {}
+        if isinstance(d, dict):
+            text = "\n".join(str(d.get(k) or "")
+                             for k in ("title", "body", "desc", "content"))
+            if text.strip():
+                return text, False, p
+    return "", False, None
+
+
 def _gate_link(platform, case, pack, **kw):
-    text, is_html = _html_of(pack)
+    text, is_html, src = _pack_body(pack)
+    if not text.strip():
+        # 「读不到正文」有两种，方向相反，不能都判干净：
+        #   · 目录产物（头条/小红书/B站的二版）正文由发布脚本现算，静态这里
+        #     本来就取不到 —— 如实说「闸未生效」，别冒充「干净」；
+        #   · pack 是文件却读不出内容（权限/编码/被锁）是真错误 —— 拦。
+        # 2026-12-04 实证：改前两者都返回 (True, "干净")，`LH.scan("")`
+        # 命中 0 条 ⇒ 没检查过的稿子被盖上「干净」的章。
+        if pack and os.path.isdir(pack):
+            return False, ("目录产物里找不到正文（article.html/note.md/note.json）"
+                           "⇒ 链接闸未生效，先重建产物")
+        return False, ("正文读不到（%s）⇒ 链接闸未生效，不能判「干净」"
+                       % (os.path.basename(str(pack)) if pack else "pack 为空"))
     hits = LH.scan(text)
     if hits:
         return False, "%d 处营销推广痕迹（%s）⇒ scripts/link_hygiene.py --strip 修" % (
             len(hits), hits[0][0])
-    return True, "干净"
+    return True, "干净（%s）" % os.path.basename(src)
 
 
 def _gate_katex(platform, case, pack, **kw):
-    if not pack or not pack.lower().endswith(".md"):
-        return True, "非 md，跳过"
+    if not pack:
+        return False, "没有产物路径 ⇒ 公式闸无法生效（先补稿：--gen 或 build）"
+    if not pack.lower().endswith(".md"):
+        # 该闸只读 md（csdn/腾讯云/阿里云的产物规格是 md）。产物换成 html 时
+        # 静默「跳过」= 这道闸从此不存在，且日志里是个绿色 ✓。
+        return False, ("产物不是 md（%s）⇒ 公式闸无法生效，不能当验过"
+                       % os.path.basename(str(pack)))
     hits = KX.scan_file(pack)
     if hits:
         return False, "%d 处 `$N` 会被吃成公式（例 %s）⇒ scripts/katex_money_fix.py %s --go" % (
@@ -254,7 +309,10 @@ def _gate_katex(platform, case, pack, **kw):
 
 
 def _gate_tt(platform, case, pack, **kw):
-    text, is_html = _html_of(pack)
+    text, is_html, src = _pack_body(pack)
+    if not text.strip():
+        return False, ("正文读不到（%s）⇒ 头条合规闸未生效，不能当干净"
+                       % (os.path.basename(str(pack)) if pack else "pack 为空"))
     fs = TT.scan(text, is_html=is_html)
     level = TT.worst(fs)
     if level == "block":
@@ -263,18 +321,16 @@ def _gate_tt(platform, case, pack, **kw):
             len(bad), bad[0].label)
     if level == "warn":
         return True, "warn %d 条（不拦，但别当没看见）" % len([f for f in fs if f.level == "warn"])
-    return True, "干净"
+    return True, "干净（%s）" % os.path.basename(src)
 
 
 def _gate_genre(platform, case, pack, **kw):
-    text, _ = _html_of(pack)
-    head = ""
-    for line in text.splitlines():
-        if line.startswith("# "):
-            head = line[2:].strip()
-            break
+    # 取不到 h1 时改前拿 case id 顶替去扫金额词 —— 那是空转：case id 里永远
+    # 不会有「$」「付费」，闸恒过，日志还写「技术向标题：<case>」。
+    head = G.title_of(pack) if pack else ""
     if not head:
-        head = case
+        return False, ("取不到标题（%s）⇒ 体裁闸无法生效；别拿 case id 顶替"
+                       % (os.path.basename(str(pack)) if pack else "pack 为空"))
     hit = [w for w in MONEY_WORDS if w in head]
     if hit:
         return False, "标题含「%s」⇒ 腾讯云只收技术向（商务体两篇全被驳）" % hit[0]
@@ -303,20 +359,35 @@ def _gate_cover_remote(platform, case, pack, **kw):
 
     `_gate_cover` 是**静态**的（本地有没有图、命令带不带 --cover），
     这一道是**动态**的（平台侧字段读出来是什么）。
-    只有「真读了、读出来是空的」才拦；「没查过」只提示 ——
-    否则闸会变成「没记录 = 通过」的假绿发生器。
+
+    三种「没读到」不再一律放行（2026-12-04 审计）：
+      · 回读模块挂了 ⇒ 拦（这一道没跑，不是「没问题」）；
+      · 台账**有记录**但 `verify()` 降级成 unknown（过期 / 属于别的文章 id /
+        探针失败）⇒ 拦 —— 那是「以前读过、现在证据失效」，不是首发；
+      · `none` / `local` ⇒ 该平台根本没有独立封面字段，闸不适用，放行但写明。
+    真正放行的只有一种 unknown：**从没读过**（新稿首发的正常状态），
+    并且必须提示「发后立刻 record/live」，不许说「干净」。
     """
     try:
         import cover_verify as CV
     except Exception as e:                                 # noqa: BLE001
-        return True, "⚠ 回读模块不可用（%s），按未回读处理" % str(e)[:60]
+        return False, ("封面回读模块不可用（%s）⇒ 平台侧有没有封面无法判，"
+                       "不能当「没记录=通过」发" % str(e)[:60])
     v = CV.verify(platform, case)
     if v["state"] == "ok":
         return True, "平台侧已落库：%s" % v["evidence"][:70]
     if v["state"] == "empty":
         return False, ("%s ⇒ 补封面后再发，别把裸图发出去"
                        % v["detail"][:150])
-    return True, "⚠ %s" % v["detail"][:150]
+    if v["state"] in ("none", "local"):
+        return True, "该平台无独立封面字段（不适用）：%s" % v["detail"][:110]
+    rec = CV.get_record(case, platform)
+    if rec:
+        return False, ("有回读记录但已失效/不属于本篇（%s）⇒ 重跑 cover_verify "
+                       "--live 或 --record 后再发，别拿旧证据当通过"
+                       % v["detail"][:130])
+    return True, ("未回读（新稿首发正常态）：%s；发完立刻 cover_verify "
+                  "--record/--live 把证据记上" % v["detail"][:110])
 
 
 def _gate_dedupe(platform, case, pack, force=False, allow_existing_draft=False,
@@ -330,6 +401,15 @@ def _gate_dedupe(platform, case, pack, force=False, allow_existing_draft=False,
     `--tc-draft`）走这里，只把「草稿已存在」判成复用；published/auditing 仍拦。
     """
     r = G.check_dupe(platform, case, allow_existing_draft=allow_existing_draft)
+    degraded = r.get("level") == "db-unknown"
+    if r["ok"] and degraded:
+        # `check_dupe` 对「台账读不到」是放行的（B站二号的真相在游戏仓，本地
+        # 库缺失属正常）。但**发布闸**这一侧要收紧：判重只做了兜底那几路，
+        # 「查不到」不能当「没发过」。--force 仍是显式逃生口。
+        if force:
+            return True, "⚠ 判重不完整，显式 --force 放行（%s）" % r["detail"]
+        return False, ("判重不完整：%s。修好台账再发；确属补发用 --force（会留痕）"
+                       % r["detail"])
     if r["ok"]:
         return True, r["detail"]
     if force:
@@ -341,9 +421,11 @@ def _gate_title(platform, case, pack, **kw):
     """标题：平台上限 / 硬截断 / 空壳模板 / AI 套话 / 金额与 `$`。"""
     t = G.title_of(pack)
     if not t and pack and os.path.isdir(pack):
-        # 头条/小红书/B站的二版产物是目录，标题由各自脚本现算，
-        # 静态取不到就别误拦 —— 但复核提示要留着。
-        return True, "产物目录无静态标题 ⇒ 发前跑 audit_cover_title.py 复核"
+        # 目录产物读标题：`title_of()` 已按 meta.json → note.json 找。
+        # 两个都没有就是产物残缺（或 build 换了文件名），不能靠
+        # 「发前跑 audit_cover_title.py 复核」顶替 —— 那句话没人执行。
+        return False, ("产物目录里取不到标题（meta.json/note.json 都没有 title）"
+                       "⇒ 标题闸无法生效，先重建产物")
     fs = G.scan_title(platform, t, pack)
     bad = [f for f in fs if f["level"] == "block"]
     if bad:
@@ -355,8 +437,20 @@ def _gate_title(platform, case, pack, **kw):
 
 
 def _gate_template(platform, case, pack, **kw):
-    """内容形态：管线水印 / 罐头来源句 / 机械栏目 / 知乎导流。"""
-    fs = G.scan_content(platform, None, pack)
+    """内容形态：管线水印 / 罐头来源句 / 机械栏目 / 知乎导流。
+
+    正文取不到时不许判「形态干净」——`body_of()` 读失败返回 ""，
+    `scan_content("")` 自然 0 命中，那就是「没检查 = 通过」的假绿。
+    目录产物同样要读（头条 `article.html`、小红书 `note.json`）：改前这里
+    整条 return「未生效」，头条/小红书/B站三平台的内容形态**从未被验过**。
+    """
+    if not pack:
+        return False, "pack 为空 ⇒ 形态闸未生效，不能判「干净」"
+    text, _is_html, src = _pack_body(pack)
+    if not text.strip():
+        return False, ("正文读不到（%s）⇒ 形态闸未生效，不能判「干净」"
+                       % os.path.basename(str(pack)))
+    fs = G.scan_content(platform, text, pack)
     bad = [f for f in fs if f["level"] == "block"]
     if bad:
         return False, "%d 条（%s：%s）⇒ 改稿或重建产物（不要 --force）" % (
@@ -368,8 +462,12 @@ def _gate_template(platform, case, pack, **kw):
 
 def _gate_rules(platform, case, pack, **kw):
     """CSDN《社区内容创作规范》硬闸（scripts/csdn_rules.py）。"""
-    if not pack or not pack.lower().endswith(".md"):
-        return True, "非 md，跳过"
+    if not pack:
+        return False, "没有产物路径 ⇒ 规范闸无法生效（先补稿）"
+    if not pack.lower().endswith(".md"):
+        # 同上：只读 md。产物变 html 时「跳过」等于闸消失，日志还是绿的。
+        return False, ("产物不是 md（%s）⇒ 规范闸无法生效，不能当验过"
+                       % os.path.basename(str(pack)))
     R = CR
     title, body = R.read_md(pack)
     v = R.scan(title, R.clean(body))
@@ -459,10 +557,24 @@ GATE_FN = {
 }
 
 
+def _all_ok(gates):
+    """空闸表不算通过 —— `all([])` 恒真是本仓最隐蔽的一类假绿。
+
+    2026-12-04 审计：`run_gates()` 在 `GATES[platform]` 被误删成 `[]` 时
+    返回空列表，三处 `all(g["ok"] for g in gates)` 全部为真 ⇒ 计划视图写
+    「✓ 可发」，一个闸都没跑。
+    """
+    return bool(gates) and all(g["ok"] for g in gates)
+
+
 def run_gates(platform, case, pack, force=False, allow_existing_draft=False,
               draft_override=None):
     rows = []
-    for name in GATES.get(platform, ["dedupe", "draft"]):
+    names = GATES.get(platform, ["dedupe", "draft"])
+    if not names:
+        return [{"gate": "gates", "ok": False,
+                 "detail": "平台 %r 的闸表是空的 ⇒ 不能当通过" % platform}]
+    for name in names:
         fn = GATE_FN[name]
         try:
             ok, detail = fn(platform, case, pack, force=force,
@@ -643,7 +755,7 @@ def plan(day=None, platforms=None, as_json=False, allow_same_kind=False):
             "case": case, "pack": pack, "terminal": TERMINAL[key],
             "reason": d.get("reason"), "blocked": d.get("blocked"),
             "note": d.get("note"), "gates": gates,
-            "ready": bool(case) and all(g["ok"] for g in gates),
+            "ready": bool(case) and _all_ok(gates),
         })
     if as_json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
@@ -1097,8 +1209,8 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
     if as_json:
         print(json.dumps({"platform": platform, "case": case, "pack": pack,
                           "gates": gates,
-                          "ready": all(g["ok"] for g in gates)}, ensure_ascii=False, indent=1))
-        return 0 if all(g["ok"] for g in gates) else 1
+                          "ready": _all_ok(gates)}, ensure_ascii=False, indent=1))
+        return 0 if _all_ok(gates) else 1
     # remote 闸不过 + 用户给了 --upload ⇒ 先补上传，再重跑闸（别的闸不因此放行）
     if upload and platform in ("tencentcloud", "aliyun") and any(
             g["gate"] == "remote" and not g["ok"] for g in gates):
@@ -1112,7 +1224,7 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
             return 1
     for g in gates:
         print("  %s %-6s %s" % ("✓" if g["ok"] else "✗", g["gate"], g["detail"]))
-    if not all(g["ok"] for g in gates):
+    if not _all_ok(gates):
         print("\n✗ 被闸拦下，未执行任何写操作。修完再来。")
         return 1
     if not yes:
