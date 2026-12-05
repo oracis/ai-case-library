@@ -1419,3 +1419,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - **32 篇存量稿正文出处句清理**：备份 `tmp/exposed_source_cleanup_20261205/` 后，逐篇删「出处：…（快照日）」行（31 篇整行删；`cnblogs/magicslides-app.md` 特例保留出处句后连着的正文「收入是快照不是现值，引用时请回源。」）。difflib 独立比对确认零误删，清理后全仓新闸命中 0。
 - **cod-dex 破折号既存失败修复**：`retone_drafts.py` 的 FULL 钉死标题「…静态化 —— Codédex」改为与磁盘一致的括号式「…静态化（Codédex）」（红线 #9 禁破折号），`test_retone_plan_is_idempotent` 由红转绿；全量 unittest（含 test_platform_tone）**Ran 165, OK**。
+
+### 补记：补齐 #321 留下的代码修复与 v2 稿（未提交，随本批入库）
+
+上批依用户裁定留下批的 7 个文件，本批一并提交：
+- **4 处代码修复**（即 #321 表格所述病根修复，上批只提了记账文档）：`gen_case_drafts.py`（出处句→ HTML 注释）、`publish_guard.py`（`EXPOSED_SOURCE` 正文出处行全平台 block）、`test_publish_guard.py`（+2 项回归）、`yun_draft_cdp.py`（补点前 `listDraft` 4 轮×6s 复核防重复稿）。
+- **两篇 v2 重写稿**：`aliyun/easymix.md`《从音轨到上架：一条音频处理链的工程拆解》、`aliyun/3dplotter.md`《从挤出控制到落笔控制：设备复用方案的工程拆解》，均按用户裁定去掉产品名与功能罗列。
+- **台账镜像**：`data/yun_finalize.json` 补 `__community__1746270` = auditing / article `1794425`（easymix v2 已提交、双回读确认审核中，未真发）。

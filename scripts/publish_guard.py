@@ -171,6 +171,16 @@ CANNED_SOURCE = re.compile(
     r"[^\n]{0,120}(?:官网|支付验证页|TrustMRR|公开访谈)[^\n]*$|"
     r"^\s*数据是实时核对过的[^\n]*$|数字带口径带修正|"
     r"TrustMRR\s*直连支付网关", re.M)
+# 🚨 显式「出处：…官方官网（快照日）」行（2026-12-05 用户红线，MEMORY #30）：
+#   用户明确「这句话以后任何稿件都不要出现」——它是审核判「营销导流」的高危
+#   特征，当天 easymix / 3dplotter 两朵云被驳回的主因之一。与 CANNED_SOURCE 的
+#   区别：那一支**特意放行**带时点的来源句（「数据来源：…（2026-10 快照）」合法），
+#   而这一支专抓**行首「出处：」+ 官网/TrustMRR** 且带快照日的显式出处行。
+#   只认行首独立成行的「出处：」，不碰正文行内引用（行内引用前面有别的字）。
+#   scan_content 会先剥 HTML 注释再判 ⇒ 生成器已改用注释承载来源，不会被误伤。
+EXPOSED_SOURCE = re.compile(
+    r"^\s*出处[:：][^\n]{0,120}(?:官网|官方网站|TrustMRR|支付验证页|收入页)"
+    r"[^\n]{0,60}(?:快照|同步|20\d\d)[^\n]*$", re.M)
 # 每篇同一串栏目 = 批量低质（腾讯云有驳回单，知乎 2026-04 公告重点治理）
 MECHANICAL_SECTIONS = (
     r"^##\s*[一二三四五六七八九十]+、\s*(它到底解决了什么|钱从哪来|为什么它能成|"
@@ -561,6 +571,15 @@ def scan_content(platform, text, pack=None):
         out.append({"level": lvl, "rule": "罐头来源句",
                     "detail": "固定写「TrustMRR 直连支付网关/官网+公开访谈」＝对每条案例一视同仁，"
                               "且可能失实（抓到官网 ≠ 数字来自官方）"})
+    # 显式出处行一律 block（2026-12-05 用户红线 #30，全平台）：不是按严格平台
+    # 降级，因为「出处：…官方官网（快照日）」是审核判营销导流的高危特征，任何
+    # 平台发出去都可能被驳回。来源信息放 HTML 注释，别进正文。
+    ex = EXPOSED_SOURCE.search(s)
+    if ex:
+        out.append({"level": "block", "rule": "正文出处行",
+                    "detail": "正文出现「%s」⇒ 用户明确禁止的显式出处句，审核判营销导流的"
+                              "高危特征；来源信息只放 HTML 注释（勿进正文）。见 MEMORY #30"
+                              % ex.group(0).strip()})
     mech = []
     for pat in MECHANICAL_SECTIONS:
         mech += re.findall(pat, s, re.M)
