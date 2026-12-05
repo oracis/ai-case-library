@@ -453,5 +453,14 @@
     "verified_at": "2026-12-03 11:44",
     "evidence": "independent_readback",
     "note": "｜12-03 send-draft 回读阶段被 SIGTERM 打断，独立复核空间列表 53 条命中 id=54203927，正文 874 字关键词命中，补账"
+  },
+  {
+    "id": "genius-ai",
+    "at": "2026-12-04 07:42",
+    "article_id": "54216067",
+    "title": "Genius AI：给美发店做预约、收银、发短信的一体化后台",
+    "verified_at": "2026-12-05 07:41",
+    "evidence": "space-article-list",
+    "note": "｜12-05 P1对账补镜像: db platform_posts(genius-ai/bilibili) 已 published、remote_id 同为此 id（12-04 真发那篇）；独立回读空间列表命中 id=54216067，JSON 镜像漏写，按用户裁定补登"
   }
 ]
