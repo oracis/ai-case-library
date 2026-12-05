@@ -455,7 +455,26 @@ def create_aliyun(cdp, title, body_md, abstract=""):
     aid = ""
     for attempt in (1, 2):
         if attempt > 1:
-            print("    ⚠ 第 1 次点击没有落库证据，补点一次", flush=True)
+            # 🚨 2026-12-05：补点是重复草稿的头号来源（当天 easymix / 3dplotter
+            #   各出现一对同 md5 重复稿）。第一次「存为草稿」往往**已经成功**，
+            #   只是异步落库晚于 9s 的埋点回读；盲目补点就建成第二条。
+            #   补点前必须用 listDraft 接口多轮回读，确认草稿箱真的没有同标题稿，
+            #   才允许补点。这里宁可少发一次、不可建出重复稿。
+            print("    ⚠ 第一次点击暂无落库证据 ⇒ 补点前用草稿箱接口复核…", flush=True)
+            confirmed = ""
+            for rnd in range(1, 5):
+                confirmed = _aliyun_find_draft(cdp, title)
+                if confirmed:
+                    print("    ✓ 复核第 %d 轮发现草稿已落库 aid=%s ⇒ 不补点"
+                          % (rnd, confirmed), flush=True)
+                    break
+                print("    复核第 %d/%d 轮草稿箱无同标题，再等 6s…" % (rnd, 4),
+                      flush=True)
+                time.sleep(6)
+            if confirmed:
+                aid = confirmed
+                break
+            print("    ⚠ 4 轮复核确无草稿，补点一次", flush=True)
             _click_by_text(cdp, "存为草稿")
             time.sleep(9)
         aid = _harvest_id(cdp) or _aliyun_find_draft(cdp, title)

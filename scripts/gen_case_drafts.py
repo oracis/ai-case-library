@@ -340,8 +340,13 @@ def render(platform, c, title, sections=None):
 
     tp = _timepoint_row(c)
     stamp = str(c.get("verified_at") or "").strip()
-    # 「出处：…（抓取日快照）」带时点且是具体出处，不是 `数据来源：官网…` 罐头句。
-    credit = "出处：%s（%s 快照）。" % (src, stamp or "抓取日")
+    # 🚨 2026-12-05 用户明确红线（MEMORY #30）：任何稿件正文都不许出现
+    #   「出处：TrustMRR、xxx 官方官网（2026-10-05 快照）。」这类来源行 —— 它是
+    #   审核判「营销导流」的高危特征（当天 easymix/3dplotter 两朵云被驳回的主因之一）。
+    #   来源信息只进 HTML 注释（与 make_article.py 的「核对用来源」一致），不渲染给读者。
+    #   publish_guard.scan_content 会先剥注释再判，注释里的出处不会误伤。
+    credit = "<!-- 核对用来源：%s（%s 快照，仅写稿人可见，勿进正文）。 -->" % (
+        src, stamp or "抓取日")
 
     if platform in ("cnblogs", "csdn"):
         body = [h(0, "这个产品是什么"), what]

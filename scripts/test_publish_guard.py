@@ -238,6 +238,23 @@ class ContentScan(unittest.TestCase):
     def test_canned_source_blocked_on_tech(self):
         self.assertIn("罐头来源句", self.rules("csdn", self.CANNED, "block"))
 
+    # ---- 正文出处行（2026-12-05 用户红线 #30）----------------------------
+    EXPOSED = "# 标题\n\n出处：TrustMRR、easyMix 官方官网（2026-10-05 快照）。\n"
+    # 带时点但**不是行首「出处：」**的合法引用，不该被新规则误伤
+    LEGIT_SOURCE = (
+        "# 标题\n\n数据来源：产品公开定价页与应用商店公开信息（2026-10 快照）。\n\n"
+        "正文里有一句（数据来源：TrustMRR、Steal What Works）是合法的行内引用。\n")
+
+    def test_exposed_source_blocked_on_every_platform(self):
+        for p in G.TECH_PLATFORMS + ("wechat", "toutiao", "xhs", "bilibili"):
+            self.assertIn("正文出处行", self.rules(p, self.EXPOSED, "block"))
+
+    def test_exposed_source_not_blocking_legit_or_comment(self):
+        self.assertNotIn("正文出处行", self.rules("csdn", self.LEGIT_SOURCE, "block"))
+        # 来源放 HTML 注释是允许的（生成器已改这样写）
+        commented = ("# 标题\n\n<!-- 核对用来源：TrustMRR、官网（2026-10-05 快照）。 -->\n")
+        self.assertNotIn("正文出处行", self.rules("csdn", commented, "block"))
+
     def test_mechanical_sections_blocked_on_tech(self):
         self.assertIn("机械栏目骨架", self.rules("csdn", self.MECH, "block"))
 
