@@ -1393,3 +1393,29 @@ reflog 只存在于原机器的 `.git` 里。要在别的机器上继续记账�
 **阿里云驳回稿修复**：三篇「审核未通过」旧稿（easymix 1794268/1794282、3dplotter 1793354）经用户授权删除（删前备份正文、删后列表独立回读）。easymix 由 643 字薄稿重写为 2565 中文字工程拆解版、3dplotter 重写为 2716 中文字版——删「出处：…官方官网（快照日）」句与内部术语（playbook）、数字按 case corrections 摆正、标题避开被驳回的旧题。用户开窗拖滑块后两篇提交：3dplotter→1794363、easymix→1794364；独立双回读（匿名页 404 + 登录态「内容审核中」横幅）确认 **auditing 未公开**，台账 auditing 行改指新文、dedupe 已拦重发。
 
 **两处口径纠正**：① 腾讯云「导入 MD 3146→1121 字截断」系 CodeMirror 虚拟滚动只渲染可见行的假象，源文件完整导入，非截断；② 长期红线入 MEMORY #30（稿件禁写「出处：…官方官网（快照日）」行，来源只进 HTML 注释）、#31（薄稿不直接发，须先按深度母版写厚）。
+
+## #321 修复定时任务发布链的三处病根 + 固化两朵云驳回红线
+
+**缘起**：用户反馈「定时任务发布出很多问题」。诊断发现定时任务本身（07:00）按规范零发布、正确停住，
+问题全在后续人工跟进的发布链——三处病根都撞当天新定的红线 #30（正文禁写出处句）/#31（薄稿不直接发）。
+
+| 病根 | 代码修复 | 回归 |
+|---|---|---|
+| 生成器把「出处：TrustMRR、xxx 官方官网（快照日）」写进正文，`CANNED_SOURCE` 又特意放行带时点的来源句 ⇒ 稿件永久带营销导流高危句 | `gen_case_drafts.py` 的 credit 改 **HTML 注释**（与 make_article.py 一致）；`publish_guard.py` 新增 `EXPOSED_SOURCE` → `scan_content` 的「正文出处行」**全平台 block**（剥注释后判，不误伤合法 `数据来源：…（2026-10 快照）`） | `test_publish_guard.py` +2 项（拦目标句 / 不误伤合法+注释） |
+| `scan_content` 无正文字数下限，601/643 字薄稿可直接发被驳回 | 规范固化：生成稿只是草稿起点，须按深度母版加厚成工程拆解版（#31），不靠闸硬拦存量稿 | runbook 配套口径 |
+| `yun_draft_cdp` 第一次「存为草稿」已落库但埋点回读太早 ⇒ 补点造同 md5 重复稿（当天 4 对） | 补点前用 `listDraft` 接口 **4 轮×6s 回读**确认确无同标题稿才补点，宁可不发不建重稿 | 新建 `test_yun_draft_cdp.py` +2 项静态断言 |
+
+**规范固化**：runbook SKILL 1.2.4（配套口径 +2 红线、事故决策树 +5 条判据、修正头条冻结过期注记）；
+platform-adapters SKILL 0.6.3（两朵云营销导流驳回三高危特征 + 审核态文案判据，同样修头条冻结注记）。
+
+**验证**：`unittest scripts.test_publish_guard scripts.test_gen_case_drafts scripts.test_yun_draft_cdp
+scripts.test_yun_finalize scripts.test_fifo_content_gate scripts.test_check_wechat_regress` → **Ran 148, OK**；
+全仓 drafts 扫新规则命中 32 篇存量出处句稿（正确，重发时会被拦）。
+
+**既存问题（当时未改，已在下方补记处理）**：`test_retone_plan_is_idempotent` 失败系 `retone_drafts.plan()` 要把
+cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇存量出处句稿批量清理属批量改文案，当时未擅自做。
+
+### 补记：用户要求清理上轮两件遗留（未提交）
+
+- **32 篇存量稿正文出处句清理**：备份 `tmp/exposed_source_cleanup_20261205/` 后，逐篇删「出处：…（快照日）」行（31 篇整行删；`cnblogs/magicslides-app.md` 特例保留出处句后连着的正文「收入是快照不是现值，引用时请回源。」）。difflib 独立比对确认零误删，清理后全仓新闸命中 0。
+- **cod-dex 破折号既存失败修复**：`retone_drafts.py` 的 FULL 钉死标题「…静态化 —— Codédex」改为与磁盘一致的括号式「…静态化（Codédex）」（红线 #9 禁破折号），`test_retone_plan_is_idempotent` 由红转绿；全量 unittest（含 test_platform_tone）**Ran 165, OK**。
