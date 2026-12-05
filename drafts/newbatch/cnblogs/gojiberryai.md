@@ -22,5 +22,3 @@
 - 渠道是分层叠加而不是单点爆发：outbound → Reddit → LinkedIn 内容 → SEO / YouTube → newsletter / 联盟 → 付费广告 / 招销售，一层比一层贵，一层一层往上加
 
 一句话总结：先把服务手动卖出去，再把被验证的流程写成软件——它证明的不是 AI 多聪明，而是「先收钱、再写代码」这条路在 B2B 里依然走得通。
-
-出处：TrustMRR · GojiberryAI、Gojiberry AI 官网、SoFarBot 深度故事（2026-09-16 快照）。
