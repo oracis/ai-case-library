@@ -1426,3 +1426,27 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **4 处代码修复**（即 #321 表格所述病根修复，上批只提了记账文档）：`gen_case_drafts.py`（出处句→ HTML 注释）、`publish_guard.py`（`EXPOSED_SOURCE` 正文出处行全平台 block）、`test_publish_guard.py`（+2 项回归）、`yun_draft_cdp.py`（补点前 `listDraft` 4 轮×6s 复核防重复稿）。
 - **两篇 v2 重写稿**：`aliyun/easymix.md`《从音轨到上架：一条音频处理链的工程拆解》、`aliyun/3dplotter.md`《从挤出控制到落笔控制：设备复用方案的工程拆解》，均按用户裁定去掉产品名与功能罗列。
 - **台账镜像**：`data/yun_finalize.json` 补 `__community__1746270` = auditing / article `1794425`（easymix v2 已提交、双回读确认审核中，未真发）。
+
+## #322 全平台补欠账：mausbot 三站落发 + 腾讯云 4 连拒判定账号级拦截 + 五处脚本修复
+
+**缘起**：用户问「还有什么平台没发」，按红线 #6/7 补稿再发；腾讯云连拒四篇后用户裁定「一直被拒就不发这篇，换一篇」，换稿仍拒 ⇒ 停手判账号级拦截。
+
+**补稿与发布**（全部先厚后薄 2000+，回源核数）：
+- `mausbot` 新写三份稿并发成：头条（`publish_one` 全闸绿后真发，公开页在审）、博客园 `23887443`、CSDN `171943837`（公开页 og:image/正文双回读确认）。CSDN 稿按 `csdn_rules` 压掉商业化叙述两轮才过闸。
+- `mort` 公众号稿补「数据时点行」（截至 2026-09-30 快照｜MRR 口径｜$566 是 All time 非当期），走官方 `_set_body` 刷新。
+- `mausbot` 的 `one_liner` 修掉「305 年 8 月上线」年份污染（JSON + db 单条 UPDATE 各一处）。
+
+**腾讯云 4 连拒实录**（19:34/20:36/21:09/21:26，横幅均为「内容包含广告/引流信息」）：harperai 三版逐层去商业化（删定价表→删获客叙事→金融词清零）+ genius-ai 美容院 SaaS 替补，全部秒拒同横幅。18:52 同账号游戏稿过审 ⇒ 判定**账号级/平台级拦截**，非题材问题。处置：4 篇被拒稿删进回收站（双回读确认）、台账记 `rejected`、`publish_slot.py` 的 `TOPIC_BLOCK` 挂 `harperai×腾讯云` 防 FIFO 再挑、genius-ai 稿（2381 字）留存次日试发。
+
+**代码修复**：
+- 新增 `scripts/content_ban.py`：宗教/被否决稿黑名单（Quran Unlock 等），接入 `wechat_fifo.py` 选稿与统计（当日输出「内容禁区剔除 1 条」）。
+- `csdn_set_cover.py` 三处：`COVER_TARGET_WIDTH` 700→1400（与 `bestW>=1000` 判据互斥）、上传控件 `.el-upload__input` 优先、预览判据改正则只认 `i-blog.csdnimg.cn`；补封面 autocontent-api `171751368`（`direct/2f60db…`）与 top-arcade-78 `171943560`，公开页 og:image 双回读记 `cover_readback.json`。
+- `toutiao_publish.py`：`_click_pos` 重复定义（4441 行 2 参覆盖 1150 行 3 参致 `cover_one` 崩），后者补 `pause=0.6`。
+- `rewrite_yun_draft.py` 两处校验误报：结尾匹配与旧稿探针均改空白归一化（`---` 渲染换行差曾致误判「只插入一部分」）。
+- `publish_kind_log.json`：`ext-top-arcade-78` 归入 `game_ids`（盘点稿被误判 AI 类，卡死博客园/CSDN 类别轮换）。
+
+**台账与镜像**：15 个 `data/*.json` 落当日发布/回读/回填（公众号 MORT `published_appmsgid=2247485093` 手工补账、CSDN/博客园 remote_id 回填、`ep-014/toutiao` auditing 行清 `published_at`）；`out/articles/` 落 mort 时点行、supertux「源码索引非下载站」导语、B站二号盘点稿 html、mausbot 母版与 CSDN 封面图。
+
+**验证**：`check_tmp_leaks.py` 修复后仅余既存 WARN（boothie tmp 探针页、⑤未提交提醒）；两朵云均双回读；头条 `tt_probe_published` 在审中（文章 id 待落列表回填）。
+
+**留下批**：头条 mausbot `remote_id` 回填（等过审落列表）；腾讯云明日首篇用 genius-ai 试账号是否解封。

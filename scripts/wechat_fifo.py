@@ -86,7 +86,8 @@ def pick_oldest(drafts, published, published_cases=None, case_of=None):
     """
     pub_titles = {t for t in (norm_title(p.get("title")) for p in published) if t}
     stats = {"draft": len(drafts or {}), "published": len(published or []),
-             "dup": 0, "dup_case": 0, "no_title": 0, "no_time": 0}
+             "dup": 0, "dup_case": 0, "no_title": 0, "no_time": 0,
+             "banned": 0, "banned_detail": []}
     rows = []
     for aid, item in (drafts or {}).items():
         item = item or {}
@@ -121,6 +122,13 @@ def pick_oldest(drafts, published, published_cases=None, case_of=None):
                 if not (_cid(r[1]) and _cid(r[1]) in published_cases)]
         stats["dup_case"] = before - len(rows)
     rows.sort(key=lambda r: (r[0] <= 0, r[0], r[1]))
+    # 内容禁区（2026-12-06 用户硬指令）：宗教稿 / 用户否决稿全平台永不再发，
+    # 优先于 FIFO「发最久未发」。必须在排序后、返回前剔除，否则已否决的
+    # 《Quran Unlock》永远排在队首，每次 --go 都会撞闸或误发。
+    import content_ban as CB
+    rows, banned = CB.filter_candidates(rows, case_of=case_of)
+    stats["banned"] = len(banned)
+    stats["banned_detail"] = banned
     stats["candidates"] = len(rows)
     return (rows[0][1], rows[0][2]) if rows else (None, None), rows, stats
 
@@ -226,9 +234,11 @@ def main(argv=None):
         drafts, pubs, published_cases=pub_cases,
         case_of=lambda _aid: local_cid_of(_aid)[0])
     print("远端对账（只读）：草稿 %d 条 ｜ 已发表 %d 条 ｜ 同名已发剔除 %d 条 ｜ "
-          "已发案例剔除 %d 条 ｜ 无标题 %d ｜ 无时间戳 %d ⇒ 可发候选 %d 条"
+          "已发案例剔除 %d 条 ｜ 内容禁区剔除 %d 条 ｜ 无标题 %d ｜ 无时间戳 %d ⇒ 可发候选 %d 条"
           % (st["draft"], st["published"], st["dup"], st["dup_case"],
-             st["no_title"], st["no_time"], st["candidates"]))
+             st["banned"], st["no_title"], st["no_time"], st["candidates"]))
+    for _aid, _title, _why in st.get("banned_detail", []):
+        print("   [禁区剔除] %s《%s》— %s" % (_aid, _title[:40], _why))
     if a.list:
         for ts, _aid, _it in rows[:10]:
             print("   %s  %s  《%s》" % (fmt_ts(ts), _aid, _it.get("title") or ""))

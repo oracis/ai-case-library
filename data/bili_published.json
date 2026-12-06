@@ -462,5 +462,13 @@
     "verified_at": "2026-12-05 07:41",
     "evidence": "space-article-list",
     "note": "｜12-05 P1对账补镜像: db platform_posts(genius-ai/bilibili) 已 published、remote_id 同为此 id（12-04 真发那篇）；独立回读空间列表命中 id=54216067，JSON 镜像漏写，按用户裁定补登"
+  },
+  {
+    "id": "ext-ep-005-supertux",
+    "at": "2026-12-06 15:07",
+    "article_id": "54249605",
+    "title": "游戏厅：SuperTux",
+    "verified_at": "2026-12-06 15:07",
+    "evidence": "editor-ui-publish"
   }
 ]

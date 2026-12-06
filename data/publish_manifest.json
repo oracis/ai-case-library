@@ -1798,6 +1798,13 @@
       "title": "SuperTux，Linux 吉祥物当主角",
       "url": "https://developer.aliyun.com/article/1783930"
     },
+    "bilibili": {
+      "at": "2026-12-06 15:07 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-06 15:07",
+      "remote_id": "54249605",
+      "state": "published",
+      "title": "游戏厅：SuperTux"
+    },
     "bilibili2": {
       "at": "2026-11-08 14:27",
       "attempt": 0,
@@ -2470,6 +2477,15 @@
       "state": "published",
       "title": "重实现一款汇编写的游戏：OpenRCT2 的分层与取舍",
       "url": "https://cloud.tencent.com/developer/article/2793279"
+    }
+  },
+  "ext-top-arcade-78": {
+    "bilibili2": {
+      "at": "2026-12-06 17:52 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-06 17:52",
+      "remote_id": "54251007",
+      "state": "published",
+      "title": "街机源码 78 款：打飞机、过关、格斗随便改"
     }
   },
   "fastwrite-io": {

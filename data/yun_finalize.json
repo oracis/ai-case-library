@@ -609,5 +609,40 @@
     "published": null,
     "published_at": null,
     "updated": "2026-12-05 22:24:18"
+  },
+  "ext-top-arcade-78": {
+    "title": "78 个开源街机仓库的结构对比：引擎派与裸写派",
+    "tc_draft": "358583",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-06 18:50",
+    "updated": "2026-12-06 18:53:44",
+    "tc_article": "2803494",
+    "al_draft": "1748019",
+    "al_state": "draft",
+    "al_state_at": "2026-12-06 18:53"
+  },
+  "__community__1748019": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_85980f57e2e94bb19fe3cec50232cd56.png",
+    "updated": "2026-12-06 18:57:06",
+    "state": "auditing",
+    "article": "1794664",
+    "published": null,
+    "published_at": null
+  },
+  "harperai": {
+    "title": "把两份政务公开数据接成一张网：实体对齐、增量同步与提醒系统的工程细节",
+    "tc_draft": "358608",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-06 21:06",
+    "updated": "2026-12-06 21:13:12",
+    "tc_article": "2803547"
+  },
+  "genius-ai": {
+    "title": "给美发店做一体化后台：预约排班、支付通道与短信触达的工程拆解",
+    "tc_draft": "358616",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-06 21:25",
+    "updated": "2026-12-06 21:30:05",
+    "tc_article": "2803555"
   }
 }

@@ -235,5 +235,17 @@
     "title": "SketchUp 文件版本转换工具的格式兼容与保真问题",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/171840387",
     "ts": "2026-12-04 07:44:34"
+  },
+  "ext-top-arcade-78": {
+    "article_id": null,
+    "title": "三个开源街机仓库怎么读：从主循环到碰撞判定",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/171943560",
+    "ts": "2026-12-06 18:47:04"
+  },
+  "mausbot": {
+    "article_id": "171943837",
+    "title": "拆解一个桌面 AI 代理：任务状态机、动作重放与多端复用的取舍",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/171943837",
+    "ts": "2026-12-06 19:23:14"
   }
 }
