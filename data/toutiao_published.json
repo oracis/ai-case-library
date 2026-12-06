@@ -326,5 +326,20 @@
     "evidence": "api_send_readback",
     "verified_at": "2026-12-04 08:25",
     "gid": "7715238249781903887"
+  },
+  {
+    "id": "ext-ep-012-openra",
+    "at": "2026-12-03 14:12",
+    "gid": "7714950791240434211",
+    "verified_at": "2026-12-05 07:41",
+    "evidence": "health_backfill",
+    "note": "｜12-05 P1对账补镜像: db platform_posts(ext-ep-012-openra/toutiao) 已 published、remote_id 一致，线上文章 id=7714950791240434211；JSON 镜像漏写，按用户裁定补登"
+  },
+  {
+    "id": "boothie-ai-photo-editor",
+    "at": "2026-12-05 10:59",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-05 10:59",
+    "gid": "7696901580452348454"
   }
 ]

@@ -581,5 +581,33 @@
     "article": "1793668",
     "published": null,
     "published_at": null
+  },
+  "__community__1745287": {
+    "state": "auditing",
+    "article": "1794268",
+    "published": null,
+    "published_at": null,
+    "updated": "2026-12-05 12:17:07"
+  },
+  "__community__1747010": {
+    "state": "auditing",
+    "article": "1794282",
+    "published": null,
+    "published_at": null,
+    "updated": "2026-12-05 13:02:52"
+  },
+  "__community__1747201": {
+    "state": "auditing",
+    "article": "1794364",
+    "published": null,
+    "published_at": null,
+    "updated": "2026-12-05 17:21:14"
+  },
+  "__community__1746270": {
+    "state": "auditing",
+    "article": "1794425",
+    "published": null,
+    "published_at": null,
+    "updated": "2026-12-05 22:24:18"
   }
 }

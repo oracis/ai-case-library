@@ -7,22 +7,6 @@
   "note": "｜草稿同步(2026-10-19 01:36): title 认领 aid=342372"
  },
  {
-  "id": "startclaw",
-  "at": "2026-10-15 21:49",
-  "article_id": "342426",
-  "title": "StartClaw：零配置跑起自己的 AI 助手",
-  "note": "｜草稿同步(2026-10-15 21:49): title 认领 aid=342426"
- },
- {
-  "id": "coral",
-  "at": "2026-10-15 21:47",
-  "article_id": "342398",
-  "title": "Coral：帮你部署托管开源 AI agent",
-  "verified_at": "2026-12-02 08:41",
-  "evidence": "editor-ui-publish",
-  "note": "｜草稿同步(2026-10-15 21:47): title 认领 aid=342398"
- },
- {
   "id": "meerkats-ai",
   "at": "2026-10-15 21:44",
   "article_id": "342413",
@@ -35,24 +19,6 @@
   "article_id": "342423",
   "title": "Speel.co：上传商品图，3 分钟出投放广告片",
   "note": "｜草稿同步(2026-10-15 21:42): title 认领 aid=342423"
- },
- {
-  "id": "lancer-app",
-  "at": "2026-12-01 07:44",
-  "article_id": "342408",
-  "title": "Lancer.app：AI 替自由职业者干完接单最烦的那段",
-  "verified_at": "2026-12-01 07:44",
-  "evidence": "published_reconcile",
-  "note": "｜12-01 假失败真发补账：toast 提交成功但脚本 40s 回读窗口内列表未刷新，独立复核空间列表 id=54164473 + 详情 API 正文命中 + 草稿 aid=342408 已失效(47030) ⇒ 不重发，补 published"
- },
- {
-  "id": "aeo-engine",
-  "at": "2026-10-15 21:37",
-  "article_id": "342370",
-  "title": "AEO Engine：让品牌出现在 AI 答案里",
-  "verified_at": "2026-11-30 10:01",
-  "evidence": "editor-ui-publish",
-  "note": "｜草稿同步(2026-10-15 21:37): title 认领 aid=342370"
  },
  {
   "id": "comp-ai",
@@ -144,13 +110,6 @@
   "article_id": "342559",
   "title": "Quran Unlock：读古兰经解锁习惯打卡的 App",
   "note": "｜草稿同步(2026-10-10 01:30): title 认领 aid=342559"
- },
- {
-  "id": "genius-ai",
-  "at": "2026-10-10 01:18",
-  "article_id": "342400",
-  "title": "Genius AI：给美发店做预约、收银、发短信的一体化后台",
-  "note": "｜草稿同步(2026-10-10 01:18): title 认领 aid=342400"
  },
  {
   "id": "ai-math-solver",

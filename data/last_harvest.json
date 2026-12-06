@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-05 08:41:16",
-  "added": 61,
+  "ran_at": "2026-12-06 08:27:22",
+  "added": 55,
   "by_source": {
-    "hn": 44,
-    "trustmrr": 17
+    "hn": 39,
+    "trustmrr": 16
   },
   "inbox_total": 400,
-  "archived_this_run": 61,
-  "archive_total": 3095,
+  "archived_this_run": 55,
+  "archive_total": 3150,
   "top": [
     {
-      "name": "Spawnly",
-      "headline": "MRR $447，TrustMRR 第 2221 名",
+      "name": "CoachReach",
+      "headline": "MRR $108，TrustMRR 第 6292 名",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/coachreach"
+    },
+    {
+      "name": "TeaserKit",
+      "headline": "近 30 天收入 $192",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/spawnly"
+      "url": "https://trustmrr.com/startup/teaserkit"
     },
     {
-      "name": "Lululabs",
-      "headline": "MRR $200，TrustMRR 第 7971 名",
+      "name": "Current",
+      "headline": "近 30 天收入 $164",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "开发者工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/lulu"
+      "url": "https://trustmrr.com/startup/current"
     },
     {
-      "name": "SignPermit Pack",
-      "headline": "近 30 天收入 $205",
-      "heat": 0,
-      "category": "未分类",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/signpermit-pack"
-    },
-    {
-      "name": "Pennyloot",
-      "headline": "近 30 天收入 $4,772",
-      "heat": 0,
-      "category": "交易市场",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/pennyloot"
-    },
-    {
-      "name": "Zynvixo",
-      "headline": "近 30 天收入 $991",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/ai-video-generator-zynvixo"
-    },
-    {
-      "name": "AnswerPeek",
-      "headline": "累计收入 $439（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/answerpeek"
-    },
-    {
-      "name": "Odexy",
-      "headline": "累计收入 $25,625（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Prospect Loop",
+      "headline": "近 30 天收入 $3,600",
       "heat": 0,
       "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/odexy"
+      "url": "https://trustmrr.com/startup/prospect-loop"
     },
     {
-      "name": "Confidential Startup",
-      "headline": "MRR $486",
+      "name": "swoodie",
+      "headline": "近 30 天收入 $496",
       "heat": 0,
-      "category": "未分类",
+      "category": "Health & Fitness",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/confidential-startup-96"
+      "url": "https://trustmrr.com/startup/swoodie"
+    },
+    {
+      "name": "Versely",
+      "headline": "近 30 天收入 $569",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/versely"
+    },
+    {
+      "name": "ListAgent",
+      "headline": "近 30 天收入 $1,966",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/listagent"
+    },
+    {
+      "name": "Screen Charm",
+      "headline": "近 30 天收入 $785",
+      "heat": 0,
+      "category": "创作者经济",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/screen-charm"
     }
   ]
 }
