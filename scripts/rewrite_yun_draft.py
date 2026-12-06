@@ -237,9 +237,13 @@ if a.platform == "tencentcloud":
           % (got.get("len"), got.get("head", "")[:40], got.get("tail", "")[:40]))
     if head[:12] not in got.get("head", ""):
         raise SystemExit("✗ 编辑器正文没换成新稿，停止（不点存草稿）")
-    if body.strip()[-40:] not in (got.get("tail", "") + got.get("head", "")):
+    # innerText 会把 Markdown 的两个换行渲染成三个（--- 前后），精确子串
+    # 匹配会误报「只插入了一部分」；两侧先做空白归一化再比对（2026-12-06）。
+    _norm = lambda s: "".join(s.split())
+    if _norm(body)[-40:] not in _norm(got.get("tail", "") + got.get("head", "")):
         raise SystemExit("✗ 正文结尾不是新稿（疑似只插入了一部分），停止")
-    if old_body[:20] and old_body[:20] in now:
+    _old_head = (old_body or "").strip()[:20]
+    if _old_head and _old_head in now:
         raise SystemExit("✗ 新正文里仍含旧稿开头（疑似追加而非替换），停止")
     button = "存草稿"
 else:

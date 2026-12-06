@@ -1319,5 +1319,80 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-04 08:35:25"
+ },
+ "ext-top-arcade-78-2026-12-06-1": {
+  "case": "ext-top-arcade-78",
+  "title": "把街机游戏拆成引擎：渲染分层与固定步长的取舍",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "358583",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=358583"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-top-arcade-78.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-06 18:50:20"
+ },
+ "ext-top-arcade-78-2026-12-06-2": {
+  "case": "ext-top-arcade-78",
+  "title": "78 个开源街机仓库的结构对比：引擎派与裸写派",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1748019",
+    "url": "https://developer.aliyun.com/article/new?edit=1748019#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-top-arcade-78.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-06 18:53:44"
+ },
+ "harperai-2026-12-06-1": {
+  "case": "harperai",
+  "title": "把两份政务公开数据接成一张网：实体对齐、增量同步与提醒系统的工程细节",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "358593",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=358593"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/harperai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-06 19:31:16"
+ },
+ "harperai-2026-12-06-2": {
+  "case": "harperai",
+  "title": "把两份政务公开数据接成一张网：实体对齐、增量同步与提醒系统的工程细节",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "358608",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=358608"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/harperai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-06 21:06:34"
+ },
+ "genius-ai-2026-12-06-1": {
+  "case": "genius-ai",
+  "title": "给美发店做一体化后台：预约排班、支付通道与短信触达的工程拆解",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "358616",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=358616"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/genius-ai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-06 21:25:39"
  }
 }

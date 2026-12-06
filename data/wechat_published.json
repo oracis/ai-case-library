@@ -102,10 +102,16 @@
   },
   "mort": {
     "title": "MORT：AI 求职代理：盯 5 万个企业招聘页，按简历打分并自动投递",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-06 16:29:29",
+    "status": "published",
     "appmsgid": "100000329",
-    "file": ""
+    "file": "",
+    "published_appmsgid": "2247485093",
+    "url": "https://mp.weixin.qq.com/s/VDOIo2cjg8bV9DHkLFbgeA",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表命中 appmsgid=2247485093，公开页正文回读通过",
+    "note": "12-06 FIFO 发布（管理员扫码）；发布进程在写账前被杀，按公开页 ct 回填 16:29:29"
   },
   "quran-unlock": {
     "title": "Quran Unlock：读古兰经解锁其他 App",

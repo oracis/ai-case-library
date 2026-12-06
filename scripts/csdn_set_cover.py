@@ -25,6 +25,7 @@
   此刻点发布 = 新建一篇（2026-11-04 踩过），所以必须先把 href 校验一遍。
 """
 import os
+import re
 import subprocess
 import sys
 import time
@@ -45,7 +46,9 @@ PORT = 9224
 # 🚨 实测上限：>2MB 的图喂进抽屉，40 秒内 services 都不回 csdnimg URL（表现为 `NO_IMG`）。
 #   0.1MB 同尺寸秒回。所以开抽屉之前必须先把图压下来，别等超时。
 COVER_MAX_BYTES = 2 * 1024 * 1024
-COVER_TARGET_WIDTH = 700      # 700 最稳（实测 960 也行，700 一次过）
+COVER_TARGET_WIDTH = 1400     # 2026-12-06：700 会被 JS_PREVIEW 的 `>=1000` 判据判成
+                              # 「没回图」（SMALL:700:…），白等 40s；1400 宽约 0.45MB，
+                              # 既在 2MB 内，又能过判据（实测一次过）。
 COVER_ACCEPT = (".png", ".jpg", ".jpeg", ".gif")
 
 # 缩图用本机 skill 的零依赖实现（没装 Pillow 也能跑）
@@ -127,17 +130,26 @@ def ensure_cover(path, log=print):
             % (n / 1048576.0, COVER_MAX_BYTES / 1048576.0, path, COVER_TARGET_WIDTH, out))
 
     log("  封面 %.2fMB %dx%d 超限 → 缩到 %d 宽" % (n / 1048576.0, w, h, COVER_TARGET_WIDTH))
-    subprocess.run([sys.executable, "-X", "utf8", script, "resize", path,
-                    "--width", str(COVER_TARGET_WIDTH), "-o", out],
-                   check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if not os.path.isfile(out) or os.path.getsize(out) == 0:
-        raise SystemExit("✗ 缩图失败（%s 没生成），换个尺寸重试" % out)
-    n2 = os.path.getsize(out)
-    w2, h2 = image_size(out)
-    log("  → %s（%.2fMB %dx%d）" % (os.path.basename(out), n2 / 1048576.0, w2, h2))
-    if n2 > COVER_MAX_BYTES:
-        raise SystemExit("✗ 缩到 %d 宽仍有 %.2fMB，改更小宽度" % (COVER_TARGET_WIDTH, n2 / 1048576.0))
-    return out
+    # 2026-12-06：照片类 PNG 缩到 1400 仍有 2.8MB（无损不降体积），死守一个宽度
+    # 会直接失败。按 [1400, 1000] 依次试，取第一个进 2MB 的；1000 是 JS_PREVIEW
+    # 判「真封面」的下限（bestW>=1000），再小就会被判成没回图。
+    out = ""
+    for width in (COVER_TARGET_WIDTH, 1000):
+        out = os.path.join(os.path.dirname(path),
+                           "csdn-%dw-%s" % (width, os.path.basename(path)))
+        subprocess.run([sys.executable, "-X", "utf8", script, "resize", path,
+                        "--width", str(width), "-o", out],
+                       check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not os.path.isfile(out) or os.path.getsize(out) == 0:
+            continue
+        n2 = os.path.getsize(out)
+        w2, h2 = image_size(out)
+        log("  → %s（%.2fMB %dx%d）" % (os.path.basename(out), n2 / 1048576.0, w2, h2))
+        if n2 <= COVER_MAX_BYTES:
+            return out
+    raise SystemExit("✗ 缩到 %d 宽仍有 %.2fMB，改更小宽度"
+                     % (COVER_TARGET_WIDTH, os.path.getsize(out) / 1048576.0
+                        if os.path.isfile(out) else 0))
 
 JS_OPEN_DRAWER = r"""(function () {
   var all = document.querySelectorAll('button');
@@ -283,9 +295,9 @@ def _feed_and_confirm(cdp, cover, log=print):
     #   2026-11-05 下午再变：抽屉改版后是 cfw-* 组件，控件变成
     #   `input.cfw-file-input`（accept 含 .webp），实测喂图直出 csdnimg URL。
     node = None
-    for sel in ("input.cfw-file-input",
-                ".el-upload__input",
+    for sel in (".el-upload__input",
                 ".container-coverimage-box input[type=file]",
+                "input.cfw-file-input",
                 ".cover-upload-box input[type=file]"):
         q = cdp.send("DOM.querySelector", {"nodeId": root, "selector": sel})
         node = (q.get("result") or {}).get("nodeId")
@@ -302,8 +314,14 @@ def _feed_and_confirm(cdp, cover, log=print):
     for i in range(10):
         time.sleep(4)
         url = str(cdp.eval(JS_PREVIEW)).strip()
-        if url.startswith("http") and "i-blog.csdnimg.cn" in url:
-            return url.split("?")[0], ""
+        # 2026-12-06：两处真问题一起修。
+        #  ① 预览兜底分支带尺寸前缀（`SMALL:700:https://i-blog.csdnimg.cn/...`），
+        #    旧判据 startswith("http") 把已上传成功的图判成失败，白等 40s。
+        #  ② 只认 `i-blog.csdnimg.cn`（上传产物）；`profile-avatar.csdnimg.cn`
+        #    是页面常驻头像，拿它当封面会写进一张默认头像。
+        m = re.search(r"https?://i-blog\.csdnimg\.cn/[^\s'\"]*", url)
+        if m:
+            return m.group(0).split("?")[0], ""
         log("    等待封面回图…(%ds)" % ((i + 1) * 4))
     return "", "封面预览没拿到 csdnimg 地址（拿到 %r）" % url[:60]
 

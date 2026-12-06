@@ -341,5 +341,20 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-05 10:59",
     "gid": "7696901580452348454"
+  },
+  {
+    "id": "ext-ep-014-the-battle-for-wesnoth",
+    "at": "2026-12-06 17:28",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-06 17:28",
+    "gid": "7716117914813743659",
+    "note": "后台作品列表「已发布」，但 reviewInfo.status=3（审核中）、公开页渲染「你访问的内容不存在」⇒ 未过审不可读，按红线18 记 auditing，过审后补回读"
+  },
+  {
+    "id": "ext-ep-015-openrct2",
+    "at": "2026-12-06 17:43",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-06 17:43",
+    "gid": "7716122348214895123"
   }
 ]

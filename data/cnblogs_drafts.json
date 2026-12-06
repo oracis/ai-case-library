@@ -383,5 +383,19 @@
     "url": "https://www.cnblogs.com/thing-explainer/p/23868274",
     "status": "published",
     "ts": "2026-12-04 07:42:32"
+  },
+  "ext-top-arcade-78": {
+    "post_id": "23887297",
+    "title": "78 款开源街机源码里，藏着四种游戏循环写法",
+    "url": "https://www.cnblogs.com/thing-explainer/p/23887297",
+    "status": "published",
+    "ts": "2026-12-06 18:22:08"
+  },
+  "mausbot": {
+    "post_id": "23887443",
+    "title": "桌面 AI 代理的工程账：一个开源项目怎么把浏览器、表格、定时任务串起来",
+    "url": "https://www.cnblogs.com/thing-explainer/p/23887443",
+    "status": "published",
+    "ts": "2026-12-06 19:20:57"
   }
 }
