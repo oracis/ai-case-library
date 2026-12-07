@@ -1,48 +1,23 @@
 {
-  "ai-smart-decor": {
-    "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果",
-    "published_at": "2026-12-01 11:02:00",
+  "mort": {
+    "title": "MORT：AI 求职代理：盯 5 万个企业招聘页，按简历打分并自动投递",
+    "published_at": "2026-12-06 16:29:29",
     "status": "published",
-    "appmsgid": "100001079",
+    "appmsgid": "100000329",
     "file": "",
-    "published_appmsgid": "2247485073",
-    "url": "https://mp.weixin.qq.com/s/rZFOhR_3ynbkaCo3EjnWlA",
-    "note": "12-01 误发（FIFO 按 update_time 取最久，AI Math Solver+ 改稿后不再最久）；登录态 CDP 回读标题+正文命中"
-  },
-  "ai-math-solver": {
-    "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案",
-    "published_at": "2026-12-01 12:03:00",
-    "status": "published",
-    "appmsgid": "100001068",
-    "file": "",
-    "published_appmsgid": "2247485074",
-    "url": "https://mp.weixin.qq.com/s/NuhyZRklnb7892K0LBiUVQ",
-    "note": "12-01 原位改稿 635→2727 中文字（口径回源实测 348/27,892/49 户），发布 12:03；登录态 CDP 回读正文 2769 字，旧值 27,568 与模型客单价已清零"
-  },
-  "static-run": {
-    "title": "Static.run：静态网站托管服务，免费易用",
-    "published_at": "2026-11-30 10:11",
-    "status": "published",
-    "appmsgid": "100001057",
-    "file": "",
+    "published_appmsgid": "2247485093",
+    "url": "https://mp.weixin.qq.com/s/VDOIo2cjg8bV9DHkLFbgeA",
     "publish_type": "publish",
-    "published_appmsgid": "2247485072",
     "sent_via": "send",
-    "send_reason": "已发表列表出现新记录，标题一致",
-    "note": "｜publish模式自动发表，新 appmsgid=2247485072",
-    "verified_at": "2026-11-30 10:11",
-    "url": "https://mp.weixin.qq.com/s/mrs34zyq_k8eKFYTQFos3Q"
+    "send_reason": "已发表列表命中 appmsgid=2247485093，公开页正文回读通过",
+    "note": "12-06 FIFO 发布（管理员扫码）；发布进程在写账前被杀，按公开页 ct 回填 16:29:29"
   },
-  "roster-for-slack": {
-    "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。",
-    "published_at": "2026-11-29 10:45",
-    "status": "published",
-    "appmsgid": "2247485071",
-    "file": "",
-    "publish_type": "发表",
-    "sent_via": "wechat_fifo --go",
-    "note": "2026-11-29 发表；群发后 appmsgid 由 100001046 变为 2247485071，按标题认亲补账",
-    "url": "https://mp.weixin.qq.com/s/m2bodBZc7djr0fr7W9NpUg"
+  "verse": {
+    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
+    "published_at": "",
+    "status": "draft",
+    "appmsgid": "100001090",
+    "file": ""
   },
   "uplinked-b-v": {
     "title": "UpLinked：领英上自动加客户",
@@ -95,23 +70,17 @@
   },
   "easymix": {
     "title": "法国录音棚的一单，有人把混音做成了订阅",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000407",
-    "file": ""
-  },
-  "mort": {
-    "title": "MORT：AI 求职代理：盯 5 万个企业招聘页，按简历打分并自动投递",
-    "published_at": "2026-12-06 16:29:29",
+    "published_at": "2026-12-07 22:07",
     "status": "published",
-    "appmsgid": "100000329",
+    "appmsgid": "100000407",
     "file": "",
-    "published_appmsgid": "2247485093",
-    "url": "https://mp.weixin.qq.com/s/VDOIo2cjg8bV9DHkLFbgeA",
     "publish_type": "publish",
+    "published_appmsgid": "2247485094",
     "sent_via": "send",
-    "send_reason": "已发表列表命中 appmsgid=2247485093，公开页正文回读通过",
-    "note": "12-06 FIFO 发布（管理员扫码）；发布进程在写账前被杀，按公开页 ct 回填 16:29:29"
+    "send_reason": "已发表列表命中 appmsgid=2247485094 标题一致，公开页正文回读通过",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485094",
+    "verified_at": "2026-12-07 22:07",
+    "url": "https://mp.weixin.qq.com/s/hzQg3Cij3r-w2eF0IAEFhg"
   },
   "quran-unlock": {
     "title": "Quran Unlock：读古兰经解锁其他 App",
@@ -134,11 +103,18 @@
     "appmsgid": "100000275",
     "file": ""
   },
+  "wx-100000514": {
+    "title": "把 AI 建站工具生成的网站，转成 WordPress——一个工程师的生意",
+    "published_at": "",
+    "status": "deleted",
+    "appmsgid": "100000514",
+    "file": ""
+  },
   "promptmonitor-io": {
     "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意",
     "published_at": "2026-12-04 10:34",
     "status": "published",
-    "appmsgid": "2247485090",
+    "appmsgid": "100001441",
     "file": "promptmonitor-io-clean.html",
     "url": "https://mp.weixin.qq.com/s/Nu2K0uYU9c0XIFUOeKNoVg",
     "draft_id": "100000259",
@@ -172,19 +148,50 @@
     "note": "｜publish模式自动发表，新 appmsgid=2247485075",
     "verified_at": "2026-12-02 08:30"
   },
-  "wx-100000514": {
-    "title": "把 AI 建站工具生成的网站，转成 WordPress——一个工程师的生意",
-    "published_at": "",
-    "status": "deleted",
-    "appmsgid": "100000514",
-    "file": ""
+  "ai-math-solver": {
+    "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案",
+    "published_at": "2026-12-01 12:03:00",
+    "status": "published",
+    "appmsgid": "100001068",
+    "file": "",
+    "published_appmsgid": "2247485074",
+    "url": "https://mp.weixin.qq.com/s/NuhyZRklnb7892K0LBiUVQ",
+    "note": "12-01 原位改稿 635→2727 中文字（口径回源实测 348/27,892/49 户），发布 12:03；登录态 CDP 回读正文 2769 字，旧值 27,568 与模型客单价已清零"
   },
-  "verse": {
-    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100001090",
-    "file": ""
+  "ai-smart-decor": {
+    "title": "AI Smart Decor：AI智能室内设计工具，让用户预览装修效果",
+    "published_at": "2026-12-01 11:02:00",
+    "status": "published",
+    "appmsgid": "100001079",
+    "file": "",
+    "published_appmsgid": "2247485073",
+    "url": "https://mp.weixin.qq.com/s/rZFOhR_3ynbkaCo3EjnWlA",
+    "note": "12-01 误发（FIFO 按 update_time 取最久，AI Math Solver+ 改稿后不再最久）；登录态 CDP 回读标题+正文命中"
+  },
+  "static-run": {
+    "title": "Static.run：静态网站托管服务，免费易用",
+    "published_at": "2026-11-30 10:11",
+    "status": "published",
+    "appmsgid": "100001057",
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485072",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485072",
+    "verified_at": "2026-11-30 10:11",
+    "url": "https://mp.weixin.qq.com/s/mrs34zyq_k8eKFYTQFos3Q"
+  },
+  "roster-for-slack": {
+    "title": "Roster for Slack：为 Slack 团队提供持续排班，提升生产力。",
+    "published_at": "2026-11-29 10:45",
+    "status": "published",
+    "appmsgid": "2247485071",
+    "file": "",
+    "publish_type": "发表",
+    "sent_via": "wechat_fifo --go",
+    "note": "2026-11-29 发表；群发后 appmsgid 由 100001046 变为 2247485071，按标题认亲补账",
+    "url": "https://mp.weixin.qq.com/s/m2bodBZc7djr0fr7W9NpUg"
   },
   "chatsell-co": {
     "title": "Chatsell.co：为WooCommerce店铺提供自然语言产品搜索和即时答案的AI聊天机器人",
@@ -437,6 +444,20 @@
     "verified_at": "2026-11-30 11:29",
     "note": "11-30 补账：群发后 appmsgid=2247485034（原草稿 id=100000267）"
   },
+  "upvoty": {
+    "title": "用户反馈投票板把散落的反馈变成可执行的优先级，Upvoty",
+    "published_at": "2026-11-06 13:48",
+    "status": "published",
+    "appmsgid": "100001373",
+    "published_appmsgid": "2247485022",
+    "file": "upvoty.html",
+    "publish_type": 101,
+    "url": "https://mp.weixin.qq.com/s/ayeyx1Qra5MAuC6RiJoBgw",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247485022，草稿镜像=100001373）",
+    "verified_at": "2026-11-30 14:03"
+  },
   "voklit": {
     "title": "卖海外虚拟号码这门生意，最后为什么停机挂牌",
     "published_at": "2026-11-04 14:07",
@@ -472,6 +493,20 @@
     "file": "",
     "url": "https://mp.weixin.qq.com/s/n4V-GebZv2poxBMMQ7hR2A"
   },
+  "ep-004-quake": {
+    "title": "游戏厅：Quake",
+    "published_at": "2026-10-31 23:18",
+    "status": "published",
+    "appmsgid": "100001208",
+    "published_appmsgid": "2247484937",
+    "file": "article.html",
+    "publish_type": 1,
+    "url": "https://mp.weixin.qq.com/s/HFlha-HnOECaNfS9qYjndQ",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484937，草稿镜像=100001208）",
+    "verified_at": "2026-11-30 14:03"
+  },
   "ext-ep-003-freedoom": {
     "title": "游戏厅：Freedoom",
     "published_at": "2026-10-31 23:03",
@@ -485,6 +520,34 @@
     "note": "｜11-28 对账：创作中心已发表列表唯一命中 + 公开页标题/正文命中（页面时间 2026-10-31 23:03），本地漏登补账，不再重发",
     "verified_at": "2026-11-28 11:00",
     "url": "https://mp.weixin.qq.com/s/2sNJBuoxyLEPSBIlhbVrnQ"
+  },
+  "ep-002-2048": {
+    "title": "游戏厅：2048",
+    "published_at": "2026-10-31 22:56",
+    "status": "published",
+    "appmsgid": "100001186",
+    "published_appmsgid": "2247484935",
+    "file": "article.html",
+    "publish_type": 1,
+    "url": "https://mp.weixin.qq.com/s/pzsl1Ly97gtBEFi8FCPwkw",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484935，草稿镜像=100001186）",
+    "verified_at": "2026-11-30 14:03"
+  },
+  "ep-001-super-mario-bros": {
+    "title": "游戏厅：Super Mario Bros",
+    "published_at": "2026-10-31 22:47",
+    "status": "published",
+    "appmsgid": "100001164",
+    "published_appmsgid": "2247484934",
+    "file": "article.html",
+    "publish_type": 1,
+    "url": "https://mp.weixin.qq.com/s/5Uaek_jjxRtbFm2ux9kKlg",
+    "sent_via": "reconcile",
+    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
+    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484934，草稿镜像=100001164）",
+    "verified_at": "2026-11-30 14:03"
   },
   "pieter-levels": {
     "title": "Pieter Levels 的产品矩阵",
@@ -768,61 +831,5 @@
     "appmsgid": "2247483775",
     "file": "",
     "url": "https://mp.weixin.qq.com/s/cvS0bE9xKnEdn5GO2wmZeA"
-  },
-  "upvoty": {
-    "title": "用户反馈投票板把散落的反馈变成可执行的优先级，Upvoty",
-    "published_at": "2026-11-06 13:48",
-    "status": "published",
-    "appmsgid": "100001373",
-    "published_appmsgid": "2247485022",
-    "file": "upvoty.html",
-    "publish_type": 101,
-    "url": "https://mp.weixin.qq.com/s/ayeyx1Qra5MAuC6RiJoBgw",
-    "sent_via": "reconcile",
-    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
-    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247485022，草稿镜像=100001373）",
-    "verified_at": "2026-11-30 14:03"
-  },
-  "ep-004-quake": {
-    "title": "游戏厅：Quake",
-    "published_at": "2026-10-31 23:18",
-    "status": "published",
-    "appmsgid": "100001208",
-    "published_appmsgid": "2247484937",
-    "file": "article.html",
-    "publish_type": 1,
-    "url": "https://mp.weixin.qq.com/s/HFlha-HnOECaNfS9qYjndQ",
-    "sent_via": "reconcile",
-    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
-    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484937，草稿镜像=100001208）",
-    "verified_at": "2026-11-30 14:03"
-  },
-  "ep-002-2048": {
-    "title": "游戏厅：2048",
-    "published_at": "2026-10-31 22:56",
-    "status": "published",
-    "appmsgid": "100001186",
-    "published_appmsgid": "2247484935",
-    "file": "article.html",
-    "publish_type": 1,
-    "url": "https://mp.weixin.qq.com/s/pzsl1Ly97gtBEFi8FCPwkw",
-    "sent_via": "reconcile",
-    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
-    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484935，草稿镜像=100001186）",
-    "verified_at": "2026-11-30 14:03"
-  },
-  "ep-001-super-mario-bros": {
-    "title": "游戏厅：Super Mario Bros",
-    "published_at": "2026-10-31 22:47",
-    "status": "published",
-    "appmsgid": "100001164",
-    "published_appmsgid": "2247484934",
-    "file": "article.html",
-    "publish_type": 1,
-    "url": "https://mp.weixin.qq.com/s/5Uaek_jjxRtbFm2ux9kKlg",
-    "sent_via": "reconcile",
-    "send_reason": "线上已发表但主台账漏登，按 appmsg_id 唯一命中补账",
-    "note": "11-30 补账：线上已发表列表命中 + 公开页 URL 一致（真 id=2247484934，草稿镜像=100001164）",
-    "verified_at": "2026-11-30 14:03"
   }
 }
