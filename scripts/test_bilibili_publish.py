@@ -44,10 +44,15 @@ class TestMakeTitle(unittest.TestCase):
         self.assertFalse(bp.TITLE_MONEY_RE.search(t), t)
 
     def test_fallback_h1_strips_paren(self):
-        """无头条 meta 时退回 h1，剥括号数据说明并截 30 字。"""
+        """无头条 meta 时退回 h1，剥括号数据说明并截 40 字。
+
+        ⚠ 2026-12-07：上限从 30 改 40 —— 实测 B站草稿能存 36 字标题
+        （344836/344833 已写入），30 是过时的保守值，曾把一批标题砍在第
+        30 字（AI Math Solver+...为师生、家）。
+        """
         t = bp.make_title("no-such-case", ART)
         self.assertNotIn("（", t)
-        self.assertLessEqual(len(t), 30)
+        self.assertLessEqual(len(t), 40)
 
     def test_标题一律不带金额(self):
         """2026-10-02 用户要求：封面去了金额，标题也不许带。
@@ -64,11 +69,12 @@ class TestMakeTitle(unittest.TestCase):
                 bad.append((cid, t))
         self.assertEqual(bad, [], "标题仍带金额：%r" % (bad,))
 
-    def test_标题不超30字且无省略号(self):
+    def test_标题不超40字且无省略号(self):
+        # ⚠ 2026-12-07：上限 30→40（B站实测可存 36 字，见 test_fallback 注释）
         bad = []
         for cid in bp._bili_title_overrides():
             t = bp.make_title(cid, ART)
-            if len(t) > 30:
+            if len(t) > 40:
                 bad.append((cid, "超长 %d" % len(t), t))
             if "…" in t:
                 bad.append((cid, "省略号", t))

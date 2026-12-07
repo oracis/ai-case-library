@@ -255,12 +255,19 @@
       "title": "AI Math Solver+：AI数学解题工具，为师生、家",
       "url": ""
     },
+    "bilibili2": {
+      "at": "2026-12-07 23:33 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-07 23:33",
+      "remote_id": "54271097",
+      "state": "published",
+      "title": "AI Math Solver+：AI数学解题工具，为师生、家"
+    },
     "toutiao": {
       "at": "2026-10-25 00:33",
       "attempt": 0,
       "error": "｜[11-09 错账清理] 原 published_at='2026-10-25 00:33' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "state": "draft_saved",
-      "title": "AI Math Solver+：MRR $365，TrustMRR 实时核对"
+      "title": "AI Math Solver+：AI数学解题工具，为师生、家长和数学爱好者提供即时解决方案"
     },
     "wechat": {
       "at": "2026-11-20 10:07:46",

@@ -1450,3 +1450,30 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 **验证**：`check_tmp_leaks.py` 修复后仅余既存 WARN（boothie tmp 探针页、⑤未提交提醒）；两朵云均双回读；头条 `tt_probe_published` 在审中（文章 id 待落列表回填）。
 
 **留下批**：头条 mausbot `remote_id` 回填（等过审落列表）；腾讯云明日首篇用 genius-ai 试账号是否解封。
+
+## #323 12-07 六平台落地 + B站标题上限 30→40（存量 7 条重写标题）+ 四篇补稿
+
+**缘起**：用户「全平台发布」，按红线 #6 逐平台补稿/改稿再发；随后截图报「这些标题都有问题，被截断了，修复」，查出 B站 `make_title()` 三级兜底全用 `[:30]`。
+
+**已发（各平台独立双回读）**：
+- 知乎 `ext-ep-010-cataclysm-dark-days-ahead`《CDDA，末日丧尸生存 Roguelike》07:39（`2113175816431589343`）
+- CSDN `rareui` 21:48（`172002343`）：《免费开源 React 动画组件库怎么组织代码》
+- 公众号 `easymix` 22:07：发表模式，新 `appmsgid=2247485094`，已发表列表命中 + 公开页正文回读双证据
+- 小红书 `vid-ai` 22:42（`6b16c5ac000000002903fd12`）
+- 博客园 `advanced-gsc-mcp` 23:20（`23900046`）
+- B站二号 `ai-math-solver` 23:33（`54271097`）
+- **未计已发**：阿里云 `harperai`（`1795349`）、腾讯云 `advanced-gsc-mcp`（`2804655`）均为审核中；B站一号当日额度已满（lv0~lv3 档 1 篇/天），明日 FIFO 接上
+
+**补稿（先厚后薄）**：`drafts/newbatch/csdn/rareui.md`（3239 字）、`aliyun/harperai.md`（697 字薄稿按深度母版重写为 3435 字）、`cnblogs/advanced-gsc-mcp.md`、`tencentcloud/advanced-gsc-mcp.md`（后两篇删去「按 MRR 折算客单价」的模型除法，符合 #8）。
+
+**标题修复**：
+- 根因：`bilibili_publish.make_title()` 三处 `[:30]` 是过时保守值——B站实测可存 36 字，`publish_guard.TITLE_MAX['bilibili']` 写 80 ⇒ 统一改 `[:40]`；`test_bilibili_publish.py` 两处断言与用例名同步（142 项全绿）。
+- 存量：7 条草稿标题批量重写，只改 `title`、正文与 `opus` 原样回传；按标题前缀认 case，避开 aid 重分配（379229 的 `remote_id` 曾指向错 case）。
+
+**台账与产物**：9 个 `data/*.json` 镜像落当日发布/回读；`out/articles/ai-math-solver.{md,html}` 标题去金额、删「按 MRR 与订阅数折算客单价 $7.3」一处模型除法、MRR 回源 $365→$348。
+
+**脚本**：新增 `scripts/_oneoff/resolve_number_adjudication_20261207.py`、`verify_number_adjudication_20261207.py`（数字裁定的只读核验与落账）。
+
+**验证**：逐文件比对九个 JSON，无删键/清空，仅新增键与字段（`wechat_published.easymix` 补 `published_appmsgid/verified_at/send_reason`、`yun_finalize.harperai` 改标题、`longtail_sync` 新增 3 批次）。
+
+**留待**：两朵云审核中，过审后跑 `yun_state.py` 复核补 `published`；`ai-math-solver` 的 `metric_note` 时点文案仍写「2026-10-14 同步」而数字系 11 月回源值（既存瑕疵，非本次引入），下次回源一并校正。

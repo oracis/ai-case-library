@@ -397,5 +397,12 @@
     "url": "https://www.cnblogs.com/thing-explainer/p/23887443",
     "status": "published",
     "ts": "2026-12-06 19:20:57"
+  },
+  "advanced-gsc-mcp": {
+    "post_id": "23900046",
+    "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
+    "url": "https://www.cnblogs.com/thing-explainer/p/23900046",
+    "status": "published",
+    "ts": "2026-12-07 23:20:54"
   }
 }

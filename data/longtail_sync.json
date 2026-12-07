@@ -1394,5 +1394,49 @@
   "cover": "https://case.ydtgo.top/covers/genius-ai.png",
   "via": "cdp-9228",
   "ts": "2026-12-06 21:25:39"
+ },
+ "harperai-2026-12-07-1": {
+  "case": "harperai",
+  "title": "把英国公开抵押记录连成一张图：HarperAI 再做一次数据对齐的工程账",
+  "platforms": {
+   "aliyun": {
+    "ok": false,
+    "err": "等不到阿里云编辑器（#title 不出现）"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/harperai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-07 22:58:39"
+ },
+ "harperai-2026-12-07-2": {
+  "case": "harperai",
+  "title": "把英国公开抵押记录连成一张图：HarperAI 再做一次数据对齐的工程账",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1750416",
+    "url": "https://developer.aliyun.com/article/new?edit=1750416#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/harperai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-07 23:09:44"
+ },
+ "advanced-gsc-mcp-2026-12-07-1": {
+  "case": "advanced-gsc-mcp",
+  "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "359429",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=359429"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/advanced-gsc-mcp.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-07 23:25:16"
  }
 }

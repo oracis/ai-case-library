@@ -247,5 +247,11 @@
     "title": "拆解一个桌面 AI 代理：任务状态机、动作重放与多端复用的取舍",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/171943837",
     "ts": "2026-12-06 19:23:14"
+  },
+  "rareui": {
+    "article_id": "172002343",
+    "title": "免费开源 React 动画组件库怎么组织代码：从 RareUI 看组件库的工程边界",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/172002343",
+    "ts": "2026-12-07 21:48:47"
   }
 }
