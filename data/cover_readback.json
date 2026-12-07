@@ -60,6 +60,15 @@
    "state": "ok"
   }
  },
+ "autocontent-api": {
+  "csdn": {
+   "at": "2026-12-06 19:20:00",
+   "evidence": "公开页 og:image=https://i-blog.csdnimg.cn/direct/2f60dbd012b34bd5b21e0b5896dca494.png（1200x630，真封面；此前无封面/占位）",
+   "remote_id": "171751368",
+   "source": "oneoff_cover_fix_20261206",
+   "state": "ok"
+  }
+ },
  "autoreels-ai": {
   "aliyun": {
    "at": "2026-11-25 11:02:00",
@@ -204,6 +213,13 @@
    "evidence": "个人主页卡片 div.dynamic-image=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_3bd6080be4a44a758a89d943bbd85c4f.jpg",
    "remote_id": "1783930",
    "source": "independent",
+   "state": "ok"
+  },
+  "bilibili": {
+   "at": "2026-12-06 15:04:46",
+   "evidence": "aid=345601 image_urls=http://article.biliimg.com/bfs/article/be1b2f6565cf478e6cd0e6accbe1df8b4498eef9.jpg",
+   "remote_id": "",
+   "source": "publish-time",
    "state": "ok"
   },
   "bilibili2": {
@@ -437,6 +453,36 @@
    "state": "ok"
   }
  },
+ "ext-top-arcade-78": {
+  "aliyun": {
+   "at": "2026-12-06 18:57:06",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_85980f57e2e94bb19fe3cec50232cd56.png",
+   "remote_id": "1794664",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "bilibili2": {
+   "at": "2026-12-06 17:50:17",
+   "evidence": "aid=381153 image_urls=http://article.biliimg.com/bfs/article/1a929df4ed4d4084ef2faf6a3b2dd16c34b289f9.png",
+   "remote_id": "",
+   "source": "publish-time",
+   "state": "ok"
+  },
+  "csdn": {
+   "at": "2026-12-06 19:20:00",
+   "evidence": "公开页 og:image=https://i-blog.csdnimg.cn/direct/3442be32d0b94dd39c91155e343ddefd.png（1200x630；首读 521 重试即 200，为瞬时拦截）",
+   "remote_id": "171943560",
+   "source": "oneoff_cover_fix_20261206",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-06 18:52:59",
+   "evidence": "线上文章 2803494 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/23def56f78baf85b2ead78792d3f1672.jpg",
+   "remote_id": "2803494",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "flodesk": {
   "aliyun": {
    "at": "2026-11-25 11:03:24",
@@ -449,6 +495,15 @@
    "at": "2026-11-13 08:27:17",
    "evidence": "线上文章 2783001 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/468d625a43f38d3d7b56abce91699925.jpg",
    "remote_id": "2783001",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
+ "genius-ai": {
+  "tencentcloud": {
+   "at": "2026-12-06 21:30:09",
+   "evidence": "线上文章 2803555 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261206-7c1e1068.jpeg?x-cos-security-token=PBiUGZXf5pXAcuw375zTc2g8N3LXkgza296842a1e43fd742b79c6a80e7b4152eUjhaibm1iUZWKf0AJqwJrXL8N1G_bIERU1Bx17e135zQ7GtqqR4fsiiZmNZ8II",
+   "remote_id": "2803555",
    "source": "yun_finalize",
    "state": "ok"
   }
@@ -474,6 +529,15 @@
    "at": "2026-11-06 13:57:00",
    "evidence": "线上文章 2777761 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261106-18087ad5.jpeg?x-cos-security-token=7lDbSTaCiTvzjsFPauYoCD8t92llh6ha6109b2b0d779ca6e5518b41eafd8242aomoFtZ-YI8LHghQZ_4JNhJWWKZexpxgwoQFfEv_8kvU75BJDpz4IpYoU-AW1hq",
    "remote_id": "2777761",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
+ "harperai": {
+  "tencentcloud": {
+   "at": "2026-12-06 21:13:12",
+   "evidence": "线上文章 2803547 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261206-da9615d5.jpeg?x-cos-security-token=PBiUGZXf5pXAcuw375zTc2g8N3LXkgzaaae59c81af7e37439822da8a4324119bUjhaibm1iUZWKf0AJqwJrc2K3OQcbtj1ySSFUfqrZN7RO45cSw8Ho-2qBtNtGn",
+   "remote_id": "2803547",
    "source": "yun_finalize",
    "state": "ok"
   }

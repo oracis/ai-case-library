@@ -1,6 +1,8 @@
 {
  "_note": "补记「平台台账里读不到」的真实发布。头条的游戏厅稿走 pgc 建稿，不写 toutiao_published.json，只能靠这里；不补的话 publish_slot 会误判成「头条从没发过游戏」。at 只精确到日：当日 11 篇的具体时点没落任何台账（运行日志只剩首尾），而判定只看日期与先后，不需要精确时间。别把它当成审计依据。",
- "game_ids": [],
+ "game_ids": [
+  "ext-top-arcade-78"
+ ],
  "records": {
   "toutiao": [
    {

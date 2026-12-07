@@ -4438,12 +4438,15 @@ def _button_pos(cdp, text):
     return json.loads(r) if r and r != "notfound" else None
 
 
-def _click_pos(cdp, pos):
+def _click_pos(cdp, pos, pause=0.6):
+    # ⚠ 2026-12-06：这里曾与 1150 行的同名函数重复定义，后者签名少一个
+    # `pause`，把前者覆盖掉 ⇒ 封面步骤按 3 参数调用时 TypeError 崩掉
+    # （cover_one → _click_pos(cdp, pos, pause)）。补上默认参数让两种调用都成立。
     for typ in ("mousePressed", "mouseReleased"):
         cdp.send("Input.dispatchMouseEvent",
                  {"type": typ, "x": pos["x"], "y": pos["y"],
                   "button": "left", "clickCount": 1})
-    time.sleep(0.6)
+    time.sleep(pause)
 
 
 def cmd_retitle(args):

@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-06 08:27:22",
-  "added": 55,
+  "ran_at": "2026-12-07 09:20:19",
+  "added": 56,
   "by_source": {
-    "hn": 39,
-    "trustmrr": 16
+    "hn": 43,
+    "trustmrr": 13
   },
   "inbox_total": 400,
-  "archived_this_run": 55,
-  "archive_total": 3150,
+  "archived_this_run": 56,
+  "archive_total": 3206,
   "top": [
     {
-      "name": "CoachReach",
-      "headline": "MRR $108，TrustMRR 第 6292 名",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/coachreach"
-    },
-    {
-      "name": "TeaserKit",
-      "headline": "近 30 天收入 $192",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/teaserkit"
-    },
-    {
-      "name": "Current",
-      "headline": "近 30 天收入 $164",
-      "heat": 0,
-      "category": "开发者工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/current"
-    },
-    {
-      "name": "Prospect Loop",
-      "headline": "近 30 天收入 $3,600",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/prospect-loop"
-    },
-    {
-      "name": "swoodie",
-      "headline": "近 30 天收入 $496",
-      "heat": 0,
-      "category": "Health & Fitness",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/swoodie"
-    },
-    {
-      "name": "Versely",
-      "headline": "近 30 天收入 $569",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/versely"
-    },
-    {
-      "name": "ListAgent",
-      "headline": "近 30 天收入 $1,966",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/listagent"
-    },
-    {
-      "name": "Screen Charm",
-      "headline": "近 30 天收入 $785",
+      "name": "divinetalk",
+      "headline": "MRR $1,016，TrustMRR 第 1446 名",
       "heat": 0,
       "category": "创作者经济",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/screen-charm"
+      "url": "https://trustmrr.com/startup/divinetalk"
+    },
+    {
+      "name": "Flowshorts",
+      "headline": "近 30 天收入 $2,040",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/flowshorts"
+    },
+    {
+      "name": "Facecam AI",
+      "headline": "近 30 天收入 $10,064",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/facecam-ai"
+    },
+    {
+      "name": "AudioRefine",
+      "headline": "近 30 天收入 $600",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/audiorefine"
+    },
+    {
+      "name": "BilderKI",
+      "headline": "累计收入 $7,030（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/bilderki"
+    },
+    {
+      "name": "Legit Humanizer",
+      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/legit-humanizer"
+    },
+    {
+      "name": "3AM Texts: AI Love Stories",
+      "headline": "MRR $118",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/3am-texts"
+    },
+    {
+      "name": "WhatUpSF",
+      "headline": "未获取",
+      "heat": 9,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://www.whatupsf.com/"
     }
   ]
 }
