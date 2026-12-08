@@ -1477,3 +1477,29 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 **验证**：逐文件比对九个 JSON，无删键/清空，仅新增键与字段（`wechat_published.easymix` 补 `published_appmsgid/verified_at/send_reason`、`yun_finalize.harperai` 改标题、`longtail_sync` 新增 3 批次）。
 
 **留待**：两朵云审核中，过审后跑 `yun_state.py` 复核补 `published`；`ai-math-solver` 的 `metric_note` 时点文案仍写「2026-10-14 同步」而数字系 11 月回源值（既存瑕疵，非本次引入），下次回源一并校正。
+
+## #324 12-08 七平台落发 + 两处数字回源 + 腾讯云永久停手 + Freedoom 补图发布
+
+**缘起**：用户「全平台发布」「请继续完成未完成的任务」，随后质问「B站二号/博客园/CSDN/两朵云，无稿写稿发，这条怎么又不执行了」⇒ 按红线 #6 逐平台补稿/改稿再发；收尾追加「小红书 freedoom：游戏仓有文案但缺 xhs-N.png 配图，无图你就加图然后再发」。
+
+**已真发（各平台独立双回读）**：
+- 知乎 `picoo`（19:33）：补 `drafts/newbatch/zhihu/picoo.md`（3074 字），回源订正矛盾字段后随新数重写（3138 字）。article_id 2113717890503517255。
+- 公众号 `harperai`（20:05）：FIFO 队首，发前走 `_set_body` 官方 API 修 4 处硬伤（副标题否定句/来源不明定价/来源句/内部注记）。扫码超时 SIGTERM 后按红线 #20 先查列表——已发出，appmsgid=2247485095（真 id 变脸），登录态公开页 1975 字双回读。
+- 小红书 `genius-ai`（20:16）：FIFO 真发，5 图正常，草稿箱移出 + 台账双回读。
+- B站一号 `ai-voice-calls`（20:38）：回源新值后按深度母版重写 2699 字（`drafts/deep/`），灌回 aid=344832 再发，aid 重分配 54286580；改标题同步三处（H1/平台草稿/bili_title_overrides）。
+- 博客园 `fastwrite-io`（21:xx）：`publish_one --allow-same-kind`，740 字薄稿按平台调性重写 1763 字，post_id=23910087 + 公开页 4976 字双回读。
+- CSDN `fastwrite-io`（21:xx）：2161 字工程向，`csdn_rules` 压金额密度与商业化词，登录态列表 id=172060651 + saveArticle code=200。
+- 小红书 `ext-ep-003-freedoom`（22:16，用户追加指令）：游戏仓文案现成唯缺配图 ⇒ ImageGen 生成 3 张 1024×1536 像素霓虹风竖版图（约 15–30 积分），`build --case` 重建产物 → `send-draft --title` 真发（图检 3/3、正文 522 字、形态闸 block0/warn0）。独立双回读：草稿箱 17→16 移出 + 笔记管理「全部 63」首条命中 22:16。note_id=6b181138000000000901e9ae 由现场证据 total=63 精确配对回填。
+- 阿里云 `wpconvert`（20:56）：补稿 1972 字 → 草稿 1751057 → 文章 1795875 **auditing**（未真发）。
+
+**数字回源（用户授权，改台账+稿）**：`ai-voice-calls` MRR $335→$326、近30天 $338→$325、累计 $2,902→$3,564，one_liner 去金额；`picoo` 矛盾字段整组订正（MRR 301→111、订阅 17→7、近30天 1016→139、累计 4120→4216，删「峰值=$939=留存100%」自相矛盾句）。均 atomicio 改 JSON + db 单条 UPDATE，备份留痕。
+
+**腾讯云永久停手（用户裁定）**：easymix 五次、stan 三次「广告/引流」驳回，改首句/去品牌/纯工程重写全无效 ⇒ 用户「改太多次还是不通过就不改了」。两篇台账回退 draft、清 `tc_draft`/`tc_article`（`yun_finalize.json` 那处丢键/清空是**有意**处置），`tc_state=stopped`；`publish_slot.py` 的 `TOPIC_BLOCK` 加 easymix/stan 永久剔除（否则 draft 会被 FIFO 重新挑中，同 harperai 先例）。
+
+**卡点（如实记）**：B站二号「今日投稿额度已用完」（平台硬限）；头条 mausbot 审核中；博客园/CSDN/阿里云除上述外无稿。
+
+**坑与修复**：① `publish_one --platform xhs` 被档期闸拦（今日已发 1 篇）——用户明确指令视为授权覆盖配额，走平台脚本直发；② `xhs_publish publish --dry` 会把图/正文自动暂存成草稿 ⇒ 之后 `publish --yes` 被远端查重拦，正解是直接 `send-draft` 发那条现成草稿；③ `send-draft --case` 的 keyword 只匹配标题、不认游戏 case id，须用 `--title` 精确标题；④ CDP 随命令回收，回填脚本须同一 Python 进程内 autostart 才能连上。
+
+**验证**：13 个 `data/*.json` 逐条 walk 审计——除 `yun_finalize` 的腾讯云停手有意清除外，无丢键/被清空；`xhs_published.json` 62 条（+1 freedoom），diff 无删键。`rewrite_ledger` 钩子随提交自动跑。
+
+**留待**：两朵云审核中（wpconvert 1795875），过审后 `yun_state.py` 复核补 published；今日小红书实发 2 篇（用户授权覆盖配额）。

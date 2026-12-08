@@ -1655,17 +1655,17 @@
     "verification": "stripe",
     "caliber": "mrr",
     "metrics": {
-      "mrr": 301.0,
-      "last_30d_revenue": 1016.0,
-      "all_time": 4120.0,
-      "subscriptions": 17,
-      "growth_30d": -34.2,
-      "mrr_growth_30d": -34.2,
-      "revenue_growth_30d": -49.3,
-      "headline": "MRR $301，TrustMRR 实时核对",
-      "metric_note": "实测口径：MRR $301（TrustMRR 从支付网关 API 直读，2026-10-27 同步，Dodo Payments (API key)）。近 30 天收入 $1,016、累计 $4,120、付费订阅 17 户。最近完整月环比 +74.5%（已剔除当月残月）。近 30 天 MRR 增速 -34.2%。⚠ 同期收入增速为 +175.9%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 历史峰值 $939 → 最近完整月 $939，留存 100%。⚠ 队列缓存值是 2026-10-22 采集时的快照（当时 $486），与上述实测不同；本条以实测为准。",
+      "mrr": 111.0,
+      "last_30d_revenue": 139.0,
+      "all_time": 4216.0,
+      "subscriptions": 7,
+      "growth_30d": -69.1,
+      "mrr_growth_30d": -69.1,
+      "revenue_growth_30d": -86.7,
+      "headline": "MRR $111，TrustMRR 实时核对",
+      "metric_note": "实测口径：MRR $111（TrustMRR 从支付网关 API 直读，Dodo Payments (API key)，2026-12-07 11:47 UTC 同步）。近 30 天收入 $139（另有同期快照 $169，两者时点不同，不可混用）、累计 $4,216、活跃订阅 7 户。近 30 天 MRR 增速 -69.1%、收入增速 -86.7%。逐月已验证流水：2026-07 $599、08 $538、09 $939、10 $1,904、11 $189、12 $47.50。⚠ $939 是 2026-09 的月度流水（以一次性收入为主），不是 MRR，不可当「MRR 峰值」或「留存 100%」引用；MRR 是订阅口径，与月度流水不可互换。⚠ 讲增长只认 MRR 口径；总收入增速与 MRR 增速方向可能背离，混用会得出相反结论。⚠ 2026-12-08 回源订正：上一条曾写「历史峰值 $939 → 最近完整月 $939，留存 100%」，峰值与最近完整月同值本身自相矛盾、且把流水当 MRR，已删除。⚠ 队列缓存值（2026-10-22 采集）为 MRR $486、近 30 天 $2,177、累计 $3,731、27 户，属更早快照，与本条不同是正常的时序变化。",
       "caliber": "mrr",
-      "active_subscriptions": 17
+      "active_subscriptions": 7
     },
     "models": [
       "订阅制"
@@ -1711,7 +1711,7 @@
     ],
     "sources": [
       {
-        "label": "TrustMRR Picoo 公开收入页（Dodo Payments API 直读，2026-10-28 同步）",
+        "label": "TrustMRR Picoo 公开收入页（Dodo Payments API 直读，2026-12-07 同步）",
         "url": "https://trustmrr.com/startup/picoo.md",
         "kind": "stripe"
       },
@@ -1722,8 +1722,8 @@
       }
     ],
     "published_from": "picoo",
-    "verified_at": "2026-11-12",
-    "updated_at": "2026-11-04",
+    "verified_at": "2026-12-07",
+    "updated_at": "2026-12-08",
     "tags": [],
     "tier": "premium",
     "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
@@ -31561,22 +31561,22 @@
     "name": "AI voice calls",
     "name_en": "AI voice calls",
     "origin": "爱沙尼亚",
-    "one_liner": "MRR $335，AI语音平台，支持50+语言",
+    "one_liner": "AI语音平台，支持50+语言的24/7真人语音外呼与接听服务",
     "category": "AI 工具",
     "industry": "",
     "status": "curated",
     "verification": "stripe",
     "caliber": "mrr",
     "metrics": {
-      "mrr": 335.0,
-      "last_30d_revenue": 338.0,
-      "all_time": 2902.0,
+      "mrr": 326.0,
+      "last_30d_revenue": 325.0,
+      "all_time": 3564.0,
       "subscriptions": 2,
       "growth_30d": -3.4,
       "mrr_growth_30d": -3.4,
       "revenue_growth_30d": -3.2,
-      "headline": "MRR $335，TrustMRR 实时核对",
-      "metric_note": "实测口径：MRR $335（TrustMRR 从支付网关 API 直读，2026-10-14 同步，Stripe (API key)）。近 30 天收入 $338、累计 $2,902、付费订阅 2 户。最近完整月环比 +0.9%（已剔除当月残月）。近 30 天 MRR 增速 -3.4%。⚠ 历史峰值 $351 → 最近完整月 $349，留存 99%。挂牌 $10,000、倍数 2.50x（要价不等于收入）。⚠ 队列缓存值是 2026-10-15 采集时的快照（当时 $336），与上述实测不同；本条以实测为准。",
+      "headline": "近 30 天收入 $325（支付网关直读，2026-12-08 同步）",
+      "metric_note": "收入由支付网关 Stripe API 直读，2026-12-08 09:35 同步快照。口径：月度经常性收入（MRR）为网关直读的月度经常性收入；近 30 天收入为滚动 30 天已验证流水；累计收入为 all-time。三者口径不同，不可互相替代。快照不是现值，会随时间变动。",
       "caliber": "mrr"
     },
     "models": [
@@ -31618,8 +31618,8 @@
       }
     ],
     "published_from": "ai-voice-calls",
-    "verified_at": "2026-10-15",
-    "updated_at": "2026-10-15",
+    "verified_at": "2026-12-08",
+    "updated_at": "2026-12-08",
     "tags": [],
     "tier": "premium",
     "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
