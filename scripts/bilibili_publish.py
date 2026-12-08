@@ -195,9 +195,13 @@ def make_title(cid, html):
     ⚠ 头条 meta.json 的标题是「月收$xxx：钩子」口径（37/39 条带金额），
     直接复用会把金额带进B站标题 —— 所以第2 级必须过金额正则。
     """
+    # ⚠ 2026-12-07 修：原为 [:30] 硬截，导致一批草稿标题被砍在第 30 字
+    #   （AI Math Solver+...为师生、家 / Chatsell.co...提供自然 等）。
+    #   B站真实上限是 40（cmd_draft line ~2423 自己也按 40 判），
+    #   publish_guard.TITLE_MAX['bilibili'] 也写 80。30 是过时的保守值。
     ov = _bili_title_overrides().get(cid or "")
     if ov:
-        return ov[:30]
+        return ov[:40]
 
     mp = os.path.join(OUT_TT, cid, "meta.json")
     if os.path.isfile(mp):
@@ -206,7 +210,7 @@ def make_title(cid, html):
                 t = (json.load(f).get("title") or "").strip()
             # 只有不含金额的标题才允许复用
             if t and not TITLE_MONEY_RE.search(t):
-                return t[:30]
+                return t[:40]
         except (ValueError, OSError):
             pass
     t = extract_title(html)
@@ -214,8 +218,8 @@ def make_title(cid, html):
         t = cid
     # 去掉会占字数的括号数据说明，优先保留核心名
     t = re.sub(r"[（(].*?[)）]", "", t).strip()
-    if len(t) > 30:
-        t = t[:30]
+    if len(t) > 40:
+        t = t[:40]
     return t
 
 

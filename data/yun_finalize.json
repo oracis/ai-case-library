@@ -630,12 +630,15 @@
     "published_at": null
   },
   "harperai": {
-    "title": "把两份政务公开数据接成一张网：实体对齐、增量同步与提醒系统的工程细节",
+    "title": "把英国公开抵押记录连成一张图：HarperAI 再做一次数据对齐的工程账",
     "tc_draft": "358608",
     "tc_state": "draft",
     "tc_state_at": "2026-12-06 21:06",
-    "updated": "2026-12-06 21:13:12",
-    "tc_article": "2803547"
+    "updated": "2026-12-07 23:09:44",
+    "tc_article": "2803547",
+    "al_draft": "1750416",
+    "al_state": "draft",
+    "al_state_at": "2026-12-07 23:09"
   },
   "genius-ai": {
     "title": "给美发店做一体化后台：预约排班、支付通道与短信触达的工程拆解",
@@ -644,5 +647,21 @@
     "tc_state_at": "2026-12-06 21:25",
     "updated": "2026-12-06 21:30:05",
     "tc_article": "2803555"
+  },
+  "__community__1750416": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_6e27bebee2a44f70b69ec2bd383c3bd7.png",
+    "updated": "2026-12-07 23:11:15",
+    "state": "auditing",
+    "article": "1795349",
+    "published": null,
+    "published_at": null
+  },
+  "advanced-gsc-mcp": {
+    "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
+    "tc_draft": "359429",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-07 23:25",
+    "updated": "2026-12-07 23:29:49",
+    "tc_article": "2804655"
   }
 }
