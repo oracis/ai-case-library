@@ -1575,4 +1575,4 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 ### 从属 #326：旧 blocked 残留清理（不新开号）
 
-用户「查下有没有地方还在用旧代码，静默 blocked 的分支」。排查结论：活跃代码无漏改——`decide()` 只在冻结/配额满返回 `kind=None`，读 `blocked` 处全是平台审核终止态（无关概念）；仅 `publish_slot.py` 留 3 处旧语义残留，就地清掉：2 处注释「默认 blocked/不发」改新语义，776–781 不可达的两个 `out["blocked"]` 兜底改为 `need_new_draft`（防将来退回轮空）。82 测试全绿、运行时十平台 blocked 产出为 0。随本条从属入库。
+用户「查下有没有地方还在用旧代码，静默 blocked 的分支」。排查结论：活跃代码无漏改——`decide()` 只在冻结/配额满返回 `kind=None`，读 `blocked` 处全是平台审核终止态（无关概念）；仅 `publish_slot.py` 留 3 处旧语义残留，就地清掉：2 处注释「默认 blocked/不发」改新语义，776–781 不可达的两个 `out["blocked"]` 兜底改为 `need_new_draft`（防将来退回轮空）。82 测试全绿、运行时十平台 blocked 产出为 0。二次全仓扫描（`data/*.json` / `docs` / `_oneoff`）其余命中全为无关概念，详见 `docs/RECORD-2026-12-09-blocked-audit.md`。随本条从属入库。
