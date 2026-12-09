@@ -10,7 +10,7 @@
    **只有两类稿，配额却是 3**（腾讯云）时，两类都发过之后没有「没发过的类」可补：
    第三篇按「上一篇的对面」接着交替（ai→game→ai），不写「补另一类」（2026-11-06 修）。
 4. **两类必须交替（2026-11-05 用户定）**：连着两篇同类型（跨日或同日）都算破坏交替。
-   轮到的类无稿时**默认不发**（blocked），不再自动回退另一类——正是旧 fallback 让
+   轮到的类无稿时**不自动回退另一类**（会连发同类）——正是旧 fallback 让
    B站 11-04/11-05 连发两天 AI case。确要连发同类，显式 `--allow-same-kind` 越过。
 5. **轮到无稿 ⇒ 从源补稿，不轮空（2026-11-05 用户定；游戏线 2026-11-18 用户定）**：
    AI 线无现成稿时输出 `need_draft=True`，从案例库挑**收录最久**（verified_at 最早）
@@ -720,9 +720,9 @@ def decide(platform, day=None, allow_same_kind=False):
     # ② 轮到游戏且游戏池空 ⇒ **分两种**（2026-11-18 用户定「没有轮空」）：
     #   a. 还有没发过、只是缺平台产物的期次（game_missing_pack 非空）⇒ need_draft=True
     #      从源补产物再发，不轮空、不回退；
-    #   b. 游戏期全部发完（缺产物清单也空）⇒ 才算真无稿：默认 blocked；连发同类
-    #      要显式 allow_same_kind=True（实测教训：B站 11-04 AI → 11-05 fallback
-    #      又发 AI）。
+    #   b. 游戏期全部发完（缺产物清单也空）⇒ 才算真无稿：须新写一篇（need_new_draft，
+    #      2026-12-09 裁定，不轮空）；连发同类要显式 allow_same_kind=True
+    #      （实测教训：B站 11-04 AI → 11-05 fallback 又发 AI）。
     if not pool and want == "ai":
         out["need_draft"] = True
         out.update(kind="ai", reason=why + "；「AI case」无现成稿 ⇒ 按「无稿补写」规则"
@@ -774,11 +774,12 @@ def decide(platform, day=None, allow_same_kind=False):
     if missing:
         out["missing_pack"] = len(missing)
     if not pool:
-        if missing:
-            out["blocked"] = ("游戏缺 %d 篇平台产物，AI case 也没有现成稿 ⇒ 该平台今天无稿可发"
-                              % len(missing))
-        else:
-            out["blocked"] = "两类都没稿可发（游戏已发完，AI case 也缺产物）"
+        # 兜底（当前不可达：上面 not pool 的两类分支都已 return）——万一将来
+        # 逻辑变动落到这里，也按红线 #6 走「须新写稿」，绝不退回旧 blocked 轮空。
+        out["need_new_draft"] = True
+        out.update(kind=want,
+                   reason=why + "；无可用稿 ⇒ 须新写一篇%s再发（不轮空）"
+                          % KIND_LABEL[want])
     return out
 
 
