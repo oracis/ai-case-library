@@ -356,5 +356,12 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-06 17:43",
     "gid": "7716122348214895123"
+  },
+  {
+    "id": "white-glove-content",
+    "at": "2026-12-09 12:33",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-09 12:33",
+    "gid": "7697602646835806771"
   }
 ]
