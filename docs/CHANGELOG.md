@@ -1572,3 +1572,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **档期不再静默轮空**（`publish_slot.decide`）：游戏期全部发完的分支，旧版 `blocked`+`kind=None` ⇒ `publish_one` 见 kind 空就打印「今天不发」收工（12-09 B站二号如此，靠用户追问才补第 16 期）。现改显式 `need_new_draft=True`+`kind` 保持该类，`publish_one` 给**专用退出码 4**（2 是 argparse）+硬提示：须新写再发或用户明确否决。`--allow-same-kind` 仍是合法回退出口。
 - **汇总闸**（`outstanding_no_draft`）：当日「该发却因无稿轮空、又没补稿重发」的平台判红；`publish_slot --draft-gaps` / `ledger_health --draft-gaps` 输出 rc≠0。三态判据：源耗尽须新写 + 当日无真发记录 + 不在 `data/no_draft_waivers.json` 豁免名单。补稿重发后缺口自然消解。
 - **测试**：`test_publish_slot` +5 用例（真无稿非 blocked / 显式回退合法 / 缺口判红 / 补稿消解 / waiver 豁免），相关 76 测试全绿；`ledger_health` 那个失败是基线既有（stash 验证），与本批无关。
+
+### 从属 #326：旧 blocked 残留清理（不新开号）
+
+用户「查下有没有地方还在用旧代码，静默 blocked 的分支」。排查结论：活跃代码无漏改——`decide()` 只在冻结/配额满返回 `kind=None`，读 `blocked` 处全是平台审核终止态（无关概念）；仅 `publish_slot.py` 留 3 处旧语义残留，就地清掉：2 处注释「默认 blocked/不发」改新语义，776–781 不可达的两个 `out["blocked"]` 兜底改为 `need_new_draft`（防将来退回轮空）。82 测试全绿、运行时十平台 blocked 产出为 0。随本条从属入库。
