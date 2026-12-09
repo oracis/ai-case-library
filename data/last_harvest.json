@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-08 11:33:54",
-  "added": 61,
+  "ran_at": "2026-12-09 12:15:56",
+  "added": 56,
   "by_source": {
-    "hn": 49,
+    "hn": 44,
     "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 61,
-  "archive_total": 3267,
+  "archived_this_run": 56,
+  "archive_total": 3323,
   "top": [
     {
-      "name": "Mentions.so",
-      "headline": "MRR $9,517，TrustMRR 第 371 名",
+      "name": "Krumzi",
+      "headline": "近 30 天收入 $2,740",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/mentions-so"
+      "url": "https://trustmrr.com/startup/krumzi"
     },
     {
-      "name": "focusmode PRO",
-      "headline": "近 30 天收入 $212",
+      "name": "Courtly",
+      "headline": "近 30 天收入 $1,746",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/courtly"
+    },
+    {
+      "name": "Fluf",
+      "headline": "近 30 天收入 $1,063",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/fluf"
+    },
+    {
+      "name": "Wormhole App",
+      "headline": "近 30 天收入 $1,125",
       "heat": 0,
       "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/focusmode"
+      "url": "https://trustmrr.com/startup/wormhole-app"
     },
     {
-      "name": "StudyType",
-      "headline": "近 30 天收入 $1,980",
+      "name": "Nekotab",
+      "headline": "累计收入 $186（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "未分类",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/studytype"
+      "url": "https://trustmrr.com/startup/nekotab"
     },
     {
-      "name": "DealHunt",
-      "headline": "近 30 天收入 $111",
-      "heat": 0,
-      "category": "营销工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/dealhunt-se"
-    },
-    {
-      "name": "sloomy",
-      "headline": "近 30 天收入 $2,091",
-      "heat": 0,
-      "category": "Health & Fitness",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/sloomy"
-    },
-    {
-      "name": "Hooked",
-      "headline": "近 30 天收入 $7,631",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/hooked"
-    },
-    {
-      "name": "Ten years ago I asked HN for help",
+      "name": "Qwen4-35B running at 20tps a on phone NPU with a from-scratch C engine",
       "headline": "未获取",
-      "heat": 400,
+      "heat": 11,
       "category": "未分类",
       "source": "hn",
-      "url": "https://news.ycombinator.com/item?id=50805617"
+      "url": "https://twitter.com/redp314/status/2130027338125721705"
     },
     {
-      "name": "Postbird",
+      "name": "Nightly Updated Azure IP Ranges for OpenTofu",
       "headline": "未获取",
-      "heat": 67,
+      "heat": 5,
       "category": "未分类",
       "source": "hn",
-      "url": "https://postbirdapp.com/"
+      "url": "https://github.com/aeimer/terraform-azure-ip-ranges"
+    },
+    {
+      "name": "Explore your adopted pixel from NASA's new Nancy Grace Roman Telescope",
+      "headline": "未获取",
+      "heat": 5,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://myromanpixel.com/"
     }
   ]
 }

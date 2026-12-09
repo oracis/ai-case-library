@@ -50,7 +50,8 @@
     python scripts/publish_one.py --platform tencentcloud --case chessigma --yes
     python scripts/publish_one.py --all --yes         # 今天该发的平台全发（串行）
 
-退出码：0 = 计划/成功；1 = 被闸拦下或发布失败；3 = 参数错误。
+退出码：0 = 计划/成功；1 = 被闸拦下或发布失败；2 = 参数错误（argparse）；
+         4 = NEED_NEW_DRAFT（源稿耗尽，须新写一篇再发——不是失败，别当「今天不发」）。
 
 ⚠ 默认**干跑**：不加 `--yes` 只打印闸结果和将要执行的命令。真发一律逐平台来，
 别拿一批去赌 —— 各平台的限额与审核是独立账本，一起失败时说不清是谁的锅。
@@ -1110,6 +1111,17 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         print("✗ %s 今天不发：%s" % (cn, row.get("reason")))
         return 1
     if not case:
+        if row.get("need_new_draft"):
+            # 2026-12-09 用户裁定：源稿耗尽**不是停发理由**，是「新写一篇」的
+            # 触发信号（红线 #6）。这里给专用退出码 4（2 是 argparse 参数错误）
+            # 与硬提示，调用方必须补新稿再发、或拿到用户对该篇的明确否决
+            # ——不许当「今天不发」收工。
+            print("🔴 %s 源稿耗尽 ⇒ NEED_NEW_DRAFT（不是停发）：%s" % (
+                cn, row.get("reason")))
+            print("  ⇒ 按红线 #6：新写一篇%s再发；补稿后重跑本命令。"
+                  % SLOT.KIND_LABEL.get(row.get("kind") or "", "稿"))
+            print("  ⇒ 若确要停发，须用户明确否决该篇并记入台账，不能静默轮空。")
+            return 4
         if row.get("need_draft") and row.get("kind") == "game":
             # 2026-11-18 用户定「没有轮空」：轮到游戏而平台产物缺 ⇒ 从游戏仓源
             # 补产物再发（取编号最久的缺产物一期；产物补建在下面 pack 缺失分支）。

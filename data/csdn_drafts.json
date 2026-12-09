@@ -253,5 +253,17 @@
     "title": "免费开源 React 动画组件库怎么组织代码：从 RareUI 看组件库的工程边界",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/172002343",
     "ts": "2026-12-07 21:48:47"
+  },
+  "fastwrite-io": {
+    "article_id": null,
+    "title": "一个学生 AI 写作工具的分层计费：从获客到成本约束的工程复盘",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/172060651",
+    "ts": "2026-12-08 20:52:23"
+  },
+  "2048": {
+    "article_id": null,
+    "title": "4×4 网格怎么写出「合并」手感：读开源 2048 的代码结构",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/172112296",
+    "ts": "2026-12-09 12:59:22"
   }
 }

@@ -1477,3 +1477,102 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 **验证**：逐文件比对九个 JSON，无删键/清空，仅新增键与字段（`wechat_published.easymix` 补 `published_appmsgid/verified_at/send_reason`、`yun_finalize.harperai` 改标题、`longtail_sync` 新增 3 批次）。
 
 **留待**：两朵云审核中，过审后跑 `yun_state.py` 复核补 `published`；`ai-math-solver` 的 `metric_note` 时点文案仍写「2026-10-14 同步」而数字系 11 月回源值（既存瑕疵，非本次引入），下次回源一并校正。
+
+## #324 12-08 七平台落发 + 两处数字回源 + 腾讯云永久停手 + Freedoom 补图发布
+
+**缘起**：用户「全平台发布」「请继续完成未完成的任务」，随后质问「B站二号/博客园/CSDN/两朵云，无稿写稿发，这条怎么又不执行了」⇒ 按红线 #6 逐平台补稿/改稿再发；收尾追加「小红书 freedoom：游戏仓有文案但缺 xhs-N.png 配图，无图你就加图然后再发」。
+
+**已真发（各平台独立双回读）**：
+- 知乎 `picoo`（19:33）：补 `drafts/newbatch/zhihu/picoo.md`（3074 字），回源订正矛盾字段后随新数重写（3138 字）。article_id 2113717890503517255。
+- 公众号 `harperai`（20:05）：FIFO 队首，发前走 `_set_body` 官方 API 修 4 处硬伤（副标题否定句/来源不明定价/来源句/内部注记）。扫码超时 SIGTERM 后按红线 #20 先查列表——已发出，appmsgid=2247485095（真 id 变脸），登录态公开页 1975 字双回读。
+- 小红书 `genius-ai`（20:16）：FIFO 真发，5 图正常，草稿箱移出 + 台账双回读。
+- B站一号 `ai-voice-calls`（20:38）：回源新值后按深度母版重写 2699 字（`drafts/deep/`），灌回 aid=344832 再发，aid 重分配 54286580；改标题同步三处（H1/平台草稿/bili_title_overrides）。
+- 博客园 `fastwrite-io`（21:xx）：`publish_one --allow-same-kind`，740 字薄稿按平台调性重写 1763 字，post_id=23910087 + 公开页 4976 字双回读。
+- CSDN `fastwrite-io`（21:xx）：2161 字工程向，`csdn_rules` 压金额密度与商业化词，登录态列表 id=172060651 + saveArticle code=200。
+- 小红书 `ext-ep-003-freedoom`（22:16，用户追加指令）：游戏仓文案现成唯缺配图 ⇒ ImageGen 生成 3 张 1024×1536 像素霓虹风竖版图（约 15–30 积分），`build --case` 重建产物 → `send-draft --title` 真发（图检 3/3、正文 522 字、形态闸 block0/warn0）。独立双回读：草稿箱 17→16 移出 + 笔记管理「全部 63」首条命中 22:16。note_id=6b181138000000000901e9ae 由现场证据 total=63 精确配对回填。
+- 阿里云 `wpconvert`（20:56）：补稿 1972 字 → 草稿 1751057 → 文章 1795875 **auditing**（未真发）。
+
+**数字回源（用户授权，改台账+稿）**：`ai-voice-calls` MRR $335→$326、近30天 $338→$325、累计 $2,902→$3,564，one_liner 去金额；`picoo` 矛盾字段整组订正（MRR 301→111、订阅 17→7、近30天 1016→139、累计 4120→4216，删「峰值=$939=留存100%」自相矛盾句）。均 atomicio 改 JSON + db 单条 UPDATE，备份留痕。
+
+**腾讯云永久停手（用户裁定）**：easymix 五次、stan 三次「广告/引流」驳回，改首句/去品牌/纯工程重写全无效 ⇒ 用户「改太多次还是不通过就不改了」。两篇台账回退 draft、清 `tc_draft`/`tc_article`（`yun_finalize.json` 那处丢键/清空是**有意**处置），`tc_state=stopped`；`publish_slot.py` 的 `TOPIC_BLOCK` 加 easymix/stan 永久剔除（否则 draft 会被 FIFO 重新挑中，同 harperai 先例）。
+
+**卡点（如实记）**：B站二号「今日投稿额度已用完」（平台硬限）；头条 mausbot 审核中；博客园/CSDN/阿里云除上述外无稿。
+
+**坑与修复**：① `publish_one --platform xhs` 被档期闸拦（今日已发 1 篇）——用户明确指令视为授权覆盖配额，走平台脚本直发；② `xhs_publish publish --dry` 会把图/正文自动暂存成草稿 ⇒ 之后 `publish --yes` 被远端查重拦，正解是直接 `send-draft` 发那条现成草稿；③ `send-draft --case` 的 keyword 只匹配标题、不认游戏 case id，须用 `--title` 精确标题；④ CDP 随命令回收，回填脚本须同一 Python 进程内 autostart 才能连上。
+
+**验证**：13 个 `data/*.json` 逐条 walk 审计——除 `yun_finalize` 的腾讯云停手有意清除外，无丢键/被清空；`xhs_published.json` 62 条（+1 freedoom），diff 无删键。`rewrite_ledger` 钩子随提交自动跑。
+
+**留待**：两朵云审核中（wpconvert 1795875），过审后 `yun_state.py` 复核补 published；今日小红书实发 2 篇（用户授权覆盖配额）。
+
+## #325 12-09 八平台落发（含三处补稿） + 阿里云改稿提交在审 + B站发表时点纠错
+
+**缘起**：「全平台发布」→「请继续执行任务」，确认配合扫码/滑块后按 runbook S0–S5 串行跑完。
+
+**真发 8 篇**（均双回读通过）：
+- 知乎 ext-ep-011-minetest（游戏新写）：article 2113972396667433292。
+- 头条 white-glove-content（AI）：send-draft FIFO，gid=7697602646835806771。
+- B站一号 demopolish（AI）：`--case demopolish` 认亲，aid 344835→54296716。
+- 小红书 stan（AI）：FIFO 实时选稿、5 图，列表+URL 命中。
+- 博客园 aesty（补稿）：复用深度稿 2906 字，`--allow-same-kind`，post_id=23916792；发前修 TrustMRR 来源句（红线 #30）。
+- CSDN 2048（补稿）：改零商业词游戏技术稿 + mk_cover，`--allow-same-kind`，article 172112296。
+- 腾讯云 refactoringui：`--tc-draft 343506`，article 2806327。
+- 公众号 augora-ai：FIFO 队首扫码发表，appmsgid 100000428→**2247485096**（群发变脸），已发表 82→83；quran-unlock 宗教稿剔除。
+
+**在审 1 篇**：阿里云 refactoringui article 1796140（滑块过但公开页 404 ⇒ auditing）；后已过审补账见下。
+
+**坑与修复**：
+- 头条 send-draft 须 `CHROME_HEADED=1`（否则 anti-token 7050）。
+- B站发表时点认 verified_at：单条 UPDATE + 单条 JSON 改（⛔ 不动整本），今日统计 7→8。
+- 小红书 dry-run 选 Sierra、真发漂移选 Stan——按独立回读判成功，不盲信 dry 目标。
+- CSDN 列表首读空（封面审核期）、二次命中——勿据首读判失败重发（红线 #20）。
+- 阿里云 h1 与草稿标题不一致 ⇒ `rewrite_yun_draft.py --draft 1699076 --go` 全选替换；draft_id=1699450 已失效不用。
+
+**验证**：8 篇 published_at 命中 2026-12-09（db 真值），1 篇 auditing；台账 diff 零丢键/零清空。
+
+**阻塞/留待**：B站二号游戏稿耗尽（已由追加解除）；easymix/stan 腾讯云永久停手。
+
+### 追加：B站二号新写游戏稿发布（阻塞解除）
+
+「写一篇游戏稿再发」——改为**新写游戏仓第 16 期**而非回退 AI（不破坏交替）。
+
+- `ep-016-supertuxkart`（C++ 卡丁车竞速）：free 稿 1851 字（来源只入注释，红线 #30），`bridge.py emit` 补全套产物、selftest 29 项过，标准库生成中性 16:9 封面。
+- `bridge.py publish --platform bilibili2 --port 9224` 真发：aid 381499→**54297367**（变脸），八闸全绿。
+- 双回读：列表标题命中 + CDP `article_view`（dyn_id 在、editable=0）；两账 remote_id 单条订正一致（红线 #25）。**累计 9 真发 + 1 在审**。
+
+### 追加：腾讯云继续发（第 16 期游戏工程稿）
+
+「腾讯云继续发」。档期轮游戏无稿 ⇒ `--allow-same-kind` 越交替；候选排除 harperai（黑名单）、stan/easymix（永久停手）、在审/已发/stale 一堆，改用今天新写的 supertuxkart。
+
+- 🚨 游戏厅五段模板不能直投腾讯云（判「技术无关内容」，#222）⇒ 重写工程约束视角「分仓构建的工程约束…」，正文 2082 字六节，来源只入注释（红线 #30）。
+- `sync_longtail.py --via cdp` 建草稿 360468 → `publish_one --tc-draft 360468 --allow-same-kind` 真发：**articleId=2806362**，匿名 200/标题命中/无横幅 ⇒ 真 published，published_at=13:51:54。
+- `verify_page.py --chrome tc` 双回读 7386 字/4 词全中；台账零字段丢失。**累计 10 真发 + 1 在审**。
+
+### 追加：阿里云 refactoringui 过审补账（在审归零）
+
+日志唯一留待项。`yun_state.py 1796140` 匿名 GET 200/65667 B/标题命中/无横幅 ⇒ 真 published（13:01 时是 404 auditing）。
+
+- db 走 `record_aliyun_publish` 官方写口：auditing→published、published_at=13:55:17、note 只追加；镜像字节级 patch（红线 #24），dedupe 复核 level=published。
+- 🚨 踩坑：`json.dump` 整本重刷造成海量 diff ⇒ 备份回滚改字节级，diff 收敛到 17/6 与 18/1。**最终 11 真发 + 0 在审**。随本批提交入库（#325）。
+
+### 落账：两仓提交推送与编号复核（不新开号）
+
+用户「游戏仓那篇重写稿先别推，等下」→「也一起提交推送」，两仓同批入库，SSH 直连。
+
+- **本仓 #325**：`032717f`，18 文件 +489/−56（12 台账 + 3 补稿 + 2 产物）；3 处待定号措辞收尾成定稿。
+- **游戏仓**：`87b1b69`，22 文件 +1626/−1052（第 16 期 ep-016 全套 + 2 账注册）；大 JSON 仅换行重排，语义 diff 零洗数据。
+- **核对**：12 台账逐条 walk 零丢键/零清空；改写账 `check rc=0`。
+- **推送回读**：五道闸过、post-commit 自动推；两仓 `ls-remote` 与本地 HEAD 逐字一致，status 干净。
+- **编号**：66 条、`#260–#325` 连续无重复，#325 唯一且最大。
+- **落账提交**：`760530b`、`ec590ca` 挂从属编号 **#325-L**（归属 #325，非新号）。
+
+## #326 把「无稿补稿再发」从记忆红线编译成代码闸
+
+用户追问「为什么无稿还是不发，这条规则总被遗忘/破坏」。根因：红线 #6 只写在 MEMORY.md 靠「记得」执行，12-06/12-07/12-09 三次静默轮空；对照 #30/#11 进了代码的从没破过。两处落地，把判据搬进代码：
+
+- **档期不再静默轮空**（`publish_slot.decide`）：游戏期全部发完的分支，旧版 `blocked`+`kind=None` ⇒ `publish_one` 见 kind 空就打印「今天不发」收工（12-09 B站二号如此，靠用户追问才补第 16 期）。现改显式 `need_new_draft=True`+`kind` 保持该类，`publish_one` 给**专用退出码 4**（2 是 argparse）+硬提示：须新写再发或用户明确否决。`--allow-same-kind` 仍是合法回退出口。
+- **汇总闸**（`outstanding_no_draft`）：当日「该发却因无稿轮空、又没补稿重发」的平台判红；`publish_slot --draft-gaps` / `ledger_health --draft-gaps` 输出 rc≠0。三态判据：源耗尽须新写 + 当日无真发记录 + 不在 `data/no_draft_waivers.json` 豁免名单。补稿重发后缺口自然消解。
+- **测试**：`test_publish_slot` +5 用例（真无稿非 blocked / 显式回退合法 / 缺口判红 / 补稿消解 / waiver 豁免），相关 76 测试全绿；`ledger_health` 那个失败是基线既有（stash 验证），与本批无关。
+
+### 从属 #326：旧 blocked 残留清理（不新开号）
+
+用户「查下有没有地方还在用旧代码，静默 blocked 的分支」。排查结论：活跃代码无漏改——`decide()` 只在冻结/配额满返回 `kind=None`，读 `blocked` 处全是平台审核终止态（无关概念）；仅 `publish_slot.py` 留 3 处旧语义残留，就地清掉：2 处注释「默认 blocked/不发」改新语义，776–781 不可达的两个 `out["blocked"]` 兜底改为 `need_new_draft`（防将来退回轮空）。82 测试全绿、运行时十平台 blocked 产出为 0。二次全仓扫描（`data/*.json` / `docs` / `_oneoff`）其余命中全为无关概念，详见 `docs/RECORD-2026-12-09-blocked-audit.md`。随本条从属入库。

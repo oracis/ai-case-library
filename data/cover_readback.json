@@ -168,9 +168,9 @@
    "state": "unknown"
   },
   "tencentcloud": {
-   "at": "2026-11-26 19:41:18",
-   "evidence": "线上文章 2794842 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261126-35e828bc.jpeg?x-cos-security-token=FCnzXrRDmpvjgKuUqXnFiehYmpcpdyza40cd99b7dae2601e4c23293e103bd8a81aQjV5kZATowvzoxLY6F80VLsksB_2xNxP0w6MnhpwFWUTVgcen8iDiwlQB5Bi",
-   "remote_id": "2794842",
+   "at": "2026-12-08 21:42:29",
+   "evidence": "线上文章 2805762 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261208-37213a2a.jpeg?x-cos-security-token=ln6an222ZYnS64M7o5kjNohNs2DDeaFa8db36a6f92cdcca6baedb91713ceca10CQUZ3B-e4ALb60ALYVHrNgOE7gkwPvkIR5snd1aTRnBcrrl05mpO1mScJXESWs",
+   "remote_id": "2805762",
    "source": "yun_finalize",
    "state": "ok"
   }
@@ -460,6 +460,22 @@
    "state": "ok"
   }
  },
+ "ext-ep-016-supertuxkart": {
+  "bilibili2": {
+   "at": "2026-12-09 13:32:49",
+   "evidence": "aid=381499 image_urls=http://article.biliimg.com/bfs/article/81397e81ac31d7228005a59403a0521ba0483348.png",
+   "remote_id": "",
+   "source": "publish-time",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-09 13:51:54",
+   "evidence": "线上文章 2806362 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/1dea285df846c6722765b44fb617b544.jpg",
+   "remote_id": "2806362",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "ext-top-arcade-78": {
   "aliyun": {
    "at": "2026-12-06 18:57:06",
@@ -664,6 +680,22 @@
    "state": "ok"
   }
  },
+ "refactoringui": {
+  "aliyun": {
+   "at": "2026-12-09 13:16:45",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_b1d7462b88bc47c68803924dd29ebed1.png",
+   "remote_id": "1796140",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-09 13:01:55",
+   "evidence": "线上文章 2806327 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/0aad059b27aabb22aed3ca5bc06f9366.jpg",
+   "remote_id": "2806327",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "search1api": {
   "tencentcloud": {
    "at": "2026-11-29 11:23:57",
@@ -678,6 +710,13 @@
    "at": "2026-11-25 10:59:55",
    "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_530794fbff9741d7ab3df83b8649137a.png",
    "remote_id": "1788998",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-08 21:46:56",
+   "evidence": "线上文章 2805764 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261208-6eb05ada.jpeg?x-cos-security-token=ln6an222ZYnS64M7o5kjNohNs2DDeaFa061ce154ee43560ae66860aed31853aeCQUZ3B-e4ALb60ALYVHrNo1mysUX0AhUyb0H0VDDU57rVz6it2e05QTnvPJP2K",
+   "remote_id": "2805764",
    "source": "yun_finalize",
    "state": "ok"
   }
@@ -728,6 +767,13 @@
   }
  },
  "wpconvert-ai-convert-ai-sites-to-wordpress": {
+  "aliyun": {
+   "at": "2026-12-08 20:57:22",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_a472bda1d5d5465e8f1d3a13a1889b27.png",
+   "remote_id": "1795875",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "wechat": {
    "at": "2026-11-30 12:10:42",
    "evidence": "线上已发表列表 appmsgid=2247485051 标题=把 AI 建站工具生成的网站转成 WordPress，是一个工程师就能接住的生意 url=https://mp.weixin.qq.com/s/Mrsu2s9GAZjF1S_N7Sgxhw；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",
