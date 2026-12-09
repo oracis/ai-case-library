@@ -1564,3 +1564,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **推送回读**：五道闸过、post-commit 自动推；两仓 `ls-remote` 与本地 HEAD 逐字一致，status 干净。
 - **编号**：66 条、`#260–#325` 连续无重复，#325 唯一且最大。
 - **落账提交**：`760530b`、`ec590ca` 挂从属编号 **#325-L**（归属 #325，非新号）。
+
+## #326 把「无稿补稿再发」从记忆红线编译成代码闸
+
+用户追问「为什么无稿还是不发，这条规则总被遗忘/破坏」。根因：红线 #6 只写在 MEMORY.md 靠「记得」执行，12-06/12-07/12-09 三次静默轮空；对照 #30/#11 进了代码的从没破过。两处落地，把判据搬进代码：
+
+- **档期不再静默轮空**（`publish_slot.decide`）：游戏期全部发完的分支，旧版 `blocked`+`kind=None` ⇒ `publish_one` 见 kind 空就打印「今天不发」收工（12-09 B站二号如此，靠用户追问才补第 16 期）。现改显式 `need_new_draft=True`+`kind` 保持该类，`publish_one` 给**专用退出码 4**（2 是 argparse）+硬提示：须新写再发或用户明确否决。`--allow-same-kind` 仍是合法回退出口。
+- **汇总闸**（`outstanding_no_draft`）：当日「该发却因无稿轮空、又没补稿重发」的平台判红；`publish_slot --draft-gaps` / `ledger_health --draft-gaps` 输出 rc≠0。三态判据：源耗尽须新写 + 当日无真发记录 + 不在 `data/no_draft_waivers.json` 豁免名单。补稿重发后缺口自然消解。
+- **测试**：`test_publish_slot` +5 用例（真无稿非 blocked / 显式回退合法 / 缺口判红 / 补稿消解 / waiver 豁免），相关 76 测试全绿；`ledger_health` 那个失败是基线既有（stash 验证），与本批无关。

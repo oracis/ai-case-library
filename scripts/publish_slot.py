@@ -22,7 +22,12 @@
    （game_all 升序 = 发布时间顺序），产物由 publish_one 按确定性补建命令（BUILD）
    现做——B站一号 build 出 `out/bili/<case>/`，小红书从游戏仓 `platform/xhs.md`
    + `xhs-N.png` 拼 `out/xhs/<case>/`（配图没做的期次如实报缺，不假装能发）。
-   只有游戏期**全部发完**（缺产物清单也为空）才算真无稿，才走 blocked。
+   只有游戏期**全部发完**（缺产物清单也为空）才算源耗尽 —— 此时输出
+   `need_new_draft=True`（2026-12-09 用户裁定：**不是停发理由**，须新写一篇
+   再发，不许记阻塞轮空）。`--draft-gaps` / `ledger_health --draft-gaps` 汇总闸
+   把「当日该发却无稿轮空、又没补稿重发」判红（rc≠0）；用户明确否决写
+   `data/no_draft_waivers.json` 才豁免。`--allow-same-kind` 是显式改发另一类
+   的合法出口，不算轮空。
 
 为什么要有这个文件
 ------------------
@@ -40,6 +45,7 @@
     python scripts/publish_slot.py                    # 十平台总览（B站一号+二号）
     python scripts/publish_slot.py --platform xhs     # 单平台
     python scripts/publish_slot.py --json             # 给别的脚本吃
+    python scripts/publish_slot.py --draft-gaps       # 汇总闸：无稿轮空缺口的 rc
 """
 import argparse
 import json
@@ -733,7 +739,11 @@ def decide(platform, day=None, allow_same_kind=False):
                        candidates=_missing[:5], pool_size=len(_missing),
                        missing_pack=len(_missing))
             return out
-        # 游戏期全部发过：真的没稿了，才走回退/blocked
+        # 游戏期全部发过：源稿耗尽。2026-12-09 用户裁定——这**不是**停发理由，
+        # 而是「新写一篇」的触发信号（红线 #6「无稿补稿再发」）。旧版在这里
+        # 静默 blocked + kind=None，publish_one 见 kind=None 就打印「今天不发」
+        # 收工——B站二号 12-09 就是这么轮空的（用户追问「为什么无稿还是不发」）。
+        # 现在显式 need_new_draft=True：调用方必须补新稿再发，或拿用户明确否决。
         alt = "ai" if want == "game" else "game"
         alt_pool = ai_pool(platform) if alt == "ai" else game_pool(platform)
         if alt_pool and allow_same_kind:
@@ -743,10 +753,21 @@ def decide(platform, day=None, allow_same_kind=False):
             missing = []
             why = why + ";" + out["fallback"]
         elif alt_pool:
-            out["blocked"] = ("轮到「%s」无稿可发；回退另一类会连发同类、违反「两类交替」规则" 
-                              "⇒ 本轮不发（--allow-same-kind 可越）" % KIND_LABEL[want])
-            # blocked 也带 kind=None + reason：main() 渲染与下游消费都假定键存在
-            out.update(kind=None, reason=out["blocked"])
+            # 另一类有稿也不许偷偷回退（会连发同类）。但不再返回「本轮不发」：
+            # 要求**新写一篇轮到的类**，与交替规则不冲突。
+            out["need_new_draft"] = True
+            out.update(kind=want,
+                       reason=why + "；「%s」源稿已发完 ⇒ 须新写一篇%s再发（不轮空、"
+                                    "不回退；确要改发另一类用 --allow-same-kind，"
+                                    "确要停发需用户明确否决）"
+                              % (KIND_LABEL[want], KIND_LABEL[want]))
+            return out
+        else:
+            # 两类都空：游戏源发完 + AI case 也缺 ⇒ 同样须补稿，不是停发。
+            out["need_new_draft"] = True
+            out.update(kind=want,
+                       reason=why + "；两类源稿均耗尽 ⇒ 须新写一篇%s再发（不轮空）"
+                              % KIND_LABEL[want])
             return out
 
     out.update(kind=want, reason=why, candidates=pool[:5], pool_size=len(pool))
@@ -772,6 +793,48 @@ def report(platforms=None, day=None, allow_same_kind=False):
     return rows
 
 
+# --- 「无稿跳过」汇总闸（2026-12-09 用户裁定）-----------------------------
+# 红线 #6：无稿不是停发理由，是补稿再发的信号。2026-12-09 之前这条只写在
+# MEMORY.md，靠「记得」执行，结果 12-06/12-07/12-09 三次被静默轮空
+# （最近一次 B站二号「游戏稿耗尽本轮不发」，靠用户追问才补第 16 期）。
+# 把判据搬进代码：只要当日档期说「该发」、源稿耗尽须新写，而当天台账里
+# 没有真发记录，就记为 outstanding —— 调用方必须补稿重发或显式否决，
+# 否则 ledger_health --draft-gaps 报 ERROR（rc≠0）。
+WAIVER_FILE = "no_draft_waivers.json"
+
+
+def _waivers():
+    """用户明确否决的 {day: [platform]}；文件不存在=零豁免（最严）。"""
+    return _load(WAIVER_FILE) or {}
+
+
+def outstanding_no_draft(day=None, platforms=None):
+    """返回当日「该发却因无稿轮空、又没补稿重发」的平台列表。
+
+    判据（缺一不报）：
+      ① decide() 给出 kind 且 need_new_draft=True（源耗尽须新写，非冻结/达上限）；
+      ② 当日该平台台账里没有真发记录（补稿重发后自然消失）；
+      ③ 不在 WAIVER_FILE 的当日豁免名单（用户明确否决才豁免）。
+    """
+    day = today(day)
+    waived = set((_waivers().get(day) or []))
+    out = []
+    for key, cn in PLATFORMS:
+        if platforms and key not in platforms:
+            continue
+        if key in waived:
+            continue
+        d = decide(key, day)
+        if not d.get("need_new_draft") or not d.get("kind"):
+            continue
+        todays = [r for r in records(key) if r[0].startswith(day)]
+        if todays:
+            continue                      # 已补稿重发 ⇒ 缺口已消解
+        out.append({"platform": key, "name": cn, "kind": d["kind"],
+                    "reason": d.get("reason", "")})
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="发布档期：今天每个平台该发 AI case 还是游戏")
     ap.add_argument("--platform", action="append", help="只看某平台（可多次）")
@@ -779,7 +842,23 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="机器可读输出")
     ap.add_argument("--allow-same-kind", action="store_true",
                     help="轮到的类无稿时显式回退另一类（连发同类，破坏交替，默认拦）")
+    ap.add_argument("--draft-gaps", action="store_true",
+                    help="汇总闸：当日「该发却因无稿轮空且没补稿重发」的平台，"
+                         "有则 rc=1（红线 #6；用户否决写 data/no_draft_waivers.json 豁免）")
     args = ap.parse_args(argv)
+
+    if args.draft_gaps:
+        gaps = outstanding_no_draft(args.day, args.platform)
+        if not gaps:
+            print("✓ %s 无「无稿轮空」缺口" % today(args.day))
+            return 0
+        print("✗ %s 有 %d 个平台该发却因无稿轮空、且没补稿重发（红线 #6）："
+              % (today(args.day), len(gaps)))
+        for g in gaps:
+            print("  · %s：%s" % (g["name"], g["reason"]))
+        print("  ⇒ 须新写一篇再发；确要停发须用户明确否决并记入 "
+              "data/no_draft_waivers.json（%s: [平台]）" % today(args.day))
+        return 1
 
     rows = report(args.platform, args.day, allow_same_kind=args.allow_same_kind)
     if args.json:
@@ -798,6 +877,10 @@ def main(argv=None):
         want = KIND_LABEL[d["kind"]] if d["kind"] else "不发"
         print("%-8s %-6s %-6s %-12s %-12s %s" % (
             d["name"], today_s, d["quota"], last_s, want, d["reason"]))
+        if d.get("need_new_draft"):
+            print("         └ 🔴 NEED_NEW_DRAFT：源稿耗尽，须新写一篇%s再发，"
+                  "不许记阻塞轮空（补稿后重跑；或用户明确否决）"
+                  % KIND_LABEL.get(d.get("kind") or "", "稿"))
         if d.get("blocked"):
             print("         └ ⚠ %s" % d["blocked"])
         elif d.get("missing_pack"):
