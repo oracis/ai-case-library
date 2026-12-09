@@ -1506,57 +1506,53 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 ## #325 12-09 八平台落发（含三处补稿） + 阿里云改稿提交在审 + B站发表时点纠错
 
-**缘起**：用户「全平台发布」→「请继续执行任务」，确认在场配合扫码/滑块后按 runbook S0–S5 逐平台串行跑完。
+**缘起**：「全平台发布」→「请继续执行任务」，确认配合扫码/滑块后按 runbook S0–S5 串行跑完。
 
-**真发 8 篇**（全部独立双回读通过）：
-- 知乎 ext-ep-011-minetest（游戏，档期新写）：article 2113972396667433292，已发表列表命中+草稿箱移出。
-- 头条 white-glove-content（AI）：`toutiao_publish.py send-draft` FIFO 最久未发稿，有头 9223（headless 的 anti-token 服务端不认、写操作恒 7050），gid=7697602646835806771。
-- B站一号 demopolish（AI）：`send-draft --case demopolish` 认亲（默认认亲失败形态闸不生效），aid 344835→54296716。
-- 小红书 stan（AI）：FIFO 实时选最久未发，图片 5 张正常，笔记列表+URL 命中。
-- 博客园 aesty（补稿）：档期"游戏发完+AI 缺产物"⇒ 复用 drafts/deep/aesty.md 深度稿（2906字），`--allow-same-kind` 真发，post_id=23916792；发前修正文 TrustMRR 来源句（红线 #30）。
-- CSDN 2048（补稿）：csdn_rules 金额≤3/商业词≤6，stat-ai/3dplotter 深稿改造成本过高 ⇒ 选零商业词的游戏技术稿 2048.md + mk_cover 补封面，`--allow-same-kind` 真发，article 172112296。
-- 腾讯云 refactoringui：`--tc-draft 343506` 复用远端草稿（easymix/stan 永久停手不动），article 2806327，匿名页 200+标题命中+无横幅+封面落库+独立 CDP 回读 8567 字。
-- 公众号 augora-ai：FIFO 队首（10-10 草稿），管理员扫码发表，appmsgid 100000428→**2247485096**（群发后 id 变脸），已发表 82→83；quran-unlock 宗教稿禁区正确剔除。
+**真发 8 篇**（均双回读通过）：
+- 知乎 ext-ep-011-minetest（游戏新写）：article 2113972396667433292。
+- 头条 white-glove-content（AI）：send-draft FIFO，gid=7697602646835806771。
+- B站一号 demopolish（AI）：`--case demopolish` 认亲，aid 344835→54296716。
+- 小红书 stan（AI）：FIFO 实时选稿、5 图，列表+URL 命中。
+- 博客园 aesty（补稿）：复用深度稿 2906 字，`--allow-same-kind`，post_id=23916792；发前修 TrustMRR 来源句（红线 #30）。
+- CSDN 2048（补稿）：改零商业词游戏技术稿 + mk_cover，`--allow-same-kind`，article 172112296。
+- 腾讯云 refactoringui：`--tc-draft 343506`，article 2806327。
+- 公众号 augora-ai：FIFO 队首扫码发表，appmsgid 100000428→**2247485096**（群发变脸），已发表 82→83；quran-unlock 宗教稿剔除。
 
-**在审 1 篇**：阿里云 refactoringui article 1796140，滑块通过但公开页 404 ⇒ 落 auditing、published_at 留空；过审后 `yun_state.py 1796140` 复核。
+**在审 1 篇**：阿里云 refactoringui article 1796140（滑块过但公开页 404 ⇒ auditing）；后已过审补账见下。
 
 **坑与修复**：
-- 头条 send-draft 必须 `CHROME_HEADED=1`，否则 anti-token 7050（同一条命令内 `_launch_9223.py --hold` + send-draft）。
-- B站发表时点认 verified_at：`bili_published.json` verified_at=12-09 12:39 但 at/db published_at 仍是 10-25 旧值 ⇒ 单条 UPDATE + 单条 JSON 改（备份 tmp/*demopolish-20261209），今日统计 7→8 篇正确；⛔ 不动整本。
-- 小红书 dry-run 选 Sierra、真发漂移选 Stan（脚本按"存入最久且案例未发表"实时挑）——按脚本独立回读判成功，不盲信 dry 目标。
-- CSDN 列表回读第一次空（带封面审核期），第二次命中——勿据第一次判失败重发（红线 #20）。
-- 阿里云本地 h1 与平台草稿标题不一致（"导入MD在已有草稿上不替换正文"老坑）⇒ `rewrite_yun_draft.py --draft 1699076 --go` 编辑器全选替换，独立双回读命中后再发；台账 draft_id=1699450（3ak）在草稿箱找不到，已失效，如实记不用它。
+- 头条 send-draft 须 `CHROME_HEADED=1`（否则 anti-token 7050）。
+- B站发表时点认 verified_at：单条 UPDATE + 单条 JSON 改（⛔ 不动整本），今日统计 7→8。
+- 小红书 dry-run 选 Sierra、真发漂移选 Stan——按独立回读判成功，不盲信 dry 目标。
+- CSDN 列表首读空（封面审核期）、二次命中——勿据首读判失败重发（红线 #20）。
+- 阿里云 h1 与草稿标题不一致 ⇒ `rewrite_yun_draft.py --draft 1699076 --go` 全选替换；draft_id=1699450 已失效不用。
 
-**验证**：8 篇 published_at 命中 2026-12-09（db 真值），1 篇 auditing；`git diff data/*.json` 审计——wechat_published.json 87 键零丢失零清空（字典重排+augora 更新），publish_manifest.json demopolish draft_saved→published 正确推进，其余为逐平台正常增量。
+**验证**：8 篇 published_at 命中 2026-12-09（db 真值），1 篇 auditing；台账 diff 零丢键/零清空。
 
-**阻塞/留待**：B站二号档期轮到"游戏"但游戏稿全部发完（`game_missing_pack` 空）、回退 AI 会破坏交替⇒本轮不发（真实档期阻塞）；腾讯云 easymix/stan 永久停手；阿里云 refactoringui 过审后复核补 published（两项均已由下方追加解决）。
+**阻塞/留待**：B站二号游戏稿耗尽（已由追加解除）；easymix/stan 腾讯云永久停手。
 
 ### 追加：B站二号新写游戏稿发布（阻塞解除）
 
-用户指令「写一篇游戏稿再发」。原记「游戏稿耗尽本轮不发」的阻塞已解除——改为**新写游戏仓第 16 期**而非回退 AI（不破坏两类交替）。
+「写一篇游戏稿再发」——改为**新写游戏仓第 16 期**而非回退 AI（不破坏交替）。
 
-- 新期 `ep-016-supertuxkart`（SuperTuxKart，C++ 开源卡丁车竞速，事实联网回源）。手写 free 变体 1851 字（含「它是什么 / 免费到什么程度」，红线 #30 来源只入注释不入正文），`bridge.py emit` 补全套产物、selftest 29 项全过。封面弃用复刻假图、标准库生成中性 16:9。
-- `publish_one` 八闸全绿（补 cover 资源），`bridge.py publish --platform bilibili2 --yes --port 9224` 真发：草稿 aid 381499 → 发表 aid **54297367**（id 变脸），形态闸 block0/warn0、封面传图床、游戏仓账 written。
-- 双回读：已发表列表按标题命中 + 独立 CDP `article_view` 读真文章（标题一致、dyn_id 存在、editable=0）；游戏仓账 remote_id 由草稿 381499 单条订正为真 id 54297367（红线 #25，两账一致）。
-- **今日累计 9 篇真发 + 1 篇在审**。
+- `ep-016-supertuxkart`（C++ 卡丁车竞速）：free 稿 1851 字（来源只入注释，红线 #30），`bridge.py emit` 补全套产物、selftest 29 项过，标准库生成中性 16:9 封面。
+- `bridge.py publish --platform bilibili2 --port 9224` 真发：aid 381499→**54297367**（变脸），八闸全绿。
+- 双回读：列表标题命中 + CDP `article_view`（dyn_id 在、editable=0）；两账 remote_id 单条订正一致（红线 #25）。**累计 9 真发 + 1 在审**。
 
 ### 追加：腾讯云继续发（第 16 期游戏工程稿）
 
-用户指令「腾讯云继续发」。今日已发 refactoringui（AI），档期轮到「游戏」无稿 ⇒ `--allow-same-kind` 越过交替发游戏稿。候选里 harperai（题材黑名单）、stan/easymix（永久停手）、pdfai/anyapi/advanced-gsc-mcp（在审）、flodesk（已发）、sleek-design（stale draft）全排除，改用今天新写的第 16 期 supertuxkart。
+「腾讯云继续发」。档期轮游戏无稿 ⇒ `--allow-same-kind` 越交替；候选排除 harperai（黑名单）、stan/easymix（永久停手）、在审/已发/stale 一堆，改用今天新写的 supertuxkart。
 
-- 🚨 游戏厅五段模板**不能直投腾讯云**（判「技术无关内容」驳回，#222）。重写为工程约束视角：标题「分仓构建的工程约束：一个开源竞速项目怎么把代码与资源拼成游戏」，正文 2082 字六节，genre 闸判「技术向标题」通过，来源只入 HTML 注释（红线 #30）。
-- `sync_longtail.py --via cdp` 建草稿（9228 常驻 Chrome）→ draftId=360468；`publish_one --tc-draft 360468 --allow-same-kind` 全闸绿 → 真发 `yun_finalize`：**articleId=2806362**，匿名 GET 200/标题命中/无审核横幅/封面落库 ⇒ **真 published**（非审核态），published_at=2026-12-09 13:51:54。
-- 独立双回读 `verify_page.py --chrome tc`：标题一致、7386 字正文、4 关键词全中、发布于 2026-12-09 13:51。台账审计零字段丢失（yun_finalize/longtail_sync/cover_readback 均为追加或定点更新）。
-- **今日累计 10 篇真发 + 1 篇在审**。
+- 🚨 游戏厅五段模板不能直投腾讯云（判「技术无关内容」，#222）⇒ 重写工程约束视角「分仓构建的工程约束…」，正文 2082 字六节，来源只入注释（红线 #30）。
+- `sync_longtail.py --via cdp` 建草稿 360468 → `publish_one --tc-draft 360468 --allow-same-kind` 真发：**articleId=2806362**，匿名 200/标题命中/无横幅 ⇒ 真 published，published_at=13:51:54。
+- `verify_page.py --chrome tc` 双回读 7386 字/4 词全中；台账零字段丢失。**累计 10 真发 + 1 在审**。
 
 ### 追加：阿里云 refactoringui 过审补账（在审归零）
 
-日志唯一留待项。`yun_state.py 1796140 '<标题>' --platform aliyun` 匿名 GET **200/65667 bytes/标题命中/无横幅** ⇒ 真 published（13:01 提交时是 404 auditing）。
+日志唯一留待项。`yun_state.py 1796140` 匿名 GET 200/65667 B/标题命中/无横幅 ⇒ 真 published（13:01 时是 404 auditing）。
 
-- db 走 `yun_state.record_aliyun_publish` 官方写口：auditing→published、url 回填、published_at=13:55:17、note 只追加不覆盖（三段审计链完整保留）；dedupe 复核 level=published。
-- 镜像字节级 patch（红线 #24）：`yun_finalize.__community__1699076`、`publish_manifest.refactoringui.aliyun` 同步 published。
-- 🚨 踩坑：初次误用 `json.dump(indent=1)` 整本重刷造成海量 diff（违反 #24/#22），已用备份回滚改字节级替换，diff 从 5397/707 行收敛到 17/6 与 18/1。
-- **今日最终 11 篇真发 + 0 在审**。随本批提交入库（#325）。
+- db 走 `record_aliyun_publish` 官方写口：auditing→published、published_at=13:55:17、note 只追加；镜像字节级 patch（红线 #24），dedupe 复核 level=published。
+- 🚨 踩坑：`json.dump` 整本重刷造成海量 diff ⇒ 备份回滚改字节级，diff 收敛到 17/6 与 18/1。**最终 11 真发 + 0 在审**。随本批提交入库（#325）。
 
 ### 落账：两仓提交推送与编号复核（不新开号）
 
