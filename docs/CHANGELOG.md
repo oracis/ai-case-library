@@ -1560,11 +1560,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 ### 落账：两仓提交推送与编号复核（不新开号）
 
-用户「游戏仓那篇重写稿先别推，等下」→ 本轮「也一起提交推送」，两仓同批入库，均走 SSH 直连（`ssh -T git@github.com` 认证已验）：
+用户「游戏仓那篇重写稿先别推，等下」→「也一起提交推送」，两仓同批入库，SSH 直连。
 
-- **本仓 #325**：commit `032717f`，18 文件 +489/−56（12 个 data/*.json + 本条 CHANGELOG + 3 份补稿 aesty/3dplotter/stat-ai + 2 个 ext-ep-016 产物）。提交前把本条 3 处「未提交未 push（待定号 #325）」过程措辞收尾成定稿（红线 #29 内容一次成型再定号）。
-- **游戏仓**：commit `87b1b69`，22 文件 +1626/−1052（第 16 期 ep-016-supertuxkart 全套 20 文件 + topics.json 注册 + publish_state.json 补账）。两个大 JSON 的 960/1183 行 diff 是 CRLF→LF 整本重排，**已做对象级语义 diff 证明零洗数据**（topics 仅 +1 条、state 仅 +ep-016 条目与 updated_at）。
-- **提交前核对**：本仓 12 个 data/*.json 逐条 walk——wechat 87 键零丢失（字典重排+augora 更新）、manifest demopolish `draft_saved→published` 正确推进、error 链只追加；改写账 `rewrite_ledger.py --check` rc=0（10 条脱离 sha 全入账，本次无新增）。
-- **推送与回读**：pre-commit 五道闸全过、post-commit 自动推（本仓 sync 回读 main/data 本地=tracking=远端）；`git ls-remote origin refs/heads/main` 本仓 `032717ff…` / 游戏仓 `87b1b692…` 与各自本地 HEAD 逐字一致，两仓 status 均 `## main...origin/main` 无 ahead/behind。
-- **编号复核**：CHANGELOG 共 66 条、`#260–#325` 连续无重复无跳号，#325 唯一且为最大值，与 HEAD 提交一一对应——提交数（一条提交一号）对齐。
+- **本仓 #325**：`032717f`，18 文件 +489/−56（12 台账 + 3 补稿 + 2 产物）；3 处待定号措辞收尾成定稿。
+- **游戏仓**：`87b1b69`，22 文件 +1626/−1052（第 16 期 ep-016 全套 + 2 账注册）；大 JSON 仅换行重排，语义 diff 零洗数据。
+- **核对**：12 台账逐条 walk 零丢键/零清空；改写账 `check rc=0`。
+- **推送回读**：五道闸过、post-commit 自动推；两仓 `ls-remote` 与本地 HEAD 逐字一致，status 干净。
+- **编号**：66 条、`#260–#325` 连续无重复，#325 唯一且最大。
 - **落账提交**：`760530b`、`ec590ca` 挂从属编号 **#325-L**（归属 #325，非新号）。
