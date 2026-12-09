@@ -1245,12 +1245,13 @@
   },
   "demopolish": {
     "bilibili": {
-      "at": "2026-10-25 02:09",
+      "at": "2026-12-09 12:39 草稿箱→发布（send-draft）",
       "attempt": 1,
       "draft_id": "344835",
       "note": "｜更新草稿 aid=344835（draft/add 回读校验通过）",
-      "remote_id": "344835",
-      "state": "draft_saved",
+      "published_at": "2026-12-09 12:39",
+      "remote_id": "54296716",
+      "state": "published",
       "title": "DemoPolish：Demopolish帮助软件和SaaS",
       "url": ""
     },
@@ -2485,6 +2486,15 @@
       "state": "published",
       "title": "重实现一款汇编写的游戏：OpenRCT2 的分层与取舍",
       "url": "https://cloud.tencent.com/developer/article/2793279"
+    }
+  },
+  "ext-ep-016-supertuxkart": {
+    "bilibili2": {
+      "at": "2026-12-09 13:34 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-09 13:34",
+      "remote_id": "54297367",
+      "state": "published",
+      "title": "SuperTuxKart：开源卡丁车竞速的引擎与资源拆解"
     }
   },
   "ext-top-arcade-78": {
@@ -4075,10 +4085,11 @@
       "at": "2026-11-09 23:12:28",
       "attempt": 0,
       "draft_id": "1699076",
-      "error": " | longtail_key=refactoringui-2026-10-30-2 ‖ [11-09 #122 补] 阿里云假绿纠正：published⇒draft，title 回填平台真实标题（?edit=1699076 编辑页实读）；longtail 建稿未发布，正文 1149 字 ‖ [11-09 #123 就地改稿] 旧故事稿 → 技术向稿，平台 aid 不变、未新建草稿、未发布；draftDetail 双回读：title 与本地 h1 一致、6 个 h2 全命中、首末句命中、旧首句消失、正文 2741 字；旧稿备份 tmp/aliyun_rewrite_refactoringui_1699076.json",
-      "state": "draft_saved",
+      "error": " | longtail_key=refactoringui-2026-10-30-2 ‖ [11-09 #122 补] 阿里云假绿纠正：published⇒draft，title 回填平台真实标题（?edit=1699076 编辑页实读）；longtail 建稿未发布，正文 1149 字 ‖ [11-09 #123 就地改稿] 旧故事稿 → 技术向稿，平台 aid 不变、未新建草稿、未发布；draftDetail 双回读：title 与本地 h1 一致、6 个 h2 全命中、首末句命中、旧首句消失、正文 2741 字；旧稿备份 tmp/aliyun_rewrite_refactoringui_1699076.json ‖ [12-09 过审补账] 匿名 GET 200/65667 bytes/标题命中/无横幅 ⇒ published",
+      "remote_id": "1796140",
+      "state": "published",
       "title": "卖给开发者的设计书：没有试用层的内容产品怎么定价与交付",
-      "url": "https://developer.aliyun.com/article/new?edit=1699076#/"
+      "url": "https://developer.aliyun.com/article/1796140"
     },
     "cnblogs": {
       "at": "2026-10-30 14:14:00",

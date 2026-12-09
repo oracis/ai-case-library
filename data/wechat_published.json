@@ -1,30 +1,13 @@
 {
-  "mort": {
-    "title": "MORT：AI 求职代理：盯 5 万个企业招聘页，按简历打分并自动投递",
-    "published_at": "2026-12-06 16:29:29",
+  "harperai": {
+    "title": "把英国公开抵押记录连成一张网，然后卖给贷款经纪",
+    "published_at": "2026-12-08 20:05:43",
     "status": "published",
-    "appmsgid": "100000329",
+    "appmsgid": "100000415",
     "file": "",
-    "published_appmsgid": "2247485093",
-    "url": "https://mp.weixin.qq.com/s/VDOIo2cjg8bV9DHkLFbgeA",
-    "publish_type": "publish",
-    "sent_via": "send",
-    "send_reason": "已发表列表命中 appmsgid=2247485093，公开页正文回读通过",
-    "note": "12-06 FIFO 发布（管理员扫码）；发布进程在写账前被杀，按公开页 ct 回填 16:29:29"
-  },
-  "verse": {
-    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100001090",
-    "file": ""
-  },
-  "uplinked-b-v": {
-    "title": "UpLinked：领英上自动加客户",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000522",
-    "file": ""
+    "published_appmsgid": "2247485095",
+    "url": "https://mp.weixin.qq.com/s/qUKSc6ARNg3PQlPL_1Etow",
+    "send_reason": "公众号FIFO队首真发，发布模式不推送不占额度；正文按台账裁定修正"
   },
   "cometly": {
     "title": "Cometly：广告数据归因分析",
@@ -56,34 +39,16 @@
   },
   "augora-ai": {
     "title": "Augora AI：Shopify 广告追踪自动化",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-09 13:11",
+    "status": "published",
     "appmsgid": "100000428",
-    "file": ""
-  },
-  "harperai": {
-    "title": "把英国公开抵押记录连成一张网，然后卖给贷款经纪",
-    "published_at": "2026-12-08 20:05:43",
-    "status": "published",
-    "appmsgid": "100000415",
-    "file": "",
-    "published_appmsgid": "2247485095",
-    "url": "https://mp.weixin.qq.com/s/qUKSc6ARNg3PQlPL_1Etow",
-    "send_reason": "公众号FIFO队首真发，发布模式不推送不占额度；正文按台账裁定修正"
-  },
-  "easymix": {
-    "title": "法国录音棚的一单，有人把混音做成了订阅",
-    "published_at": "2026-12-07 22:07",
-    "status": "published",
-    "appmsgid": "100000407",
     "file": "",
     "publish_type": "publish",
-    "published_appmsgid": "2247485094",
+    "published_appmsgid": "2247485096",
     "sent_via": "send",
-    "send_reason": "已发表列表命中 appmsgid=2247485094 标题一致，公开页正文回读通过",
-    "note": "｜publish模式自动发表，新 appmsgid=2247485094",
-    "verified_at": "2026-12-07 22:07",
-    "url": "https://mp.weixin.qq.com/s/hzQg3Cij3r-w2eF0IAEFhg"
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485096",
+    "verified_at": "2026-12-09 13:11"
   },
   "quran-unlock": {
     "title": "Quran Unlock：读古兰经解锁其他 App",
@@ -112,6 +77,47 @@
     "status": "deleted",
     "appmsgid": "100000514",
     "file": ""
+  },
+  "verse": {
+    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
+    "published_at": "",
+    "status": "draft",
+    "appmsgid": "100001090",
+    "file": ""
+  },
+  "uplinked-b-v": {
+    "title": "UpLinked：领英上自动加客户",
+    "published_at": "",
+    "status": "draft",
+    "appmsgid": "100000522",
+    "file": ""
+  },
+  "easymix": {
+    "title": "法国录音棚的一单，有人把混音做成了订阅",
+    "published_at": "2026-12-07 22:07",
+    "status": "published",
+    "appmsgid": "100000407",
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485094",
+    "sent_via": "send",
+    "send_reason": "已发表列表命中 appmsgid=2247485094 标题一致，公开页正文回读通过",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485094",
+    "verified_at": "2026-12-07 22:07",
+    "url": "https://mp.weixin.qq.com/s/hzQg3Cij3r-w2eF0IAEFhg"
+  },
+  "mort": {
+    "title": "MORT：AI 求职代理：盯 5 万个企业招聘页，按简历打分并自动投递",
+    "published_at": "2026-12-06 16:29:29",
+    "status": "published",
+    "appmsgid": "100000329",
+    "file": "",
+    "published_appmsgid": "2247485093",
+    "url": "https://mp.weixin.qq.com/s/VDOIo2cjg8bV9DHkLFbgeA",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表命中 appmsgid=2247485093，公开页正文回读通过",
+    "note": "12-06 FIFO 发布（管理员扫码）；发布进程在写账前被杀，按公开页 ct 回填 16:29:29"
   },
   "promptmonitor-io": {
     "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意",

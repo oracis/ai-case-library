@@ -127,7 +127,7 @@
  },
  {
   "id": "ai-voice-calls",
-  "at": "2026-10-25 02:06",
+  "at": "2026-12-08 20:38:00",
   "article_id": "344832",
   "title": "AI voice calls：用现成 API 拼起来的语音外呼生意",
   "verified_at": "2026-12-08 20:39",
@@ -153,6 +153,8 @@
   "at": "2026-10-25 02:09",
   "article_id": "344835",
   "title": "DemoPolish：Demopolish帮助软件和SaaS",
+  "verified_at": "2026-12-09 12:39",
+  "evidence": "editor-ui-publish",
   "note": "｜更新草稿 aid=344835（draft/add 回读校验通过）"
  },
  {
