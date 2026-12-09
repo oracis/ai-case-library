@@ -348,7 +348,26 @@ def main():
                          "（默认只报告）")
     ap.add_argument("--quiet", action="store_true", help="只打有问题的")
     ap.add_argument("--verbose", action="store_true", help="连 INFO 一起打")
+    ap.add_argument("--draft-gaps", action="store_true",
+                    help="汇总闸（转 publish_slot）：当日该发却因无稿轮空、"
+                         "又没补稿重发的平台报 ERROR（红线 #6，rc≠0）")
+    ap.add_argument("--day", help="配合 --draft-gaps 指定日期（默认今天）")
     a = ap.parse_args()
+
+    if a.draft_gaps:
+        import publish_slot as SLOT
+        gaps = SLOT.outstanding_no_draft(a.day, a.platform or None)
+        if not gaps:
+            print("✓ %s 无「无稿轮空」缺口" % (a.day or SLOT.today()))
+            return 0
+        print("✗ %s 有 %d 个平台该发却因无稿轮空、没补稿重发（红线 #6）："
+              % (a.day or SLOT.today(), len(gaps)))
+        for g in gaps:
+            print("  [ERROR] NO_DRAFT_REFILL %-10s %s" % (
+                g["platform"], g["reason"]))
+        print("  → 须新写一篇再发；确要停发须用户明确否决并记入 "
+              "data/no_draft_waivers.json")
+        return 1
 
     plats = [p for p in (a.platform or L.PLATFORMS)]
     bad = 0

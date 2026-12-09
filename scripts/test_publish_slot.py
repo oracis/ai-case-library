@@ -200,5 +200,70 @@ class PlatformTopicBlock(unittest.TestCase):
                           "黑名单里的 %s 在 cases.json 里不存在（拼写错？）" % cid)
 
 
+class NoDraftMustNotBeSkipped(unittest.TestCase):
+    """2026-12-09 用户裁定：无稿不是停发理由，是补稿再发的信号（红线 #6）。
+
+    旧版「游戏期全部发完」→ blocked + kind=None → publish_one 见 kind=None
+    就打印「今天不发」收工，12-06/12-07/12-09 三次静默轮空。现在必须显式
+    need_new_draft，且汇总闸 outstanding_no_draft 把「该发却没发」判红。
+    """
+
+    def setUp(self):
+        self._saves = {}
+        for name in ("records", "game_pool", "game_missing_pack", "ai_pool",
+                     "frozen_until", "_waivers", "decide"):
+            self._saves[name] = getattr(S, name)
+
+    def tearDown(self):
+        for name, val in self._saves.items():
+            setattr(S, name, val)
+
+    def _exhausted_game(self, allow_same_kind=False):
+        # 上次发 AI ⇒ 今天轮到 game；game 源发完、缺产物也空；ai 有稿
+        S.records = lambda plat: [("2026-12-08 10:00", "chessigma")]
+        S.game_pool = lambda plat: []
+        S.game_missing_pack = lambda plat: []
+        S.ai_pool = lambda plat, ready_only=True: ["foo"]
+        S.frozen_until = lambda plat, day=None: None
+        return S.decide("bilibili2", "2026-12-09",
+                        allow_same_kind=allow_same_kind)
+
+    def test_exhausted_game_is_need_new_draft_not_blocked(self):
+        d = self._exhausted_game()
+        self.assertEqual(d.get("kind"), "game", "仍轮到游戏类，不是『不发』")
+        self.assertTrue(d.get("need_new_draft"), "须显式标记需新写稿")
+        self.assertIsNone(d.get("blocked"), "不许再静默 blocked 轮空")
+
+    def test_allow_same_kind_still_legal(self):
+        d = self._exhausted_game(allow_same_kind=True)
+        self.assertEqual(d.get("kind"), "ai", "显式回退仍是合法出口")
+        self.assertTrue(d.get("fallback"))
+        self.assertFalse(d.get("need_new_draft"))
+
+    def test_gap_reported_when_not_refilled(self):
+        # 沿用 _exhausted_game 的历史记录（12-08 发 AI ⇒ 今天轮到 game、
+        # game 源耗尽），当日 12-09 无真发记录 ⇒ 该发却没补稿。
+        self._exhausted_game()
+        S._waivers = lambda: {}
+        gaps = S.outstanding_no_draft("2026-12-09", ["bilibili2"])
+        self.assertEqual(len(gaps), 1, "该发却没补稿 ⇒ 缺口")
+        self.assertEqual(gaps[0]["platform"], "bilibili2")
+
+    def test_gap_cleared_after_refill(self):
+        S.decide = lambda *a, **k: {
+            "kind": "game", "need_new_draft": True, "reason": "源耗尽"}
+        S.records = lambda plat: [("2026-12-09 13:00", "ep-016-new")]
+        S._waivers = lambda: {}
+        self.assertEqual(S.outstanding_no_draft("2026-12-09", ["bilibili2"]), [])
+
+    def test_gap_cleared_by_user_waiver(self):
+        S.decide = lambda *a, **k: {
+            "kind": "game", "need_new_draft": True, "reason": "源耗尽"}
+        S.records = lambda plat: []
+        S._waivers = lambda: {"2026-12-09": ["bilibili2"]}
+        self.assertEqual(S.outstanding_no_draft("2026-12-09", ["bilibili2"]), [],
+                         "用户明确否决（waiver）才允许豁免")
+
+
 if __name__ == "__main__":
     unittest.main()
