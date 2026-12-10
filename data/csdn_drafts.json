@@ -265,5 +265,11 @@
     "title": "4×4 网格怎么写出「合并」手感：读开源 2048 的代码结构",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/172112296",
     "ts": "2026-12-09 12:59:22"
+  },
+  "ext-ep-016-supertuxkart": {
+    "article_id": null,
+    "title": "从分仓构建看一个开源竞速项目怎么把代码与资源解耦",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/172175213",
+    "ts": "2026-12-10 12:14:19"
   }
 }

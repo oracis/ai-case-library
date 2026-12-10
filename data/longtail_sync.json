@@ -1528,5 +1528,31 @@
   "cover": "https://case.ydtgo.top/covers/ext-ep-016-supertuxkart.png",
   "via": "cdp-9228",
   "ts": "2026-12-09 13:50:24"
+ },
+ "gojiberryai-v2-2026-12-10-1": {
+  "case": "gojiberryai-v2",
+  "title": "公开事件信号管道怎么搭：采集调度、实体归一与时间衰减",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "361052",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=361052"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-10 12:17:25"
+ },
+ "ext-ep-016-supertuxkart-2026-12-10-1": {
+  "case": "ext-ep-016-supertuxkart",
+  "title": "分仓构建的工程约束：一个开源竞速项目怎么把代码与资源拼成游戏",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1754623",
+    "url": "https://developer.aliyun.com/article/new?edit=1754623#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-10 13:00:34"
  }
 }
