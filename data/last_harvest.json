@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-09 12:15:56",
+  "ran_at": "2026-12-10 15:03:43",
   "added": 56,
   "by_source": {
     "hn": 44,
@@ -7,71 +7,71 @@
   },
   "inbox_total": 400,
   "archived_this_run": 56,
-  "archive_total": 3323,
+  "archive_total": 3379,
   "top": [
     {
-      "name": "Krumzi",
-      "headline": "近 30 天收入 $2,740",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/krumzi"
-    },
-    {
-      "name": "Courtly",
-      "headline": "近 30 天收入 $1,746",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/courtly"
-    },
-    {
-      "name": "Fluf",
-      "headline": "近 30 天收入 $1,063",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/fluf"
-    },
-    {
-      "name": "Wormhole App",
-      "headline": "近 30 天收入 $1,125",
+      "name": "QuoteDeck, LLC",
+      "headline": "MRR $929，TrustMRR 第 4045 名",
       "heat": 0,
       "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/wormhole-app"
+      "url": "https://trustmrr.com/startup/quotedeck-llc-1"
     },
     {
-      "name": "Nekotab",
-      "headline": "累计收入 $186（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Interview Cracked",
+      "headline": "近 30 天收入 $1,087",
       "heat": 0,
-      "category": "未分类",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/nekotab"
+      "url": "https://trustmrr.com/startup/interview-cracked"
     },
     {
-      "name": "Qwen4-35B running at 20tps a on phone NPU with a from-scratch C engine",
-      "headline": "未获取",
-      "heat": 11,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://twitter.com/redp314/status/2130027338125721705"
+      "name": "TonePerfect",
+      "headline": "近 30 天收入 $17,380",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/toneperfect"
     },
     {
-      "name": "Nightly Updated Azure IP Ranges for OpenTofu",
-      "headline": "未获取",
-      "heat": 5,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/aeimer/terraform-azure-ip-ranges"
+      "name": "EasySlice Ai LLC",
+      "headline": "近 30 天收入 $32,477",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/easyslice-ai-llc"
     },
     {
-      "name": "Explore your adopted pixel from NASA's new Nancy Grace Roman Telescope",
+      "name": "Datasite",
+      "headline": "累计收入 $32（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "Analytics",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/datasite"
+    },
+    {
+      "name": "FileOctopus",
+      "headline": "近 30 天收入 $4,010",
+      "heat": 0,
+      "category": "Utilities",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/fileoctopus"
+    },
+    {
+      "name": "Onbox, a customer support agent you set up from Claude Code",
       "headline": "未获取",
-      "heat": 5,
+      "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://myromanpixel.com/"
+      "url": "https://www.onbox.ing/en"
+    },
+    {
+      "name": "Market Feedback",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "heat": 0,
+      "category": "Analytics",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/market-feedback"
     }
   ]
 }

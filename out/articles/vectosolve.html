@@ -1,44 +1,31 @@
 <section style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;">
-<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">VectoSolve：位图一键转可编辑 SVG</h1>
-<blockquote style="font-size:17px;line-height:1.8;margin:0 0 18px;padding:12px 14px;background:#f6f8fa;border-left:3px solid #d0d7de;color:#57606a;">「近 30 天收入 $2,975 是当前核验表中的 verified revenue。」</blockquote>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">它是干什么的</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">把 PNG / JPG / WEBP 位图转成可编辑的 SVG 矢量图，并可导出 DXF、EPS、AI、PDF、G-code 以及刺绣用的 DST/PES/JEF 等格式。服务两类客户：需要矢量化的独立开发者/小商家，以及做定制刺绣、激光切割的加工方。</p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">钱从哪来</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">额度包 + 订阅制。转换本身几乎零成本，所以定价可以压到很低（按订阅数反推单价约 $7）以换取量，收入靠转换次数与订阅量而非涨价。</p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">它到底做到多大</h2>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top-left-radius:8px;border-top-right-radius:8px;"><span style="color:#57606a;">官方口径</span>：<span style="color:#24292f;">MRR $1,808；260 个付费订阅（Stripe 直读）</span></p>
-<p style="margin:0 0 16px;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;border-bottom-left-radius:8px;border-bottom-right-radius:8px;"><span style="color:#57606a;">备注</span>：<span style="color:#24292f;">口径统一用 MRR。TrustMRR 从 Stripe API 直读支付记录，2026-10-09 同步。MRR $1,808；近 30 天收入 $2,903（⚠️ 另有 $2,975 的快照值，两者是不同快照，见纠错记录，不要混为同一个实测值）；累计 $20,237；付费订阅 260 户。最近完整月环比 +6.5%（已剔除当月残月），是这一批里少见的仍在涨的。⚠️ 历史峰值 $4,261 → 最近完整月 $3,141，峰值留存 74%。⚠️ 挂牌 $80,000、倍数 2.01x —— 要价不是收入，不能当收入用。</span></p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">它为什么能成</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">转格式的痛点是「急」而不是「难」：客户往往是在赶交期时才需要这个转换，本地软件要装、要学、格式还挑 —— 一个网页把等待成本压到几分钟。急活是最容易收费的。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">导出格式列表本身是护城河：SVG 只是起点，DXF / G-code / DST / PES / JEF 这些是做刺绣机和激光切割机的厂商格式，没做过的人根本列不出来。列得出来才说明真的服务过这批客户。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">一次转换服务几乎不需要成本 —— 计算和存储都便宜，所以能收很低的单价而仍有毛利，适合用低价档大量获客、再用额度包吃回头客。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">MRR $1,808 配260 个订阅，反推单价约 $7 —— 这印证了它是「低单价 × 高频次」的结构，收入增长要靠量而不是靠涨价（订阅数已在下降但环比在涨，说明结构在换），但量需要持续流量。</p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">能搬走的部分</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">找「急活」而不是「难事」：客户赶交期时的付费意愿最高，因为替代方案（装软件、等渲染）消耗的是他更稀缺的时间。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">导出格式列表要往工业方向堆：DXF / G-code / DST 这些是筛子，能把「随便做的小工具」筛成「真的进过工厂流程」的工具。格式是专业性的证据。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">低单价工具要靠量，量要靠搜索流量：单价只有 $7 的产品只能靠自然搜索和长尾词获客，付费投放一定是亏的。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 8px;">⚠️ 结构性风险要写清楚：转换类工具的收入天花板就是流量天花板，技术再准也不会自己增长 —— 它不会像订阅软件那样因为客户加座而自然增长。</p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">能不能搬回国内</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">**中国移植分：61.2 / 100**</p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top-left-radius:8px;border-top-right-radius:8px;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">付费意愿</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">3/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">支付可达</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">4/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">合规空间</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">4/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">获客迁移</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">3/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">改造成本</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">2/5</span></p>
-<p style="margin:0 0 16px;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;border-bottom-left-radius:8px;border-bottom-right-radius:8px;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">竞争空位</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">2/5</span></p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">需求在国内存在——激光切割、刺绣、小批量定制都需要位图转矢量，淘宝/1688 上的小商家就是这批客户。支付与合规都顺。获客靠搜索长尾（跟海外一个道理），但国内拿量的成本结构不同：这里靠付费搜索与电商平台内流量，单价 $7 的产品很难跑正。localization 扣分：DXF/DST 那套厂商格式在国内一样有人用，但雕花、激光切割的软件生态与工艺习惯不同，要重做素材库。</p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">一个人能不能做</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">**个人可做性：84.1 / 100**</p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top-left-radius:8px;border-top-right-radius:8px;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">造得出来</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">4/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">单人交付</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">5/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">够得着客户</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">3/5</span></p>
-<p style="margin:0;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">启动轻</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">5/5</span></p>
-<p style="margin:0 0 16px;background:#f6f8fa;border-left:3px solid #e5b567;padding:8px 12px;font-size:15px;line-height:1.7;border-top:1px solid #eaeef2;border-bottom-left-radius:8px;border-bottom-right-radius:8px;display:flex;justify-content:space-between;"><span style="color:#57606a;white-space:nowrap;">窗口还开着</span><span style="color:#8a5a00;font-weight:bold;text-align:right;margin-left:12px;">4/5</span></p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">纯自助转换：传图、出SVG/DXF/DST/G-code，付钱就用。MRR $1,808 配 260 个订阅反推单价约 $7 —— 这个价位天然不该有人工交付，也不该有。</p>
-<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">我的判断</h2>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">它是这批样本里最有意思的一条：MRR 最低（$1,808）但唯一明确在增长（+6.5%），靠的是「急活 + 工业格式 + 低单价走量」这个组合。天花板明确等于流量天花板 —— 适合学选品，不适合当生意规划。</p>
-<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">**结论**：能做，但别在国内卖（综合 65.8 分）</p>
-<hr style="border:none;border-top:1px solid #e1e4e8;margin:28px 0 18px;">
-
-<!-- 核对用来源见同名 .md 草稿 -->
+<!-- 收入核验来源：TrustMRR 公开档案 https://trustmrr.com/startup/vectosolve.md ，支付网关 Stripe API 直读，2026-11-24T16:22:41Z 同步快照 -->
+<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具</h1>
+<p style="font-size:17px;line-height:1.8;margin:0 0 18px;">本文按形态视角拆解这款工具：它把一次转换做成了什么、为什么急活比难事更好收费、导出格式列表为什么是一种门槛、一组稳定的小数字怎么读，以及能搬走什么。全文只依据产品描述与支付网关公开数字，不补写内部实现与运营细节。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">它把一次转换做成了一条格式流水线</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">VectoSolve 做的事，是把 PNG、JPG、WEBP 这样的位图转成可编辑的 SVG 矢量图。位图放大就糊，矢量图无论放大多少都清晰，还能拆解成一条条路径单独编辑——这是两者最根本的差别。它把这条转换链做成了网页服务：上传一张图，得到一份可编辑的矢量结果。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">真正让它和通用转格式工具拉开的，是导出这一端。除了 SVG，它还能导出 DXF、EPS、AI、PDF、G-code，以及刺绣机用的 DST、PES、JEF。这些不是给设计师看的格式，而是加工设备读的格式：激光切割机读 DXF 与 G-code，刺绣机读 DST/PES/JEF。一个网页工具能把这些格式列全，说明它服务的不是"把 logo 转清晰"这一件事，而是从设计稿到加工文件的整段流程。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">它还针对不同用途调了描摹模式：Cricut 切割、激光、刺绣、模板、印章、涂色各有对应参数，另有一个本地中线引擎处理线稿。官网自述还提到每天一次带水印的免费预览、无需注册，信用包从 6.99 美元起、订阅从每月 7.99 美元起。这些是公开的产品描述，属于用户生成内容，不是收入核验口径。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">为什么急活比难事更好收费</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">这类转换工具的客户需求，绝大多数时候不是"我做不出来"，而是"我来不及做"。赶交期的时候，装软件、学界面、调参数这些步骤消耗的是最稀缺的时间，客户愿意为省下这段时间付费。一个网页把等待从小时级压到分钟级，价值就落在这里。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">这也是它与通用图像工具不同的地方。通用工具拼功能多、效果全，转换工具拼的是"这一单能不能立刻交付"。急活的需求刚性更强，客户对价格的敏感度反而更低——他权衡的是能不能按时交货，不是省下几美元。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">从收费结构看，它走的是低单价、高频次：信用包按次买，订阅按月付，单次转换的成本几乎为零，计算和存储都很便宜。低单价意味着必须靠量,量又依赖持续的自然流量。这个结构清楚了,后面看数字才有参照。以上是按公开产品形态做的通用判断，不是说它内部就这样运营。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">导出格式列表为什么是一种门槛</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">一堆导出格式里，SVG 是所有人都能给的，但 DXF、G-code、DST、PES、JEF 不是。这些是加工设备的专用格式，能做对的前提是理解每种格式的几何表达与设备约束——切割路径怎么闭合、刺绣针迹怎么编码、线稿怎么转成中心线。没进过实际加工流程的团队，列不出这份清单，更做不出能用的文件。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">它把这份理解为产品能力摆出来，等于给客户一个筛子：随便做的小工具只能转 SVG，而它把从设计到车间的最后一公里也接上了。对做定制刺绣、激光切割的小商家，能不能直接拿到机器能读的文件，是决定用不用的关键一步。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">从工程角度看，这种"格式深度"比"功能数量"更难复制。功能可以堆，格式背后的行业知识要一点点攒。这是按公开形态推出的判断，具体技术实现库里没有，不展开。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">一组稳定的小数字怎么读</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">到 2026 年 11 月 24 日的支付网关快照，当前月度经常性收入为 1,617 美元，262 个活跃订阅；近 30 天收入 2,669 美元，环比增长 0.4%；累计收入 24,020 美元；近 30 天利润率 85%，月度经常性收入近 30 天增长 0.9%。公开档案另列有 20,020 个注册账号、1,892 个付费客户，覆盖 98 个国家；这些数据来自档案的补充信息，与收入核验口径分开看。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">要分清几个口径。月度经常性收入 1,617 美元只反映订阅那一层；近 30 天收入 2,669 美元含经常性也含一次性信用包；累计 24,020 美元是历史总和。近 30 天收入略高于当期月度经常性收入，差额与按次购买的信用包相符，但分项数据未公开，这里只提出观察方向，不给结论。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">订阅数 262 与月度经常性收入 1,617 美元放在一起看，是一个不大的付费池子。0.4% 与 0.9% 的近 30 天增速都很低，读起来更像稳定而非增长——但库里只有时点快照与近 30 天增速，没有更长的历史曲线，推不出未来走向，本文不做外推。能确定的是：这批数字来自支付网关直读的公开核验摘要，是可确认的付费行为总和，不是现值承诺。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">利润率 85% 是回源数字，不是推算。它与"转换几乎零边际成本"的形态相符，但具体成本构成未公开，不展开。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">这套形态里能搬走的两条</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">可迁移的有两条。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">一是找"急活"而不是"难事"。客户赶交期时的付费意愿最高，因为替代方案消耗的是他更稀缺的时间。选这类场景切入，产品不必做到功能最全，只要把"等待"这段压到最短，就能立住价值。换一个行业，只要存在明确的交付时限，这条思路就成立。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">二是把专业深度做成门槛，而不是把功能数量堆成门槛。一份别人列不出的导出格式清单、几个只有行业内才懂的参数，比十个通用功能更能筛出真客户。要学的是这个思路，不是具体的格式名——格式会随行业变，门槛的形状不变。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">两条都是形态层面的可复用点，不依赖某个产品的具体数字。</p>
+<h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">公开数字的时点与口径</h2>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">本文所有收入数字来自支付网关 API 直读的公开核验摘要，快照时点 2026 年 11 月 24 日，是快照不是现值，随时可能变化：</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">- 当前月度经常性收入 1,617 美元（2026-11-24 快照）。<br>- 262 个活跃订阅（2026-11-24 快照）。<br>- 近 30 天收入 2,669 美元，环比 +0.4%（2026-11-24 快照）。<br>- 累计收入 24,020 美元（2026-11-24 快照）。<br>- 近 30 天利润率 85%，月度经常性收入近 30 天增速 +0.9%（2026-11-24 快照）。</p>
+<p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">支付网关为 Stripe（API key）直读，经公开档案呈现。产品描述、定价与账号数属于用户生成内容或补充信息，不是收入核验口径。写增长只认月度经常性收入口径，近 30 天收入含一次性、与月度经常性收入不是同一件事。</p>
 </section>
