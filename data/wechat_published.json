@@ -36,16 +36,17 @@
   },
   "vectosolve": {
     "title": "VectoSolve：位图一键转可编辑 SVG",
-    "published_at": "2026-12-10 12:53",
+    "published_at": "2026-12-10 20:02:44",
     "status": "published",
-    "appmsgid": "100000432",
+    "appmsgid": "100001472",
     "file": "",
     "publish_type": "publish",
-    "published_appmsgid": "2247485097",
+    "published_appmsgid": "2247485121",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
-    "note": "｜publish模式自动发表，新 appmsgid=2247485097",
-    "verified_at": "2026-12-10 12:53"
+    "note": "｜删了重建，新 appmsgid=2247485121",
+    "verified_at": "2026-12-10 20:02:44",
+    "superseded_appmsgid": "2247485097"
   },
   "quran-unlock": {
     "title": "Quran Unlock：读古兰经解锁其他 App",
