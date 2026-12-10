@@ -363,5 +363,12 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-09 12:33",
     "gid": "7697602646835806771"
+  },
+  {
+    "id": "ext-ep-013-0-a-d",
+    "at": "2026-12-10 11:40",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-10 11:40",
+    "gid": "7717510913762378259"
   }
 ]

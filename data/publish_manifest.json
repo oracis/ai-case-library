@@ -358,6 +358,13 @@
       "title": "AI Smart Decor：AI智能室内设计工具，让用户预",
       "url": ""
     },
+    "bilibili2": {
+      "at": "2026-12-10 12:09 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-10 12:09",
+      "remote_id": "54313145",
+      "state": "published",
+      "title": "AI Smart Decor：AI智能室内设计工具，让用户预"
+    },
     "toutiao": {
       "at": "2026-10-25 00:35",
       "attempt": 0,
@@ -4568,12 +4575,13 @@
   },
   "static-run": {
     "bilibili": {
-      "at": "2026-10-25 02:10",
+      "at": "2026-12-10 12:01 草稿箱→发布（send-draft）",
       "attempt": 1,
       "draft_id": "344837",
       "note": "｜更新草稿 aid=344837（draft/add 回读校验通过）",
-      "remote_id": "344837",
-      "state": "draft_saved",
+      "published_at": "2026-12-10 12:01",
+      "remote_id": "54313042",
+      "state": "published",
       "title": "Static.run：静态网站托管服务，免费易用",
       "url": ""
     },

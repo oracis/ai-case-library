@@ -154,5 +154,9 @@
     "title": "Quran Unlock：古兰经习惯打卡",
     "evidence": "ledger_reconcile",
     "note": "｜11-20 对账：线上草稿箱有（gid=7699902878202315302），已发表列表没有 ⇒ 台账虚记 published，改回 draft"
+  },
+  {
+    "id": "ext-ep-013-0-a-d",
+    "at": "2026-12-10 11:25"
   }
 ]
