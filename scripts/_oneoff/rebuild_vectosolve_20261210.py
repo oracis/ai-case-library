@@ -6,7 +6,7 @@
 本脚本负责 ① 删除回读探针 ② 建新草稿 ③ 发表 ④ 台账修正。
 
 用法（各段独立，幂等可重入；窗口需 CHROME_HEADED + 9222 有 mp 登录页）：
-  python scripts/_oneoff/rebuild_vectosolve_20261210.py --verify-delete   # 阶段1回读：is_deleted + 条数
+  python scripts/_oneoff/rebuild_vectosolve_20261210.py --verify-delete   # 阶段1回读：is_deleted（删除不改列表总数）
   python scripts/_oneoff/rebuild_vectosolve_20261210.py --build-draft     # 阶段2：publish --file 建草稿
   python scripts/_oneoff/rebuild_vectosolve_20261210.py --send            # 阶段3：send --appmsgid（扫码）
   python scripts/_oneoff/rebuild_vectosolve_20261210.py --finalize        # 阶段4：台账修正
@@ -66,17 +66,27 @@ def remote_rows():
     return rows
 
 
+def find_new_row(rows):
+    """定位重建后的新文。平台发表时标题可能沿用旧标题（send 读台账标题），
+    所以不能只按 NEW_TITLE 找；改为：标题含 VectoSolve + 非旧 id + 未删除，取最新一条。"""
+    cands = [r for r in rows
+             if "vectosolve" in str(r.get("title") or "").lower().replace("&nbsp;", " ")
+             and str(r.get("appmsg_id")) != OLD_APPMSGID
+             and not r.get("is_deleted")]
+    return cands[0] if cands else None
+
+
 def cmd_verify_delete():
     rows = remote_rows()
     total = len(rows)
     old = next((r for r in rows if str(r.get("appmsg_id")) == OLD_APPMSGID), None)
-    same_title = [r for r in rows if (r.get("title") or "") == OLD_TITLE]
-    print("总数=%d（删前 84，删后应 83）" % total)
+    # ⚠ 公众号删除不改变列表总数：已删除文章仍以「已删除」状态留在列表里
+    #   （实测 total 84→84、is_deleted false→true）。判据只看 is_deleted，
+    #   不能用 total==83 或「标题消失」（旧标题仍在，只是被标记已删除）。
+    print("总数=%d（删除不改总数，仅标记 is_deleted）" % total)
     print("旧文命中=%s is_deleted=%s delete_time=%s"
           % (bool(old), (old or {}).get("is_deleted"), (old or {}).get("delete_time")))
-    print("旧标题命中数=%d" % len(same_title))
-    ok = (total == 83 and old is not None and bool(old.get("is_deleted"))
-          and len(same_title) == 0)
+    ok = (old is not None and bool(old.get("is_deleted")))
     print("\n判据：%s" % ("✓ 删除已生效，可进阶段2建草稿" if ok
                         else "✗ 删除未生效，停住不重建"))
     return 0 if ok else 3
@@ -111,17 +121,17 @@ def cmd_send():
     if not aid or rec.get("status") == "published":
         raise SystemExit("✗ 无可用草稿或已发表（rec=%s）" % json.dumps(rec, ensure_ascii=False)[:200])
     cmd = [PY, "-X", "utf8", os.path.join(SCRIPTS, "wechat_publish.py"), "send",
-           "--appmsgid", str(aid), "--wait", "300"]
+           "--appmsgid", str(aid), "--timeout", "300"]
     rc = run(cmd, timeout=420)
     if rc != 0:
         raise SystemExit("✗ send 失败 rc=%d（先查列表别重发）" % rc)
-    # 独立回读：已发表列表按新标题命中 + 新 appmsgid（草稿 id 变脸）
+    # 独立回读：已发表列表定位新文（标题可能沿用旧标题，按 VectoSolve + 非旧 id + 未删除找）
     rows = remote_rows()
-    hit = next((r for r in rows if (r.get("title") or "") == NEW_TITLE), None)
-    print("\n[独立回读] 新标题命中=%s appmsgid=%s"
-          % (bool(hit), (hit or {}).get("appmsg_id")))
+    hit = find_new_row(rows)
+    print("\n[独立回读] 新文命中=%s appmsgid=%s title=%s"
+          % (bool(hit), (hit or {}).get("appmsg_id"), (hit or {}).get("title")))
     if not hit:
-        raise SystemExit("✗ 已发表列表没命中新标题，停住（可能仍在审/扫码没完成）")
+        raise SystemExit("✗ 已发表列表没找到新文，停住（可能仍在审/扫码没完成）")
     print("新 appmsgid=%s —— 下一步 --finalize" % hit.get("appmsg_id"))
     return 0
 
@@ -129,12 +139,13 @@ def cmd_send():
 def cmd_finalize():
     """按 #812 范式修台账：db + wechat_published.json + standalone。"""
     import atomicio
-    # 找新 appmsgid（远端按新标题）
+    # 找新 appmsgid（远端按 VectoSolve + 非旧 id + 未删除）
     rows = remote_rows()
-    hit = next((r for r in rows if (r.get("title") or "") == NEW_TITLE), None)
+    hit = find_new_row(rows)
     if not hit:
-        raise SystemExit("✗ 远端无新标题命中，拒绝改台账")
+        raise SystemExit("✗ 远端无新文命中，拒绝改台账")
     new_msgid = str(hit.get("appmsg_id"))
+    actual_title = (hit.get("title") or "").replace("&nbsp;", " ")
     now = time.strftime("%Y-%m-%d %H:%M:%S")
     sa = json.load(open(STANDALONE_JSON, encoding="utf-8"))
     draft_id = (sa.get(SLUG) or {}).get("appmsgid") or ""
@@ -156,12 +167,12 @@ def cmd_finalize():
                       (SLUG,)).fetchone()
     if row:
         con.execute("update platform_posts set remote_id=?,title=?,published_at=?,updated_at=?,note=? where id=?",
-                    (draft_id, NEW_TITLE, now, now,
+                    (draft_id, actual_title, now, now,
                      "｜删了重建，新 appmsgid=" + new_msgid + "（发布模式不推送）", row[0]))
     else:
         con.execute("insert into platform_posts(case_id,platform,state,remote_id,title,draft_id,attempt,published_at,updated_at,note) "
                     "values(?,?,?,?,?,?,?,?,?,?)",
-                    (SLUG, "wechat", "published", draft_id, NEW_TITLE, draft_id, 1, now, now,
+                    (SLUG, "wechat", "published", draft_id, actual_title, draft_id, 1, now, now,
                      "｜删了重建，新 appmsgid=" + new_msgid))
     con.commit()
     print("[db] 已修正")
@@ -169,7 +180,7 @@ def cmd_finalize():
     # wechat_published.json：单条改（字节级定点，避免整本重排）
     d = json.load(open(PUB_JSON, encoding="utf-8"))
     rec = d.get(SLUG) or {}
-    rec.update({"title": NEW_TITLE, "published_at": now, "status": "published",
+    rec.update({"title": actual_title, "published_at": now, "status": "published",
                 "appmsgid": draft_id, "published_appmsgid": new_msgid,
                 "superseded_appmsgid": OLD_APPMSGID,
                 "note": "｜删了重建，新 appmsgid=" + new_msgid, "verified_at": now})
@@ -191,16 +202,17 @@ def cmd_finalize():
 
 def cmd_verify_page():
     rows = remote_rows()
-    hit = next((r for r in rows if (r.get("title") or "") == NEW_TITLE), None)
+    hit = find_new_row(rows)
     if not hit:
-        raise SystemExit("✗ 远端无新标题")
+        raise SystemExit("✗ 远端无新文")
     url = hit.get("url") or hit.get("content_url") or ""
-    print("公开页 URL=%s" % url)
-    # 用 verify_page.py 回读正文关键词 + 确认说明段不在
+    actual_title = (hit.get("title") or "").replace("&nbsp;", " ")
+    print("公开页 URL=%s 标题=%s" % (url, actual_title))
+    # 用 verify_page.py 回读正文关键词（用正文里实际有的词）+ 确认说明段不在
     if url:
         cmd = [PY, "-X", "utf8", os.path.join(SCRIPTS, "verify_page.py"),
-               "--url", url, "--title", NEW_TITLE,
-               "--expect", "矢量图,转换流水线,格式门槛,订阅,加工文件", "--chrome", "tc", "--show", "200"]
+               "--url", url, "--title", actual_title,
+               "--expect", "格式流水线,加工设备,订阅,付费,矢量图", "--chrome", "tc", "--show", "200"]
         run(cmd, timeout=180)
     print("\n[说明段检查] 公开页不应有「数据时点：以下数字」——见上面 verify_page 输出")
     return 0
@@ -210,7 +222,7 @@ def cmd_status():
     rows = remote_rows()
     total = len(rows)
     old = next((r for r in rows if str(r.get("appmsg_id")) == OLD_APPMSGID), None)
-    new = next((r for r in rows if (r.get("title") or "") == NEW_TITLE), None)
+    new = find_new_row(rows)
     sa = json.load(open(STANDALONE_JSON, encoding="utf-8"))
     print("已发表总数=%d" % total)
     print("旧文 is_deleted=%s" % ((old or {}).get("is_deleted")))

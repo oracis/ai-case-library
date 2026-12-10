@@ -280,5 +280,15 @@
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致"
+  },
+  "vectosolve": {
+    "title": "VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具",
+    "desc": "把位图转成可编辑矢量图的网页工具：支持 PNG、JPG、WEBP 输入，导出 SVG、DXF、G-code 及刺绣 DST/PES 等加工格式。按形态视角拆解它的转换流水线、格式门槛与一组可核验的付费数字。",
+    "tag": "万物解释者",
+    "published_at": "2026-12-10 20:02:44",
+    "status": "published",
+    "appmsgid": "100001472",
+    "file": "vectosolve.html",
+    "published_appmsgid": "2247485121"
   }
 }
