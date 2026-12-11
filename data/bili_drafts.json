@@ -166,7 +166,7 @@
  },
  {
   "id": "static-run",
-  "at": "2026-10-25 02:10",
+  "at": "2026-12-10 12:01",
   "article_id": "344837",
   "title": "Static.run：静态网站托管服务，免费易用",
   "verified_at": "2026-12-10 12:01",
@@ -186,5 +186,14 @@
   "article_id": "345680",
   "title": "Codédex：把学编程包装成「冒险旅程」的互动课程平台，免",
   "note": "｜更新草稿 aid=345664（draft/add 回读校验通过）｜更新草稿 aid=345680（draft/add 回读校验通过）"
+ },
+ {
+  "id": "ext-ep-006-nethack",
+  "at": "2026-12-11 12:32",
+  "article_id": "349471",
+  "title": "游戏厅：NetHack",
+  "verified_at": "2026-12-11 12:35",
+  "evidence": "editor-ui-publish",
+  "note": "｜更新草稿 aid=349471（draft/add 回读校验通过）"
  }
 ]

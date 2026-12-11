@@ -370,5 +370,12 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-10 11:40",
     "gid": "7717510913762378259"
+  },
+  {
+    "id": "backlinker-ai",
+    "at": "2026-12-11 13:27",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-11 13:27",
+    "gid": "7717913716121928255"
   }
 ]

@@ -1603,3 +1603,38 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **公众号摘要英文→中文**：根因 cases.json 里 vectosolve 的 one_liner 是英文，发布时原样填进摘要栏占满 120/120。写 103 字中文摘要走 `wechat_set_digest` 官方通道，用户扫码提交——digest 逐字命中、remain 3→2、modified=1。
 - **数据时点段**：vectosolve/ai-smart-decor 本地 HTML 删净（残余 0）；公众号线上正文整体替换被服务端拒（preview ok:false，与 PLATFORM_NOTES 一致），删段只能删了重建（用户未选，保留现状、本地干净）。
 - 自检：9 篇本地稿全部 2000+、残余 0、无 CRLF。13 个新 `_oneoff` 脚本入库（含只读探针，满足 pre-commit 闸④）。
+
+## #328 12-11 全平台十入口落发（9 真发 + 1 在审）+ 两条审核状态复核
+
+用户「全平台发布」并确认「现在开始全程发」，按 12-10 全程模式串行跑完十入口：备稿→过闸→发布→双回读→落账。结果 **9 篇 published + 1 篇 auditing**。
+
+| 平台 | 稿件 | 远端 ID | 回读判据 |
+|---|---|---|---|
+| 公众号 | ext-ep-006-nethack | 2247485133 | 已发表列表命中 + 公开页 2191 字厚稿 |
+| 头条 | backlinker-ai | 7717913716121928255 | API send 命中已发表列表 |
+| 小红书 | ext-ep-004-quake | — | 已发布列表按标题命中 |
+| B站一号 | ext-ep-006-nethack | 54330424 | 发表 + 已发布正文 2041 字回读 |
+| B站二号 | ext-top-fps-42 | 54330533 | 发表 + toast + 正文 2876 字 |
+| 博客园 | calendesk-tc | 23941558 | 双回读全绿 |
+| 知乎 | ext-ep-012-openra | 2114697406487053993 | 已发表列表命中 |
+| CSDN | calendesk-tc | 172242643 | 已发列表 + 公开页正文 4 词全中 |
+| 腾讯云 | ext-top-engine-tools-67 | 2808380 | 匿名 GET 200 + 标题命中 + 无审核横幅 + 封面 |
+| 阿里云 | autocontent-api | 1797525 | 匿名页 404 ⇒ auditing，不算真发 |
+
+关键处置：
+
+- **薄稿一律改厚再发**（#34）：游戏稿、B站二号合集、腾讯云引擎合集先按深度母版重写到 2000+；B站一号 FIFO 误选旧薄稿（741 字），发后走 `edit/opus` 换厚稿到 2041 字。CSDN 原候选 stat-ai 金额/商业词闸红、autocontent 撞 dedupe，改发纯工程稿 calendesk-tc（csdn_rules 零违规）；小红书原候选 ai-prank-call 带 MRR/TrustMRR 违规（#30/#35），改发 quake 并补三张卡片图。
+- **公众号 send 超时假失败**：`wechat_publish.py send` 330s 超时退出时文章其实已发表；按 #20 先查已发表列表命中 appmsg_id=2247485133、公开页 2191 字，人工补 `wechat_standalone.json`，**不重发**。有头登录态探测确认扫码/token 正常。
+- **头条 UI MISSING**：`publish_one` UI 路线回读矛盾判 MISSING，查列表确认未发后改 `toutiao_publish.py publish --api --send --yes` 一步发表，pgc_id=7717913716121928255。
+- **B站一号/二号**：一号 send-draft 按 --case 认亲选了旧薄稿，发后用 `update_nethack_bili_body_20261211.py --go` 经官方 edit 接口换厚稿；二号 bridge 的 stage_bili 从 `content/<slug>/article.html` 摆位，把厚稿同步到游戏仓源 html 才读到正确正文。
+- **两朵云**：阿里云 `yun_draft_cdp.py` 建草稿 1756433 → 用户拖滑块 → `yun_finalize.py --publish` 提交 article 1797525，匿名页 404 ⇒ auditing；腾讯云同链路建草稿 361821 → article 2808380，匿名 200 真发。
+- **选稿禁区**：宗教稿与用户已否决稿继续剔除（#32/#33）；easymix 不再发。台账 9 篇 published_at=12-11、1 篇 auditing，data/*.json 对象级零丢键零清空。
+
+### 追加：13:45 复核 CSDN / 阿里云两条审核状态
+
+用户「复核这两个审核状态」，两项均只读远端、不重发：
+
+- **CSDN calendesk-tc 172242643**：`csdn_publish.py list --query` 已发表列表唯一命中；`e2e_platform_readback.py --chrome csdn` 公开页正文 4 关键词「数据驻留/审计轨迹/跨时区/多币种」全中 ⇒ 双路证据齐，确认 published。单条回填 db `remote_id=172242643`（rowcount=1）+ `csdn_drafts.json.article_id`，状态保持 published，未改正文。
+- **阿里云 autocontent-api 1797525**：`yun_state.py` 匿名 GET 仍 HTTP 404 / 0 bytes / 无标题 / 无审核横幅 ⇒ 维持 auditing，published_at 留空，待过审再补 published。
+
+本条随本批提交一并入库并推远端；#328 编号一次成型。
