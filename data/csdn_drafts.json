@@ -271,5 +271,11 @@
     "title": "从分仓构建看一个开源竞速项目怎么把代码与资源解耦",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/172175213",
     "ts": "2026-12-10 12:14:19"
+  },
+  "calendesk-tc": {
+    "article_id": "172242643",
+    "title": "面向心理治疗的预约系统：合规约束如何穿透到架构设计",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/172242643",
+    "ts": "2026-12-11 12:25:14"
   }
 }

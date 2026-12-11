@@ -1902,6 +1902,13 @@
       "title": "NetHack，能玩死你的地牢模拟器",
       "url": "https://developer.aliyun.com/article/new?edit=1721846#/"
     },
+    "bilibili": {
+      "at": "2026-12-11 12:35 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-11 12:35",
+      "remote_id": "54330424",
+      "state": "published",
+      "title": "游戏厅：NetHack"
+    },
     "bilibili2": {
       "at": "2026-11-09 10:43",
       "attempt": 0,
@@ -2511,6 +2518,15 @@
       "remote_id": "54251007",
       "state": "published",
       "title": "街机源码 78 款：打飞机、过关、格斗随便改"
+    }
+  },
+  "ext-top-fps-42": {
+    "bilibili2": {
+      "at": "2026-12-11 12:46 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-11 12:46",
+      "remote_id": "54330533",
+      "state": "published",
+      "title": "42 款 FPS 源码，从软件渲染读到现代引擎"
     }
   },
   "fastwrite-io": {

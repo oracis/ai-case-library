@@ -273,6 +273,11 @@
     "case_id": "prosp",
     "kind": "ai",
     "note": "FIFO 最久草稿 send-draft 真发，publish_one 入口未走故补记"
+   },
+   {
+    "case_id": "ext-ep-006-nethack",
+    "kind": "game",
+    "at": "2026-12-11 12:59"
    }
   ],
   "bilibili": [
@@ -392,6 +397,11 @@
     "kind": "ai",
     "at": "2026-12-04 07:45",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "ext-ep-006-nethack",
+    "kind": "game",
+    "at": "2026-12-11 12:32"
    }
   ],
   "cnblogs": [

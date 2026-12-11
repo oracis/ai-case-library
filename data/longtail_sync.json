@@ -1554,5 +1554,31 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-10 13:00:34"
+ },
+ "ext-top-engine-tools-67-2026-12-11-1": {
+  "case": "ext-top-engine-tools-67",
+  "title": "67 个开源引擎与框架：动手做游戏前先读哪些源码",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "361821",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=361821"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-11 12:47:28"
+ },
+ "autocontent-api-2026-12-11-1": {
+  "case": "autocontent-api",
+  "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1756433",
+    "url": "https://developer.aliyun.com/article/new?edit=1756433#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-11 13:41:29"
  }
 }
