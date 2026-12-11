@@ -290,5 +290,19 @@
     "appmsgid": "100001472",
     "file": "vectosolve.html",
     "published_appmsgid": "2247485121"
+  },
+  "ext-ep-006-nethack": {
+    "title": "NetHack：ASCII 画面下的规则引擎与状态管理",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-11 13:00",
+    "status": "published",
+    "appmsgid": "100001484",
+    "file": "ext-ep-006-nethack.html",
+    "published_appmsgid": "2247485133",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表按标题命中 appmsg_id=2247485133 + 公开页回读2191字厚稿；send超时未落账，人工补账",
+    "link": "https://mp.weixin.qq.com/s/vDbfgwb7PJ4e0XcChAGj1w"
   }
 }
