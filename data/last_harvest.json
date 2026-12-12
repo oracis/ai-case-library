@@ -1,77 +1,78 @@
 {
-  "ran_at": "2026-12-11 16:02:14",
-  "added": 60,
+  "ran_at": "2026-12-12 15:17:31",
+  "added": 54,
   "by_source": {
-    "hn": 47,
-    "trustmrr": 13
+    "hn": 42,
+    "indiehackers": 1,
+    "trustmrr": 11
   },
   "inbox_total": 400,
-  "archived_this_run": 60,
-  "archive_total": 3439,
+  "archived_this_run": 54,
+  "archive_total": 3493,
   "top": [
     {
-      "name": "imagetocaption.ai",
-      "headline": "近 30 天收入 $102",
+      "name": "SEO Suite AI",
+      "headline": "MRR $780，TrustMRR 第 3341 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/imagetocaption-ai"
+      "url": "https://trustmrr.com/startup/seo-suite-ai"
     },
     {
-      "name": "Voyasim",
-      "headline": "近 30 天收入 $2,058",
-      "heat": 0,
-      "category": "Travel",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/voyasim"
-    },
-    {
-      "name": "Loopiva: Crochet for Beginners",
-      "headline": "近 30 天收入 $268",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/loopiva-crochet-for-beginners"
-    },
-    {
-      "name": "Verbatik.com",
-      "headline": "近 30 天收入 $1,683",
+      "name": "InstaDM",
+      "headline": "MRR $550，TrustMRR 第 912 名",
       "heat": 0,
       "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/verbatikcom"
+      "url": "https://trustmrr.com/startup/instadm"
     },
     {
-      "name": "focusmode",
-      "headline": "近 30 天收入 $201",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/focusmode"
-    },
-    {
-      "name": "Otrigal",
-      "headline": "累计收入 $43（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/razorpay-business-29"
-    },
-    {
-      "name": "Animesh Singh",
-      "headline": "累计收入 $2（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Wrestler AI",
+      "headline": "近 30 天收入 $372",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/animesh-singh"
+      "url": "https://trustmrr.com/startup/wrestler-ai"
     },
     {
-      "name": "Cekura",
-      "headline": "未获取",
-      "heat": 78,
+      "name": "RaisedHand",
+      "headline": "近 30 天收入 $5,093",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/raisedhand"
+    },
+    {
+      "name": "ViewGuessr",
+      "headline": "累计收入 $21（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/viewguessr"
+    },
+    {
+      "name": "PrintApparel",
+      "headline": "累计收入 $42（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "未分类",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/printapparel"
+    },
+    {
+      "name": "Dhunix",
+      "headline": "MRR $128",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/dhunix"
+    },
+    {
+      "name": "Kado–A free, ad-supported LLM API for consumer app developers",
+      "headline": "疑似金额 $200 ",
+      "heat": 4,
       "category": "未分类",
       "source": "hn",
-      "url": "https://news.ycombinator.com/item?id=50840628"
+      "url": "https://kado.so"
     }
   ]
 }
