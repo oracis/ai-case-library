@@ -1,78 +1,77 @@
 {
-  "ran_at": "2026-12-12 15:17:31",
-  "added": 54,
+  "ran_at": "2026-12-13 14:05:22",
+  "added": 52,
   "by_source": {
-    "hn": 42,
-    "indiehackers": 1,
+    "hn": 41,
     "trustmrr": 11
   },
   "inbox_total": 400,
-  "archived_this_run": 54,
-  "archive_total": 3493,
+  "archived_this_run": 52,
+  "archive_total": 3545,
   "top": [
     {
-      "name": "SEO Suite AI",
-      "headline": "MRR $780，TrustMRR 第 3341 名",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/seo-suite-ai"
-    },
-    {
-      "name": "InstaDM",
-      "headline": "MRR $550，TrustMRR 第 912 名",
+      "name": "search-visibility.ai",
+      "headline": "MRR $351，TrustMRR 第 2894 名",
       "heat": 0,
       "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/instadm"
+      "url": "https://trustmrr.com/startup/search-visibility-ai"
     },
     {
-      "name": "Wrestler AI",
-      "headline": "近 30 天收入 $372",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/wrestler-ai"
-    },
-    {
-      "name": "RaisedHand",
-      "headline": "近 30 天收入 $5,093",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/raisedhand"
-    },
-    {
-      "name": "ViewGuessr",
-      "headline": "累计收入 $21（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "BankStatementConverters.ai",
+      "headline": "近 30 天收入 $1,181",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/viewguessr"
+      "url": "https://trustmrr.com/startup/bankstatementconvertersai"
     },
     {
-      "name": "PrintApparel",
-      "headline": "累计收入 $42（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Tescommerce",
+      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
       "category": "未分类",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/printapparel"
+      "url": "https://trustmrr.com/startup/tescommerce"
     },
     {
-      "name": "Dhunix",
-      "headline": "MRR $128",
+      "name": "SMB Scout",
+      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/dhunix"
+      "url": "https://trustmrr.com/startup/smb-scout"
     },
     {
-      "name": "Kado–A free, ad-supported LLM API for consumer app developers",
-      "headline": "疑似金额 $200 ",
-      "heat": 4,
+      "name": "AI Lounge - #1 Community for AI Founders & Builders",
+      "headline": "近 30 天收入 $4,763",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/ai-lounge"
+    },
+    {
+      "name": "Forkrail, Open-source Vercel alternative for hosting websites",
+      "headline": "疑似金额 $1000 ",
+      "heat": 2,
       "category": "未分类",
       "source": "hn",
-      "url": "https://kado.so"
+      "url": "https://www.forkrail.com/"
+    },
+    {
+      "name": "I built a fake $10M bank and asked AI agents to rob it",
+      "headline": "疑似金额 $10M",
+      "heat": 1,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://play.agentflit.com/"
+    },
+    {
+      "name": "ChatYear",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "heat": 0,
+      "category": "未分类",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/chatyear"
     }
   ]
 }
