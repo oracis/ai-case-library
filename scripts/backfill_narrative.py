@@ -20,12 +20,17 @@
    `what_it_does` / `how_it_makes_money` / `why_it_works` / `signals` 里
    已有的事实推，不准引入外部知识 —— 引入就等于把没核实的东西写进了
    一个主打「每个数字都核过」的库。
-3. **改 `data/cases.json` 必须字节级还原原格式。** `data/` 下各文件的
-   换行/缩进/末尾换行并不统一（inbox.json 是 CRLF，cases.json /
-   candidates.json 是 LF —— 2026-11-06 实测；旧注释把 candidates 写成
-   CRLF 是错的）。写错一次就是全量 diff。本脚本**自动探测**并在写回后
-   自检，还原不成功直接中止（宁可不动，也不要污染台账）。
-   候选池的探测/写盘已统一到 `candidate_store.py`，本脚本只管 cases.json。
+3. **默认路径写库只走 `case_store`。** 真值是 SQLite `case_library`，
+   `data/cases.json` 只是它的导出镜像（2026-11-05 起）。默认
+   `load_cases()` 读库、`save_cases()` 落库并**自动重导镜像**（按
+   field_order 逐字节还原）。2026-12-14 前这里直接 `open(path,"wb")` 改
+   JSON、不碰库：12-08 的两处数字回源（picoo / ai-voice-calls）停在
+   JSON 里没进库，任何走库的脚本一跑就会把新数冲掉。
+4. **只有 `--path` 离线出口才直接碰文件，且必须字节级还原原格式。**
+   `data/` 下各文件的换行/缩进/末尾换行并不统一（inbox.json 是 CRLF，
+   cases.json / candidates.json 是 LF —— 2026-11-06 实测）。写错一次就是
+   全量 diff：这个出口**自动探测**并在写回后自检，还原不成功直接中止；
+   它只给离线单测用，别指向 `data/cases.json`。
 
 用法
 ----
@@ -41,11 +46,14 @@ import io
 import json
 import os
 import shutil
+import sqlite3
 import sys
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import atomicio                                                          # noqa: E402
 
 CASES = os.path.join(ROOT, "data", "cases.json")
 
@@ -171,13 +179,40 @@ def fetch_one(c, model_note=""):
     return founder, traffic, conf, model_note
 
 
+def _snapshot_db(stamp):
+    """库是真值：写库前给 ledger.db 做一致性快照（sqlite backup API，兼容 WAL）。
+
+    只在默认库上做 —— `LEDGER_DB` 指到临时库的单测不该往仓库 `_backups/` 丢文件。
+    """
+    import db
+    dbp = os.path.abspath(db.current_path())
+    if os.environ.get("LEDGER_DB") or dbp != os.path.abspath(db.DB_PATH):
+        return None
+    if not os.path.isfile(dbp):
+        return None
+    dst = os.path.join(ROOT, "_backups",
+                       "ledger.db.bak-before-narrative-%s" % stamp)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    src = sqlite3.connect(dbp)
+    out = sqlite3.connect(dst)
+    try:
+        src.backup(out)
+    finally:
+        out.close()
+        src.close()
+    print("    备份 → %s" % os.path.relpath(dst, ROOT))
+    return dst
+
+
 def backup(path):
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     dst = os.path.join(ROOT, "_backups",
                        "cases.json.bak-before-narrative-%s" % stamp)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copy2(path, dst)
-    print("    备份 → %s" % os.path.relpath(dst, ROOT))
+    if os.path.isfile(path):
+        shutil.copy2(path, dst)
+        print("    备份 → %s" % os.path.relpath(dst, ROOT))
+    _snapshot_db(stamp)
     return dst
 
 
@@ -196,11 +231,19 @@ def main():
     args = ap.parse_args()
 
     path = os.path.abspath(args.path)
-    raw_bytes = open(path, "rb").read()
-    indent, newline, tail_nl = detect_fmt(raw_bytes)
-    cases = json.loads(raw_bytes.decode("utf-8"))
-    print("原生格式：indent=%d 换行=%s 末尾换行=%s"
-          % (indent, "CRLF" if newline == "\r\n" else "LF", tail_nl))
+    use_store = (path == os.path.abspath(CASES))
+    if use_store:
+        # 默认路径：读写都走 case_store（库是真值，镜像自动重导）
+        import case_store as CS
+        cases = CS.load_cases()
+        print("读写走 case_store：真值 case_library → 镜像 data/cases.json")
+    else:
+        # --path 离线出口（单测用）：按原生格式探测直接读写那个文件
+        raw_bytes = open(path, "rb").read()
+        indent, newline, tail_nl = detect_fmt(raw_bytes)
+        cases = json.loads(raw_bytes.decode("utf-8"))
+        print("原生格式：indent=%d 换行=%s 末尾换行=%s"
+              % (indent, "CRLF" if newline == "\r\n" else "LF", tail_nl))
 
     # ---- 选要补的
     targets = []
@@ -266,8 +309,21 @@ def main():
         return 1
 
     backup(path)
+    if use_store:
+        # 写库 + 重导镜像（同一出口由 case_store 保证）；prune=True 与
+        # backfill_tier / scrub_jargon 等整库重写脚本同口径（cases 即全量）。
+        with atomicio.file_lock(path + ".lock", timeout=30.0):
+            CS.save_cases(cases, prune=True)
+        back = json.loads(open(path, "rb").read().decode("utf-8"))
+        if back != cases:
+            print("[!] 写库后镜像回读不一致，已中止（库已写，可用 _backups/ 快照回滚）")
+            return 1
+        print("已写入 case_library 并重导 %s（%d 条）"
+              % (os.path.relpath(path, ROOT), len(cases)))
+        return 0
+
     out = serialize(cases, indent, newline, tail_nl)
-    with open(path, "wb") as f:
+    with open(path, "wb") as f:  # store-allow: --path 离线单测出口；默认路径走 case_store
         f.write(out)
 
     # 字节级自检：格式没原样还原就是全量 diff，宁可中止

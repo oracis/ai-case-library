@@ -38,7 +38,8 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 | 本机基础设施单仓假设 | `.githooks/pre-commit`、CI workflow、`atomicio` 进程锁、CDP 的 9222/9223/9224 profile 配对，全绑一个工作目录 |
 
 **已有的缝（借力，别重造）**：`scripts/multiplatform/` 是干净子包（只被 8 个文件 import）；
-`candidate_store` / `case_store` 是各自的唯一写入口；`scripts/_oneoff/` + `check_tmp_leaks`
+`candidate_store` / `case_store` 是各自的唯一写入口（`scripts/check_store_bypass.py` 闸
+拦「绕过 store 直写 cases.json / candidates.json」，守护见 §四）；`scripts/_oneoff/` + `check_tmp_leaks`
 闸建立了脚本纪律；三个 skill 封装了平台差异与发布 SOP。
 
 ---
@@ -99,6 +100,14 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 1. **先问归属**：这段逻辑属于①②③④哪一段？跨段调用有没有上表的显式入口？
 2. **不裸读写共享状态**：候选走 `candidate_store`，案例走 `case_store`，发布记录走 `db.upsert_post`。
    唯一例外是刻意独立的测试固件（见下）。
+   **绕过由闸拦**：`scripts/check_store_bypass.py`（2026-12-14，P0-1 新增）用 AST 按作用域扫
+   写到 `cases.json` / `candidates.json` 的调用（`open(...,'w')`、`write_*`/`json.dump`、
+   `shutil.copy*`/`os.replace`/`Path.write_text` 等），文件未 import 对应 store 即 FAIL。
+   已接 `.githooks/pre-commit` 第 6 道闸 + CI `store_bypass` 步（`continue-on-error: true`）。
+   确需绕过（如 e2e 探针故意造脏数据）：在该写入行或上方 3 行写 `store-allow: 原因`，
+   单测 `scripts/test_check_store_bypass.py` 钉死「真绕过必抓、合法写法不误报」。
+   背景：12-08 `_oneoff/fix_picoo_metrics_20261208.py` 直写 `data/cases.json` 改了两条
+   指标没进库，之后任何走 `case_store` 的写库都会把它们冲回旧值。
 3. **通用层显式传 `path=`**：`server.load_json/save_json`、`harvest`、`ai_verify` 等带 `name`
    的通用层，测试替换 `ROOT`/`DATA_DIR` 后必须靠显式 `path` 引到临时目录——
    曾因此读到真台账、打挂测试并触发联网抓取。
@@ -117,6 +126,8 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 ## 五、刻意不收口的例外（不是漏网）
 
 - `scripts/test_*.py` 与 `e2e_verify_write.py` 直接读写固件——用被测层读就失去独立性。
+  其中 `e2e_verify_write.py` 故意直写 `data/candidates.json` 造脏数据那一行已挂
+  `store-allow:` pragma（开头备份到 tmp、`finally` 还原），闸放行但留痕可查。
 - `verify_case.py` 清场用 `shutil.copy2` 逐字节还原备份（要原字节，不是重新序列化）。
 - `tmp/` 下一次性历史脚本是复现证据，不回改。
 - 各平台脚本写死自己的 CDP 端口/profile（9222/9223/9224）——端口与 profile 必须成对给，
