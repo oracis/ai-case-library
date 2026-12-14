@@ -2764,9 +2764,9 @@
       "at": "2026-11-09 20:17:38",
       "attempt": 0,
       "draft_id": "341947",
-      "error": "[11-09 #115 腾讯云标题镜像补正] 台账 title 原为发稿期旧镜像「盯住「谁在换工作」…」，与在线文章不一致；按 #83「平台侧同步 + 双回读」方向反过来补 db：证据①登录态 articleList 该 aid=2777761 title 逐字=新值；证据②匿名页 HTTP 200 / 52872 bytes，<title> 前缀与新值逐字一致。同时处置：已驳回稿 2776839（同 case 旧版，hostStatus=3）已于本轮删除进回收站（delete-content forever:0，回读 hostStatus=3 由 1→0、全部视图 18→17、已发布 17 不变）。⚠ 本地 drafts/newbatch/tencentcloud/gojiberryai.md 的 h1 仍是旧标题，本轮未动（不发布故不影响）。",
+      "error": "[11-09 #115 腾讯云标题镜像补正] 台账 title 原为发稿期旧镜像「盯住「谁在换工作」…」，与在线文章不一致；按 #83「平台侧同步 + 双回读」方向反过来补 db：证据①登录态 articleList 该 aid=2777761 title 逐字=新值；证据②匿名页 HTTP 200 / 52872 bytes，<title> 前缀与新值逐字一致。同时处置：已驳回稿 2776839（同 case 旧版，hostStatus=3）已于本轮删除进回收站（delete-content forever:0，回读 hostStatus=3 由 1→0、全部视图 18→17、已发布 17 不变）。⚠ 本地 drafts/newbatch/tencentcloud/gojiberryai.md 的 h1 仍是旧标题，本轮未动（不发布故不影响）。 [2026-12-14 重复稿删除] 与新稿 2807328(gojiberryai-v2) 标题逐字相同、同作者，判真重复；按 OpenTTD 先例保留新稿、删旧稿。平台侧 delete-content forever:0 进回收站，双回读：全部 53→52、已发布 49→48、旧稿从所有视图消失、新稿仍在已发布。state published→deleted，remote_id/url/published_at 保留作历史证据。",
       "remote_id": "2777761",
-      "state": "published",
+      "state": "deleted",
       "title": "公开事件信号管道怎么搭：采集调度、实体归一与时间衰减",
       "url": "https://cloud.tencent.com/developer/article/2777761"
     },
