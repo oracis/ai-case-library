@@ -33,7 +33,7 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 |---|---|
 | 单一真值库拆不开 | `platform_posts` 外键指向**老表** `cases(id)`（`db.py:299`），SQLite 改不了外键 ⇒ 老表必须留着当锚点，真值 `case_library` 只能并列新建、不能改名复用（`db.py:211-221`） |
 | 路径假设遍布全仓 | 189 个文件写死 `ROOT=dirname(dirname(abspath(__file__)))`，296 个 `sys.path.insert`；搬家即断 |
-| 公共基座横跨三段 | `wechat_publish.py` 被 52 个非测试脚本 import（CDP 协议层已于 11-20 抽到 `cdp_core.py`，但公众号专属逻辑仍共用） |
+| 公共基座横跨三段 | `wechat_publish.py` 被 52 个非测试脚本 import（CDP 协议层已于 11-20 抽到 `cdp_core.py`、纯函数层已于 12-14 抽到 `wechat_text.py` 并 re-export，但公众号专属 CDP 流程仍共用） |
 | 镜像/真值一致性 | `cases.json` 是 SQLite 导出镜像；跨仓后没人兜得住"库改了、镜像没改" |
 | 本机基础设施单仓假设 | `.githooks/pre-commit`、CI workflow、`atomicio` 进程锁、CDP 的 9222/9223/9224 profile 配对，全绑一个工作目录 |
 
