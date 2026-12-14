@@ -315,7 +315,8 @@
     "juejin": {
       "at": "2026-10-26 14:18",
       "attempt": 1,
-      "state": "published",
+      "state": "rejected",
+      "note": "[2026-12-14] 无可核验发布证据判未过审：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": "AI Prank Call：AI 语音恶作剧服务，32 活跃"
     },
     "toutiao": {
@@ -602,7 +603,8 @@
     "juejin": {
       "at": "2026-10-29 11:49",
       "attempt": 0,
-      "state": "published",
+      "state": "rejected",
+      "note": "[2026-12-14] 无可核验发布证据判未过审：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": ""
     },
     "toutiao": {
@@ -919,7 +921,8 @@
     "juejin": {
       "at": "2026-11-01 17:17",
       "attempt": 0,
-      "state": "published",
+      "state": "deleted",
+      "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": "juejin.cn/post/7702737817416957967"
     },
     "tencentcloud": {
@@ -1045,7 +1048,8 @@
     "juejin": {
       "at": "2026-11-01 17:17",
       "attempt": 0,
-      "state": "published",
+      "state": "deleted",
+      "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": "juejin.cn/post/7702736770072821795"
     },
     "tencentcloud": {
@@ -4812,7 +4816,8 @@
       "attempt": 0,
       "error": "2026-11-01 01:30 修两处后原地更新（URL/文章 id 未变）：①两组评分列表改真表格；②`$` 被当 KaTeX（3 处公式把「增长：上线 5 天做到 18,380 美元 MRR…」整段吃成斜体公式）⇒ 源稿改「美元」表述，0 个 `$`。⚠ 关键：`article_draft/update`+`article/publish` 都返 err_no=0 但正文不落库，因为 publish 渲染取的是 **html_content**，前端一直传占位值 `\"deprecated\"`（官方 UI 的「更新」同样无效）；必须传真实 HTML 才生效。另：原文章标签为空 → 掘金现在要求至少 1 个标签，已补「API」(6809640403516522504)。",
       "remote_id": "7702463374432796699",
-      "state": "published",
+      "state": "deleted",
+      "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": "",
       "url": "https://juejin.cn/post/7702463374432796699"
     },
@@ -4957,7 +4962,8 @@
     "juejin": {
       "at": "2026-10-28 14:54",
       "attempt": 0,
-      "state": "published",
+      "state": "rejected",
+      "note": "[2026-12-14] 无可核验发布证据判未过审：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": "Upvoty拆解：先收200个注册再写代码，六年做到$40K MRR"
     },
     "tencentcloud": {

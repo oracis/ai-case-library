@@ -1692,3 +1692,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 落账：`data/wechat_standalone.json` rebuild 行 status=draft→published + published_appmsgid/url/note；db `id=8279` 单行 UPDATE remote_id/url/published_at→新版（红线 #23）。`wechat_publish.py sync` 只读报告把新旧同标题都列 PUB_ORPHAN，不自动处理，故手动精确落账。
 - **遗留**：旧稿 `2247485179` 仍在线上（同标题两篇并存），删除已发表文章强制管理员扫码、API 绕不过（PLATFORM_NOTES:799），需用户在「发表记录」页手工点删；删后按 `is_deleted` 独立回读。用户已确认走删旧重建路径，本条为 #329 追加，不占新号。
 - 新增脚本 `_oneoff/fix_openttd_style_20261214.py`（改正文尝试，因服务端拒绝未生效，留作排查记录）+ 干净稿 `out/articles/ext-ep-007-openttd-clean.html`。
+
+### 追加：17:xx 下午四笔（旧稿删重确认 + 全局重复稿扫描 + B站草稿补封面 + 掘金误记台账修正）
+
+- **公众号旧稿删重确认**（用户「已删重复」）：用户在后台「发表记录」页手删旧稿 `2247485179`。按 #21 双回读——接口（9223 `fetch_published_remote` 89 条）`2247485179 is_deleted=True` / 新稿 `2247485204 is_deleted=False`；公开页新稿 2710 字、4 关键词命中、正文完好。台账无需改（本来就只指向新稿），至此 OpenTTD 重建稿遗留项全清。
+- **全局重复稿扫描**（用户「再全局搜一遍，看还有没有别的重复稿」）：db 636 行按 case+platform 聚合 0 组多行；「同标题 55 组」绝大多数是跨平台正常分发。公众号远端 89 条同标题 4 组：OpenTTD / VectoSolve / 品牌问AI 三组是「一删一留」正常销账，**1 组真重复**——TrustMRR 同稿 10-09（2247484067，未入账）+ 10-31（2247484801，已入账 db id=7971）两篇都在线、正文同构。腾讯云 gojiberryai(id=8019) vs gojiberryai-v2(id=8252) 同标题「公开事件信号管道」两篇都在线（2777761/2807328），疑似 v2 重发。两组均**待用户定夺、未动**（删已发布需管理员扫码，红线 #14/#15）。
+- **B站草稿「游戏厅：NetHack」补封面**（用户截图「稿件没封面，请修复」）：草稿 `aid=349471`（最后修改 12-11 12:32）封面位空、同系列其它草稿都有封面。9223 `view_draft` 读全文 32 段原样保留 → `upload_cover`（源 `tmp/covers/ext-ep-006-nethack.png`，2160×920/357KB；6MB 的 wide 版超 B站 5MB 上限不用）→ `save_draft` 只补 `image_urls`。⚠ `upload_cover` 返 `i0.hdslb.com`、草稿存 `article.biliimg.com`（host 差异，#586 已记），回读判据**按 hash 比对**、别按整 URL 前缀（首版误报 False）。三重回读全过：view_draft + draft/list 命中 hash、标题/32 段未变、UI 草稿箱缩略图显示。新增 `_oneoff/fix_nethack_draft_cover_20261214.py`。
+- **掘金创作者中心列表全 0 诊断 + 6 篇误记台账修正**（用户截图「列表空白为什么」+「修吧，6 篇按真实状态改 rejected 或下架」）：浏览器/脚本同为「万物解释者」uid 247841592977450（排除账号不一致）；`article/query_list` 4 组参数全 `count=0/data=null`，3 个文章 id 详情全 `err_no=404 内容为空`。根因：掘金 2026-11-02 永久停发（10 篇只过 2 篇、审核无可归因标准，PRD:388 + `_refuse_if_retired`），台账 6 篇 published 系「`article/publish` 返成功=提交审核≠过审发布」误记、未按 #18 双回读。分档修正：有 id 且 404 的 trustmrr/chessigma/cod-dex → `deleted`，无 id 无 url 的 ai-prank-call/betting-tips/upvoty → `rejected`；agentsguild 本就 draft 不动。db 6 条单行 UPDATE 只改 state+note（published_at 保留作投稿时点）；⚠ manifest 首版 `json.dump` 整本重写导致 10918 行全变（违反 #22），回滚后改**文本级精确替换**只换 6 个 juejin 块，diff 降到 18 行。独立回读：JSON 合法、129 case 数不变、非目标 case 零改动、原字段全保留、db vs manifest 6 篇 state 全一致。新增 `_oneoff/fix_juejin_manifest_text_20261214.py`，备份 `*.bak-20261214-juejin-fix`。⚠ 教训：**改 JSON 镜像一律文本级/单条，绝不 json.dump 整本写回**（正是 #22 被洗成 1 条的同类风险）。
+
+四笔均为 #329 追加从属，不占新号。
