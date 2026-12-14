@@ -55,6 +55,55 @@ class PlatformTable(unittest.TestCase):
         for key in P.GATES:
             self.assertIn("link", P.GATES[key], "%s 没有外链闸" % key)
 
+    # ---- 2026-12-14 P0-2：GATES = BASE_GATES + EXTRA_GATES，行为逐平台不变
+    def test_gates_match_baseline_20261214(self):
+        """重构前 10 个平台的闸清单原样冻结：顺序与内容都不许变。"""
+        baseline = {
+            "wechat": ["dedupe", "draft", "link", "title", "template", "preflight",
+                       "cover", "cover_remote"],
+            "toutiao": ["dedupe", "draft", "link", "tt", "title", "template",
+                        "preflight", "cover", "cover_remote"],
+            "xhs": ["dedupe", "draft", "link", "title", "template", "preflight",
+                    "cover", "cover_remote"],
+            "bilibili": ["dedupe", "draft", "link", "title", "template", "preflight",
+                         "cover", "cover_remote"],
+            "bilibili2": ["dedupe", "draft", "link", "title", "template", "preflight",
+                          "cover", "cover_remote"],
+            "cnblogs": ["dedupe", "draft", "link", "title", "template", "preflight",
+                        "cover", "cover_remote"],
+            "zhihu": ["dedupe", "draft", "link", "title", "template", "preflight",
+                      "cover", "cover_remote"],
+            "csdn": ["dedupe", "draft", "link", "katex", "rules", "title", "template",
+                     "preflight", "cover", "cover_remote"],
+            "tencentcloud": ["dedupe", "draft", "link", "katex", "genre", "title",
+                             "template", "preflight", "cover", "cover_remote", "remote"],
+            "aliyun": ["dedupe", "draft", "link", "katex", "title", "template",
+                       "preflight", "cover", "cover_remote", "remote"],
+        }
+        self.assertEqual(P.GATES, baseline)
+
+    def test_gates_single_source_base_plus_extra(self):
+        """GATES 必须是 BASE ∪ EXTRA 按 GATE_ORDER 拼出来的，且平台无洞。"""
+        self.assertEqual(list(P.GATES), list(P.TERMINAL))
+        base = set(P.BASE_GATES)
+        for key, names in P.GATES.items():
+            extra = set(P.EXTRA_GATES.get(key, ()))
+            self.assertEqual(set(names), base | extra, "%s 的闸表与 BASE/EXTRA 不一致" % key)
+            # BASE 的相对顺序必须原样保留
+            self.assertEqual([n for n in names if n in base], list(P.BASE_GATES))
+        self.assertTrue(set(P.BASE_GATES) <= set(P.GATE_ORDER))
+        for extra in P.EXTRA_GATES.values():
+            self.assertTrue(set(extra) <= set(P.GATE_ORDER))
+
+    def test_build_gates_rejects_unregistered_gate_or_platform(self):
+        """EXTRA 里写错闸名/平台名必须当场抛错，不许静默丢掉一道闸。"""
+        with mock.patch.object(P, "EXTRA_GATES", {"toutiao": ("not_a_gate",)}):
+            with self.assertRaises(ValueError):
+                P._build_gates()
+        with mock.patch.object(P, "EXTRA_GATES", {"no_such_platform": ("tt",)}):
+            with self.assertRaises(ValueError):
+                P._build_gates()
+
 
 class BuildCmd(unittest.TestCase):
     def test_cmd_is_wellformed(self):
