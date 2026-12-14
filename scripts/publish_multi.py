@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""一次发布多平台 —— 统一入口。
+"""一次发布多平台 —— 遗留批量入口（2026-12-14 P1-2 软退役）。
+
+⚠ **唯一发布主线是 `scripts/publish_one.py`**（单平台、按平台 8~11 道闸、
+干跑默认）。本脚本是 2026-09 的批量编排入口（清单状态机 + 多平台调度），
+现在只服务存量工作流，不再扩张：
+  · 不加新平台、不加新闸/新规则 —— 新逻辑一律进 `publish_one.py`；
+  · 新代码不许 import `multiplatform.runner` / `multiplatform.adapters`
+    （守卫测试 `test_publish_one.SingleEntryContract` 钉死）；
+  · `multiplatform/` 被生产脚本依赖的只有纯数据模块：`state`（台账读改写
+    口径，6 个生产脚本用）、`queue`（待发队列排序口径，头条/小红书用）、
+    `article`（案例读取）；`runner`/`adapters`/`blocked`/`verify` 只服务本脚本。
 
     python scripts/publish_multi.py queue                 # 看清单（不连浏览器）
     python scripts/publish_multi.py run --case prosp      # 存草稿（B站+头条+…）

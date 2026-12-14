@@ -764,5 +764,63 @@ class ObservedGatesTightened(unittest.TestCase):
         self.assertIn("--force", why)
 
 
+class SingleEntryContract(unittest.TestCase):
+    """P1-2（2026-12-14）：唯一发布主线 = publish_one.py；runner/adapters 软退役。
+
+    钉两件事：
+    1. 除白名单外，任何 `scripts/*.py` 不得再 import `multiplatform.runner` /
+       `multiplatform.adapters` —— 防止又长出一个批量编排入口；
+    2. 三个退役文件头部都写着「唯一发布主线 / publish_one.py / 软退役」，
+       不许悄悄删掉声明（真要删功能，先改这里）。
+    """
+
+    ALLOW = {
+        "publish_multi.py",       # 遗留批量入口本身
+        "test_multiplatform.py",  # 它的回归测试
+        "_t_bili_parse.py",       # 2026-09 一次性探针，只读 adapters.get
+    }
+    RETIRED_FILES = ("publish_multi.py", "multiplatform/runner.py",
+                     "multiplatform/adapters/__init__.py")
+
+    def _imports(self, path):
+        """AST 取所有 import 的模块名（含函数内延迟 import；相对 import 跳过）。"""
+        import ast
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), path)
+        mods = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    mods.add(a.name)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                mods.add(node.module)
+                for a in node.names:
+                    mods.add(node.module + "." + a.name)
+        return mods
+
+    def test_只有白名单能引_runner_adapters(self):
+        bad = []
+        for fn in sorted(os.listdir(HERE)):
+            if not fn.endswith(".py") or fn in self.ALLOW:
+                continue
+            mods = self._imports(os.path.join(HERE, fn))
+            hit = sorted(m for m in mods
+                         if m in ("multiplatform.runner", "multiplatform.adapters")
+                         or m.startswith(("multiplatform.runner.",
+                                          "multiplatform.adapters.")))
+            if hit:
+                bad.append("%s → %s" % (fn, ", ".join(hit)))
+        self.assertEqual(bad, [],
+                         "新代码不许再依赖软退役的 runner/adapters：%s" % bad)
+
+    def test_退役声明在三个文件头部(self):
+        for rel in self.RETIRED_FILES:
+            with open(os.path.join(HERE, rel), encoding="utf-8") as f:
+                head = f.read(4000)
+            self.assertIn("唯一发布主线", head, "%s 缺退役声明" % rel)
+            self.assertIn("publish_one.py", head, "%s 没指向唯一主线" % rel)
+            self.assertIn("软退役", head, "%s 没标软退役" % rel)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

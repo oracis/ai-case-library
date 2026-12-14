@@ -2,6 +2,11 @@
 # -*- coding: utf-8 -*-
 """顺序调度器：一条 case × N 个平台，带幂等、重试、断点续传。
 
+⚠ 软退役（2026-12-14 P1-2）：**唯一发布主线是 `scripts/publish_one.py`**。
+本模块只服务遗留批量入口 `scripts/publish_multi.py`（+ 其回归测试），
+不再加平台/加规则；新代码不许 import 本模块（`test_publish_one.
+SingleEntryContract` 钉死）。
+
 刻意**串行**，不并发。批量发版抢同一个 Chrome/CDP 会互相踩：实测并发时
 子进程批量 `ConnectionAbortedError: [WinError 10053]`、`TimeoutError`，
 甚至把头条草稿箱 tab 挤掉。并发的正确解法是「一个平台一个浏览器实例」，
