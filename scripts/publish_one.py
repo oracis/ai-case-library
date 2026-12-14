@@ -135,7 +135,7 @@ TERMINAL = {
 # 🚨 2026-12-14 P0-2：闸表单一源。此前 10 个平台各写一份几乎相同的清单，
 #   加一道全平台闸要改 10 行；改成 `BASE_GATES`（全平台共有）+ `EXTRA_GATES`
 #   （平台特有）由 `_build_gates()` 拼出，行为与改前**逐平台完全一致**
-#   （test_publish_one.PlatformTable.test_gates_match_baseline_20261214 钉死）。
+#   （test_publish_one.TestGateTable.test_gates_match_baseline_20261214 钉死）。
 #   新增平台只要进 `TERMINAL` 就自动带全套基础闸，不再有「漏写 GATES 条目」的洞。
 # 所有平台共有的闸（顺序即执行顺序）
 BASE_GATES = ("dedupe", "draft", "link", "title", "template", "preflight",
