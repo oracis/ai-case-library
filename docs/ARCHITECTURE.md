@@ -79,7 +79,7 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 |---|---|---|---|
 | ①→② inbox→候选 | `promote_to_candidates.to_candidate()` + `candidate_store.upsert_candidate()` | `validate_candidate()` 写盘准入（PRD #164） | 按 `id`；同 id 合并字段、不重复插 |
 | ②→③ 候选→案例 | `handoff_contract.precheck()` + `server.py:POST /api/candidates/:id/promote` + `case_store.save_case()` | 三道闸：存在+未入案例库 / `VR.evaluate` publishable / `VR.content_gate` 正文四硬字段 | 已在 `case_ids` 直接拒；server 用完即清草稿 |
-| ③内部 发布→台账 | `publish_one.py`（十一闸）→ `db.upsert_post()` → `pub_reconcile.py` | 发布成功唯一判据 = 已发表列表按标题命中 + 公开页回读正文 | `(case_id, platform)` 幂等，`--force` 只绕 dedupe |
+| ③内部 发布→台账 | `publish_one.py`（13 闸名/按平台 8~11 道）→ `db.upsert_post()` → `pub_reconcile.py` | 发布成功唯一判据 = 已发表列表按标题命中 + 公开页回读正文 | `(case_id, platform)` 幂等，`--force` 只绕 dedupe |
 
 ### 契约使用约定
 
