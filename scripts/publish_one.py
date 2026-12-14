@@ -135,28 +135,52 @@ TERMINAL = {
 #   发现」的内容事故（注释被渲染成可见文本 / 样式丢 / 分段无主次 / 薄稿）挡在
 #   发布前。判据单一源在 scripts/publish_preflight.py，本文件只包一层 (ok, detail)。
 #   封面不在这里重复（已有 cover + cover_remote 两道）。
-GATES = {
-    "wechat": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-               "cover_remote"],
-    "toutiao": ["dedupe", "draft", "link", "tt", "title", "template", "preflight", "cover",
-                "cover_remote"],
-    "xhs": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-            "cover_remote"],
-    "bilibili": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-                 "cover_remote"],
-    "bilibili2": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-                  "cover_remote"],
-    "cnblogs": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-                "cover_remote"],
-    "zhihu": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-              "cover_remote"],
-    "csdn": ["dedupe", "draft", "link", "katex", "rules", "title", "template",
-             "preflight", "cover", "cover_remote"],
-    "tencentcloud": ["dedupe", "draft", "link", "katex", "genre", "title",
-                     "template", "preflight", "cover", "cover_remote", "remote"],
-    "aliyun": ["dedupe", "draft", "link", "katex", "title", "template", "preflight", "cover",
-               "cover_remote", "remote"],
+# 🚨 2026-12-14 P0-2：闸表单一源。此前 10 个平台各写一份几乎相同的清单，
+#   加一道全平台闸要改 10 行；改成 `BASE_GATES`（全平台共有）+ `EXTRA_GATES`
+#   （平台特有）由 `_build_gates()` 拼出，行为与改前**逐平台完全一致**
+#   （test_publish_one.PlatformTable.test_gates_match_baseline_20261214 钉死）。
+#   新增平台只要进 `TERMINAL` 就自动带全套基础闸，不再有「漏写 GATES 条目」的洞。
+# 所有平台共有的闸（顺序即执行顺序）
+BASE_GATES = ("dedupe", "draft", "link", "title", "template", "preflight",
+              "cover", "cover_remote")
+
+# 平台特有的闸：键=平台，值=该平台在 BASE 之外额外要过的闸。
+EXTRA_GATES = {
+    "toutiao": ("tt",),                       # 头条社区规范（11-02 禁言根因）
+    "csdn": ("katex", "rules"),               # KaTeX + CSDN 创作规范
+    "tencentcloud": ("katex", "genre", "remote"),   # + 体裁闸 + 远端草稿闸
+    "aliyun": ("katex", "remote"),
 }
+
+# 全量闸的唯一次序。BASE 与 EXTRA 都按这张表归位（声明顺序不影响执行顺序），
+# 新增一道闸必须先在表里登记位置。
+GATE_ORDER = (
+    "dedupe", "draft", "link", "katex", "tt", "genre", "rules",
+    "title", "template", "preflight", "cover", "cover_remote", "remote",
+)
+
+
+def _build_gates():
+    """按「BASE_GATES ∪ EXTRA_GATES[平台]」在 GATE_ORDER 里的位置生成 GATES。
+
+    表写错（平台/闸名没登记）直接抛错，别等发布当天才发现某道闸静默消失。
+    """
+    base = set(BASE_GATES)
+    unknown = (base | {g for v in EXTRA_GATES.values() for g in v}) - set(GATE_ORDER)
+    if unknown:
+        raise ValueError("闸表引用了未在 GATE_ORDER 登记的闸：%s" % sorted(unknown))
+    unknown_plat = set(EXTRA_GATES) - set(TERMINAL)
+    if unknown_plat:
+        raise ValueError("EXTRA_GATES 引用了未在 TERMINAL 登记的平台：%s"
+                         % sorted(unknown_plat))
+    out = {}
+    for platform in TERMINAL:
+        extra = set(EXTRA_GATES.get(platform, ()))
+        out[platform] = [g for g in GATE_ORDER if g in base or g in extra]
+    return out
+
+
+GATES = _build_gates()
 
 # 缺产物时的补建命令（确定性产物才有：排版/二版图，不含 AI 改写）
 BUILD = {
