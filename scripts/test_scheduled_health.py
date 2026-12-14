@@ -603,5 +603,13 @@ class TestVerdictGatherRender(unittest.TestCase):
         g.assert_not_called()
 
 
+class PubReconcileDateStampTest(unittest.TestCase):
+    def test_today_is_not_hardcoded(self):
+        """对账备注的日期戳必须是运行当天（曾写死 "11-20"，12-14 回填被记错）。"""
+        import time
+        import pub_reconcile as P
+        self.assertEqual(P.TODAY, time.strftime("%m-%d"))
+
+
 if __name__ == "__main__":
     unittest.main()
