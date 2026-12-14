@@ -1718,3 +1718,16 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **② 探针稿残留**（已有部分覆盖，补今天暴露的契约）：`test_toutiao_match.TestCleanupProbeDraft` 加 2 项——`grab_anti_token` 每轮以 `__probe_tok%d__` 存草稿，多条探针能一次清光且不误伤真稿；源码断言钉住「取一次 token → 连打 → **最后**统一清理」（publish 前清会顶进 argus 风控，cmd_draft 的 finally 与 cmd_publish 的循环后清理都不能省，且 cleanup 必须在 publish_api_one 之后）。
 - **③ 封面漏注入**（B站侧缺口）：头条 `verify_draft_cover` 四态已有测试未动；`test_bili_draft_api.TestBuildArg` 加 2 项——补封面时 `opus.content.paragraphs` 与不加封面逐字一致、article_id 保留（复用同一篇而非新建）；回读判据按 40 位 hash 比对（上传返 i0.hdslb.com、草稿存 article.biliimg.com，host 不同 hash 相同，按整 URL 判会误报）。
 - **验证**：改动 4 文件纯新增 167 行、无写文件操作；跑 `test_gen_platform_md + test_toutiao_match + test_toutiao_publish + test_bili_draft_api` 共 **213 项全 OK**（ResourceWarning 为既有、非本次引入）。本笔为 #329 追加从属，不占新号。
+
+### 追加：21:xx 发前内容质检闸（用户「先做第 1 项，发前质检闸」）
+
+- **背景**：上一节归因里第 1 条建议（发前闸：HTML 注释清零、样式/分段/字数下限、封面非空，不过不许发）落地。目标是把当天四类「发完才被人眼发现」的内容事故挡在发布前。封面已有 `cover` + `cover_remote` 两道闸，不重复；本闸只管内容四件事。
+- **新增 `scripts/publish_preflight.py`**（只读判据单一源）：
+  - `scan_visible_comment`（**block**）：正文里内部标记被 escape 成可见文本（`&lt;!--` / `&amp;lt;!--` / 数字实体）。这是 12-14 公众号 OpenTTD 事故根因——补稿脚本对产物 `html.escape`，把 `<!-- 调性体检 -->` 变成可见文本，绕过 `wechat_publish.sanitize` 只剥真注释的逻辑。存量大额实测 **0 篇带转义注释、268 篇带写稿用真注释**，故只拦转义形态、放行真注释，零误伤。`publish_guard.scan_content` 对此形态零命中，确为缺口。
+  - `scan_thin`（**block**）：可见正文 < `GM.MIN_THICK_CHARS`（2000，复用生成侧常量单一源）。字数**按形态分流**——HTML 走 `GM.html_visible_char_count`（剥 script/style/标签属性/注释），markdown 走 `GM.body_char_count`。CSS 属性虚高（旧口径 3471 vs 真身 1306）不再撑厚稿。读不到正文判「未生效」block，不冒充「够厚」。
+  - `scan_style_and_sections`：公众号 HTML 稿通篇可见块无 inline style ⇒ **block**（公众号靠 inline style 排版，裸 HTML 发出去必是裸字，12-14「样式丢了」事故形态）；无 `<h2>` ⇒ **warn**（「一整块没主次」）。非公众号 HTML 平台样式缺失降级 warn、markdown 稿不判样式（老稿形态多样，硬拦会掀桌子）。
+  - `check()`/`main()`：目录产物按 article.html→note.md→note.json 口径读正文；提供 `--scan-all` 全量体检。
+- **接入 `scripts/publish_one.py`**：全 10 平台 `GATES` 加 `preflight`（放在 `template` 后、`cover` 前），新增 `_gate_preflight` 只做「取正文 + 转 (ok, detail)」、判据仍全在 publish_preflight；文件头闸表同步。`GATE_FN` 注册。
+- **新增 `scripts/test_publish_preflight.py`** 21 项：双重/单次/数字实体 escape 注释拦、真注释放行；公众号裸样式 block、非公众号 warn、带样式/ md 不误伤；无 h2 warn；CSS 不撑字数（10×9=90 字）、md 口径、复用生成常量、读不到/空产物判未生效；check 单文件/目录/ note.json；publish_one 全平台挂载断言 + gate 实读事故/干净产物。
+- **阈值校准（避免掀桌子）**：全量 307 篇 HTML 稿体检 block 282 条（薄稿 278 / 样式 4 / 分段 2）——存量老稿普遍 ~1000 字，12-13 红线 #34/#35 已定「不再生成薄稿」，本就不该重发。**验证当天/最近真发稿**：openttd-clean / engine-tools-67-b2 / anti-i-bill / static-run / vectosolve 五篇全部 PASS，闸不误伤正常发布。
+- **验证**：`test_publish_preflight + test_publish_one + test_gen_platform_md + test_toutiao_match + test_bili_draft_api` 共 **179 项全 OK**；`check_write_eol` / `check_eol` 全绿。本笔为 #329 追加从属，不占新号。
