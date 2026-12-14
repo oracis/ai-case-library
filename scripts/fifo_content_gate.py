@@ -15,17 +15,27 @@ PRD #90 修掉了「FIFO 绕过 11 闸」里**重复发布**那一半（case 级
 职责
 ----
 判据**不另立一套**：只调 `publish_guard.scan_content()`（九平台 block 规则，
-含本次新增的 `内部核验注记`）。本模块只负责「正文从哪儿拿 + 拦下怎么说」。
+含本次新增的 `内部核验注记`），外加 `publish_preflight.scan()` 的**发前质检**
+（P1-2 分级接入，见下）。本模块只负责「正文从哪儿拿 + 拦下怎么说」。
 
 四个入口在点发布**之前**调 `guard()`：
   · bilibili / bilibili2：`draft/view` 读回的**平台实际正文**（最硬）
   · xhs / wechat：按 case 反查本地正文源（out/articles/*.html、out/xhs/*/note.json）
 
+发前质检分级（P1-2，2026-12-14）
+--------------------------------
+`publish_preflight.scan()` 此前只挂在 `publish_one.GATES` 的新写路径上，
+FIFO 分支一条不跑；现在并进本闸，但**必须分级**（同该模块头部的理由）：
+  * block：只保留 `注释被渲染`（被 html.escape 转义的内部标记，零存量误伤）
+  * warn：`薄稿` / `样式丢失` / `分段无主次` / `薄稿闸未生效` 一律降级 ——
+    FIFO 发的是草稿箱里存最久的旧稿，存量 307 篇 HTML 可见字数中位数 1033、
+    多篇无 inline style、80/80 篇 xhs 旧稿，照新写路径的 block 口径整批拦死。
+
 ⛔ 边界（必须如实说，不许写成「全部修好」）：
-  · 只补**内容形态闸 + 标题破折号闸**（后者 PRD #135 新增）。dedupe 已由
-    `fifo_dedupe` 覆盖；cover / draft / 其余 title 规则仍属「新写选稿」路径，
-    FIFO 发的就是箱里建好的草稿，照搬会误杀（#90 实跑抓到 `check_dupe`
-    把公众号候选从 49 误杀到 12）。
+  · 只补**内容形态闸 + 发前质检（分级）+ 标题破折号闸**（后者 PRD #135 新增）。
+    dedupe 已由 `fifo_dedupe` 覆盖；cover / draft / 其余 title 规则仍属
+    「新写选稿」路径，FIFO 发的就是箱里建好的草稿，照搬会误杀（#90 实跑抓到
+    `check_dupe` 把公众号候选从 49 误杀到 12）。
   · 标题破折号闸**单独前置**：标题来自平台草稿箱、与正文源无关，
     必须在「找不到正文源 ⇒ checked=False 放行」之前判；孤儿草稿也要拦。
     2026-11-11 公众号 FIFO 发出的 Coral 旧稿标题带「——」就是漏在这里。
@@ -53,9 +63,35 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import publish_guard as G  # noqa: E402  —— 形态判据的唯一源
+import publish_preflight as PF  # noqa: E402  —— 发前质检判据的唯一源（P1-2）
 
 FIFO_PLATFORMS = ("wechat", "xhs", "bilibili", "bilibili2")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+# FIFO 发前质检分级（P1-2，2026-12-14）：只有「注释被渲染」保留 block，
+# 薄稿 / 样式 / 分段一律降 warn（理由见模块头「发前质检分级」）。
+PREFLIGHT_BLOCK_RULES = ("注释被渲染",)
+
+
+def preflight_findings(platform, body):
+    """`publish_preflight.scan()` 的 FIFO 分级版（P1-2）。
+
+    判据不另立：直接调 `PF.scan(platform, body, is_html)`，只改级别不改规则。
+    返回 `[{"level", "rule", "detail"}, ...]`，可直接与 `G.scan_content()`
+    的结果拼在一起交给 `guard()`。
+    """
+    is_html = platform in PF.HTML_PLATFORMS
+    out = []
+    for f in PF.scan(platform, body, is_html):
+        if f["level"] == "block" and f["rule"] in PREFLIGHT_BLOCK_RULES:
+            out.append(dict(f))
+        elif f["level"] == "block":
+            d = dict(f, level="warn")
+            d["detail"] = str(f.get("detail") or "") + "（FIFO 分级：只提示，不拦发）"
+            out.append(d)
+        else:
+            out.append(dict(f))
+    return out
 
 
 def local_sources(platform, case):
@@ -177,6 +213,9 @@ def guard(platform, case=None, title="", text=None, pack=None, text_src=None):
                              ("（%s）" % extra[0]["rule"]) if extra else "")}
 
     fs = G.scan_content(platform, body)
+    # P1-2：发前质检（publish_preflight）按 FIFO 口径分级后并入 ——
+    # 「注释被渲染」硬拦；薄稿 / 样式 / 分段只 warn（理由见模块头）。
+    fs = fs + preflight_findings(platform, body)
     blocks = title_blocks + [f for f in fs if f["level"] == "block"]
     warns = [f for f in fs if f["level"] == "warn"]
     return {"ok": not blocks, "checked": True, "source": src,

@@ -1090,11 +1090,16 @@ def _run_fifo(platform, cn, d, yes=False, as_json=False):
     print("▶ %s ｜ FIFO：发草稿箱里存入最久的一条（send-draft 默认）" % cn)
     print("  规则：箱空才新写 —— 那时加 --new 走当日档期选稿。")
     print("  ⚠ 这条路径不经过本地选稿；失败先查已发表列表，别原地重跑。")
-    # PRD #124：FIFO 分支仍是 subprocess 直调平台脚本，run_gates() 不跑。
-    # 内容形态闸因此下沉到四个入口「点发布之前」（B站验平台 draft/view
-    # 真实正文），这里只提示，不在干跑里起浏览器/挑稿（#88 的教训）。
+    # PRD #124 + P1-2：FIFO 分支仍是 subprocess 直调平台脚本，run_gates()
+    # 全套不跑 —— FIFO 发的是箱里旧稿、没有本地新稿的 pack，照搬 dedupe /
+    # cover / template / 其余 title 规则会误杀（#90 实跑把公众号候选从 49
+    # 误杀到 12）。内容形态闸 + 发前质检因此下沉到四个入口「点发布之前」
+    # （B站验平台 draft/view 真实正文），并且**分级**：注释被渲染 / 内部核验
+    # 注记 / 标题破折号作 block；薄稿、样式、分段只 warn（存量旧稿会整批误拦）。
+    # 这里只提示，不在干跑里起浏览器/挑稿（#88 的教训）。
     print("  ⚠ 内容形态闸在四个入口的发布动作之前硬拦（PRD #124）：命中内部"
           "核验注记等 block ⇒ 不发布、不记账、不跳到下一条。")
+    print("    发前质检分级（P1-2）：注释被渲染 block；薄稿/样式/分段只 warn。")
     if as_json:
         print(json.dumps({"platform": platform, "mode": "fifo"},
                          ensure_ascii=False))

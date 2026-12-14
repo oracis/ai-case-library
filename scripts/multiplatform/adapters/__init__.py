@@ -2,6 +2,11 @@
 # -*- coding: utf-8 -*-
 """平台适配器：把统一的 Article 变成「某个平台存草稿」这一步。
 
+⚠ 软退役（2026-12-14 P1-2）：**唯一发布主线是 `scripts/publish_one.py`**。
+本包只服务遗留批量入口 `scripts/publish_multi.py`（+ 其回归测试与一次性
+探针 `_t_bili_parse.py`），不再加平台/加规则；新代码不许 import 本包
+（`test_publish_one.SingleEntryContract` 钉死）。
+
 刻意做成**薄壳**：所有 CDP 选择器、封面上传、草稿箱点击都留在既有的
 `toutiao_publish.py` / `bilibili_publish.py` / `xhs_publish.py` /
 `wechat_publish.py` 里（那是几个月的踩坑沉淀，不能为了架构好看重写）。

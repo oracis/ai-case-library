@@ -37,7 +37,7 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 | 镜像/真值一致性 | `cases.json` 是 SQLite 导出镜像；跨仓后没人兜得住"库改了、镜像没改" |
 | 本机基础设施单仓假设 | `.githooks/pre-commit`、CI workflow、`atomicio` 进程锁、CDP 的 9222/9223/9224 profile 配对，全绑一个工作目录 |
 
-**已有的缝（借力，别重造）**：`scripts/multiplatform/` 是干净子包（只被 8 个文件 import）；
+**已有的缝（借力，别重造）**：`scripts/multiplatform/` 的 `state`/`queue`/`article` 是纯数据模块（被 6+ 生产脚本共用）；`runner`/`adapters`/`blocked`/`verify` 自 12-14 起**软退役**，只服务遗留 `publish_multi.py` —— 唯一发布主线是 `publish_one.py`，新代码不许再 import（`test_publish_one.SingleEntryContract` 守卫）；
 `candidate_store` / `case_store` 是各自的唯一写入口（`scripts/check_store_bypass.py` 闸
 拦「绕过 store 直写 cases.json / candidates.json」，守护见 §四）；`scripts/_oneoff/` + `check_tmp_leaks`
 闸建立了脚本纪律；三个 skill 封装了平台差异与发布 SOP。
@@ -79,7 +79,7 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
 |---|---|---|---|
 | ①→② inbox→候选 | `promote_to_candidates.to_candidate()` + `candidate_store.upsert_candidate()` | `validate_candidate()` 写盘准入（PRD #164） | 按 `id`；同 id 合并字段、不重复插 |
 | ②→③ 候选→案例 | `handoff_contract.precheck()` + `server.py:POST /api/candidates/:id/promote` + `case_store.save_case()` | 三道闸：存在+未入案例库 / `VR.evaluate` publishable / `VR.content_gate` 正文四硬字段 | 已在 `case_ids` 直接拒；server 用完即清草稿 |
-| ③内部 发布→台账 | `publish_one.py`（13 闸名/按平台 8~11 道）→ `db.upsert_post()` → `pub_reconcile.py` | 发布成功唯一判据 = 已发表列表按标题命中 + 公开页回读正文 | `(case_id, platform)` 幂等，`--force` 只绕 dedupe |
+| ③内部 发布→台账 | `publish_one.py`（13 闸名/按平台 8~11 道）→ `db.upsert_post()` → `pub_reconcile.py` | 发布成功唯一判据 = 已发表列表按标题命中 + 公开页回读正文；FIFO 分支不走 `run_gates()` 全套，由 `fifo_content_gate.guard()` 在四入口发前硬拦（发前质检分级：只「注释被渲染」block，薄稿/样式/分段 warn） | `(case_id, platform)` 幂等，`--force` 只绕 dedupe |
 
 ### 契约使用约定
 
