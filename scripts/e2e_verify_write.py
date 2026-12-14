@@ -126,6 +126,7 @@ def main():
         # ⚠ 这里直接改写真实候选池（绕过 candidate_store），只补 newline="" 让
         # 行尾不被 Windows 翻成 CRLF；格式仍是 indent=2 + 无尾换行，与
         # candidate_store 的 LF 口径一致。
+        # store-allow: e2e 探针故意直写候选池造脏数据（开头已备份到 tmp，finally 还原）
         json.dump(cands, open(os.path.join(DATA, "candidates.json"), "w",
                               encoding="utf-8", newline=""),
                   ensure_ascii=False, indent=2)
