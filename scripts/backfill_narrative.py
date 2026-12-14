@@ -50,12 +50,11 @@ import sqlite3
 import sys
 from datetime import datetime
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from _bootstrap import DATA, ROOT  # noqa: E402  统一入口样板（P1-1）
 
 import atomicio                                                          # noqa: E402
 
-CASES = os.path.join(ROOT, "data", "cases.json")
+CASES = os.path.join(DATA, "cases.json")
 
 UNKNOWN = "未公开"
 

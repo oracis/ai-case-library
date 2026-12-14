@@ -23,14 +23,12 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from _bootstrap import DATA, ROOT  # noqa: E402  统一入口样板（P1-1）
 
 import auth as AUTH                                                  # noqa: E402
 
 PORT = 5053
 HOST = "http://127.0.0.1:%d" % PORT
-DATA = os.path.join(ROOT, "data")
 FILES = ["candidates.json", "verifications.json", "cases.json"]
 PROBE1, PROBE2, PROBE3 = "__hr_probe_a__", "__hr_probe_b__", "__hr_probe_c__"
 

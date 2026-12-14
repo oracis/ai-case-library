@@ -149,6 +149,10 @@ _*.py
 # 脚本会直接调；`_launch_9223.py` 被 16 个文件引用）。2026-11-11 普查发现它们
 # 被 `/scripts/_*.py` 静默挡在库外 —— 换机后一条发布命令都起不来。
 !/scripts/_launch_*.py
+# ⚠️ 例外 3：`_bootstrap.py` 是**公共入口样板**（P1-1，2026-12-14），所有新脚本
+# `from _bootstrap import ROOT, SCRIPTS, DATA` 都依赖它。被 `/scripts/_*.py` 挡住
+# 的话换机直接 ImportError —— 名字带 `_` 只是沿用模块私有命名习惯，必须入库。
+!/scripts/_bootstrap.py
 # ⛔ 2026-11-11 起 `scripts/_oneoff/` 不再忽略 —— 反转 2026-10-18 的决定。
 # 原因：docs/PRD.md 把这些一次性脚本当作「复现证据」引用，而归档被忽略 ⇒
 # clone / 换机后脚本不存在，同一个修复被反复重写（rewrite_yun_draft.py 就是

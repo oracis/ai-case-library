@@ -227,6 +227,16 @@ jobs:
         continue-on-error: true
         run: python scripts/check_store_bypass.py && python -m unittest scripts.test_check_store_bypass
 
+      - name: 测试 check_bootstrap.py（新脚本不许手写入口样板）
+        # 2026-12-14 P1-1：200+ 脚本各写各的 `__file__` 上跳样板（三种口径 +
+        # `/c/` vs `C:/` 的坑）。`scripts/_bootstrap.py` 收成一处导出
+        # ROOT / SCRIPTS / DATA；这道闸只拦「新增脚本」（staged 新增 + 未跟踪），
+        # 存量按 CODE_STYLE「改到就顺带修」。CI 是干净检出（无 staged/未跟踪），
+        # 全仓拦截靠 pre-commit 第 7 道；这里跑单测锁判据 + 跑一遍脚本本身。
+        id: bootstrap
+        continue-on-error: true
+        run: python scripts/check_bootstrap.py && python -m unittest scripts.test_check_bootstrap
+
       - name: 扩展离线测试套件（19 模块 / 398 用例，临时库隔离）
         # 把平时只在本地跑、此前没进 CI 的核心测试纳入门禁：真值层
         # (case_store/ledger/fifo)、规则闸 (verify_rules/score_table)、
