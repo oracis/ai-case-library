@@ -39,6 +39,51 @@ class TestBodyCharCount(unittest.TestCase):
         self.assertEqual(GM.body_char_count("  正 文 \n 一 二三 "), 5)
 
 
+class TestHtmlVisibleCharCount(unittest.TestCase):
+    """回归 2026-12-14：直接数 HTML 把 style 属性算进去，假厚稿变真薄稿。
+
+    `out/articles/ext-ep-008-mindustry.html` 直接喂 body_char_count 得 3471，
+    真实正文只有 1306 —— 多出来的全是标签属性。这类稿必须走
+    html_visible_char_count，否则薄稿闸形同虚设。
+    """
+
+    def test_style属性不凑数(self):
+        # 同一句正文：裸文本 5 字；套上长 style 属性后 body_char_count 虚高，
+        # 安全口径必须仍是 5。
+        html = '<p style="font-size:19px;font-weight:bold;color:#333333">正文一二三</p>'
+        self.assertEqual(GM.html_visible_char_count(html), 5)
+        self.assertGreater(GM.body_char_count(html), 5)  # 证明旧口径确实虚高
+
+    def test_script与style整块不凑数(self):
+        html = ('<style>.a{font-size:150px;color:red}</style>'
+                '<script>var x="这段是脚本不是正文";</script>'
+                '<p>可见正文</p>')
+        self.assertEqual(GM.html_visible_char_count(html), 4)
+
+    def test_注释与标签属性不凑数(self):
+        html = ('<!-- 这是注释 hiddenword -->'
+                '<div class="section" data-note="attrvalue">'
+                '<h2 style="font-weight:bold">标题不计</h2>'
+                '<p>正文四个字</p></div>')
+        # 可见文本 = 标题不计(4) + 正文四个字(5) = 9；注释/属性/标签都不算
+        self.assertEqual(GM.html_visible_char_count(html), len("标题不计正文四个字"))
+
+    def test_真实形态_html_style再多也不撑厚稿(self):
+        # 复刻踩坑场景：每段都带长 style，正文却只有寥寥数语。
+        para = '进去看一眼就懂了。'
+        html = "".join(
+            '<p style="font-weight:bold;font-size:19px;line-height:1.8;'
+            'color:#222222;margin:12px 0;padding:4px 8px">%s</p>' % para
+            for _ in range(10))
+        self.assertEqual(GM.html_visible_char_count(html), len(para) * 10)
+        self.assertGreater(GM.body_char_count(html), GM.html_visible_char_count(html))
+
+    def test_markdown稿不被html口径误用(self):
+        # 两个函数各有口径：markdown 归 body_char_count，别串用。
+        md = "# 标题\n\n**加粗**正文"
+        self.assertEqual(GM.body_char_count(md), len("加粗正文"))
+
+
 class TestThicknessGate(unittest.TestCase):
     def test_薄稿被拦(self):
         bad = GM.guard_thickness("cnblogs", "x", "# 标题\n\n只有几句话。")

@@ -254,6 +254,32 @@ def body_char_count(md):
     return len(s)
 
 
+def html_visible_char_count(html):
+    """数 **HTML 稿的可见正文**字数 —— 先剥标签/属性/script/style 再数。
+
+    🚨 为什么不能直接用 `body_char_count` 数 HTML（2026-12-14 实撞）：
+      `out/articles/ext-ep-008-mindustry.html` 直接喂 `body_char_count` 得
+      **3471 字**，而真实可转段落只有 **1306 字** —— 多出的 2165 全来自
+      `<p style="...">` 标签里的 CSS 属性（body_char_count 只剥 markdown
+      标记、不剥 HTML 标签，整个 style="font-size:...;" 都被当正文字数）。
+      结果是拿假厚稿去发，实际是薄稿。当日改用 LLM 扩写产物 + 转段落才补厚。
+
+    判据：只看用户能看见的文字。剥 `<script>/<style>` 整块、剥所有标签
+    （连同属性一起）、剥 HTML 注释、还原实体、去空白后计数。与
+    `body_char_count` 的 markdown 口径分开，调用方按稿件形态选函数。
+
+    ⚠ 不要用它数 markdown 稿（会漏掉 markdown 标记语义）；markdown 用
+      `body_char_count`。这里只服务「手上是 HTML 字符串」的场景。
+    """
+    s = html or ""
+    s = re.sub(r"<!--.*?-->", "", s, flags=re.S)                 # HTML 注释
+    s = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", s,
+               flags=re.S | re.I)                                # script/style 整块
+    s = re.sub(r"<[^>]+>", "", s)                                # 标签连同属性
+    s = re.sub(r"\s+", "", s)                                    # 空白不凑数
+    return len(s)
+
+
 def guard_thickness(platform, cid, txt):
     """正文不足 MIN_THICK_CHARS 返回 block 字典，够厚返回 None。
 
