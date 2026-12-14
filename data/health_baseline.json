@@ -1,0 +1,37 @@
+{
+  "_comment": "定时体检存量豁免基线。key = platform|code|id（id 空用 * 通配）。只登记已确认的历史存量，新问题一律不写进来；清理掉一条就从这里删掉。scheduled_health.py 只读它，不会自动写入。",
+  "generated_at": "2026-12-14",
+  "entries": [
+    {"platform": "toutiao", "code": "DUP", "id": "boothie-ai-photo-editor", "reason": "历史双账登记（草稿账+发布账），待手动 --apply 规整"},
+    {"platform": "toutiao", "code": "DUP", "id": "ext-ep-013-0-a-d", "reason": "历史双账登记（草稿账+发布账），待手动 --apply 规整"},
+    {"platform": "toutiao", "code": "DUP", "id": "white-glove-content", "reason": "历史双账登记（草稿账+发布账），待手动 --apply 规整"},
+
+    {"platform": "xiaohongshu", "code": "DUP", "id": "1lookup", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "demopolish", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "ext-ep-005-supertux", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "fastwrite-io", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "genius-ai", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "le19emetrou", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "magicslides-app", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "stan", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "vid-ai", "reason": "历史双账登记，待手动 --apply 规整"},
+    {"platform": "xiaohongshu", "code": "DUP", "id": "viktor", "reason": "历史双账登记，待手动 --apply 规整"},
+
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "1lookup", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "demopolish", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "ext-ep-004-quake", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "ext-ep-005-supertux", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "genius-ai", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "le19emetrou", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "magicslides-app", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "medvi", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "stan", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "vid-ai", "reason": "早期发布未留 note_id 的存量"},
+    {"platform": "xiaohongshu", "code": "NO_ID", "id": "viktor", "reason": "早期发布未留 note_id 的存量"},
+
+    {"platform": "csdn", "code": "NO_ID", "id": "2048", "reason": "早期发布未留 article id 的存量，线上同标题可唯一命中 172112296"},
+    {"platform": "csdn", "code": "NO_ID", "id": "ext-ep-016-supertuxkart", "reason": "早期发布未留 article id 的存量，线上同标题可唯一命中 172175213"},
+    {"platform": "csdn", "code": "NO_ID", "id": "ext-top-engine-tools-67", "reason": "早期发布未留 article id 的存量，线上同标题可唯一命中 172370357"},
+    {"platform": "csdn", "code": "NO_ID", "id": "fastwrite-io", "reason": "早期发布未留 article id 的存量，线上同标题可唯一命中 172060651"}
+  ]
+}
