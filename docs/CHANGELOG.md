@@ -1731,3 +1731,19 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **新增 `scripts/test_publish_preflight.py`** 21 项：双重/单次/数字实体 escape 注释拦、真注释放行；公众号裸样式 block、非公众号 warn、带样式/ md 不误伤；无 h2 warn；CSS 不撑字数（10×9=90 字）、md 口径、复用生成常量、读不到/空产物判未生效；check 单文件/目录/ note.json；publish_one 全平台挂载断言 + gate 实读事故/干净产物。
 - **阈值校准（避免掀桌子）**：全量 307 篇 HTML 稿体检 block 282 条（薄稿 278 / 样式 4 / 分段 2）——存量老稿普遍 ~1000 字，12-13 红线 #34/#35 已定「不再生成薄稿」，本就不该重发。**验证当天/最近真发稿**：openttd-clean / engine-tools-67-b2 / anti-i-bill / static-run / vectosolve 五篇全部 PASS，闸不误伤正常发布。
 - **验证**：`test_publish_preflight + test_publish_one + test_gen_platform_md + test_toutiao_match + test_bili_draft_api` 共 **179 项全 OK**；`check_write_eol` / `check_eol` 全绿。本笔为 #329 追加从属，不占新号。
+
+### 追加：22:xx 定时体检（用户「第 2 项也一起做，定时体检」）
+
+- **背景**：上一节归因里第 2 条建议（发后对账常态化）：双回读已经每篇做了，再加一个**定时只读体检**，标题漂移/下架/假绿当天就能发现，不用攒到某天才清。三条铁律：① **只读**（没有 `--apply`，不改台账/不删稿/不补发）；② **读不到 ≠ 线上没有**（端口没起/列表截断/拉取失败记未知，不判绿也不判红）；③ **存量不天天假红**（基线豁免，且不再出现的会提示清理）。
+- **新增 `scripts/scheduled_health.py`**（聚合巡检，自己翻译各脚本 report，不依赖它们口径不一的 rc）：
+  - **本地**：四平台 JSON 镜像 `ledger_health.check_offline`（WARN/ERROR）+ db 全平台 `check_db_rows`（BAD_STATE / 已发布无 ID / 同平台同 remote_id 串号 / 标题污染 / 同 case+platform 多行 / JSON 镜像仅多出）。标题污染判据 `title_polluted` 正则拦 `<!--`、`调性体检`、HTML 标签残片、裸 URL、换行（不是判空标题）；`auditing` 在途、空标题存量、JSON 镜像滞后只进备注不报警。
+  - **浏览器四平台**：端口（公众号 9222 / 其余 9223）没起记 `CDP_DOWN` 未知；公众号走 `wechat_sync.run_sync`（不落盘），除 classify diffs 外补两件：已发表记录 `is_deleted`⇒`PUB_DELETED`(ERROR)、标题漂移；`PUB_LIST_UNREADABLE/DRAFT_LIST_UNREADABLE/TITLE_COLLISION` 记未知。头条/B站/小红书走 `ledger_health` 探针 + `title_drift`；小红书探针升级到 10 页（6 页只够 60 条，防截断假 STALE），草稿侧平台无接口记未知。
+  - **三列表平台**：转发 `pub_reconcile.run_list_platform`（显式 apply=False），翻译 STALE/NO_ID/TITLE_MISSING/PROMOTE/ORPHAN/DUP_ID/unclaimed 各桶。**列表截断判未知**：`remote` 条数 < 本地已发带 id 条数时，缺的记 `LIST_TRUNCATED` 不判下架（知乎实测只返 20/37 条，否则 17 条假 STALE）。
+  - **两朵云**：转发 `pub_reconcile.run_cloud_platform`（apply_cloud=False），翻译 GONE(ERROR)/TITLE_DRIFT/AUDITING_BANNER/TITLE_MISSING/DUP_ID，`probe_fail` 记未知。
+  - **判级**：`title_drift` 归一化后相等/短串(≥8)子串/相似度≥0.55 算一致，任一侧空不下结论；`stabilize` 从 detail 抠 `（id=xxx）` 防同平台同 code 共用通配键互相遮蔽；`dedupe_issues` 合并本地/线上重复报的同一问题。退出码 `0` 干净完整 / `1` 有新增问题（优先）/ `2` 无新增但有未知/跳过。
+- **新增 `data/health_baseline.json`**：存量豁免基线 28 条（头条 DUP 3、小红书 DUP 10 + NO_ID 11、CSDN NO_ID 4，附 reason 与线上可命中的 article id）。**不含**新发现的知乎 `ext-ep-013-0-a-d` 标题污染（`<!-- 调性体检：通过（zhihu，硬禁忌 0 项） -->`，脚本只报告待用户定夺）。
+- **实测**：`--offline` 毫秒 → 1 新增（上述知乎标题污染）+ 28 存量 + 1 未知；`--skip-cloud` 15.6s → 33 新增（基线前）+ 7 未知（4×CDP_DOWN + 知乎 LIST_TRUNCATED 17 + 2×CLOUD_SKIPPED）；**全量 2m53s** → 基线后 **1 新增**（知乎标题污染）、28 存量、5 未知（4×CDP_DOWN + 知乎 LIST_TRUNCATED 17）、阿里云 35/35 与腾讯云 45/45 全绿、csdn/cnblogs 其余桶空。全量耗时主要在两朵云公开页（1.5s/条防风控）。
+- **新增 `scripts/test_scheduled_health.py`** 48 项：标题污染/漂移边界（归一化相等、短串子串、明显不同、任一侧空 None）；基线精确/通配匹配、`--no-baseline`、损坏文件容错、`stabilize`、`dedupe_issues`；`check_db_rows` 全判据与 stats；`translate_list_report` 全桶 + 截断不判 STALE + 等窗不截断；`translate_cloud_report` 全桶 + 不可读；`translate_wechat` 未知 code/is_deleted/漂移；`translate_probe` STALE 只在 pub_ok、草稿读不到除小红书；`collect_browser` 端口 down/PROBE_FAIL/正常；`collect_list`/`collect_cloud` 只读标志与异常记未知；`verdict_of`/`gather` 各模式/陈旧基线排除未读平台/`render`/`main --json`；**`--apply` 必须被 argparse 拒绝**（只读红线）。已加入 `ci_offline_suite.py` 白名单。
+- **文档**：`docs/LEDGER_CONSISTENCY.md` §三 工具表补 3 行；§五 修订「没有定时任务」为「发前自动 + 每日定时只读体检」（列跑法/耗时/退出码，自愈仍只人工 `--apply` DUP/PROMOTE/BACKFILL）；§六 边界加「定时体检只读」「基线只登记旧账」。
+- **定时任务**：已注册 WorkBuddy 每日自动化（只读体检），prompt 明确「只检测和汇报，绝不自动改稿/删稿/改状态/补发/重发，必须等用户明确同意」。
+- **验证**：`python -X utf8 -m unittest scripts.test_scheduled_health -q` 48 项 OK；`ci_offline_suite.py` 全绿；`check_eol` / `check_write_eol` 全绿。本笔为 #329 追加从属，不占新号。

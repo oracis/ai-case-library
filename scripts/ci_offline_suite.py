@@ -34,7 +34,8 @@ DATA = os.path.join(ROOT, "data")
 # 顺序固定：先底层数据，再规则/闸，最后 E2E 判据
 SUITE = [
     "test_case_store", "test_candidate_store", "test_atomicio",
-    "test_ledger", "test_ledger_health", "test_fifo_dedupe",
+    "test_ledger", "test_ledger_health", "test_scheduled_health",
+    "test_fifo_dedupe",
     "test_publish_one", "test_publish_slot", "test_verify_rules",
     "test_cdp_core", "test_money_scale", "test_title_match",
     "test_score_table_guard", "test_handoff_contract",
