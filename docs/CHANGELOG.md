@@ -1638,3 +1638,38 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **阿里云 autocontent-api 1797525**：`yun_state.py` 匿名 GET 仍 HTTP 404 / 0 bytes / 无标题 / 无审核横幅 ⇒ 维持 auditing，published_at 留空，待过审再补 published。
 
 本条随本批提交一并入库并推远端；#328 编号一次成型。
+
+## #329 12-13~12-14 生成器厚稿化 + 全平台十一入口落发（11 真发 + 1 在审）+ 探针稿与时间口径修复
+
+用户「全平台发布」→「全量推进」→「现在就发，我配合扫码」→中途「头条犯了同样的错误，有个探针草稿和草稿没封面，请修复」→「记账到今天今天就不发这个逻辑不对；今天就发今天的，以前的就算以前的」→「全部一起提交，三批合成推远端」。三批一次成型：① 生成器加固（12-13，红线 #34/#35）；② 补稿产物（12-14）；③ 发布与台账（12-14）。⚠ 用户口述的 #260 早在 11-30 那条占用，按真实序列落 #329（上一条 #328）。
+
+### 批一：生成器不许再产出薄稿（12-13，红线 #34/#35）
+- `gen_platform_md.py` 落盘前 `body_char_count()`（剥标题行/HTML 注释/Markdown 标记/空白）验厚，不足 `MIN_THICK_CHARS=2000` 拒写盘且退出码非零（`--overwrite` 同样拦，防厚稿洗回模板）；`gen_thick.expand_with_llm()` 经免 key 主端点自动扩写到 2000+，`de_ai.de_ai()` 二次 LLM 去空话套话；确定性守卫锁死数字（不编新数、保留率≥80%）、`meta_scrub`、厚度、平台调性，任一不过自动回退原文——全程无人参与。
+- 来源元叙述闸 `meta_scrub.py` 单一源：「数字是带时点的快照，不是现值」这类句子碰见就改写掉（不拒绝发布、不丢数字）；生成侧正文/成稿出口 scrub，发布侧 `publish_one.run_gates()` 开头 `_scrub_pack_before_publish()` 命中即写回 md/html/note.json（已发布 out/ 不动），87 个命中草稿全库验过、scrub 后 scan 归零。
+- 调性体检注释双处同源：`ensure_tone_comments()` 把同一串 `<!-- 调性体检：... -->` 插在标题旁 + 文末各一份，统一收编 gen_thick / gen_platform_md / gen_case_drafts / make_article / gen_anti_articles 五条成稿路径，幂等复位旧版单处注释；注释被 `body_char_count` 剥除、被 `meta_scrub` 忽略，不影响任何闸也不显示给读者。验收：`test_gen_platform_md` 13 / `test_gen_thick` 13 / `test_de_ai` 10 / `test_meta_scrub` 11 / `test_out_article_tone_comment` 3 项。
+
+### 批二：补稿产物（12-14，游戏稿合集 + 单品）
+- `_oneoff/build_drafts_20261214.py`：top-* 合集用 5 个深度母版派生（2000+、零抖动），ep 单品用 `expand_with_llm()` 扩写游戏仓薄稿；`_oneoff/retry_drafts_20261214.py` 把薄稿里的真实版本号注入 case 素材解数字守卫误判，LLM 格式/厚度抖动重试 3~4 次。新增 9 篇平台稿 + 3 个 html/cover 产物。
+- 坑：补稿脚本对含 `<!-- 调性体检... -->` 的产物直接 `html.escape()`，把注释转成 `<p>` 里的**可见文本**（公众号草稿 100001530 正文仍带，已发表、无害但碍眼）⇒ 以后 escape 前先剥 HTML 注释。
+
+### 批三：全平台发布与台账（12-14，11 published + 1 auditing）
+
+| 平台 | case | 远端 ID | 判据 |
+|---|---|---|---|
+| 博客园 | ext-top-fps-42 | 23963427 | 公开页 4107 字 + 5 关键词全中 |
+| CSDN | ext-top-fps-42 | 172408495 | 已发表列表命中（公开页 403 WAF，待复核） |
+| 知乎 | ext-ep-013-0-a-d | 2115720757552719450 | 登录态已发表列表命中 |
+| 头条 | ext-top-fps-42 | 7718946929463280143 | send-draft 回读已发表列表命中 |
+| B站一号 | ext-ep-008-mindustry | 54366835 | send-draft 按标题命中（正文 1171 字薄稿，待换厚） |
+| B站二号 | ext-top-engine-tools-67 | 54366881 | bridge 2844 字厚稿 + 封面回读 |
+| 公众号 | ext-ep-007-openttd | 2247485179 | 已发表列表 + 公开页 2827 字 5 词命中 |
+| 腾讯云 | ext-top-puzzle-43 | 2809951 | 匿名 GET 200 + 标题命中 + 无横幅 |
+| 小红书 | ext-ep-005-supertux | — | 已发布列表按标题命中 + 3 图 987 字 |
+| 阿里云（过审补账） | ext-nethack / autocontent-api | 1798338 / 1797525 | 匿名 200 + 标题命中 + 无横幅 |
+| 阿里云（今日新发） | ext-top-engine-tools-67 | 1798659（草稿 1758860） | 用户拖滑块提交，匿名页仍 404 ⇒ auditing |
+
+- **头条探针稿 + 无封面**（用户截图指出）：`grab_anti_token` 每取一次 token 就新建 `__probe_tok0__`，`fetch_draft_api_raw` 脱离编辑器上下文读到 0 条是假空。修法 `open_api_session(wait=10)`（内置清探针）→ `cleanup_probe_draft(cdp)` → `grab_anti_token` → `cover_one_api` 换封面 → **再清一次探针**（终态 `[]`），随后 `send-draft --case ext-top-fps-42` 发表成功。
+- **公众号超时 ≠ 失败**：send 三次，前两次 240~260s 无人扫码，第三次 EXIT=124 但已发表且 id 变脸为 2247485179（红线 #25）；`wechat_publish sync` 对账 → `verify_page.py` 公开页回读 → 回填 `wechat_standalone.json` + `db.upsert_post` 补 db 行。独立稿必须 `send --appmsgid 100001530`，`--case` 只查 published.json 认不出来。
+- **两朵云**：腾讯云 9228 profile 未登录 → `yun_cdp.py login --wait 420 --keep` 用户扫码 → 建草稿 362812 → `yun_finalize --publish` article 2809951 → `yun_state` 复核 published 后 `record_publish` 补账。阿里云两篇过审稿按用户裁定**改回真实投稿日**（`longtail_sync.ts` + `yun_finalize.updated` 双证：12-11 13:42:13 / 12-13 16:00:43），今日额度归零后新发引擎合集；该文无本地封面首图为空，未擅改已发布稿。
+- **小红书**：游戏仓无竖卡，`render_case_pngs(9222, case, out/xhs/..., cards=3)` 现渲染 3 张 3:4；`send-draft --case` 传 id 找不到（草稿标题不含 id），必须 `--title`；草稿箱 UI 卡片加载慢，timeout 给 360s 第 3 次成功；独立稿手动补 `xhs_published.json` + db `xhs` 行。
+- 验证：`cd scripts && python -X utf8 -m unittest test_publish_one test_publish_guard test_publish_slot -q` → 154 项 OK；`rewrite_ledger --check` rc=0；两补稿脚本 py_compile OK。三批随本条一次提交并推远端，#329 编号一次成型。

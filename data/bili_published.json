@@ -506,5 +506,22 @@
     "verified_at": "2026-12-11 12:35",
     "evidence": "editor-ui-publish",
     "note": "｜更新草稿 aid=349471（draft/add 回读校验通过）"
+  },
+  {
+    "id": "lovable",
+    "at": "2026-12-13 14:51",
+    "article_id": "54359153",
+    "title": "两个瑞典人的奇迹，账不在他们名下",
+    "verified_at": "2026-12-13 14:54",
+    "evidence": "editor-ui-publish",
+    "note": "｜更新草稿 aid=349661（draft/add 回读校验通过）"
+  },
+  {
+    "id": "ext-ep-008-mindustry",
+    "at": "2026-12-14 08:34",
+    "article_id": "54366835",
+    "title": "游戏厅：Mindustry",
+    "verified_at": "2026-12-14 08:34",
+    "evidence": "editor-ui-publish"
   }
 ]

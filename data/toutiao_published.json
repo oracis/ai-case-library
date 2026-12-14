@@ -377,5 +377,19 @@
     "evidence": "api_send_readback",
     "verified_at": "2026-12-11 13:27",
     "gid": "7717913716121928255"
+  },
+  {
+    "id": "ext-top-puzzle-43",
+    "at": "2026-12-13 13:49",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-13 13:49",
+    "gid": "7718658468399432211"
+  },
+  {
+    "id": "ext-top-fps-42",
+    "at": "2026-12-14 08:29",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-14 08:29",
+    "gid": "7718946929463280143"
   }
 ]

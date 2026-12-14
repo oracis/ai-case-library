@@ -5,6 +5,8 @@
 2026-11-07 之前，`--gen` 产出的稿固定带 3 条 block（管线水印 / 罐头来源句 /
 机械栏目骨架）+ 1 条 warn（数据缺时点）⇒ 补稿链路等于断的。这里把
 「生成器产物 → scan_content 零 block」钉成回归，且 LLM 不可用时也要成立。
+另钉死：本脚本是继 gen_platform_md 之后第二条写 drafts/newbatch/ 的成稿路径，
+落盘也要附调性体检注释（2026-12-13 用户全局要求），且不重复。
 """
 import json
 import os
@@ -69,6 +71,30 @@ class FallbackSections(unittest.TestCase):
         other = dict(CASE, name="另一个产品")
         self.assertNotEqual(G.fallback_sections(CASE, "cnblogs"),
                             G.fallback_sections(other, "cnblogs"))
+
+
+class ToneComment(unittest.TestCase):
+    """另一条成稿路径（gen_case_drafts）也要附调性体检注释——曾漏掉。"""
+
+    def test_write_one落盘带注释且幂等(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(G, "OUT", tmp):
+                p = G.write_one("cnblogs", CASE, "一个产品说明式标题")
+                out = open(p, encoding="utf-8").read()
+        self.assertIn("<!-- 调性体检：", out, "gen_case_drafts 成稿没附注释")
+        self.assertEqual(out.count("<!-- 调性体检："), 2, "应标题旁+文末各一份")
+        # markdown 标题旁：注释在 # 标题 上方
+        import re as _re
+        self.assertRegex(out, r"<!-- 调性体检：[^\n]*-->\s*\n# ", "标题旁缺注释")
+        # 注释不污染正文/不计字数：去掉注释后正文原样
+        self.assertNotIn("调性体检", _re.sub(r"<!--.*?-->", "", out, flags=_re.S))
+
+    def test_dry也走同一注释源(self):
+        text = G.header("cnblogs", CASE, "标题") + "\n" + G.render("cnblogs", CASE, "标题")
+        from gen_platform_md import ensure_tone_comment
+        commented = ensure_tone_comment("cnblogs", CASE, text)
+        self.assertIn("<!-- 调性体检：", commented)
 
 
 class ScanGate(unittest.TestCase):

@@ -278,6 +278,11 @@
     "case_id": "ext-ep-006-nethack",
     "kind": "game",
     "at": "2026-12-11 12:59"
+   },
+   {
+    "case_id": "picoo",
+    "kind": "ai",
+    "at": "2026-12-13 13:26"
    }
   ],
   "bilibili": [

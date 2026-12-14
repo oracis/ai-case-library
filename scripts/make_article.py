@@ -1241,6 +1241,10 @@ def main():
         stem = c.get("id", "case")
         if args.format in ("md", "both"):
             text, hits = render_markdown(c, titles, manual, secs, s)
+            # 调性体检注释：与 gen_platform_md / gen_case_drafts 同一单一源，
+            # 标题旁 + 文末各一份，幂等（2026-12-13 用户「其他生成器照这个补」）。
+            from gen_platform_md import ensure_tone_comments
+            text = ensure_tone_comments("wechat", c, text)
             p = os.path.join(args.out, stem + ".md")
             with open(p, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
@@ -1249,6 +1253,8 @@ def main():
             all_warns += ["%s:%s" % (stem, w) for w in scan_warn(text)]
         if args.format in ("html", "both"):
             text, hits = render_html(c, titles, manual, secs, s)
+            from gen_platform_md import ensure_tone_comments
+            text = ensure_tone_comments("wechat", c, text)
             p = os.path.join(args.out, stem + ".html")
             with open(p, "w", encoding="utf-8", newline="") as f:
                 f.write(text)

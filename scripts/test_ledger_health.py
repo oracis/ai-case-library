@@ -154,8 +154,12 @@ class TestStateAndPack(unittest.TestCase):
     def test_missing_content_pack_is_info_not_error(self):
         self.assertEqual(self._offline({"case1": _rec(L.PUBLISHED, rid="1")}),
                          ["NO_PACK"])
+        # 真实台账里可能已有 DUP WARN 排在前面（同一远端对象记两本账），
+        # NO_PACK 只按自己的 code 定位，不假设它是 issues[0]。
         issues = LH.check_offline("toutiao", {"case1": _rec(L.PUBLISHED, rid="1")})
-        self.assertEqual(issues[0]["level"], "INFO")
+        packs = [i for i in issues if i["code"] == "NO_PACK"]
+        self.assertEqual(len(packs), 1)
+        self.assertEqual(packs[0]["level"], "INFO")
 
         os.makedirs(os.path.join(self.tmp, "toutiao", "case1"))
         self.assertEqual(self._offline({"case1": _rec(L.PUBLISHED, rid="1")}), [])

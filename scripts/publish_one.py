@@ -219,6 +219,56 @@ def _html_of(path):
     return raw, False
 
 
+def _scrub_pack_before_publish(pack):
+    """发布前把产物正文里的来源元叙述改掉并写回。返回清掉的处数（0=无需改）。
+
+    🚨 单一源：只调 `meta_scrub.scrub()`，不在发布侧另写判据。已发布(out/)不动——
+    这里只处理本次要发的 pack。支持 md / html / note.json（改 body 字段）。
+    """
+    if not pack:
+        return 0
+    import meta_scrub as MS
+    paths = []
+    if os.path.isdir(pack):
+        for name in ("article.html", "note.md", "note.json"):
+            p = os.path.join(pack, name)
+            if os.path.isfile(p):
+                paths.append(p)
+    elif os.path.isfile(pack):
+        paths.append(pack)
+    total = 0
+    for p in paths:
+        try:
+            old = open(p, encoding="utf-8").read()
+        except OSError:
+            continue
+        is_html = p.lower().endswith((".html", ".htm"))
+        if p.lower().endswith(".json"):
+            try:
+                d = json.loads(old)
+            except Exception:
+                continue
+            changed = False
+            for k in ("title", "body", "desc", "content"):
+                if isinstance(d.get(k), str):
+                    new, h = MS.scrub(d[k])
+                    if h:
+                        d[k] = new
+                        total += h
+                        changed = True
+            if changed:
+                with open(p, "w", encoding="utf-8", newline="") as f:
+                    json.dump(d, f, ensure_ascii=False, indent=2)
+                    f.write("\n")
+            continue
+        new, h = MS.scrub(old, is_html=is_html)
+        if h:
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
+            total += h
+    return total
+
+
 def cover_of(case):
     """封面资源查找链委托给 `publish_guard.cover_of()`（单一真理）。
 
@@ -570,6 +620,14 @@ def _all_ok(gates):
 
 def run_gates(platform, case, pack, force=False, allow_existing_draft=False,
               draft_override=None):
+    # 🚨 2026-12-13 用户红线闸：正式发布前，产物正文若含「快照/不是现值/支付网关
+    #    直读/verification=」元叙述，**碰见就改掉**（单一源 meta_scrub.scrub），写回
+    #    pack 后再跑其余闸。已发布的不管；这是发布前的最后一道自动清洗。
+    #    放在所有 gate 之前，保证后面的 template/link 闸读到的就是改后正文。
+    scrub_hits = _scrub_pack_before_publish(pack)
+    if scrub_hits:
+        print("  ↻ 发布前清洗：%s 清掉 %d 处来源元叙述（已写回产物）"
+              % (os.path.basename(str(pack)), scrub_hits))
     rows = []
     names = GATES.get(platform, ["dedupe", "draft"])
     if not names:

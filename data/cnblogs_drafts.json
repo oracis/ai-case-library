@@ -432,5 +432,19 @@
     "url": "https://www.cnblogs.com/thing-explainer/p/23941558",
     "status": "published",
     "ts": "2026-12-11 12:23:33"
+  },
+  "ext-top-puzzle-43": {
+    "post_id": "23958104",
+    "title": "43款开源解谜游戏：从状态搜索到约束满足的实现分层",
+    "url": "https://www.cnblogs.com/thing-explainer/p/23958104",
+    "status": "published",
+    "ts": "2026-12-13 13:16:25"
+  },
+  "ext-top-fps-42": {
+    "post_id": "23963427",
+    "title": "开源FPS源码的工程分层：渲染、物理与网络同步",
+    "url": "https://www.cnblogs.com/thing-explainer/p/23963427",
+    "status": "published",
+    "ts": "2026-12-14 08:09:22"
   }
 }

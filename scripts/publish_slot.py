@@ -584,8 +584,26 @@ TOPIC_BLOCK = {
 
 
 def topic_block(platform, case_id):
-    """该平台是否禁止这个 case（返回理由，空串＝可以发）。"""
-    return (TOPIC_BLOCK.get(platform) or {}).get(str(case_id or ""), "")
+    """该平台是否禁止这个 case（返回理由，空串＝可以发）。
+
+    两层判据叠加：
+      ① 平台级黑名单 `TOPIC_BLOCK`（分平台，如微信博彩、腾讯云 harperai）；
+      ② 用户全平台硬禁令（#32 宗教 / #33 口头否决）—— 走 content_ban
+         单一源，任何平台、任何路径都不许发。这一层与平台无关，但放在这里
+         是因为 `publish_one` 的 `--new`/显式 `--case` 路径只过这道闸；FIFO
+         各入口另在选稿处调 content_ban，两处判据同一源。
+    """
+    why = (TOPIC_BLOCK.get(platform) or {}).get(str(case_id or ""), "")
+    if why:
+        return why
+    try:
+        import content_ban as CB
+        bad, cb_why = CB.is_banned(case=case_id)
+        if bad:
+            return cb_why
+    except Exception:                                  # noqa: BLE001
+        pass
+    return ""
 
 
 def ai_pool(platform, ready_only=True):

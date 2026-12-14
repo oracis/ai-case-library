@@ -295,11 +295,14 @@ class TestStripTags(unittest.TestCase):
                 continue
             checked += 1
             arg = api.build_arg("t", body)
+            # 按「｜字符数」而非「段落数」对齐：一行里可能出现两个｜
+            # （如「数据时点 ｜ 截至… ｜ 口径：…」），数段落会把它当 1 行、
+            # 而 body.count 数成 2 ⇒ 15 vs 14 的假丢行。真丢行时字符数同样会少，
+            # 判据强度不降。
             got = 0
             for p in arg["opus"]["content"]["paragraphs"]:
                 t = "".join(n["word"]["words"] for n in p["text"]["nodes"])
-                if "｜" in t:
-                    got += 1
+                got += t.count("｜")
             self.assertEqual(got, want, "%s 丢行：html %d → api %d"
                              % (cid, want, got))
         self.assertGreater(checked, 30, "真实样本太少，测试没意义")

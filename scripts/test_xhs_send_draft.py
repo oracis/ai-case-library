@@ -205,6 +205,37 @@ class TestPickDraft(unittest.TestCase):
         d, _ = x.pick_draft(pool, keyword="X")
         self.assertEqual(d["title"], "A产品 甲")
 
+    def test_宗教稿剔除_即使显式title点名也不发(self):
+        """#32/#33：宗教稿优先于 FIFO 和 --title 点名（用户硬停口径）。"""
+        pool = [_d("圣经小组件：锁屏每天一句", "2026-10-01 10:00:00"),
+                _d("CheckVibe：扫描 vibe-coded 应用漏洞", "2026-10-09 10:00:00")]
+        d, why = x.pick_draft(pool, title="圣经小组件：锁屏每天一句")
+        self.assertIsNone(d, "显式点名的宗教稿也必须拦下")
+        self.assertIn("禁发", why)
+
+    def test_否决case认得出时拦_认不出靠标题(self):
+        """setUp 把 match_drafts 打成空 ⇒ 标题无宗教词则放行；命中 case 才拦。"""
+        pool = [_d("某产品：无任何宗教词", "2026-10-01 10:00:00")]
+        # 认亲映射把它指向被否决的 case
+        with mock.patch.object(x, "match_drafts",
+                               return_value=([{"id": "quran-unlock",
+                                               "title": "某产品：无任何宗教词"}], [])):
+            d, why = x.pick_draft(pool)
+        self.assertIsNone(d)
+        self.assertIn("禁发", why)
+
+    def test_全是禁发稿明确报不发布(self):
+        pool = [_d("古兰经解锁 App", "2026-10-01 10:00:00"),
+                _d("佛经诵读", "2026-10-02 10:00:00")]
+        d, why = x.pick_draft(pool)
+        self.assertIsNone(d)
+        self.assertIn("禁发", why)
+
+    def test_干净稿不受影响(self):
+        d, why = x.pick_draft(DRAFTS)
+        self.assertEqual(d["title"], "AutoReels：素材一键剪成短视频")
+        self.assertIn("最久", why)
+
 
 class TestImgVerdict(unittest.TestCase):
     def test_全好就放行(self):
