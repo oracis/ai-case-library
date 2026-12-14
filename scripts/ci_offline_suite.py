@@ -36,7 +36,7 @@ SUITE = [
     "test_zhihu_ledger_sync",
     "test_fifo_dedupe",
     "test_publish_one", "test_publish_slot", "test_verify_rules",
-    "test_cdp_core", "test_money_scale", "test_title_match",
+    "test_cdp_core", "test_wechat_text", "test_money_scale", "test_title_match",
     "test_score_table_guard", "test_handoff_contract",
     "test_reconcile_verdict", "test_hn_evidence",
     # 本轮新增
