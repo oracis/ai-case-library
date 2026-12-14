@@ -16,7 +16,7 @@
 |---|---|---|
 | 本地账本 | 四平台 JSON 镜像离线检查（`ledger_health.check_offline`）＋ db 全平台：状态非法 / 重复行 / 同 id 串号 / 已发缺 ID / **标题被注释或 URL 污染** / JSON 镜像落后 | 台账文件损坏=ERROR（坏文件会被静默读成空账） |
 | 浏览器平台 | 公众号 `wechat_sync`（已发表列表 `is_deleted`≈下架、`PUB_NOT_IN_LIST`、`REMOTE_MISSING`、标题漂移）；头条 / B站 / 小红书 `ledger_health` 探针 + 标题漂移 | CDP 端口未起 / 探针抛错 ⇒ **未知跳过**（不判绿不判红） |
-| 列表平台 | csdn / cnblogs / zhihu：`pub_reconcile.run_list_platform`（只读） | 拉不到列表 ⇒ 未知；线上列表条数 < 本地已发 ⇒ 判定「列表窗口被截断」，缺的条目记未知**不判下架**（知乎实测只返 20/37 条） |
+| 列表平台 | csdn / cnblogs / zhihu：`pub_reconcile.run_list_platform`（只读） | 拉不到列表 ⇒ 未知；线上列表条数 < 本地已发 ⇒ 判定「列表窗口被截断」，缺的条目记未知**不判下架**（知乎 2026-12-14 实测服务端每页硬限 20 条、旧分页只读回 20/37 条，当日已修 `zhihu_ledger_sync.fetch_published` 按实际返回条数推进；本判定保留作防御） |
 | 两朵云 | aliyun / tencentcloud：`pub_reconcile.run_cloud_platform` 匿名公开页六桶（只读） | 风控插页/网络失败 ⇒ 未知（`PROBE_FAIL` 桶不算证据） |
 
 ## 三条铁律
@@ -348,7 +348,7 @@ def translate_list_report(plat, rep, local_pub_with_id=0):
         return issues, unknowns
     plan = rep.get("plan") or {}
     remote_n = int(rep.get("remote") or 0)
-    # 列表条数 < 本地已发条数 ⇒ 列表只是窗口（知乎实测 20/37），缺的不能判下架
+    # 列表条数 < 本地已发条数 ⇒ 列表只是窗口（知乎曾实测 20/37，分页已修），缺的不能判下架
     truncated = local_pub_with_id > 0 and remote_n < local_pub_with_id
     truncated_stale = 0
     for it in plan.get("stale") or []:

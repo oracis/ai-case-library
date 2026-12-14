@@ -52,15 +52,25 @@ def _ts(v):
         return ""
 
 
-def fetch_published(limit=50, max_pages=10):
-    """读远端已发表列表，返回 {article_id: {title, created, published_ts, url}}。"""
+def fetch_published(limit=20, max_pages=50):
+    """读远端已发表列表，返回 (token, {article_id: {title, created, published_ts, url}})。
+
+    ⚠ 分页两条铁律（2026-12-14 实测踩坑）：
+      ① 服务端把每页硬限在 20 条——`limit=50` 也只返 20 条（实测 paging 里
+         `limit=20`、`totals=37`）。所以 offset 必须按**实际返回条数**推进，
+         不能按请求的 limit 乘页数：旧写法 offset=0 拿 20 条后跳 offset=50
+         直接越界拿空页，37 条只读回前 20 条（体检 `LIST_TRUNCATED` 的
+         假未知就来自这里）。
+      ② 终止看 `paging.is_end`（以及拿空页 / 全是重复 id 的防死循环），
+         不靠 totals 推算（totals 仅作兜底）。
+    """
     st, me = ZC.call_json("GET", "/api/v4/me")
     if st != 200:
         raise SystemExit("读不出账号信息（cookie 可能又过期了）：%s" % (me,))
     token = me.get("url_token")
     out, seen = {}, set()
-    for page in range(max_pages):
-        offset = page * limit
+    offset = 0
+    for _page in range(max_pages):
         path = ("/api/v4/members/%s/articles?limit=%d&offset=%d&sort_by=created"
                 % (token, limit, offset))
         st, d = ZC.call_json("GET", path)
@@ -80,10 +90,12 @@ def fetch_published(limit=50, max_pages=10):
                 "published_ts": _ts(it.get("created")),
                 "url": "https://zhuanlan.zhihu.com/p/%s" % aid,
             }
-        totals = (d.get("paging") or {}).get("totals")
-        if added == 0 or not items:
+        paging = d.get("paging") or {}
+        totals = paging.get("totals")
+        offset += len(items)
+        if not items or added == 0 or paging.get("is_end"):
             break
-        if totals is not None and offset + len(items) >= int(totals):
+        if totals is not None and offset >= int(totals):
             break
     return token, out
 
