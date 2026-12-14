@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 """每日采集 + 自动提交推送：让 GitHub 上的库跟着长。
 
+⚠ 旧 main 时代脚本，已软退役（2026-12-15）：
+  采集队列自 2026-09-24 起只提交到 data 分支，三个队列文件都在 .gitignore 里，
+  本脚本的 `git add -- data/` 看不到任何变化，在本机只会打印「没有可提交的改动」。
+  云端 harvest.yml 已直调 harvest.py；本机请用 scripts/harvest_sync.py
+  （取回 origin/data 队列 → 采集 → 校验 → commit-tree -p origin/data → push data）。
+  本文件保留不动（只为历史测试 scripts/test_daily_harvest.py 25 项还能跑），不再加功能。
+
 流程：
   1. 跑 harvest.py，把新素材捞进 data/inbox.json（只写采集队列）
   2. 看 data/ 有没有真的变化 —— 没变化就直接退出，不制造空提交

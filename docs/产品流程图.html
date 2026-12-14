@@ -662,9 +662,9 @@
     <g transform="translate(30,288)"><rect class="b slate" width="490" height="92" rx="8"/>
       <text class="t" x="245" y="18">harvest.yml（contents: write）</text>
       <text class="s" x="245" y="36">触发：每天 UTC 01:00（北京 09:00）+ 手动 · concurrency 防并发</text>
-      <text class="s" x="245" y="52">从 data 取回旧队列 → daily_harvest --no-push → 内联校验</text>
-      <text class="s" x="245" y="68">→ git add -f 三个文件 → push HEAD:refs/heads/data</text>
-      <text class="s" x="245" y="84">→ git reset origin/main 兜底（防机器提交泄漏）· 不部署</text></g>
+      <text class="s" x="245" y="52">从 data 取回旧队列 → harvest.py → 内联校验</text>
+      <text class="s" x="245" y="68">→ git add -f 三队列 → commit-tree -p origin/data → push :data</text>
+      <text class="s" x="245" y="84">→ 不碰 main（无 git commit）· 不部署</text></g>
 
     <rect class="lane" x="562" y="40" width="544" height="360" rx="10"/>
     <text class="lhead" x="578" y="64">为什么这么切</text>

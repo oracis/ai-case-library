@@ -247,26 +247,39 @@ library degrades into exactly the kind of second-hand aggregator it was built to
 
 ### Runs in the cloud, unattended
 
-`.github/workflows/harvest.yml` runs `scripts/daily_harvest.py` on GitHub's machines every
-day at 09:00 Asia/Shanghai:
+`.github/workflows/harvest.yml` runs `scripts/harvest.py` on GitHub's machines every day at
+09:00 Asia/Shanghai, then commits the three queue files to the `data` branch with
+`commit-tree -p origin/data` (never `main`):
 
 ```
-harvest → validate → commit → push → (if OSS credentials exist) build → deploy
+fetch queues from data → harvest → validate → commit-tree → push :data
 ```
 
 Your machine stays off. Two deliberate design choices: **validate before pushing** (any
 failure leaves the remote untouched), and **inline validation** — commits pushed with
 `GITHUB_TOKEN` do not trigger `ci.yml`, so the workflow cannot rely on CI as a safety net.
 
-Locally, the same entry point:
+Locally, `scripts/harvest_sync.py` mirrors that exact flow: fetch the queues from
+`origin/data` → run `harvest.py` → validate → commit on top of `origin/data` → push to
+`data`:
 
 ```bash
-python scripts/daily_harvest.py --dry-run   # harvest only, no commit
+python scripts/harvest_sync.py              # fetch queues → harvest → validate → push :data
+python scripts/harvest_sync.py --dry-run    # dry run: harvest only, no staging/commit/push
+python scripts/harvest_sync.py --limit 30   # forwarded to harvest.py
+python scripts/harvest_sync.py --source hn  # single source (defaults: --source all --limit 40)
 ```
 
-Safe by construction: no changes → exits without an empty commit; `data/` untouched files
-are never staged; `cases.json` is **never** modified automatically; harvest failure
-commits nothing; push failure keeps the local commit and tells you what to run.
+Safe by construction: no changes → exits without an empty commit; `main` and `HEAD` are
+never touched; only the three queue files are staged (with `git add -f`) and the index is
+restored before exit; a dirty index or an unmerged conflict aborts before harvesting; tracked
+`data/` files that change abort the commit; `cases.json` is **never** modified automatically;
+harvest failure or invalid JSON commits nothing; push failure exits 1 and leaves the remote
+as-is. Logs go to `logs/harvest_sync.log` (gitignored).
+
+The old `scripts/daily_harvest.py` (main-era `git add -- data/` → commit → push) is
+**soft-retired**: the three queue files are gitignored, so it cannot see any change on a
+local machine. It stays only to keep its 25 tests (`scripts/test_daily_harvest.py`) green.
 
 ---
 
@@ -323,7 +336,8 @@ python scripts/test_triage.py         # zero-cost triage: scoring / grading / de
 python scripts/test_harvest_sources.py # five-source parsers + source_kind, 188 (offline)
 python scripts/test_prerender.py      # prerender + noscript fallbacks, 54 (offline)
 python scripts/test_build_static.py   # static build: anti-deletion guards + build self-check
-python scripts/test_daily_harvest.py  # auto-commit script: git mechanics + failure paths
+python scripts/test_harvest_sync.py   # local harvest sync: git mechanics + failure paths, 12 (~64s, offline)
+python scripts/test_daily_harvest.py  # legacy main-era auto-commit script (soft-retired): 25
 python scripts/check_ci.py            # validates workflow YAML and its embedded shell
 
 python scripts/e2e_verify_write.py    # manual: end-to-end verification writes, 27

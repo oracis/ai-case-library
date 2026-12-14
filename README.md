@@ -445,41 +445,53 @@ Hacker News / TrustMRR 反而更顺。也可以去仓库 Actions 页面点「Run
 > 采集场景无所谓，漏一天下次补上就是。另外仓库连续 60 天没有任何提交活动时，
 > GitHub 会自动暂停定时任务；这个库每天都有提交，碰不到这个问题。
 
-### 本地也能跑（同一套脚本）
+### 本地也能跑（同一套流程，推 data 分支）
 
-云端工作流调的就是 `scripts/daily_harvest.py`，本地手动跑也用它：
+云端 `harvest.yml` 现在直接调 `scripts/harvest.py`，再用 `commit-tree -p origin/data`
+把三个队列文件提交到 `data` 分支（不碰 main）。本地手动跑（或定时跑）用
+`scripts/harvest_sync.py`——就是那套流程的本地版：
 
 ```bash
-python scripts/daily_harvest.py                # 采集 → 提交 → 推送
-python scripts/daily_harvest.py --dry-run      # 只采集，不提交（改动留在工作区）
-python scripts/daily_harvest.py --no-push      # 提交到本地，不推送
-python scripts/daily_harvest.py --limit 30     # 参数透传给 harvest.py
+python scripts/harvest_sync.py                # 取回队列 → 采集 → 校验 → 提交 → 推 data 分支
+python scripts/harvest_sync.py --dry-run      # 只演练：采集但不暂存、不提交、不推送
+python scripts/harvest_sync.py --limit 30     # 参数透传给 harvest.py
+python scripts/harvest_sync.py --source hn    # 只采某个源（默认 --source all --limit 40）
+python scripts/harvest_sync.py --max-inbox 400
 ```
+
+本机的 WorkBuddy 自动化「案例库采集 · 每日补提交 data 10:20」每天 10:20 跑的就是
+`python -X utf8 scripts/harvest_sync.py`（错开云端的 09:00，两边各推各的 data 分支）。
+运行日志追加在 `logs/harvest_sync.log`（`logs/` 被 gitignore）。
 
 它的行为边界写得很死，这几条是刻意的：
 
 | 情况 | 行为 |
 |---|---|
-| `data/` 无变化（没捞到新素材） | **直接退出，不制造空提交** |
-| 有变化 | `git add -- data/` → 提交 → 推送 |
-| `data/` 之外的文件 | **一律不动**，不会被卷进提交 |
+| 每次先 `git fetch origin data` | 把 data 分支上的三个队列文件写回工作区（只写文件不碰索引）；fetch 失败就中止，不基于陈旧父提交推送 |
+| `data` 分支无变化（没捞到新素材） | **直接退出，不制造空提交** |
+| 有变化 | `git add -f` 三队列 → `write-tree` + `commit-tree -p origin/data` → `push` 到 data 分支 |
+| `main` 分支 / 本地 HEAD | **一律不动**（提交不落在当前分支上，只在 data 分支前进） |
+| 暂存区已有别的改动 / 有未解决冲突 | **采集前就中止**，不把人工改动带进 data 分支提交 |
+| `data/` 之外的被追踪文件 | **一律不动**；被追踪 `data/*.json` 被改动就中止 |
 | `cases.json` | **绝不被自动修改**，只在人工核实后手动提交 |
-| 采集失败 | 不提交，退出码 1 |
-| 推送失败 | 本地提交保留，提示手动 `git push` |
+| 采集失败 / 校验失败 | 不提交，退出码 1，远程保持原样 |
+| 推送失败 | 新提交只留在本地对象库，退出码 1；下次运行基于最新 `origin/data` 重来 |
 
-提交信息按简报自动生成，长这样：
+提交信息与 `harvest.yml` 同格式，只有一行：
 
 ```
 采集：新增 4 条素材（2026-09-11）
-
-来源分布：hn 4
-采集队列 131 条
-只写采集队列；精写案例仍需人工核实。
 ```
 
 无人值守会遇到的坑也处理了：没有提交身份就明确报错并给出配置命令；
 `.git/index.lock` 残留时，超过 10 分钟的陈旧锁自动清理、太新的锁则跳过本次（说明真有
-一次 git 在跑）；推送后顺手补齐本地 `origin/<branch>` 引用。
+一次 git 在跑）；推送成功后补齐本地 `origin/data` 引用；退出前把三个队列文件从暂存区
+退回（`git reset -q HEAD -- <三队列>`），本机 `git status` 不会被弄脏。
+
+> 旧脚本 `scripts/daily_harvest.py` 是 main 时代的三段逻辑（`git add -- data/` → 提交 →
+> 推送），已**软退役**：三个队列文件都在 `.gitignore` 里，它在本机永远只会打印
+> 「没有可提交的改动」。保留它只是不删历史测试（`scripts/test_daily_harvest.py` 25 项
+> 照旧可跑）；新代码、新文档请用 `harvest_sync.py`。
 
 ---
 
@@ -786,7 +798,8 @@ python scripts/test_ai_verify.py      # AI 自动核实的纯函数：挑选/映
 python scripts/test_triage.py         # 零成本初筛：打分/判级/去重/与 ai_verify 的排序契约，52 项（不联网）
 python scripts/test_harvest_sources.py # 五源解析 + source_kind 可信度，188 项（不联网）
 python scripts/test_prerender.py      # 预渲染与 noscript 兜底，54 项（不联网）
-python scripts/test_daily_harvest.py  # 自动提交脚本：git 机制与失败路径，25 项（不联网）
+python scripts/test_harvest_sync.py   # 本机采集补提交脚本：git 机制与失败路径，12 项（不联网，约 64 秒）
+python scripts/test_daily_harvest.py  # 旧 main 时代自动提交脚本（软退役）：git 机制与失败路径，25 项（不联网）
 python scripts/test_build_static.py   # 静态构建：防误删护栏 + 构建自检，38 项（不联网）
 python scripts/check_ci.py            # 校验 workflow 的 YAML 结构与其中 shell 脚本语法，44 项
 python scripts/e2e_verify_write.py    # 手动跑：核实写入端到端（需先起 server.py），27 项
@@ -806,7 +819,7 @@ TrustMRR 的 `.md`），全部离线跑，不联网。它守的几条线：
 
 `selftest.py`、`uitest.js`、`uitest-admin.js`、`build_static.py` 都会被 CI
 在每次 push 时自动跑（见下）；
-`test_daily_harvest.py`、`test_build_static.py`、`check_ci.py` 是本地工具。
+`test_harvest_sync.py`、`test_daily_harvest.py`（旧脚本）、`test_build_static.py`、`check_ci.py` 是本地工具。
 
 **`scripts/e2e_verify_write.py`** 是手动跑的工具，验证「核实写入路径」是否真的落盘：
 `PUT /verification` → `promote` → 案例字段。给核实草稿加字段时**必须先起服务再跑它** ——
@@ -1118,7 +1131,8 @@ ai-case-library/
 │  └─ last_harvest.json    最近一次采集的简报
 ├─ scripts/
 │  ├─ harvest.py           采集：HN / TrustMRR / Product Hunt
-│  ├─ daily_harvest.py     采集 + 自动提交推送（本地与云端共用同一套）
+│  ├─ harvest_sync.py      本机采集 + 补提交 data 分支（同 harvest.yml 的流程）
+│  ├─ daily_harvest.py     旧 main 时代脚本（软退役，仅留测试）
 │  ├─ build_static.py      构建静态站点到 dist/（部署用）
 │  ├─ deploy_oss.py        上传 dist/ 到阿里云 OSS（零依赖，自己实现 OSS 签名）
 │  ├─ verify.py            核实助手
@@ -1134,7 +1148,8 @@ ai-case-library/
 │  ├─ make_article.py      生成公众号拆解稿（排序口径 + 发布红线检查）
 │  ├─ score_china_fit.py   国内移植可行性评分（六维加权 + 金银铜）
 │  ├─ score_solo_fit.py    个人可做性评分 + 双轴综合分 + 四象限
-│  ├─ test_daily_harvest.py 自动提交脚本的测试（25 项，不联网）
+│  ├─ test_harvest_sync.py 本机采集补提交脚本的测试（12 项，不联网）
+│  ├─ test_daily_harvest.py 旧 main 时代脚本的测试（25 项，不联网）
 │  ├─ test_build_static.py 静态构建的测试（38 项，含防误删护栏，不联网）
 │  └─ check_ci.py          校验 workflow 的 YAML 与 shell 语法（本地工具）
 ├─ admin/                  管理后台（独立站点，5053 端口，要登录）
