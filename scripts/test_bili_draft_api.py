@@ -231,6 +231,40 @@ class TestBuildArg(unittest.TestCase):
                             image_urls=["http://a/1.png"])
         json.dumps(arg, ensure_ascii=False)
 
+    def test_补封面不改正文段落(self):
+        """回归 2026-12-14：草稿「游戏厅：NetHack」封面位空，补封面时正文
+        一个字都不能动（`view_draft` 读全文 → upload_cover → save_draft 只加
+        image_urls）。这里钉住：同一份正文，加/不加 image_urls 生成的 opus
+        段落必须逐字一致，article_id 也得保留（更新同一篇而非新建）。
+        """
+        body = "<h2>小节</h2><p>第一段正文内容。</p><p>第二段正文内容。</p>"
+        without = api.build_arg("游戏厅：NetHack", body, article_id=349471)
+        with_cover = api.build_arg(
+            "游戏厅：NetHack", body, article_id=349471,
+            image_urls=["http://article.biliimg.com/54a69d96.png"])
+        self.assertEqual(
+            without["opus"]["content"]["paragraphs"],
+            with_cover["opus"]["content"]["paragraphs"])
+        self.assertEqual(with_cover["article_id"], 349471)
+        self.assertEqual(with_cover["image_urls"],
+                         ["http://article.biliimg.com/54a69d96.png"])
+        self.assertEqual(without["title"], with_cover["title"])
+
+    def test_补封面hash回读判据(self):
+        """回归 2026-12-14：上传接口返 i0.hdslb.com，草稿实际存
+        article.biliimg.com —— host 不同、hash 相同。回读判据必须按 hash
+        比对，按整 URL 前缀会误报失败（当天踩过）。这里钉住 hash 提取口径。
+        """
+        import re
+        uploaded = "http://i0.hdslb.com/bfs/article/54a69d96c2bf711ede6df49e1af211b575a77bfc.png"
+        stored = "http://article.biliimg.com/bfs/article/54a69d96c2bf711ede6df49e1af211b575a77bfc.png@178w_100h_1c"
+        hash_re = re.compile(r"([0-9a-f]{40})")
+        m1, m2 = hash_re.search(uploaded), hash_re.search(stored)
+        self.assertIsNotNone(m1)
+        self.assertIsNotNone(m2)
+        self.assertEqual(m1.group(1), m2.group(1))  # 按 hash 命中
+        self.assertNotEqual(uploaded.split("/")[2], stored.split("/")[2])  # host 确实不同
+
 
 class TestStripTags(unittest.TestCase):
     def test_br_becomes_newline(self):
@@ -295,11 +329,14 @@ class TestStripTags(unittest.TestCase):
                 continue
             checked += 1
             arg = api.build_arg("t", body)
+            # 按「｜字符数」而非「段落数」对齐：一行里可能出现两个｜
+            # （如「数据时点 ｜ 截至… ｜ 口径：…」），数段落会把它当 1 行、
+            # 而 body.count 数成 2 ⇒ 15 vs 14 的假丢行。真丢行时字符数同样会少，
+            # 判据强度不降。
             got = 0
             for p in arg["opus"]["content"]["paragraphs"]:
                 t = "".join(n["word"]["words"] for n in p["text"]["nodes"])
-                if "｜" in t:
-                    got += 1
+                got += t.count("｜")
             self.assertEqual(got, want, "%s 丢行：html %d → api %d"
                              % (cid, want, got))
         self.assertGreater(checked, 30, "真实样本太少，测试没意义")

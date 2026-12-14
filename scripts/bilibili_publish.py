@@ -1839,6 +1839,33 @@ def _pick_target_draft(pool, cid=None):
     return (d, "--case %s（%s）" % (cid, why)) if d else (None, why)
 
 
+def filter_banned_drafts(pool, case_of=None):
+    """内容禁区（MEMORY #32 宗教 / #33 用户否决稿）：挑稿前剔除。
+
+    判据与公众号 FIFO 共用 `content_ban.is_banned`（单一源，不另写词表）。
+    必须在 `_pick_target_draft` 之前调用 —— 被否决/宗教稿按 FIFO 会一直排
+    在队首，只靠人记每次都会漏（12-06 公众号最久未发就是已否决的
+    《Quran Unlock》）。case_of(draft) -> case id，认不出时只用标题判。
+    返回 (kept, banned)，banned 元素为 (aid, title, 原因)。
+    """
+    import content_ban as CB
+    kept, banned = [], []
+    for d in pool or []:
+        title = d.get("title") or ""
+        cid = None
+        if case_of:
+            try:
+                cid = case_of(d)
+            except Exception:                          # noqa: BLE001
+                cid = None
+        bad, why = CB.is_banned(cid, title)
+        if bad:
+            banned.append((d.get("article_id"), title, why))
+        else:
+            kept.append(d)
+    return kept, banned
+
+
 def _draft_case_id(title, by_title, plat, cases, games_cache=None):
     """草稿标题 → case_id。**挑稿剔重与发布记账共用这一份认亲口径**。
 
@@ -2249,6 +2276,21 @@ def send_draft(cdp=None, dry=False, cid=None):
         if not pool:
             print("  ✗ 草稿箱里 %d 条全是已发表案例的旧稿 ⇒ 先 `--new` 新写"
                   % len(_dup_cases))
+            return (False, None, None, None)
+        # 内容禁区（MEMORY #32 宗教 / #33 用户否决稿）：优先于 FIFO「发最久」。
+        # 必须在挑最久之前剔，否则被否决稿排在队首每次都会撞上 / 误发；
+        # 判据与公众号共用 content_ban.is_banned（单一源）。一号/二号公共路径，
+        # case_of 用与上面剔重同一份认亲口径，认不出时只靠标题判。
+        pool, banned = filter_banned_drafts(
+            pool, lambda d: _draft_case_id(d.get("title") or "", by_title,
+                                           plat, all_cases, games_cache))
+        if banned:
+            print("  ⛔ 内容禁区剔除 %d 条（宗教/用户否决稿）：" % len(banned))
+            for _aid, _t, _why in banned:
+                print("     aid=%s《%s》%s" % (_aid, _t, _why))
+        if not pool:
+            print("  ✗ 草稿箱里 %d 条全是禁发稿 ⇒ 不发布"
+                  % len(banned))
             return (False, None, None, None)
         # 挑哪条：给了 cid 就挑**属于它**的那条，否则挑存入最久的。
         # ⚠ 早期版本不管 --case 取什么都发最久那条，cid 只用来反查 ——

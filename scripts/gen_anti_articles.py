@@ -1607,6 +1607,10 @@ def main():
         html = render(a['blocks'])
         html = html.replace('<section style=',
                             '<!-- [!] %s -->\n<section style=' % a['banner'], 1)
+        # 调性体检注释：与所有成稿路径同一单一源，标题旁 + 文末各一份，幂等。
+        # wechat 无标题硬禁忌，传 key 作占位 case 仅供注释源生成，不进正文。
+        from gen_platform_md import ensure_tone_comments
+        html = ensure_tone_comments('wechat', {'id': k, 'name': k}, html)
         path = os.path.join(OUT, a['file'])
         with io.open(path, 'w', encoding='utf-8', newline='\n') as f:
             f.write(html)

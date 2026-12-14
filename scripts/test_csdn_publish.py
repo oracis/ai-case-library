@@ -62,6 +62,13 @@ def test_split_md():
     assert t == "我的标题" and b == "正文第一段"
     t2, b2 = C.split_md("没有标题行\n正文")
     assert t2 and b2.startswith("没有标题行"), "无标题行时正文不能被吃掉"
+    # 12-14 事故回归：首行调性体检注释不得被当标题，也不得留在正文里被转义可见
+    t3, b3 = C.split_md("<!-- 调性体检：通过（zhihu，硬禁忌 0 项） -->\n"
+                        "# 0 A.D.：把经典RTS重做成跨平台开源引擎\n\n先说结论")
+    assert t3 == "0 A.D.：把经典RTS重做成跨平台开源引擎", t3
+    assert "调性体检" not in t3 and "调性体检" not in b3
+    t4, b4 = C.split_md("<!-- 注释 -->\n\n# 真标题\n正文")
+    assert t4 == "真标题" and "注释" not in b4
 
 
 def test_ledger_roundtrip():

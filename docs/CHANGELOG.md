@@ -1638,3 +1638,134 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **阿里云 autocontent-api 1797525**：`yun_state.py` 匿名 GET 仍 HTTP 404 / 0 bytes / 无标题 / 无审核横幅 ⇒ 维持 auditing，published_at 留空，待过审再补 published。
 
 本条随本批提交一并入库并推远端；#328 编号一次成型。
+
+## #329 12-13~12-14 生成器厚稿化 + 全平台十一入口落发（11 真发 + 1 在审）+ 探针稿与时间口径修复
+
+用户「全平台发布」→「全量推进」→「现在就发，我配合扫码」→中途「头条犯了同样的错误，有个探针草稿和草稿没封面，请修复」→「记账到今天今天就不发这个逻辑不对；今天就发今天的，以前的就算以前的」→「全部一起提交，三批合成推远端」。三批一次成型：① 生成器加固（12-13，红线 #34/#35）；② 补稿产物（12-14）；③ 发布与台账（12-14）。⚠ 用户口述的 #260 早在 11-30 那条占用，按真实序列落 #329（上一条 #328）。
+
+### 批一：生成器不许再产出薄稿（12-13，红线 #34/#35）
+- `gen_platform_md.py` 落盘前 `body_char_count()`（剥标题行/HTML 注释/Markdown 标记/空白）验厚，不足 `MIN_THICK_CHARS=2000` 拒写盘且退出码非零（`--overwrite` 同样拦，防厚稿洗回模板）；`gen_thick.expand_with_llm()` 经免 key 主端点自动扩写到 2000+，`de_ai.de_ai()` 二次 LLM 去空话套话；确定性守卫锁死数字（不编新数、保留率≥80%）、`meta_scrub`、厚度、平台调性，任一不过自动回退原文——全程无人参与。
+- 来源元叙述闸 `meta_scrub.py` 单一源：「数字是带时点的快照，不是现值」这类句子碰见就改写掉（不拒绝发布、不丢数字）；生成侧正文/成稿出口 scrub，发布侧 `publish_one.run_gates()` 开头 `_scrub_pack_before_publish()` 命中即写回 md/html/note.json（已发布 out/ 不动），87 个命中草稿全库验过、scrub 后 scan 归零。
+- 调性体检注释双处同源：`ensure_tone_comments()` 把同一串 `<!-- 调性体检：... -->` 插在标题旁 + 文末各一份，统一收编 gen_thick / gen_platform_md / gen_case_drafts / make_article / gen_anti_articles 五条成稿路径，幂等复位旧版单处注释；注释被 `body_char_count` 剥除、被 `meta_scrub` 忽略，不影响任何闸也不显示给读者。验收：`test_gen_platform_md` 13 / `test_gen_thick` 13 / `test_de_ai` 10 / `test_meta_scrub` 11 / `test_out_article_tone_comment` 3 项。
+
+### 批二：补稿产物（12-14，游戏稿合集 + 单品）
+- `_oneoff/build_drafts_20261214.py`：top-* 合集用 5 个深度母版派生（2000+、零抖动），ep 单品用 `expand_with_llm()` 扩写游戏仓薄稿；`_oneoff/retry_drafts_20261214.py` 把薄稿里的真实版本号注入 case 素材解数字守卫误判，LLM 格式/厚度抖动重试 3~4 次。新增 9 篇平台稿 + 3 个 html/cover 产物。
+- 坑：补稿脚本对含 `<!-- 调性体检... -->` 的产物直接 `html.escape()`，把注释转成 `<p>` 里的**可见文本**（公众号草稿 100001530 正文仍带，已发表、无害但碍眼）⇒ 以后 escape 前先剥 HTML 注释。
+
+### 批三：全平台发布与台账（12-14，11 published + 1 auditing）
+
+| 平台 | case | 远端 ID | 判据 |
+|---|---|---|---|
+| 博客园 | ext-top-fps-42 | 23963427 | 公开页 4107 字 + 5 关键词全中 |
+| CSDN | ext-top-fps-42 | 172408495 | 已发表列表命中（公开页 403 WAF，待复核） |
+| 知乎 | ext-ep-013-0-a-d | 2115720757552719450 | 登录态已发表列表命中 |
+| 头条 | ext-top-fps-42 | 7718946929463280143 | send-draft 回读已发表列表命中 |
+| B站一号 | ext-ep-008-mindustry | 54366835 | send-draft 按标题命中（正文 1171 字薄稿，待换厚） |
+| B站二号 | ext-top-engine-tools-67 | 54366881 | bridge 2844 字厚稿 + 封面回读 |
+| 公众号 | ext-ep-007-openttd | 2247485179 | 已发表列表 + 公开页 2827 字 5 词命中 |
+| 腾讯云 | ext-top-puzzle-43 | 2809951 | 匿名 GET 200 + 标题命中 + 无横幅 |
+| 小红书 | ext-ep-005-supertux | — | 已发布列表按标题命中 + 3 图 987 字 |
+| 阿里云（过审补账） | ext-nethack / autocontent-api | 1798338 / 1797525 | 匿名 200 + 标题命中 + 无横幅 |
+| 阿里云（今日新发） | ext-top-engine-tools-67 | 1798659（草稿 1758860） | 用户拖滑块提交，匿名页仍 404 ⇒ auditing |
+
+- **头条探针稿 + 无封面**（用户截图指出）：`grab_anti_token` 每取一次 token 就新建 `__probe_tok0__`，`fetch_draft_api_raw` 脱离编辑器上下文读到 0 条是假空。修法 `open_api_session(wait=10)`（内置清探针）→ `cleanup_probe_draft(cdp)` → `grab_anti_token` → `cover_one_api` 换封面 → **再清一次探针**（终态 `[]`），随后 `send-draft --case ext-top-fps-42` 发表成功。
+- **公众号超时 ≠ 失败**：send 三次，前两次 240~260s 无人扫码，第三次 EXIT=124 但已发表且 id 变脸为 2247485179（红线 #25）；`wechat_publish sync` 对账 → `verify_page.py` 公开页回读 → 回填 `wechat_standalone.json` + `db.upsert_post` 补 db 行。独立稿必须 `send --appmsgid 100001530`，`--case` 只查 published.json 认不出来。
+- **两朵云**：腾讯云 9228 profile 未登录 → `yun_cdp.py login --wait 420 --keep` 用户扫码 → 建草稿 362812 → `yun_finalize --publish` article 2809951 → `yun_state` 复核 published 后 `record_publish` 补账。阿里云两篇过审稿按用户裁定**改回真实投稿日**（`longtail_sync.ts` + `yun_finalize.updated` 双证：12-11 13:42:13 / 12-13 16:00:43），今日额度归零后新发引擎合集；该文无本地封面首图为空，未擅改已发布稿。
+- **小红书**：游戏仓无竖卡，`render_case_pngs(9222, case, out/xhs/..., cards=3)` 现渲染 3 张 3:4；`send-draft --case` 传 id 找不到（草稿标题不含 id），必须 `--title`；草稿箱 UI 卡片加载慢，timeout 给 360s 第 3 次成功；独立稿手动补 `xhs_published.json` + db `xhs` 行。
+- 验证：`cd scripts && python -X utf8 -m unittest test_publish_one test_publish_guard test_publish_slot -q` → 154 项 OK；`rewrite_ledger --check` rc=0；两补稿脚本 py_compile OK。三批随本条一次提交并推远端，#329 编号一次成型。
+
+### 追加：11:01 B站一号 1088 字薄稿换厚（用户「B站一号 1171 字薄稿换厚」）
+- 线上 `ext-ep-008-mindustry`（aid 54366835）正文实测 **1088 字**，`edit_times=3/editable=0`（UI 不可编但接口层不拦），走 #328 同款 `edit/opus` 通道换厚，保留线上标题「游戏厅：Mindustry」与封面，只替换 `opus.content.paragraphs`。
+- **源稿坑**：`out/articles/ext-ep-008-mindustry.html` 的 `body_char_count=3471` 是 HTML `style` 属性被当正文数的**虚高计数**，实际可转 B站段落仅 **1306 字**，不是厚稿；改用昨天 LLM 扩写产物 `out/bili/ext-ep-008-mindustry/article.html`（可转 2439 字）。该产物带补稿 bug——标题重复 3 次 + Markdown `#` 被 `html.escape` 转成可见文本，新增脚本 `clean_html()` 确定性剥净后正文 **2329 字**（重复标题 0、裸 `#` 0）。
+- `edit/opus` 返回 `code:0`；双回读：接口 2329 字 / 11 段 / 薄稿首句清零 / 标题封面保留；B站登录态公开页 2568 字符，新版首句与 `getImports` 命中，页脚「编辑于 2026年12月14日 11:01」。云 profile 回读同一页只有 154 字符空壳（回读无效），按 #20 不据此重发，改用登录态 profile 才读到全文。
+- 新增 `scripts/_oneoff/update_mindustry_bili_body_20261214.py`（`--dry`/`--go`，断言 ≥2000 字、首句命中、薄稿句清零、重复标题与裸 `#` 为零、无来源元叙述）。台账无需改：换正文不改发布状态，`bili_published.json` 无正文字段。本小节属 #329 追加，不占新号。
+
+### 追加：11:1x 两处遗留复核销账（阿里云过审补账 + CSDN 公开页）
+- **阿里云** `ext-top-engine-tools-67` / 文章 1798659：匿名 GET **200 / 65955 bytes / 标题命中 / 无审核横幅** ⇒ 过审。`YS.record_publish('aliyun', case, '1758860', '1798659', title, keep_url=True, now='2026-12-14 09:51:40')` 落 published，`published_at` 记**真实投稿时点**而非复核日（沿用用户「今天就发今天的、以前的算以前的」口径）；db `id=8282` 单行 auditing→published（note 只追加不覆盖），`data/yun_finalize.json.__community__1758860` 单条同步 published（未整本重刷，红线 #22/#24）。
+- **CSDN** `ext-top-fps-42` / 172408495：`csdn_publish.py list --query` 已发表列表唯一命中；`verify_page.py --chrome csdn` 公开页 **10076 字符**、标题命中、2 个新版特有关键词全中 ⇒ 早上 403 是 WAF 延迟而非未发，双回读齐、确认真发，未重发（红线 #18/#20）。
+
+### 追加：13:35 公众号 OpenTTD 稿删旧重建（用户「样式丢了/内容不对/分割太空没主次」）
+- 旧稿 `2247485179`（12-14 09:10 发）从发表起就是**裸文本污染**：5 处 Markdown `#` 号外露、标题重复 2 次、2 处「调性体检」注释可见、正文一整块无分段——根因是补稿脚本把整篇 HTML `html.escape()` 成纯文本写进公众号。
+- **官方修改通道实测不可行**：`masssendmodify` 二次页（带 `appmsgId=100001530&modify_version=1`）的 `vm.request(true,..)` 不回调、preview 恒空；直接改 `vm.pageData.content`/`vm.content` 后 `currModifyContentCount=0`、`topTipsMsg="检测到内容没有修改"` ⇒ submit 被前端拦下、3 次尝试均未落库（remain 一直 2）。印证 PLATFORM_NOTES「整体替换 content 服务端拒绝，想大改只能删了重建」。中途还遇到 9223 公众号 tab 被清 + 掉登录（`请重新登录`），重开 loginpage 恢复 token。
+- **重建路径**：`out/articles/ext-ep-007-openttd-clean.html` —— 去掉 `#`/重复标题/注释，5 个小标题转 `<h2 style="font-weight:bold;font-size:19px">`，每块正文按句号拆 3 句一段（22 段），去空段；`wechat_publish.py publish --file`（CDP_PORT=9223 复用登录态，否则 autostart 固定 9222 失败 exit 21）建草稿 `100001555`，正文注入 2589 字、封面/原创声明齐全；编辑器真实 DOM 复核 5 处加粗/6 section/25 style、各段字号字重正确（H2 19px/700、正文 17px/400）。
+- `send --appmsgid 100001555` 发布模式，管理员扫码（第 3 次才在 480s 内确认落库；前两次 timeout 脚本如实未记 published，红线 #20）；真 id **2247485204**，URL `https://mp.weixin.qq.com/s/1JhwjvICtdwc15z5X2JOiQ`。公开页浏览器回读 2680 字、导语/小标题/`从技术架构来看` 3 关键词命中，`<!-- 调性体检 -->`/`#它是干什么的`/`#钱从哪来` 三项全缺（污染清零）。
+- 落账：`data/wechat_standalone.json` rebuild 行 status=draft→published + published_appmsgid/url/note；db `id=8279` 单行 UPDATE remote_id/url/published_at→新版（红线 #23）。`wechat_publish.py sync` 只读报告把新旧同标题都列 PUB_ORPHAN，不自动处理，故手动精确落账。
+- **遗留**：旧稿 `2247485179` 仍在线上（同标题两篇并存），删除已发表文章强制管理员扫码、API 绕不过（PLATFORM_NOTES:799），需用户在「发表记录」页手工点删；删后按 `is_deleted` 独立回读。用户已确认走删旧重建路径，本条为 #329 追加，不占新号。
+- 新增脚本 `_oneoff/fix_openttd_style_20261214.py`（改正文尝试，因服务端拒绝未生效，留作排查记录）+ 干净稿 `out/articles/ext-ep-007-openttd-clean.html`。
+
+### 追加：17:xx 下午四笔（旧稿删重确认 + 全局重复稿扫描 + B站草稿补封面 + 掘金误记台账修正）
+
+- **公众号旧稿删重确认**（用户「已删重复」）：用户在后台「发表记录」页手删旧稿 `2247485179`。按 #21 双回读——接口（9223 `fetch_published_remote` 89 条）`2247485179 is_deleted=True` / 新稿 `2247485204 is_deleted=False`；公开页新稿 2710 字、4 关键词命中、正文完好。台账无需改（本来就只指向新稿），至此 OpenTTD 重建稿遗留项全清。
+- **全局重复稿扫描**（用户「再全局搜一遍，看还有没有别的重复稿」）：db 636 行按 case+platform 聚合 0 组多行；「同标题 55 组」绝大多数是跨平台正常分发。公众号远端 89 条同标题 4 组：OpenTTD / VectoSolve / 品牌问AI 三组是「一删一留」正常销账，**1 组真重复**——TrustMRR 同稿 10-09（2247484067，未入账）+ 10-31（2247484801，已入账 db id=7971）两篇都在线、正文同构。腾讯云 gojiberryai(id=8019) vs gojiberryai-v2(id=8252) 同标题「公开事件信号管道」两篇都在线（2777761/2807328），疑似 v2 重发。两组均**待用户定夺、未动**（删已发布需管理员扫码，红线 #14/#15）。
+- **B站草稿「游戏厅：NetHack」补封面**（用户截图「稿件没封面，请修复」）：草稿 `aid=349471`（最后修改 12-11 12:32）封面位空、同系列其它草稿都有封面。9223 `view_draft` 读全文 32 段原样保留 → `upload_cover`（源 `tmp/covers/ext-ep-006-nethack.png`，2160×920/357KB；6MB 的 wide 版超 B站 5MB 上限不用）→ `save_draft` 只补 `image_urls`。⚠ `upload_cover` 返 `i0.hdslb.com`、草稿存 `article.biliimg.com`（host 差异，#586 已记），回读判据**按 hash 比对**、别按整 URL 前缀（首版误报 False）。三重回读全过：view_draft + draft/list 命中 hash、标题/32 段未变、UI 草稿箱缩略图显示。新增 `_oneoff/fix_nethack_draft_cover_20261214.py`。
+- **掘金创作者中心列表全 0 诊断 + 6 篇误记台账修正**（用户截图「列表空白为什么」+「修吧，6 篇按真实状态改 rejected 或下架」）：浏览器/脚本同为「万物解释者」uid 247841592977450（排除账号不一致）；`article/query_list` 4 组参数全 `count=0/data=null`，3 个文章 id 详情全 `err_no=404 内容为空`。根因：掘金 2026-11-02 永久停发（10 篇只过 2 篇、审核无可归因标准，PRD:388 + `_refuse_if_retired`），台账 6 篇 published 系「`article/publish` 返成功=提交审核≠过审发布」误记、未按 #18 双回读。分档修正：有 id 且 404 的 trustmrr/chessigma/cod-dex → `deleted`，无 id 无 url 的 ai-prank-call/betting-tips/upvoty → `rejected`；agentsguild 本就 draft 不动。db 6 条单行 UPDATE 只改 state+note（published_at 保留作投稿时点）；⚠ manifest 首版 `json.dump` 整本重写导致 10918 行全变（违反 #22），回滚后改**文本级精确替换**只换 6 个 juejin 块，diff 降到 18 行。独立回读：JSON 合法、129 case 数不变、非目标 case 零改动、原字段全保留、db vs manifest 6 篇 state 全一致。新增 `_oneoff/fix_juejin_manifest_text_20261214.py`，备份 `*.bak-20261214-juejin-fix`。⚠ 教训：**改 JSON 镜像一律文本级/单条，绝不 json.dump 整本写回**（正是 #22 被洗成 1 条的同类风险）。
+
+四笔均为 #329 追加从属，不占新号。
+
+### 追加：17:xx 全平台重复稿复扫 + 腾讯云删旧稿（OpenTTD 先例）
+
+- **全平台复扫**（用户「再扫一遍，看还有没有漏掉的」）：这次比上次多覆盖 CSDN / B站 / 头条三个远端 + 本地全台账强归一化（NFKC + 去标点/全半角 + v2/序号宽松档 + 标题 2-gram 相似度）。结果：公众号 89 篇 4 组同标题**全是一删一留**（关键更新：上次那组 TrustMRR 真重复旧稿 `2247484067` 现 `is_deleted=True`，用户已手工删，公众号已无在线重复）；CSDN 48 / B站 30 / 头条 55 远端**零重复**；本地 db 636 行强归一化+相似度只命中腾讯云 gojiberryai 一组；本地 6 份台账 JSON 的 21 组命中全是「同 id 双台账镜像」或「已发稿+残留草稿」，非真重复。排除嫌疑：阿里云两篇 NetHack `1784983`（游戏介绍向）vs `1798338`（工程拆解向）特征词互斥，非同稿。⚠ 教训：上次只扫公众号远端会漏「未入账旧稿」（TrustMRR 旧稿不在 db），必须远端实测。
+- **腾讯云重复稿删旧留新**（用户「按 OpenTTD 先例，把那篇删了」）：旧稿 `2777761`（11-06 首投）与新稿 `2807328`（12-10 v2）标题逐字相同、同作者「万物解释者」，判真重复。走 `tc_manage` 的 `POST /developer/api/common/delete-content {objId:2777761, module:1, forever:0}` 进回收站（可恢复，未用 `--forever`）。dry-run 前置断言（两篇都在已发布、标题逐字相同）成立才执行；接口返 `status=200/body={}`，删后双回读：全部 53→52、已发布 49→48、旧稿从所有视图消失、新稿 `2807328` 仍在已发布、只少这一条。台账：db id=8019（case=gojiberryai）state `published→deleted`、note 追加说明，remote_id/url/published_at 保留作历史证据；manifest 文本级精确替换 2 行（state + error 追加，非 json.dump 整本重写）。新稿 gojiberryai-v2 只在 db 有、manifest 从无该 case，不动。验证：JSON 合法、129 case 数不变、非目标 case 零改动、目标块其它字段未丢、行尾无 CRLF、体检 `deleted` 合法态。新增 `_oneoff/tc_delete_dup_gojiberry_20261214.py`（平台侧）+ `_oneoff/fix_tc_dup_ledger_20261214.py`（台账），备份 `*.bak-20261214-tcdel`。体检另报的 `ext-top-arcade-78` 标题漂移、`autoreels-ai` 404 是既有问题，非本次引入、未动。
+
+- **腾讯云体检两项收尾**（用户「ext-top-arcade-78 和 autoreels-ai 也一起修了」）：两篇都是腾讯云稿，双路确证后修。`ext-top-arcade-78`（文章 2803494）：匿名公开页 HTTP 200、线上标题「把街机游戏拆成引擎：渲染分层与固定步长的取舍」，登录态 `hostStatus=2` 在线，db 存发稿期旧标题「78 个开源街机仓库的结构对比：引擎派与裸写派」⇒ 按 #83 反向补正 title、状态不动。`autoreels-ai`（文章 2779407）：匿名页 404、登录态 0/2/3 三视图均无、**回收站 `hostStatus=6` 命中**（与刚删的 2777761 同批，用户手工删，同 TrustMRR）⇒ `published→deleted`；⚠ 没用 `pub_reconcile --apply-cloud`（它把 GONE 保守降级到 auditing=未确认，这里有回收站硬证据，deleted 更准确）。db 走 `db.upsert_post` 单行改（deleted 需 `force_state`），manifest 走 `pub_reconcile.patch_manifest` + `dump_manifest_text` 唯一写盘口径；ext-top-arcade-78 的 manifest 原本无 tencentcloud 块（null），补一条完整镜像（8 字段）而非半条。验证：db/manifest 一致、非目标 case 零改动、行尾无 CRLF、JSON 合法；**重跑体检全绿**：公开 45 / 标题待补 0 / 标题不符 0 / 页面不在 0 / 审核横幅 0 / 证据失败 0 / 无人工项。新增 `_oneoff/fix_health_two_tc_20261214.py`，备份 `*.bak-20261214-health2`。
+
+三笔均为 #329 追加从属，不占新号。
+
+### 追加：20:xx 三个发布 bug 的回归测试固化（用户「总在改、不稳定」→ 选「先把三个 bug 的回归测试落地」）
+
+- **归因**：用户质疑发布不稳定。实测今天发布动作本身 9 篇全成功、双回读通过；"总在改"集中在发布之后——存量假账（掘金/TrustMRR/标题漂移/404）在还、平台能力边界（公众号不改正文/删稿扫码）、工具链技术债、内容质检缺位四类。其中**工具链三个 bug 可根治**，落回归测试防复发。
+- **① 字数虚高**（根因缺口）：`gen_platform_md.body_char_count` 只剥 markdown 标记、不剥 HTML 标签属性，喂 HTML 时 `style="..."` 全被当正文（B站 mindustry 稿 3471 虚高 vs 真实 1306）。新增 `gen_platform_md.html_visible_char_count(html)`：剥 script/style 整块 + 剥标签连同属性 + 剥注释 + 去空白再数，与 markdown 口径分开。`test_gen_platform_md.TestHtmlVisibleCharCount` 5 项：style 属性/script/style/注释属性不凑数、真实形态 10 段带长 style 仍只数可见正文、markdown 不串用。
+- **② 探针稿残留**（已有部分覆盖，补今天暴露的契约）：`test_toutiao_match.TestCleanupProbeDraft` 加 2 项——`grab_anti_token` 每轮以 `__probe_tok%d__` 存草稿，多条探针能一次清光且不误伤真稿；源码断言钉住「取一次 token → 连打 → **最后**统一清理」（publish 前清会顶进 argus 风控，cmd_draft 的 finally 与 cmd_publish 的循环后清理都不能省，且 cleanup 必须在 publish_api_one 之后）。
+- **③ 封面漏注入**（B站侧缺口）：头条 `verify_draft_cover` 四态已有测试未动；`test_bili_draft_api.TestBuildArg` 加 2 项——补封面时 `opus.content.paragraphs` 与不加封面逐字一致、article_id 保留（复用同一篇而非新建）；回读判据按 40 位 hash 比对（上传返 i0.hdslb.com、草稿存 article.biliimg.com，host 不同 hash 相同，按整 URL 判会误报）。
+- **验证**：改动 4 文件纯新增 167 行、无写文件操作；跑 `test_gen_platform_md + test_toutiao_match + test_toutiao_publish + test_bili_draft_api` 共 **213 项全 OK**（ResourceWarning 为既有、非本次引入）。本笔为 #329 追加从属，不占新号。
+
+### 追加：21:xx 发前内容质检闸（用户「先做第 1 项，发前质检闸」）
+
+- **背景**：上一节归因里第 1 条建议（发前闸：HTML 注释清零、样式/分段/字数下限、封面非空，不过不许发）落地。目标是把当天四类「发完才被人眼发现」的内容事故挡在发布前。封面已有 `cover` + `cover_remote` 两道闸，不重复；本闸只管内容四件事。
+- **新增 `scripts/publish_preflight.py`**（只读判据单一源）：
+  - `scan_visible_comment`（**block**）：正文里内部标记被 escape 成可见文本（`&lt;!--` / `&amp;lt;!--` / 数字实体）。这是 12-14 公众号 OpenTTD 事故根因——补稿脚本对产物 `html.escape`，把 `<!-- 调性体检 -->` 变成可见文本，绕过 `wechat_publish.sanitize` 只剥真注释的逻辑。存量大额实测 **0 篇带转义注释、268 篇带写稿用真注释**，故只拦转义形态、放行真注释，零误伤。`publish_guard.scan_content` 对此形态零命中，确为缺口。
+  - `scan_thin`（**block**）：可见正文 < `GM.MIN_THICK_CHARS`（2000，复用生成侧常量单一源）。字数**按形态分流**——HTML 走 `GM.html_visible_char_count`（剥 script/style/标签属性/注释），markdown 走 `GM.body_char_count`。CSS 属性虚高（旧口径 3471 vs 真身 1306）不再撑厚稿。读不到正文判「未生效」block，不冒充「够厚」。
+  - `scan_style_and_sections`：公众号 HTML 稿通篇可见块无 inline style ⇒ **block**（公众号靠 inline style 排版，裸 HTML 发出去必是裸字，12-14「样式丢了」事故形态）；无 `<h2>` ⇒ **warn**（「一整块没主次」）。非公众号 HTML 平台样式缺失降级 warn、markdown 稿不判样式（老稿形态多样，硬拦会掀桌子）。
+  - `check()`/`main()`：目录产物按 article.html→note.md→note.json 口径读正文；提供 `--scan-all` 全量体检。
+- **接入 `scripts/publish_one.py`**：全 10 平台 `GATES` 加 `preflight`（放在 `template` 后、`cover` 前），新增 `_gate_preflight` 只做「取正文 + 转 (ok, detail)」、判据仍全在 publish_preflight；文件头闸表同步。`GATE_FN` 注册。
+- **新增 `scripts/test_publish_preflight.py`** 21 项：双重/单次/数字实体 escape 注释拦、真注释放行；公众号裸样式 block、非公众号 warn、带样式/ md 不误伤；无 h2 warn；CSS 不撑字数（10×9=90 字）、md 口径、复用生成常量、读不到/空产物判未生效；check 单文件/目录/ note.json；publish_one 全平台挂载断言 + gate 实读事故/干净产物。
+- **阈值校准（避免掀桌子）**：全量 307 篇 HTML 稿体检 block 282 条（薄稿 278 / 样式 4 / 分段 2）——存量老稿普遍 ~1000 字，12-13 红线 #34/#35 已定「不再生成薄稿」，本就不该重发。**验证当天/最近真发稿**：openttd-clean / engine-tools-67-b2 / anti-i-bill / static-run / vectosolve 五篇全部 PASS，闸不误伤正常发布。
+- **验证**：`test_publish_preflight + test_publish_one + test_gen_platform_md + test_toutiao_match + test_bili_draft_api` 共 **179 项全 OK**；`check_write_eol` / `check_eol` 全绿。本笔为 #329 追加从属，不占新号。
+
+### 追加：22:xx 定时体检（用户「第 2 项也一起做，定时体检」）
+
+- **背景**：上一节归因里第 2 条建议（发后对账常态化）：双回读已经每篇做了，再加一个**定时只读体检**，标题漂移/下架/假绿当天就能发现，不用攒到某天才清。三条铁律：① **只读**（没有 `--apply`，不改台账/不删稿/不补发）；② **读不到 ≠ 线上没有**（端口没起/列表截断/拉取失败记未知，不判绿也不判红）；③ **存量不天天假红**（基线豁免，且不再出现的会提示清理）。
+- **新增 `scripts/scheduled_health.py`**（聚合巡检，自己翻译各脚本 report，不依赖它们口径不一的 rc）：
+  - **本地**：四平台 JSON 镜像 `ledger_health.check_offline`（WARN/ERROR）+ db 全平台 `check_db_rows`（BAD_STATE / 已发布无 ID / 同平台同 remote_id 串号 / 标题污染 / 同 case+platform 多行 / JSON 镜像仅多出）。标题污染判据 `title_polluted` 正则拦 `<!--`、`调性体检`、HTML 标签残片、裸 URL、换行（不是判空标题）；`auditing` 在途、空标题存量、JSON 镜像滞后只进备注不报警。
+  - **浏览器四平台**：端口（公众号 9222 / 其余 9223）没起记 `CDP_DOWN` 未知；公众号走 `wechat_sync.run_sync`（不落盘），除 classify diffs 外补两件：已发表记录 `is_deleted`⇒`PUB_DELETED`(ERROR)、标题漂移；`PUB_LIST_UNREADABLE/DRAFT_LIST_UNREADABLE/TITLE_COLLISION` 记未知。头条/B站/小红书走 `ledger_health` 探针 + `title_drift`；小红书探针升级到 10 页（6 页只够 60 条，防截断假 STALE），草稿侧平台无接口记未知。
+  - **三列表平台**：转发 `pub_reconcile.run_list_platform`（显式 apply=False），翻译 STALE/NO_ID/TITLE_MISSING/PROMOTE/ORPHAN/DUP_ID/unclaimed 各桶。**列表截断判未知**：`remote` 条数 < 本地已发带 id 条数时，缺的记 `LIST_TRUNCATED` 不判下架（知乎实测只返 20/37 条，否则 17 条假 STALE）。
+  - **两朵云**：转发 `pub_reconcile.run_cloud_platform`（apply_cloud=False），翻译 GONE(ERROR)/TITLE_DRIFT/AUDITING_BANNER/TITLE_MISSING/DUP_ID，`probe_fail` 记未知。
+  - **判级**：`title_drift` 归一化后相等/短串(≥8)子串/相似度≥0.55 算一致，任一侧空不下结论；`stabilize` 从 detail 抠 `（id=xxx）` 防同平台同 code 共用通配键互相遮蔽；`dedupe_issues` 合并本地/线上重复报的同一问题。退出码 `0` 干净完整 / `1` 有新增问题（优先）/ `2` 无新增但有未知/跳过。
+- **新增 `data/health_baseline.json`**：存量豁免基线 28 条（头条 DUP 3、小红书 DUP 10 + NO_ID 11、CSDN NO_ID 4，附 reason 与线上可命中的 article id）。**不含**新发现的知乎 `ext-ep-013-0-a-d` 标题污染（`<!-- 调性体检：通过（zhihu，硬禁忌 0 项） -->`，脚本只报告待用户定夺）。
+- **实测**：`--offline` 毫秒 → 1 新增（上述知乎标题污染）+ 28 存量 + 1 未知；`--skip-cloud` 15.6s → 33 新增（基线前）+ 7 未知（4×CDP_DOWN + 知乎 LIST_TRUNCATED 17 + 2×CLOUD_SKIPPED）；**全量 2m53s** → 基线后 **1 新增**（知乎标题污染）、28 存量、5 未知（4×CDP_DOWN + 知乎 LIST_TRUNCATED 17）、阿里云 35/35 与腾讯云 45/45 全绿、csdn/cnblogs 其余桶空。全量耗时主要在两朵云公开页（1.5s/条防风控）。
+- **新增 `scripts/test_scheduled_health.py`** 48 项：标题污染/漂移边界（归一化相等、短串子串、明显不同、任一侧空 None）；基线精确/通配匹配、`--no-baseline`、损坏文件容错、`stabilize`、`dedupe_issues`；`check_db_rows` 全判据与 stats；`translate_list_report` 全桶 + 截断不判 STALE + 等窗不截断；`translate_cloud_report` 全桶 + 不可读；`translate_wechat` 未知 code/is_deleted/漂移；`translate_probe` STALE 只在 pub_ok、草稿读不到除小红书；`collect_browser` 端口 down/PROBE_FAIL/正常；`collect_list`/`collect_cloud` 只读标志与异常记未知；`verdict_of`/`gather` 各模式/陈旧基线排除未读平台/`render`/`main --json`；**`--apply` 必须被 argparse 拒绝**（只读红线）。已加入 `ci_offline_suite.py` 白名单。
+- **文档**：`docs/LEDGER_CONSISTENCY.md` §三 工具表补 3 行；§五 修订「没有定时任务」为「发前自动 + 每日定时只读体检」（列跑法/耗时/退出码，自愈仍只人工 `--apply` DUP/PROMOTE/BACKFILL）；§六 边界加「定时体检只读」「基线只登记旧账」。
+- **定时任务**：已注册 WorkBuddy 每日自动化（只读体检），prompt 明确「只检测和汇报，绝不自动改稿/删稿/改状态/补发/重发，必须等用户明确同意」。
+- **验证**：`python -X utf8 -m unittest scripts.test_scheduled_health -q` 48 项 OK；`ci_offline_suite.py` 全绿；`check_eol` / `check_write_eol` 全绿。本笔为 #329 追加从属，不占新号。
+
+### 追加：21:57 知乎标题污染根因修复 + 台账/线上回写（用户「知乎那条按线上标题回写台账」→ 选「线上改标题+清正文注释」）
+
+- **现象**：定时体检新报 1 条新增——知乎 `ext-ep-013-0-a-d` 台账 title 为 `<!-- 调性体检：通过（zhihu，硬禁忌 0 项） -->`。核实时发现**线上标题也是这行注释**，不是台账抄错。
+- **根因**：`csdn_publish.split_md()`（被 `zhihu_publish` / `cnblogs_publish` / `aliyun_publish_go` / `sync_longtail` / `rewrite_yun_draft` 共用）取标题时遇到首个非空行不是 `# ` 就 break，而 `drafts/newbatch/zhihu/ext-ep-013-0-a-d.md` 首行是调性体检注释、次行才是 `# 0 A.D.…`。结果：① 首行注释被当 title；② 注释留在正文里被 `md_to_html` 转义成 `<p>&lt;!-- 调性体检：… --&gt;</p>` 可见文本（绕过发前闸只拦真注释的口径）；③ 正文还多一个重复 `<h1>`。博客园/掘金/B站各自有剥注释逻辑，唯独知乎走 `split_md` 没有。
+- **修复**：
+  - `scripts/csdn_publish.py` `split_md` 开头先 `md = re.sub(r"<!--.*?-->", "", md or "", flags=re.S)`（共享函数，各平台一并受益），补 docstring 写明 12-14 事故。
+  - `scripts/zhihu_publish.py` draft 分支加失败闸：`title` 空 / 以 `<!--` 开头 / 含 `-->` 直接 `SystemExit`，不让注释混进 title 再外发。
+  - `scripts/test_csdn_publish.py` `test_split_md` 加回归断言：首行注释 + 次行 `# 标题` → title 为真标题且 title/body 均不含「调性体检」；`<!-- 注释 -->\n\n# 真标题` 同样命中。
+- **台账回写**：`data/ledger.db` 行 8275（`case_id=ext-ep-013-0-a-d`, `platform=zhihu`, `remote_id=2115720757552719450`）title → `0 A.D.：把经典RTS重做成跨平台开源引擎`，note 记 12-14 更正与线上同步回读；`data/zhihu_drafts.json` 同条 title 同步改（`article_id`/`url`/`status=published`/`ts` 不动）；`data/publish_manifest.json` 该 case 无 `zhihu` 键，无需改。备份 `*.bak-20261214-zhihutitle`。
+- **线上修复**：先备份完整详情 JSON（`tmp/_zhihu_2115720757552719450_before.json`）。`PATCH /api/articles/{id}/draft {"title": 新标题}` → detail 立即可见新标题，但 `GET /api/v4/articles/{id}` 与已发表列表仍旧，调 `PUT /api/articles/{id}/publish {}`（`publish_draft`）提交后才同步（其响应体 title 字段本身仍旧，以重新回读为准）。正文 `PATCH {"content": 清理后 HTML, "delta_time": 0}`：正则剥掉首尾两段 `<p>&lt;!-- 调性体检：… --&gt;</p>` 与重复 `<h1>…</h1>`，再 `publish_draft`。**三处回读**：detail `state='published'` 新标题；v4 200 新标题、正文无 `调性体检`/无 `&lt;!--`/无 `<h1>`、head 为 `<p data-pid=…>先说结论…`（服务端加 `data-pid`，长度 2491→2891）；`fetch_published` 命中新标题且 `published_ts=2026-12-14 08:12:18`（发布时间不变）。注：匿名公开页 `zhuanlan.zhihu.com/p/{id}` 403，不能作回读通道。
+- **验证**：`scheduled_health.py --offline` 新增 0 / 存量 24；`--skip-cloud` 14.2s 新增 0、存量 24（头条 DUP 3、小红书 DUP 10 + NO_ID 11）、退出码 2（7 组未知：4×`CDP_DOWN`、知乎 `LIST_TRUNCATED` 20/37、2×`CLOUD_SKIPPED`），B站二号/博客园/CSDN/掘金/知乎无新增。`test_cnblogs_publish` + `test_publish_preflight` 21 项 OK；⚠ `test_csdn_publish.py` 中既有 `test_cover_size_guard`（`COVER_TARGET_WIDTH <= 960`）为与本笔无关的历史失败，未修。
+- **遗留**：知乎已发列表接口只返 20 条（本地 37，17 条老稿不可核验，长期宜修分页）；小红书 9 条缺 `note_id` 等在基线豁免；JSON 镜像滞后（B站 +1 / 头条 +8 / 公众号 +1 / 小红书 +6）仅备注不报警；每日 21:30 定时体检需浏览器 CDP 9222/9223 在线才能覆盖四平台。本笔为 #329 追加从属，不占新号。
+
+### 追加：22:02 知乎已发表列表分页修复（用户「补下知乎那条知乎的分页」）
+
+- **问题**：定时体检长期挂着一条未知 `LIST_TRUNCATED`——知乎线上已发表只读回 20 条、本地 37 条，17 条老稿「不可核验」。上一节记的「长期宜修分页」。
+- **根因**：`zhihu_ledger_sync.fetch_published()` 按 `offset = page * limit`（默认 `limit=50`）推进，但**服务端把每页硬限在 20 条**（实测请求 `limit=50&offset=0` 只返 20 条、`paging` 里 `limit=20`、`totals=37`）。第一页拿 20 条后下一跳 `offset=50` 越界拿空页 → 直接 break，永远只读回前 20 条。实测 `limit=10` 四页（0/10/20/30）返回 10/10/10/7=37，`limit=20` 两页（0/20）返回 20/17=37，`paging.is_end` 准确。
+- **修复**（`scripts/zhihu_ledger_sync.py`）：`limit` 默认改 20、`max_pages` 50；offset 改为按**实际返回条数** `offset += len(items)` 推进；终止条件主看 `paging.is_end`，另有「空页 / 全重复 id（added=0）」防死循环、`totals` 兜底。返回签名 `(token, {aid: {...}})` 不变，调用方 `pub_reconcile.pull_zhihu`、`zhihu_ledger_sync.main` 零改动。
+- **测试**：新增 `scripts/test_zhihu_ledger_sync.py` 7 项（FakeApi 模拟服务端每页上限 20）：37 条一次拿全且只发 offset=0/20 两次请求、绝不出现 offset=50；恰好 20 条 `is_end` 即停不多打空页；`is_end` 缺失靠 totals/空页终止；重复 id 页不死循环；字段映射（title/published_ts/created/url）；`/me`、列表接口非 200 均 `SystemExit`。已加入 `scripts/ci_offline_suite.py` 白名单。
+- **同步**：`scripts/scheduled_health.py` 两处「知乎实测只返 20/37 条」注释更新为「分页已修，截断判定保留作防御」（判据本身不动）。
+- **验证**：实测 `fetch_published()` 返回 **37 条**；`pub_reconcile --platform zhihu --pages 4` 只读 → NO_ID/STALE/TITLE/PROMOTE/ORPHAN **全 0**（本地 38 = 已发 37 + 1 条历史 deleted 的 `ep-001-super-mario-bros`，不属对账桶）；`scheduled_health --skip-cloud` 新增 **0**、存量 24、未知 7→**6** 组（知乎 `LIST_TRUNCATED` 消失、知乎进「✓ 本次无问题」，剩 4×`CDP_DOWN` + 2×`CLOUD_SKIPPED`，退出码 2）；`ci_offline_suite.py` 21 模块 489 项 OK 真值零污染。本笔为 #329 追加从属，不占新号。

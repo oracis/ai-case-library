@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-13 14:05:22",
-  "added": 52,
+  "ran_at": "2026-12-14 15:07:17",
+  "added": 51,
   "by_source": {
-    "hn": 41,
+    "hn": 40,
     "trustmrr": 11
   },
   "inbox_total": 400,
-  "archived_this_run": 52,
-  "archive_total": 3545,
+  "archived_this_run": 51,
+  "archive_total": 3596,
   "top": [
     {
-      "name": "search-visibility.ai",
-      "headline": "MRR $351，TrustMRR 第 2894 名",
-      "heat": 0,
-      "category": "营销工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/search-visibility-ai"
-    },
-    {
-      "name": "BankStatementConverters.ai",
-      "headline": "近 30 天收入 $1,181",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/bankstatementconvertersai"
-    },
-    {
-      "name": "Tescommerce",
-      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "未分类",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/tescommerce"
-    },
-    {
-      "name": "SMB Scout",
-      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/smb-scout"
-    },
-    {
-      "name": "AI Lounge - #1 Community for AI Founders & Builders",
-      "headline": "近 30 天收入 $4,763",
+      "name": "AutoReels",
+      "headline": "MRR $24,430，TrustMRR 第 823 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/ai-lounge"
+      "url": "https://trustmrr.com/startup/autoreels-ai"
     },
     {
-      "name": "Forkrail, Open-source Vercel alternative for hosting websites",
-      "headline": "疑似金额 $1000 ",
-      "heat": 2,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://www.forkrail.com/"
+      "name": "Recipe One",
+      "headline": "近 30 天收入 $1,399",
+      "heat": 0,
+      "category": "移动应用",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/recipe-one"
     },
     {
-      "name": "I built a fake $10M bank and asked AI agents to rob it",
-      "headline": "疑似金额 $10M",
+      "name": "Senteur",
+      "headline": "近 30 天收入 $16,749",
+      "heat": 0,
+      "category": "电商",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/senteur"
+    },
+    {
+      "name": "Nova.storage. Affordable European cloud storage",
+      "headline": "未获取",
       "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://play.agentflit.com/"
+      "url": "https://nova.storage"
     },
     {
-      "name": "ChatYear",
-      "headline": "TrustMRR 收录（收入未公开）",
-      "heat": 0,
+      "name": "Clackety",
+      "headline": "未获取",
+      "heat": 32,
       "category": "未分类",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/chatyear"
+      "source": "hn",
+      "url": "https://clackety.hunvreus.workers.dev/"
+    },
+    {
+      "name": "An open-source linter for SKILL.md where every rule quotes the docs",
+      "headline": "未获取",
+      "heat": 5,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/skillland-io/skill-validator"
+    },
+    {
+      "name": "NousViz, an open-source BI tool you can self-host",
+      "headline": "未获取",
+      "heat": 5,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://nousviz.com/"
+    },
+    {
+      "name": "Wall of Decks",
+      "headline": "未获取",
+      "heat": 4,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://wallofdecks.com"
     }
   ]
 }

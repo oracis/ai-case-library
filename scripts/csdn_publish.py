@@ -441,7 +441,13 @@ def md_to_html(md):
 
 
 def split_md(md):
-    """首行 `# 标题` 抽出来做 title，其余做正文（CSDN 标题是独立字段）。"""
+    """首行 `# 标题` 抽出来做 title，其余做正文（CSDN 标题是独立字段）。
+
+    ⚠ 先剥 HTML 注释 `<!-- … -->`：那是写稿/调性体检注释，不是读者该看的正文。
+    不剥的话 `<!-- 调性体检：… -->` 落在首行会被当成标题、留在正文里会被
+    md_to_html 转义成可见的 `<p>&lt;!-- … --&gt;</p>`（2026-12-14 知乎稿实测）。
+    """
+    md = re.sub(r"<!--.*?-->", "", md or "", flags=re.S)
     lines = md.split("\n")
     title, body = "", md
     for idx, ln in enumerate(lines):
