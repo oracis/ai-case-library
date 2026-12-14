@@ -1710,3 +1710,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **腾讯云体检两项收尾**（用户「ext-top-arcade-78 和 autoreels-ai 也一起修了」）：两篇都是腾讯云稿，双路确证后修。`ext-top-arcade-78`（文章 2803494）：匿名公开页 HTTP 200、线上标题「把街机游戏拆成引擎：渲染分层与固定步长的取舍」，登录态 `hostStatus=2` 在线，db 存发稿期旧标题「78 个开源街机仓库的结构对比：引擎派与裸写派」⇒ 按 #83 反向补正 title、状态不动。`autoreels-ai`（文章 2779407）：匿名页 404、登录态 0/2/3 三视图均无、**回收站 `hostStatus=6` 命中**（与刚删的 2777761 同批，用户手工删，同 TrustMRR）⇒ `published→deleted`；⚠ 没用 `pub_reconcile --apply-cloud`（它把 GONE 保守降级到 auditing=未确认，这里有回收站硬证据，deleted 更准确）。db 走 `db.upsert_post` 单行改（deleted 需 `force_state`），manifest 走 `pub_reconcile.patch_manifest` + `dump_manifest_text` 唯一写盘口径；ext-top-arcade-78 的 manifest 原本无 tencentcloud 块（null），补一条完整镜像（8 字段）而非半条。验证：db/manifest 一致、非目标 case 零改动、行尾无 CRLF、JSON 合法；**重跑体检全绿**：公开 45 / 标题待补 0 / 标题不符 0 / 页面不在 0 / 审核横幅 0 / 证据失败 0 / 无人工项。新增 `_oneoff/fix_health_two_tc_20261214.py`，备份 `*.bak-20261214-health2`。
 
 三笔均为 #329 追加从属，不占新号。
+
+### 追加：20:xx 三个发布 bug 的回归测试固化（用户「总在改、不稳定」→ 选「先把三个 bug 的回归测试落地」）
+
+- **归因**：用户质疑发布不稳定。实测今天发布动作本身 9 篇全成功、双回读通过；"总在改"集中在发布之后——存量假账（掘金/TrustMRR/标题漂移/404）在还、平台能力边界（公众号不改正文/删稿扫码）、工具链技术债、内容质检缺位四类。其中**工具链三个 bug 可根治**，落回归测试防复发。
+- **① 字数虚高**（根因缺口）：`gen_platform_md.body_char_count` 只剥 markdown 标记、不剥 HTML 标签属性，喂 HTML 时 `style="..."` 全被当正文（B站 mindustry 稿 3471 虚高 vs 真实 1306）。新增 `gen_platform_md.html_visible_char_count(html)`：剥 script/style 整块 + 剥标签连同属性 + 剥注释 + 去空白再数，与 markdown 口径分开。`test_gen_platform_md.TestHtmlVisibleCharCount` 5 项：style 属性/script/style/注释属性不凑数、真实形态 10 段带长 style 仍只数可见正文、markdown 不串用。
+- **② 探针稿残留**（已有部分覆盖，补今天暴露的契约）：`test_toutiao_match.TestCleanupProbeDraft` 加 2 项——`grab_anti_token` 每轮以 `__probe_tok%d__` 存草稿，多条探针能一次清光且不误伤真稿；源码断言钉住「取一次 token → 连打 → **最后**统一清理」（publish 前清会顶进 argus 风控，cmd_draft 的 finally 与 cmd_publish 的循环后清理都不能省，且 cleanup 必须在 publish_api_one 之后）。
+- **③ 封面漏注入**（B站侧缺口）：头条 `verify_draft_cover` 四态已有测试未动；`test_bili_draft_api.TestBuildArg` 加 2 项——补封面时 `opus.content.paragraphs` 与不加封面逐字一致、article_id 保留（复用同一篇而非新建）；回读判据按 40 位 hash 比对（上传返 i0.hdslb.com、草稿存 article.biliimg.com，host 不同 hash 相同，按整 URL 判会误报）。
+- **验证**：改动 4 文件纯新增 167 行、无写文件操作；跑 `test_gen_platform_md + test_toutiao_match + test_toutiao_publish + test_bili_draft_api` 共 **213 项全 OK**（ResourceWarning 为既有、非本次引入）。本笔为 #329 追加从属，不占新号。

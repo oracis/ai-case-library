@@ -350,6 +350,68 @@ class TestCleanupProbeDraft(unittest.TestCase):
             tp.time.sleep = old_sleep
         self.assertEqual(n, 1)
 
+    def test_多次取token留多条探针能一次清光(self):
+        """回归 2026-12-14：grab_anti_token **每轮**都以 `__probe_tokN__` 存草稿，
+        超时/kill 不走 finally 就会积留多条（当天实测 `__probe_tok0__` 反复出现）。
+        cleanup 必须把同前缀的多条全删，且一条真稿都不误伤。
+        """
+        import inspect
+        src = inspect.getsource(tp.grab_anti_token)
+        # 探针标题确实带递增序号 N（不是固定一条）
+        self.assertIn("__probe_tok%d__", src)
+
+        calls = []
+        state = {"left": [
+            {"title": "__probe_tok0__", "gid": "1", "draft_type": 2},
+            {"title": "__probe_tok1__", "gid": "2", "draft_type": 2},
+            {"title": "__probe_tok2__", "gid": "3", "draft_type": 2},
+            {"title": "42 款开源源码驱动的街机游戏", "gid": "4", "draft_type": 2},
+        ]}
+
+        def fake_raw(cdp):
+            return list(state["left"])
+
+        def fake_del(cdp, gid, dt=2):
+            calls.append(str(gid))
+            state["left"] = [x for x in state["left"]
+                             if str(x["gid"]) != str(gid)]
+            return "OK"
+
+        old_raw, old_del, old_sleep = (tp.fetch_draft_api_raw,
+                                        tp.delete_draft_api, tp.time.sleep)
+        tp.fetch_draft_api_raw, tp.delete_draft_api = fake_raw, fake_del
+        tp.time.sleep = lambda *a: None
+        try:
+            n = tp.cleanup_probe_draft(object())
+        finally:
+            tp.fetch_draft_api_raw = old_raw
+            tp.delete_draft_api = old_del
+            tp.time.sleep = old_sleep
+        self.assertEqual(n, 3)                      # 三条探针全清
+        self.assertEqual(calls, ["1", "2", "3"])    # gid=4 真稿没动
+        self.assertEqual([x["title"] for x in state["left"]],
+                         ["42 款开源源码驱动的街机游戏"])
+
+    def test_取token后必须在finally统一清理(self):
+        """回归 2026-12-14：正式稿无封面的同一次事故里，探针稿也没清干净。
+
+        契约（2026-10-17 实测定案）：取一次 token → 连打一批 → **最后**统一清理。
+        清理不能放在 publish 之前（会触发 argus 风控），也不能省（留探针垃圾）。
+        这里用源码断言钉住两条路径的 finally 清理。
+        """
+        import inspect
+        # 单篇路径：cmd_draft 的 finally 里清理
+        src = inspect.getsource(tp.cmd_draft)
+        self.assertIn("finally", src)
+        self.assertIn("cleanup_probe_draft(cdp)", src)
+        # 批量路径：token 取一次（不能逐条重取），发布循环之后再统一清理
+        src_pub = inspect.getsource(tp.cmd_publish)
+        self.assertIn("grab_anti_token(cdp)", src_pub)
+        self.assertIn("cleanup_probe_draft(cdp)", src_pub)
+        # 顺序断言：cleanup 在 publish_api_one 之后（publish 前清会顶进风控）
+        self.assertLess(src_pub.index("publish_api_one("),
+                        src_pub.index("cleanup_probe_draft(cdp)"))
+
     def test_复用调用方socket会被污染(self):
         """回归：grab_anti_token 绝不能 connect/close 任何 target。
 
