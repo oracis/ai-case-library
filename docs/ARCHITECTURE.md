@@ -16,7 +16,7 @@
 
 ```
 ① 采集与入库                ② 内容生产与评分              ③ 发布与对账
-harvest / daily_harvest     ai_verify / draft_case_text    publish_one / publish_slot
+harvest / harvest_sync      ai_verify / draft_case_text    publish_one / publish_slot
 promote_to_candidates       score_* / gen_platform_md      multiplatform/ + 各 *_publish.py
 candidate_store             retone / make_article          *_reconcile / pub_reconcile
         │                            │                            │
