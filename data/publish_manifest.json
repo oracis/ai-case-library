@@ -315,8 +315,8 @@
     "juejin": {
       "at": "2026-10-26 14:18",
       "attempt": 1,
-      "state": "rejected",
       "note": "[2026-12-14] 无可核验发布证据判未过审：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
+      "state": "rejected",
       "title": "AI Prank Call：AI 语音恶作剧服务，32 活跃"
     },
     "toutiao": {
@@ -536,8 +536,9 @@
       "at": "2026-11-09 20:17:38",
       "attempt": 0,
       "draft_id": "342800",
+      "error": "[2026-12-14 体检收尾] 公开页 HTTP 404；登录态 articleList hostStatus=0/2/3 三视图均无此文；回收站 hostStatus=6 命中（与 2777761 同批）。判已删进回收站（用户手工删，同 TrustMRR），state published→deleted，remote_id/url/published_at 保留作历史证据。",
       "remote_id": "2779407",
-      "state": "published",
+      "state": "deleted",
       "title": "批量生成短视频的流水线：任务编排、素材幂等与配额回退",
       "url": "https://cloud.tencent.com/developer/article/2779407"
     },
@@ -603,8 +604,8 @@
     "juejin": {
       "at": "2026-10-29 11:49",
       "attempt": 0,
-      "state": "rejected",
       "note": "[2026-12-14] 无可核验发布证据判未过审：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
+      "state": "rejected",
       "title": ""
     },
     "toutiao": {
@@ -921,8 +922,8 @@
     "juejin": {
       "at": "2026-11-01 17:17",
       "attempt": 0,
-      "state": "deleted",
       "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
+      "state": "deleted",
       "title": "juejin.cn/post/7702737817416957967"
     },
     "tencentcloud": {
@@ -1048,8 +1049,8 @@
     "juejin": {
       "at": "2026-11-01 17:17",
       "attempt": 0,
-      "state": "deleted",
       "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
+      "state": "deleted",
       "title": "juejin.cn/post/7702736770072821795"
     },
     "tencentcloud": {
@@ -2529,6 +2530,16 @@
       "remote_id": "54251007",
       "state": "published",
       "title": "街机源码 78 款：打飞机、过关、格斗随便改"
+    },
+    "tencentcloud": {
+      "at": "2026-12-06 18:52:59",
+      "attempt": 0,
+      "draft_id": "358583",
+      "error": "[2026-12-06 腾讯云发布] 草稿 358583 → 文章 2803494；匿名 GET https://cloud.tencent.com/developer/article/2803494：HTTP 200、53869 bytes、标题命中=True、审核横幅=False ⇒ published [2026-12-14 体检收尾] 公开页 HTTP 200、线上标题「把街机游戏拆成引擎：渲染分层与固定步长的取舍」，登录态 articleList hostStatus=2 在线；db 存发稿期旧标题「78 个开源街机仓库的结构对比：引擎派与裸写派」，按 #83 平台侧同步反向补正 title，状态不动。",
+      "remote_id": "2803494",
+      "state": "published",
+      "title": "把街机游戏拆成引擎：渲染分层与固定步长的取舍",
+      "url": "https://cloud.tencent.com/developer/article/2803494"
     }
   },
   "ext-top-engine-tools-67": {
@@ -4815,9 +4826,9 @@
       "at": "2026-11-03 21:04:52",
       "attempt": 0,
       "error": "2026-11-01 01:30 修两处后原地更新（URL/文章 id 未变）：①两组评分列表改真表格；②`$` 被当 KaTeX（3 处公式把「增长：上线 5 天做到 18,380 美元 MRR…」整段吃成斜体公式）⇒ 源稿改「美元」表述，0 个 `$`。⚠ 关键：`article_draft/update`+`article/publish` 都返 err_no=0 但正文不落库，因为 publish 渲染取的是 **html_content**，前端一直传占位值 `\"deprecated\"`（官方 UI 的「更新」同样无效）；必须传真实 HTML 才生效。另：原文章标签为空 → 掘金现在要求至少 1 个标签，已补「API」(6809640403516522504)。",
+      "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "remote_id": "7702463374432796699",
       "state": "deleted",
-      "note": "[2026-12-14] 文章详情 404 判下架：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
       "title": "",
       "url": "https://juejin.cn/post/7702463374432796699"
     },
@@ -4962,8 +4973,8 @@
     "juejin": {
       "at": "2026-10-28 14:54",
       "attempt": 0,
-      "state": "rejected",
       "note": "[2026-12-14] 无可核验发布证据判未过审：2026-12-14 复核：掘金创作者中心/已发布接口全 0、文章 id 详情 404，原 published 系『提交审核≠过审』误记（渠道 11-02 已永久停发）。",
+      "state": "rejected",
       "title": "Upvoty拆解：先收200个注册再写代码，六年做到$40K MRR"
     },
     "tencentcloud": {
