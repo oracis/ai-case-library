@@ -28,6 +28,7 @@
 | `genre` | 腾讯云只收技术向：标题带金额/MRR 必被驳 | 本文件 |
 | `title` | 标题超平台上限 / 硬截断 / 空壳模板 / AI 套话 / 金额与 `$` | `publish_guard.scan_title()` |
 | `template` | 管线水印 / 罐头来源句 / 每篇同一串栏目 / 知乎导流 | `publish_guard.scan_content()` |
+| `preflight` | 发前内容质检：注释被 escape 成可见文本 / 公众号裸样式 / 无 h2 / 薄稿（按形态选字数口径） | `publish_preflight.check()` |
 | `cover` | 本地无封面资源，或发布命令没带 `--cover` | `publish_guard.check_cover()` |
 | `cover_remote` | 平台侧封面字段为空 / 回读证据已失效 / 回读模块挂了 | `cover_verify.verify()` |
 | `remote` | 两朵云没有远端草稿 id（还没上传过） | `data/yun_finalize.json` |
@@ -130,26 +131,30 @@ TERMINAL = {
 #   2026-11-06 加入 B站二号（bilibili2），闸与一号同一套。
 #   此前只有 4 个平台有 cover 闸、0 个平台有 case 级去重，B站/小红书的
 #   FIFO 分支更是一条闸都不进 —— 重复草稿与裸图就是从这两处漏出去的。
+#   🚨 2026-12-14：全平台加 `preflight`（发前内容质检）——把当天四类「发完才
+#   发现」的内容事故（注释被渲染成可见文本 / 样式丢 / 分段无主次 / 薄稿）挡在
+#   发布前。判据单一源在 scripts/publish_preflight.py，本文件只包一层 (ok, detail)。
+#   封面不在这里重复（已有 cover + cover_remote 两道）。
 GATES = {
-    "wechat": ["dedupe", "draft", "link", "title", "template", "cover",
+    "wechat": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
                "cover_remote"],
-    "toutiao": ["dedupe", "draft", "link", "tt", "title", "template", "cover",
+    "toutiao": ["dedupe", "draft", "link", "tt", "title", "template", "preflight", "cover",
                 "cover_remote"],
-    "xhs": ["dedupe", "draft", "link", "title", "template", "cover",
+    "xhs": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
             "cover_remote"],
-    "bilibili": ["dedupe", "draft", "link", "title", "template", "cover",
+    "bilibili": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
                  "cover_remote"],
-    "bilibili2": ["dedupe", "draft", "link", "title", "template", "cover",
+    "bilibili2": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
                   "cover_remote"],
-    "cnblogs": ["dedupe", "draft", "link", "title", "template", "cover",
+    "cnblogs": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
                 "cover_remote"],
-    "zhihu": ["dedupe", "draft", "link", "title", "template", "cover",
+    "zhihu": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
               "cover_remote"],
     "csdn": ["dedupe", "draft", "link", "katex", "rules", "title", "template",
-             "cover", "cover_remote"],
+             "preflight", "cover", "cover_remote"],
     "tencentcloud": ["dedupe", "draft", "link", "katex", "genre", "title",
-                     "template", "cover", "cover_remote", "remote"],
-    "aliyun": ["dedupe", "draft", "link", "katex", "title", "template", "cover",
+                     "template", "preflight", "cover", "cover_remote", "remote"],
+    "aliyun": ["dedupe", "draft", "link", "katex", "title", "template", "preflight", "cover",
                "cover_remote", "remote"],
 }
 
@@ -511,6 +516,29 @@ def _gate_template(platform, case, pack, **kw):
     return True, "形态干净"
 
 
+def _gate_preflight(platform, case, pack, **kw):
+    """发前内容质检：注释被渲染 / 样式丢 / 分段无主次 / 薄稿。
+
+    判据单一源在 `publish_preflight.scan()`，本函数只负责取正文 + 转 (ok, detail)。
+    与 template 闸的分工：template 查「自曝批量/水印/导流」，这里查「读者能不能
+    正常读这篇稿」（注释漏到正文、裸样式、薄稿）。只读，不改产物。
+    """
+    try:
+        import publish_preflight as PF
+    except Exception as e:                                 # noqa: BLE001
+        return False, "发前质检模块不可用（%s）⇒ 不能当通过" % str(e)[:80]
+    fs, _text, _is_html = PF.check(platform, case, pack)
+    blocks = [f for f in fs if f["level"] == "block"]
+    if blocks:
+        return False, "%d 条（%s：%s）⇒ 先修稿，别发" % (
+            len(blocks), blocks[0]["rule"], blocks[0]["detail"][:90])
+    warns = [f for f in fs if f["level"] == "warn"]
+    if warns:
+        return True, "内容质检通过，warn %d 条（%s）" % (
+            len(warns), warns[0]["rule"])
+    return True, "内容质检干净"
+
+
 def _gate_rules(platform, case, pack, **kw):
     """CSDN《社区内容创作规范》硬闸（scripts/csdn_rules.py）。"""
     if not pack:
@@ -604,6 +632,7 @@ GATE_FN = {
     "cover": _gate_cover, "rules": _gate_rules,
     "cover_remote": _gate_cover_remote,
     "title": _gate_title, "template": _gate_template,
+    "preflight": _gate_preflight,
     "remote": _gate_remote,
 }
 
