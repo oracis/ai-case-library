@@ -1747,3 +1747,16 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **文档**：`docs/LEDGER_CONSISTENCY.md` §三 工具表补 3 行；§五 修订「没有定时任务」为「发前自动 + 每日定时只读体检」（列跑法/耗时/退出码，自愈仍只人工 `--apply` DUP/PROMOTE/BACKFILL）；§六 边界加「定时体检只读」「基线只登记旧账」。
 - **定时任务**：已注册 WorkBuddy 每日自动化（只读体检），prompt 明确「只检测和汇报，绝不自动改稿/删稿/改状态/补发/重发，必须等用户明确同意」。
 - **验证**：`python -X utf8 -m unittest scripts.test_scheduled_health -q` 48 项 OK；`ci_offline_suite.py` 全绿；`check_eol` / `check_write_eol` 全绿。本笔为 #329 追加从属，不占新号。
+
+### 追加：21:57 知乎标题污染根因修复 + 台账/线上回写（用户「知乎那条按线上标题回写台账」→ 选「线上改标题+清正文注释」）
+
+- **现象**：定时体检新报 1 条新增——知乎 `ext-ep-013-0-a-d` 台账 title 为 `<!-- 调性体检：通过（zhihu，硬禁忌 0 项） -->`。核实时发现**线上标题也是这行注释**，不是台账抄错。
+- **根因**：`csdn_publish.split_md()`（被 `zhihu_publish` / `cnblogs_publish` / `aliyun_publish_go` / `sync_longtail` / `rewrite_yun_draft` 共用）取标题时遇到首个非空行不是 `# ` 就 break，而 `drafts/newbatch/zhihu/ext-ep-013-0-a-d.md` 首行是调性体检注释、次行才是 `# 0 A.D.…`。结果：① 首行注释被当 title；② 注释留在正文里被 `md_to_html` 转义成 `<p>&lt;!-- 调性体检：… --&gt;</p>` 可见文本（绕过发前闸只拦真注释的口径）；③ 正文还多一个重复 `<h1>`。博客园/掘金/B站各自有剥注释逻辑，唯独知乎走 `split_md` 没有。
+- **修复**：
+  - `scripts/csdn_publish.py` `split_md` 开头先 `md = re.sub(r"<!--.*?-->", "", md or "", flags=re.S)`（共享函数，各平台一并受益），补 docstring 写明 12-14 事故。
+  - `scripts/zhihu_publish.py` draft 分支加失败闸：`title` 空 / 以 `<!--` 开头 / 含 `-->` 直接 `SystemExit`，不让注释混进 title 再外发。
+  - `scripts/test_csdn_publish.py` `test_split_md` 加回归断言：首行注释 + 次行 `# 标题` → title 为真标题且 title/body 均不含「调性体检」；`<!-- 注释 -->\n\n# 真标题` 同样命中。
+- **台账回写**：`data/ledger.db` 行 8275（`case_id=ext-ep-013-0-a-d`, `platform=zhihu`, `remote_id=2115720757552719450`）title → `0 A.D.：把经典RTS重做成跨平台开源引擎`，note 记 12-14 更正与线上同步回读；`data/zhihu_drafts.json` 同条 title 同步改（`article_id`/`url`/`status=published`/`ts` 不动）；`data/publish_manifest.json` 该 case 无 `zhihu` 键，无需改。备份 `*.bak-20261214-zhihutitle`。
+- **线上修复**：先备份完整详情 JSON（`tmp/_zhihu_2115720757552719450_before.json`）。`PATCH /api/articles/{id}/draft {"title": 新标题}` → detail 立即可见新标题，但 `GET /api/v4/articles/{id}` 与已发表列表仍旧，调 `PUT /api/articles/{id}/publish {}`（`publish_draft`）提交后才同步（其响应体 title 字段本身仍旧，以重新回读为准）。正文 `PATCH {"content": 清理后 HTML, "delta_time": 0}`：正则剥掉首尾两段 `<p>&lt;!-- 调性体检：… --&gt;</p>` 与重复 `<h1>…</h1>`，再 `publish_draft`。**三处回读**：detail `state='published'` 新标题；v4 200 新标题、正文无 `调性体检`/无 `&lt;!--`/无 `<h1>`、head 为 `<p data-pid=…>先说结论…`（服务端加 `data-pid`，长度 2491→2891）；`fetch_published` 命中新标题且 `published_ts=2026-12-14 08:12:18`（发布时间不变）。注：匿名公开页 `zhuanlan.zhihu.com/p/{id}` 403，不能作回读通道。
+- **验证**：`scheduled_health.py --offline` 新增 0 / 存量 24；`--skip-cloud` 14.2s 新增 0、存量 24（头条 DUP 3、小红书 DUP 10 + NO_ID 11）、退出码 2（7 组未知：4×`CDP_DOWN`、知乎 `LIST_TRUNCATED` 20/37、2×`CLOUD_SKIPPED`），B站二号/博客园/CSDN/掘金/知乎无新增。`test_cnblogs_publish` + `test_publish_preflight` 21 项 OK；⚠ `test_csdn_publish.py` 中既有 `test_cover_size_guard`（`COVER_TARGET_WIDTH <= 960`）为与本笔无关的历史失败，未修。
+- **遗留**：知乎已发列表接口只返 20 条（本地 37，17 条老稿不可核验，长期宜修分页）；小红书 9 条缺 `note_id` 等在基线豁免；JSON 镜像滞后（B站 +1 / 头条 +8 / 公众号 +1 / 小红书 +6）仅备注不报警；每日 21:30 定时体检需浏览器 CDP 9222/9223 在线才能覆盖四平台。本笔为 #329 追加从属，不占新号。

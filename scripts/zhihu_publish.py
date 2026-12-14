@@ -358,6 +358,8 @@ def main():
         md = "\n".join(ln for ln in md.split("\n")
                        if not ln.startswith("> 平台："))
         title, body_md = split_md(md)
+        if not title or title.startswith("<!--") or "-->" in title:
+            raise SystemExit("✗ 知乎标题提取异常（疑似注释/空标题落进 title）：%r" % title)
         if re.search(r"[$¥€£]\s*\d|\d[\d,.]*\s*(?:美元|美金|美刀|元|万|亿|RMB|USD|MRR|ARR)",
                      title, re.I):
             print("⚠ 标题疑似含金额（「标题禁金额」铁律）：", title)
