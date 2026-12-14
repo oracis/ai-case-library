@@ -1673,3 +1673,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **两朵云**：腾讯云 9228 profile 未登录 → `yun_cdp.py login --wait 420 --keep` 用户扫码 → 建草稿 362812 → `yun_finalize --publish` article 2809951 → `yun_state` 复核 published 后 `record_publish` 补账。阿里云两篇过审稿按用户裁定**改回真实投稿日**（`longtail_sync.ts` + `yun_finalize.updated` 双证：12-11 13:42:13 / 12-13 16:00:43），今日额度归零后新发引擎合集；该文无本地封面首图为空，未擅改已发布稿。
 - **小红书**：游戏仓无竖卡，`render_case_pngs(9222, case, out/xhs/..., cards=3)` 现渲染 3 张 3:4；`send-draft --case` 传 id 找不到（草稿标题不含 id），必须 `--title`；草稿箱 UI 卡片加载慢，timeout 给 360s 第 3 次成功；独立稿手动补 `xhs_published.json` + db `xhs` 行。
 - 验证：`cd scripts && python -X utf8 -m unittest test_publish_one test_publish_guard test_publish_slot -q` → 154 项 OK；`rewrite_ledger --check` rc=0；两补稿脚本 py_compile OK。三批随本条一次提交并推远端，#329 编号一次成型。
+
+### 追加：11:01 B站一号 1088 字薄稿换厚（用户「B站一号 1171 字薄稿换厚」）
+- 线上 `ext-ep-008-mindustry`（aid 54366835）正文实测 **1088 字**，`edit_times=3/editable=0`（UI 不可编但接口层不拦），走 #328 同款 `edit/opus` 通道换厚，保留线上标题「游戏厅：Mindustry」与封面，只替换 `opus.content.paragraphs`。
+- **源稿坑**：`out/articles/ext-ep-008-mindustry.html` 的 `body_char_count=3471` 是 HTML `style` 属性被当正文数的**虚高计数**，实际可转 B站段落仅 **1306 字**，不是厚稿；改用昨天 LLM 扩写产物 `out/bili/ext-ep-008-mindustry/article.html`（可转 2439 字）。该产物带补稿 bug——标题重复 3 次 + Markdown `#` 被 `html.escape` 转成可见文本，新增脚本 `clean_html()` 确定性剥净后正文 **2329 字**（重复标题 0、裸 `#` 0）。
+- `edit/opus` 返回 `code:0`；双回读：接口 2329 字 / 11 段 / 薄稿首句清零 / 标题封面保留；B站登录态公开页 2568 字符，新版首句与 `getImports` 命中，页脚「编辑于 2026年12月14日 11:01」。云 profile 回读同一页只有 154 字符空壳（回读无效），按 #20 不据此重发，改用登录态 profile 才读到全文。
+- 新增 `scripts/_oneoff/update_mindustry_bili_body_20261214.py`（`--dry`/`--go`，断言 ≥2000 字、首句命中、薄稿句清零、重复标题与裸 `#` 为零、无来源元叙述）。台账无需改：换正文不改发布状态，`bili_published.json` 无正文字段。本小节属 #329 追加，不占新号。
