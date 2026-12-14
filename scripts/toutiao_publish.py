@@ -2453,6 +2453,21 @@ def cmd_cover(args):
     print("\n完成：%d/%d" % (ok, len(cases)))
 
 
+def filter_banned_drafts(drafts):
+    """#32 宗教 / #33 用户否决稿：挑最久之前剔除（判据共用 content_ban）。
+
+    头条这一步还没有 case id 在手，按标题判 —— 宗教词表覆盖「古兰经/圣经」
+    等，否决稿 quran-unlock 的标题同样命中。返回 (kept, banned)，banned 元素
+    为 (draft, 原因)，供调用方打印。抽成纯函数是为了可单测。
+    """
+    import content_ban as CB
+    kept, banned = [], []
+    for x in drafts or []:
+        bad, why = CB.is_banned(None, x.get("title") or "")
+        (banned if bad else kept).append((x, why) if bad else x)
+    return kept, banned
+
+
 def oldest_unpublished_draft_case(cdp):
     """从草稿箱挑**存入最久**的未发布草稿，反查对应 case。
 
@@ -2475,6 +2490,16 @@ def oldest_unpublished_draft_case(cdp):
             if re.sub(r"\s+", "", x.get("title") or "") not in published_titles]
     if not pool:
         return None, "草稿箱里没有未发布的草稿了（全 published）"
+    # 内容禁区（MEMORY #32 宗教 / #33 用户否决稿）：优先于 FIFO「发最久」。
+    # 判据与公众号 / B站 / 小红书共用 content_ban.is_banned（单一源）。
+    pool, banned = filter_banned_drafts(pool)
+    if banned:
+        print("[内容禁区] 剔除 %d 条（宗教/用户否决稿）：" % len(banned))
+        for x, why in banned:
+            print("   《%s》%s" % (x.get("title"), why))
+    if not pool:
+        return None, ("草稿箱里 %d 条全是禁发稿（宗教/用户否决），不发布"
+                      % len(banned))
     pool.sort(key=lambda x: x.get("update_time") or 0)
     oldest = pool[0]
     title = (oldest.get("title") or "").strip()

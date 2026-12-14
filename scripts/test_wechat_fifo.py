@@ -171,7 +171,8 @@ class PickOldestByCase(unittest.TestCase):
                 mock.patch.object(WF, "pick_oldest",
                                   return_value=((None, None), [], {
                                       "draft": 0, "published": 0, "dup": 0,
-                                      "dup_case": 0, "no_title": 0,
+                                      "dup_case": 0, "banned": 0,
+                                      "banned_detail": [], "no_title": 0,
                                       "no_time": 0, "candidates": 0})) as pick:
             self.assertEqual(WF.main(["--list"]), 2)
         self.assertTrue(pub.called)

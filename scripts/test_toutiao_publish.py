@@ -1059,6 +1059,30 @@ class TestSendPublish(unittest.TestCase):
         self.assertIn('p.add_argument("--send"', src)
 
 
+class TestContentBanFilter(unittest.TestCase):
+    """#32 宗教 / #33 用户否决稿：头条 FIFO 入口的常驻拦截。"""
+
+    def test_宗教稿被剔_干净稿保留(self):
+        pool = [{"title": "古兰经解锁 App", "gid": 1},
+                {"title": "某产品：工程拆解", "gid": 2},
+                {"title": "圣经小组件", "gid": 3}]
+        kept, banned = tp.filter_banned_drafts(pool)
+        self.assertEqual([d["gid"] for d in kept], [2])
+        self.assertEqual([d["gid"] for d, _ in banned], [1, 3])
+        self.assertTrue(all("禁发" in why for _, why in banned))
+
+    def test_空池返回空(self):
+        self.assertEqual(tp.filter_banned_drafts([]), ([], []))
+        self.assertEqual(tp.filter_banned_drafts(None), ([], []))
+
+    def test_接线在挑最久之前(self):
+        src = inspect.getsource(tp.oldest_unpublished_draft_case)
+        self.assertIn("filter_banned_drafts(", src)
+        self.assertLess(src.index("filter_banned_drafts("),
+                        src.index("pool.sort("),
+                        "内容禁区过滤必须排在挑最久之前")
+
+
 class TestDeleteArticle(unittest.TestCase):
     """删已发布文章（2026-10-18 打通）的三条形态铁律。
 

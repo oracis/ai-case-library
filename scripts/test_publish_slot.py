@@ -199,6 +199,20 @@ class PlatformTopicBlock(unittest.TestCase):
             self.assertIn(cid, ids,
                           "黑名单里的 %s 在 cases.json 里不存在（拼写错？）" % cid)
 
+    def test_content_ban_applies_on_every_platform(self):
+        """#32/#33：用户全平台硬禁令叠加进 topic_block，所有平台都拦。"""
+        for plat in ("wechat", "csdn", "zhihu", "tencentcloud", "aliyun",
+                     "cnblogs", "toutiao", "xhs", "bilibili", "bilibili2"):
+            self.assertTrue(S.topic_block(plat, "quran-unlock"),
+                            "%s 没拦下用户否决稿 quran-unlock" % plat)
+        # 宗教词 case id 即使不在 VETOED_CASES 也拦
+        self.assertTrue(S.topic_block("bilibili2", "ext-quran-app"))
+
+    def test_platform_block_still_per_platform(self):
+        """叠加 content_ban 不能破坏平台黑名单的「分平台」语义。"""
+        self.assertTrue(S.topic_block("wechat", "betting-tips"))
+        self.assertEqual(S.topic_block("csdn", "betting-tips"), "")
+
 
 class NoDraftMustNotBeSkipped(unittest.TestCase):
     """2026-12-09 用户裁定：无稿不是停发理由，是补稿再发的信号（红线 #6）。

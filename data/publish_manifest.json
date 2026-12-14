@@ -2052,6 +2052,13 @@
       "title": "Mindustry，物流即防御的塔防",
       "url": "https://developer.aliyun.com/article/1787263"
     },
+    "bilibili": {
+      "at": "2026-12-14 08:34 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-14 08:34",
+      "remote_id": "54366835",
+      "state": "published",
+      "title": "游戏厅：Mindustry"
+    },
     "bilibili2": {
       "at": "2026-11-11 08:32",
       "attempt": 0,
@@ -2520,6 +2527,15 @@
       "title": "街机源码 78 款：打飞机、过关、格斗随便改"
     }
   },
+  "ext-top-engine-tools-67": {
+    "bilibili2": {
+      "at": "2026-12-14 08:37 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-14 08:37",
+      "remote_id": "54366881",
+      "state": "published",
+      "title": "67 个开源引擎：要造轮子先拆别人的"
+    }
+  },
   "ext-top-fps-42": {
     "bilibili2": {
       "at": "2026-12-11 12:46 草稿箱→发布（send-draft）",
@@ -2527,6 +2543,15 @@
       "remote_id": "54330533",
       "state": "published",
       "title": "42 款 FPS 源码，从软件渲染读到现代引擎"
+    }
+  },
+  "ext-top-puzzle-43": {
+    "bilibili2": {
+      "at": "2026-12-13 14:58 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-13 14:58",
+      "remote_id": "54359203",
+      "state": "published",
+      "title": "43 款解谜游戏，推箱子到方块消除都有源码"
     }
   },
   "fastwrite-io": {
@@ -3183,6 +3208,15 @@
       "error": "｜[11-09 错账清理] 原 published_at='2026-09-29 21:17' 已迁出（state 保持 draft；明细 tmp/ledger_cleanup_20261109_report.json）",
       "state": "draft_saved",
       "title": ""
+    }
+  },
+  "lovable": {
+    "bilibili": {
+      "at": "2026-12-13 14:54 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-13 14:54",
+      "remote_id": "54359153",
+      "state": "published",
+      "title": "两个瑞典人的奇迹，账不在他们名下"
     }
   },
   "macwall": {

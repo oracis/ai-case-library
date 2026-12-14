@@ -2032,6 +2032,31 @@ def pick_draft(drafts, title=None, keyword=None):
     if not drafts:
         return None, "草稿箱是空的"
     pool = drafts
+    # 内容禁区（MEMORY #32 宗教 / #33 用户否决稿）：优先于 FIFO、剔重和
+    # 显式 --title 点名 —— 用户口头否决 = 硬停，点名也不许发。判据与
+    # 公众号 / B站共用 content_ban.is_banned（单一源）。case_of 用 match_drafts
+    # 的认亲映射，认不出时只靠标题判。
+    import content_ban as CB
+    try:
+        _matched, _ = match_drafts(pool)
+    except Exception:                                        # noqa: BLE001
+        _matched = []
+    _cid_by_title = {norm_title(m.get("title")): m.get("id")
+                     for m in _matched if m.get("id")}
+    kept = []
+    banned = []
+    for d in pool:
+        cid = _cid_by_title.get(norm_title(d.get("title"))) or ""
+        bad, why = CB.is_banned(cid, d.get("title") or "")
+        (banned if bad else kept).append((d, why) if bad else d)
+    if banned:
+        print("[内容禁区] 剔除 %d 条（宗教/用户否决稿）：" % len(banned))
+        for d, why in banned:
+            print("   《%s》%s" % (d.get("title"), why))
+    pool = kept
+    if not pool:
+        return None, ("草稿箱里 %d 条全是禁发稿（宗教/用户否决），不发布"
+                      % len(banned))
     if keyword:
         hit = [d for d in pool if keyword in (d.get("raw") or "")]
         if not hit:
@@ -2045,6 +2070,12 @@ def pick_draft(drafts, title=None, keyword=None):
         for d in pool:
             if want and want in norm_title(d.get("title")):
                 return d, "标题包含匹配"
+        # 显式点名却挑不到：先看清是不是被内容禁区剔了 —— 用户点名也不许
+        # 发禁发稿，提示必须说「禁发」而不是含糊的「标题对不上」。
+        for d, why in banned:
+            if want and (norm_title(title) == norm_title(d.get("title"))
+                         or want in norm_title(d.get("title"))):
+                return None, "该稿是禁发稿（%s），不许发布" % why
         return None, "草稿箱里标题对不上「%s」" % title
     # 🚨 2026-11-07：FIFO 只按「存入最久」挑稿、不按案例剔已发 ⇒ 把 9-30
     #   已发过的 divine-widgets 旧标题稿（《Divine：给站长卖网站挂件》）又发

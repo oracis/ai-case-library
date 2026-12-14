@@ -403,6 +403,10 @@ def write_one(platform, c, title, dry=False, sections=None):
     """返回落盘路径；dry 时返回空串。"""
     text = (header(platform, c, title) + "\n"
             + render(platform, c, title, sections=sections) + "\n")
+    # 🚨 调性体检注释：与 gen_platform_md 落盘路径同一单一源，标题旁 + 文末
+    #    各一份，幂等（2026-12-13 用户「其他生成器也照这个补上注释」）。
+    from gen_platform_md import ensure_tone_comments
+    text = ensure_tone_comments(platform, c, text)
     if dry:
         print("\n" + "=" * 70 + "\n" + text)
         return ""

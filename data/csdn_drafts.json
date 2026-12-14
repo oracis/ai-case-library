@@ -1,281 +1,293 @@
 {
-  "chessigma": {
-    "article_id": "170136834",
-    "title": "做一个免费国际象棋对战平台，工程上要过哪几道关",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170136834",
-    "ts": "2026-11-05 13:28:03",
-    "note": "2026-11-05 13:28 published（审核约 10 分钟通过）；封面 bd495dbe 随 saveArticle 提交并已随文公开"
-  },
-  "cod-dex": {
-    "article_id": "169850647",
-    "title": "浏览器里跑学生代码：互动式编程平台的沙箱、判题与成本",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/169850647",
-    "ts": "2026-11-04 17:16:30",
-    "status": "published",
-    "genre": "tech",
-    "state": "published"
-  },
-  "_deleted": {
-    "trustmrr_169654106": "2026-11-01 14:49 删除：00:09 的 TrustMRR 测试稿，非本批次占位稿，用于腾创作中心位（但 CSDN 日配额按发表事件计、删除不退款，故未能当日发 cod-dex）；2026-11-20 用户再次确认已删（已发列表 24 条 / 11-02~11-20 无此 id），台账落 deleted、FIFO 占位不自动重发；2026-11-20 12:3x 用户裁定「放开占位再走发布闸」：删 db 行 + manifest 条目（旧 article 169654106 仍为已删，不复活）"
-  },
-  "ext-ep-001-super-mario-bros": {
-    "article_id": "171256694",
-    "title": "马力欧兄弟，被 JS 重写的 1985 经典",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171256694",
-    "ts": "2026-11-24 01:24:18"
-  },
-  "ext-ep-002-2048": {
-    "article_id": "171256689",
-    "title": "2048，一个网页就能玩的数字合并",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171256689",
-    "ts": "2026-11-24 01:21:32"
-  },
-  "ext-ep-003-freedoom": {
-    "article_id": null,
-    "title": "没有原版素材的《毁灭战士》怎么造：读 Freedoom 的资源仓库",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170138487",
-    "ts": "2026-11-05 14:05:34"
-  },
-  "shipfast": {
-    "article_id": null,
-    "title": "从零搭一个 Next.js SaaS 模板：登录态、支付 Webhook、邮件队列、数据库迁移的工程细节与踩坑清单",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170193150",
-    "ts": "2026-11-06 13:59:55"
-  },
-  "ext-ep-004-quake": {
-    "article_id": null,
-    "title": "Quake，1999 年开源的雷神之锤",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170239393",
-    "ts": "2026-11-07 10:48:55"
-  },
-  "gojiberryai": {
-    "article_id": null,
-    "title": "从事件流到触达幂等：一条意向信号管道怎么搭",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170289800",
-    "ts": "2026-11-08 14:15:21"
-  },
-  "ext-ep-005-supertux": {
-    "article_id": null,
-    "title": "SuperTux，Linux 吉祥物当主角",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170290517",
-    "ts": "2026-11-08 15:13:01"
-  },
-  "insect-bite-id": {
-    "article_id": null,
-    "title": "拍照识别虫咬类型的 iOS 应用：实现思路与边界",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170341853",
-    "ts": "2026-11-09 10:40:23"
-  },
-  "ext-ep-006-nethack": {
-    "article_id": null,
-    "title": "NetHack，能玩死你的地牢模拟器",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170429391",
-    "ts": "2026-11-10 12:17:04"
-  },
-  "autoreels-ai": {
-    "article_id": null,
-    "title": "AutoReels.AI 用产量型交付做短视频批量生产工具",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170484691",
-    "ts": "2026-11-11 08:39:50"
-  },
-  "ext-ep-007-openttd": {
-    "article_id": null,
-    "title": "OpenTTD，开源版运输大亨",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170501859",
-    "ts": "2026-11-11 10:43:10"
-  },
-  "magicslides-app": {
-    "article_id": null,
-    "title": "MagicSlides 借力 Google Slides 专注生成质量",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170584259",
-    "ts": "2026-11-12 07:46:53"
-  },
-  "ext-ep-008-mindustry": {
-    "article_id": null,
-    "title": "Mindustry，物流即防御的塔防",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170687125",
-    "ts": "2026-11-13 07:17:33"
-  },
-  "stan": {
-    "article_id": null,
-    "title": "一个链接承载卖货页、会员与社群：单页交付面的架构取舍",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170688455",
-    "ts": "2026-11-13 08:22:09"
-  },
-  "ext-ep-009-lichess": {
-    "article_id": null,
-    "title": "Lichess，免费无广告的国际象棋",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170774185",
-    "ts": "2026-11-14 12:52:08"
-  },
-  "1lookup": {
-    "article_id": null,
-    "title": "用 API 实现电话邮箱 IP 实时校验与风控",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170774724",
-    "ts": "2026-11-14 13:16:23"
-  },
-  "ext-ep-010-cataclysm-dark-days-ahead": {
-    "article_id": null,
-    "title": "CDDA，末日丧尸生存 Roguelike",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170813617",
-    "ts": "2026-11-15 11:30:16"
-  },
-  "easymix": {
-    "article_id": null,
-    "title": "一键出歌：法语说唱自动混音与母带工程",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170822047",
-    "ts": "2026-11-15 23:48:32"
-  },
-  "ext-ep-011-minetest": {
-    "article_id": "170843268",
-    "title": "Minetest，低配也能跑的开源我的世界",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170843268",
-    "ts": "2026-11-16 09:08:48"
-  },
-  "harperai": {
-    "article_id": null,
-    "title": "把英国抵押登记与产权登记对齐：再融资线索系统的数据管线",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170901782",
-    "ts": "2026-11-17 09:48:54"
-  },
-  "ext-ep-012-openra": {
-    "article_id": null,
-    "title": "用 C# 重写红警：读 OpenRA 的 Mod 机制",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170905465",
-    "ts": "2026-11-17 10:17:19"
-  },
-  "wpconvert-ai-convert-ai-sites-to-wordpress": {
-    "article_id": null,
-    "title": "WPConvert：把 AI 建站项目转成可上线 WordPress",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/170976709",
-    "ts": "2026-11-18 13:04:06"
-  },
-  "ext-ep-013-0-a-d": {
-    "article_id": null,
-    "title": "古代文明 RTS：读 0 A.D. 的资源与时代",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171036622",
-    "ts": "2026-11-19 12:40:58"
-  },
-  "augora-ai": {
-    "article_id": null,
-    "title": "服务端追踪修复 Shopify 广告数据",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171076452",
-    "ts": "2026-11-20 07:46:25"
-  },
-  "trustmrr": {
-    "article_id": "171099300",
-    "title": "只读支付密钥怎么核验流水：拆 TrustMRR 的验证链路与榜单口径",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171099300",
-    "ts": "2026-11-20 12:35:15"
-  },
-  "ext-ep-014-the-battle-for-wesnoth": {
-    "article_id": null,
-    "title": "六边形战棋怎么算：读韦诺之战的地形规则",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171136988",
-    "ts": "2026-11-21 08:52:52"
-  },
-  "publbee": {
-    "article_id": "171183916",
-    "title": "Publbee用AI工具链帮KDP作者突破搜索困境",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171183916",
-    "ts": "2026-11-22 10:57:37",
-    "note": "｜11-23 对账：已发列表唯一命中补 article_id=171183916"
-  },
-  "podawaa": {
-    "article_id": "171238734",
-    "title": "LinkedIn 内容增长工具排期发布与数据复盘",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171238734",
-    "ts": "2026-11-23 14:54:42",
-    "note": "审核通过，已发列表命中 2026-11-23 14:54:41"
-  },
-  "ext-ep-015-openrct2": {
-    "article_id": null,
-    "title": "老游戏怎么被重写：读 OpenRCT2",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171350039",
-    "ts": "2026-11-25 09:09:56"
-  },
-  "cometly": {
-    "article_id": null,
-    "title": "用AI对话直接回答归因问题不拼仪表盘",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171434354",
-    "ts": "2026-11-26 16:00:42"
-  },
-  "marc-lou-portfolio": {
-    "article_id": "171598583",
-    "title": "用产品矩阵对冲单品衰退：一个独立开发者的分发与收钱结构设计",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171598583",
-    "ts": "2026-11-29 11:09:37"
-  },
-  "boothie-ai-photo-editor": {
-    "article_id": null,
-    "title": "把相机质感做成预设：Boothie 的风格包结构",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171649107",
-    "ts": "2026-11-30 10:23:06"
-  },
-  "advanced-gsc-mcp": {
-    "article_id": null,
-    "title": "把 SEO 数据收进对话：一个 MCP 服务的接口分层设计",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171703098",
-    "ts": "2026-12-01 09:16:17"
-  },
-  "autocontent-api": {
-    "article_id": "171751368",
-    "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171751368",
-    "ts": "2026-12-02 09:43:16"
-  },
-  "pageturner": {
-    "article_id": "171810599",
-    "title": "本地有声书播放器的离线架构与买断授权形态取舍",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171810599",
-    "ts": "2026-12-03 12:44:53"
-  },
-  "downconvert-sketchup-files": {
-    "article_id": "171840387",
-    "title": "SketchUp 文件版本转换工具的格式兼容与保真问题",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171840387",
-    "ts": "2026-12-04 07:44:34"
-  },
-  "ext-top-arcade-78": {
-    "article_id": null,
-    "title": "三个开源街机仓库怎么读：从主循环到碰撞判定",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171943560",
-    "ts": "2026-12-06 18:47:04"
-  },
-  "mausbot": {
-    "article_id": "171943837",
-    "title": "拆解一个桌面 AI 代理：任务状态机、动作重放与多端复用的取舍",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/171943837",
-    "ts": "2026-12-06 19:23:14"
-  },
-  "rareui": {
-    "article_id": "172002343",
-    "title": "免费开源 React 动画组件库怎么组织代码：从 RareUI 看组件库的工程边界",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/172002343",
-    "ts": "2026-12-07 21:48:47"
-  },
-  "fastwrite-io": {
-    "article_id": null,
-    "title": "一个学生 AI 写作工具的分层计费：从获客到成本约束的工程复盘",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/172060651",
-    "ts": "2026-12-08 20:52:23"
-  },
-  "2048": {
-    "article_id": null,
-    "title": "4×4 网格怎么写出「合并」手感：读开源 2048 的代码结构",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/172112296",
-    "ts": "2026-12-09 12:59:22"
-  },
-  "ext-ep-016-supertuxkart": {
-    "article_id": null,
-    "title": "从分仓构建看一个开源竞速项目怎么把代码与资源解耦",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/172175213",
-    "ts": "2026-12-10 12:14:19"
-  },
-  "calendesk-tc": {
-    "article_id": "172242643",
-    "title": "面向心理治疗的预约系统：合规约束如何穿透到架构设计",
-    "url": "https://blog.csdn.net/sinat_32396037/article/details/172242643",
-    "ts": "2026-12-11 12:25:14"
-  }
+ "chessigma": {
+  "article_id": "170136834",
+  "title": "做一个免费国际象棋对战平台，工程上要过哪几道关",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170136834",
+  "ts": "2026-11-05 13:28:03",
+  "note": "2026-11-05 13:28 published（审核约 10 分钟通过）；封面 bd495dbe 随 saveArticle 提交并已随文公开"
+ },
+ "cod-dex": {
+  "article_id": "169850647",
+  "title": "浏览器里跑学生代码：互动式编程平台的沙箱、判题与成本",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/169850647",
+  "ts": "2026-11-04 17:16:30",
+  "status": "published",
+  "genre": "tech",
+  "state": "published"
+ },
+ "_deleted": {
+  "trustmrr_169654106": "2026-11-01 14:49 删除：00:09 的 TrustMRR 测试稿，非本批次占位稿，用于腾创作中心位（但 CSDN 日配额按发表事件计、删除不退款，故未能当日发 cod-dex）；2026-11-20 用户再次确认已删（已发列表 24 条 / 11-02~11-20 无此 id），台账落 deleted、FIFO 占位不自动重发；2026-11-20 12:3x 用户裁定「放开占位再走发布闸」：删 db 行 + manifest 条目（旧 article 169654106 仍为已删，不复活）"
+ },
+ "ext-ep-001-super-mario-bros": {
+  "article_id": "171256694",
+  "title": "马力欧兄弟，被 JS 重写的 1985 经典",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171256694",
+  "ts": "2026-11-24 01:24:18"
+ },
+ "ext-ep-002-2048": {
+  "article_id": "171256689",
+  "title": "2048，一个网页就能玩的数字合并",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171256689",
+  "ts": "2026-11-24 01:21:32"
+ },
+ "ext-ep-003-freedoom": {
+  "article_id": null,
+  "title": "没有原版素材的《毁灭战士》怎么造：读 Freedoom 的资源仓库",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170138487",
+  "ts": "2026-11-05 14:05:34"
+ },
+ "shipfast": {
+  "article_id": null,
+  "title": "从零搭一个 Next.js SaaS 模板：登录态、支付 Webhook、邮件队列、数据库迁移的工程细节与踩坑清单",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170193150",
+  "ts": "2026-11-06 13:59:55"
+ },
+ "ext-ep-004-quake": {
+  "article_id": null,
+  "title": "Quake，1999 年开源的雷神之锤",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170239393",
+  "ts": "2026-11-07 10:48:55"
+ },
+ "gojiberryai": {
+  "article_id": null,
+  "title": "从事件流到触达幂等：一条意向信号管道怎么搭",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170289800",
+  "ts": "2026-11-08 14:15:21"
+ },
+ "ext-ep-005-supertux": {
+  "article_id": null,
+  "title": "SuperTux，Linux 吉祥物当主角",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170290517",
+  "ts": "2026-11-08 15:13:01"
+ },
+ "insect-bite-id": {
+  "article_id": null,
+  "title": "拍照识别虫咬类型的 iOS 应用：实现思路与边界",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170341853",
+  "ts": "2026-11-09 10:40:23"
+ },
+ "ext-ep-006-nethack": {
+  "article_id": null,
+  "title": "NetHack，能玩死你的地牢模拟器",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170429391",
+  "ts": "2026-11-10 12:17:04"
+ },
+ "autoreels-ai": {
+  "article_id": null,
+  "title": "AutoReels.AI 用产量型交付做短视频批量生产工具",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170484691",
+  "ts": "2026-11-11 08:39:50"
+ },
+ "ext-ep-007-openttd": {
+  "article_id": null,
+  "title": "OpenTTD，开源版运输大亨",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170501859",
+  "ts": "2026-11-11 10:43:10"
+ },
+ "magicslides-app": {
+  "article_id": null,
+  "title": "MagicSlides 借力 Google Slides 专注生成质量",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170584259",
+  "ts": "2026-11-12 07:46:53"
+ },
+ "ext-ep-008-mindustry": {
+  "article_id": null,
+  "title": "Mindustry，物流即防御的塔防",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170687125",
+  "ts": "2026-11-13 07:17:33"
+ },
+ "stan": {
+  "article_id": null,
+  "title": "一个链接承载卖货页、会员与社群：单页交付面的架构取舍",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170688455",
+  "ts": "2026-11-13 08:22:09"
+ },
+ "ext-ep-009-lichess": {
+  "article_id": null,
+  "title": "Lichess，免费无广告的国际象棋",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170774185",
+  "ts": "2026-11-14 12:52:08"
+ },
+ "1lookup": {
+  "article_id": null,
+  "title": "用 API 实现电话邮箱 IP 实时校验与风控",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170774724",
+  "ts": "2026-11-14 13:16:23"
+ },
+ "ext-ep-010-cataclysm-dark-days-ahead": {
+  "article_id": null,
+  "title": "CDDA，末日丧尸生存 Roguelike",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170813617",
+  "ts": "2026-11-15 11:30:16"
+ },
+ "easymix": {
+  "article_id": null,
+  "title": "一键出歌：法语说唱自动混音与母带工程",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170822047",
+  "ts": "2026-11-15 23:48:32"
+ },
+ "ext-ep-011-minetest": {
+  "article_id": "170843268",
+  "title": "Minetest，低配也能跑的开源我的世界",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170843268",
+  "ts": "2026-11-16 09:08:48"
+ },
+ "harperai": {
+  "article_id": null,
+  "title": "把英国抵押登记与产权登记对齐：再融资线索系统的数据管线",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170901782",
+  "ts": "2026-11-17 09:48:54"
+ },
+ "ext-ep-012-openra": {
+  "article_id": null,
+  "title": "用 C# 重写红警：读 OpenRA 的 Mod 机制",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170905465",
+  "ts": "2026-11-17 10:17:19"
+ },
+ "wpconvert-ai-convert-ai-sites-to-wordpress": {
+  "article_id": null,
+  "title": "WPConvert：把 AI 建站项目转成可上线 WordPress",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/170976709",
+  "ts": "2026-11-18 13:04:06"
+ },
+ "ext-ep-013-0-a-d": {
+  "article_id": null,
+  "title": "古代文明 RTS：读 0 A.D. 的资源与时代",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171036622",
+  "ts": "2026-11-19 12:40:58"
+ },
+ "augora-ai": {
+  "article_id": null,
+  "title": "服务端追踪修复 Shopify 广告数据",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171076452",
+  "ts": "2026-11-20 07:46:25"
+ },
+ "trustmrr": {
+  "article_id": "171099300",
+  "title": "只读支付密钥怎么核验流水：拆 TrustMRR 的验证链路与榜单口径",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171099300",
+  "ts": "2026-11-20 12:35:15"
+ },
+ "ext-ep-014-the-battle-for-wesnoth": {
+  "article_id": null,
+  "title": "六边形战棋怎么算：读韦诺之战的地形规则",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171136988",
+  "ts": "2026-11-21 08:52:52"
+ },
+ "publbee": {
+  "article_id": "171183916",
+  "title": "Publbee用AI工具链帮KDP作者突破搜索困境",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171183916",
+  "ts": "2026-11-22 10:57:37",
+  "note": "｜11-23 对账：已发列表唯一命中补 article_id=171183916"
+ },
+ "podawaa": {
+  "article_id": "171238734",
+  "title": "LinkedIn 内容增长工具排期发布与数据复盘",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171238734",
+  "ts": "2026-11-23 14:54:42",
+  "note": "审核通过，已发列表命中 2026-11-23 14:54:41"
+ },
+ "ext-ep-015-openrct2": {
+  "article_id": null,
+  "title": "老游戏怎么被重写：读 OpenRCT2",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171350039",
+  "ts": "2026-11-25 09:09:56"
+ },
+ "cometly": {
+  "article_id": null,
+  "title": "用AI对话直接回答归因问题不拼仪表盘",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171434354",
+  "ts": "2026-11-26 16:00:42"
+ },
+ "marc-lou-portfolio": {
+  "article_id": "171598583",
+  "title": "用产品矩阵对冲单品衰退：一个独立开发者的分发与收钱结构设计",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171598583",
+  "ts": "2026-11-29 11:09:37"
+ },
+ "boothie-ai-photo-editor": {
+  "article_id": null,
+  "title": "把相机质感做成预设：Boothie 的风格包结构",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171649107",
+  "ts": "2026-11-30 10:23:06"
+ },
+ "advanced-gsc-mcp": {
+  "article_id": null,
+  "title": "把 SEO 数据收进对话：一个 MCP 服务的接口分层设计",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171703098",
+  "ts": "2026-12-01 09:16:17"
+ },
+ "autocontent-api": {
+  "article_id": "171751368",
+  "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171751368",
+  "ts": "2026-12-02 09:43:16"
+ },
+ "pageturner": {
+  "article_id": "171810599",
+  "title": "本地有声书播放器的离线架构与买断授权形态取舍",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171810599",
+  "ts": "2026-12-03 12:44:53"
+ },
+ "downconvert-sketchup-files": {
+  "article_id": "171840387",
+  "title": "SketchUp 文件版本转换工具的格式兼容与保真问题",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171840387",
+  "ts": "2026-12-04 07:44:34"
+ },
+ "ext-top-arcade-78": {
+  "article_id": null,
+  "title": "三个开源街机仓库怎么读：从主循环到碰撞判定",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171943560",
+  "ts": "2026-12-06 18:47:04"
+ },
+ "mausbot": {
+  "article_id": "171943837",
+  "title": "拆解一个桌面 AI 代理：任务状态机、动作重放与多端复用的取舍",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/171943837",
+  "ts": "2026-12-06 19:23:14"
+ },
+ "rareui": {
+  "article_id": "172002343",
+  "title": "免费开源 React 动画组件库怎么组织代码：从 RareUI 看组件库的工程边界",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172002343",
+  "ts": "2026-12-07 21:48:47"
+ },
+ "fastwrite-io": {
+  "article_id": null,
+  "title": "一个学生 AI 写作工具的分层计费：从获客到成本约束的工程复盘",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172060651",
+  "ts": "2026-12-08 20:52:23"
+ },
+ "2048": {
+  "article_id": null,
+  "title": "4×4 网格怎么写出「合并」手感：读开源 2048 的代码结构",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172112296",
+  "ts": "2026-12-09 12:59:22"
+ },
+ "ext-ep-016-supertuxkart": {
+  "article_id": null,
+  "title": "从分仓构建看一个开源竞速项目怎么把代码与资源解耦",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172175213",
+  "ts": "2026-12-10 12:14:19"
+ },
+ "calendesk-tc": {
+  "article_id": "172242643",
+  "title": "面向心理治疗的预约系统：合规约束如何穿透到架构设计",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172242643",
+  "ts": "2026-12-11 12:25:14"
+ },
+ "ext-top-engine-tools-67": {
+  "article_id": null,
+  "title": "67个开源游戏引擎与框架：动手前先读哪些源码",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172370357",
+  "ts": "2026-12-13 13:18:30"
+ },
+ "ext-top-fps-42": {
+  "article_id": "172408495",
+  "title": "开源FPS源码的工程分层：渲染、物理与网络同步",
+  "url": "https://blog.csdn.net/sinat_32396037/article/details/172408495",
+  "ts": "2026-12-14 08:11:41"
+ }
 }

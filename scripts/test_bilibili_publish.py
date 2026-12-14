@@ -991,6 +991,60 @@ class TestPickTargetDraft(unittest.TestCase):
         self.assertIn("_pick_target_draft", src)
         self.assertNotIn("oldest = pool[0]", src)
 
+    def test_send_draft在挑稿前接内容禁区(self):
+        """#32/#33：content_ban 必须在 _pick 之前剔，否则否决稿永远排队首。"""
+        import inspect
+        src = inspect.getsource(bp.send_draft)
+        self.assertIn("filter_banned_drafts(", src)
+        self.assertLess(src.index("filter_banned_drafts("),
+                        src.index("_pick_target_draft(pool, cid)"),
+                        "内容禁区过滤必须排在挑最久之前")
+
+
+class TestContentBanFilter(unittest.TestCase):
+    """#32 宗教 / #33 用户否决稿：B站一号 FIFO 入口的常驻拦截。"""
+
+    POOL = [
+        {"article_id": 111, "title": "Quran Unlock：读古兰经解锁其他 App", "mtime": 100},
+        {"article_id": 222, "title": "某产品：工程拆解", "mtime": 200},
+        {"article_id": 333, "title": "圣经小组件：锁屏每天一句", "mtime": 300},
+    ]
+
+    def test_宗教与否决稿被剔_正常稿保留(self):
+        # 111 标题宗教、333 标题宗教；222 干净。case_of 全认不出 ⇒ 只靠标题判。
+        kept, banned = bp.filter_banned_drafts(self.POOL)
+        self.assertEqual([d["article_id"] for d in kept], [222])
+        self.assertEqual([b[0] for b in banned], [111, 333])
+        self.assertTrue(all("禁发" in b[2] for b in banned))
+
+    def test_否决case即使标题认不出也拦(self):
+        """孤儿草稿认不出 case 也别漏 —— 用户口头否决 = 硬停。"""
+        pool = [{"article_id": 999, "title": "无任何宗教词", "mtime": 100}]
+        kept, banned = bp.filter_banned_drafts(
+            pool, case_of=lambda d: "quran-unlock")
+        self.assertEqual(kept, [])
+        self.assertEqual(len(banned), 1)
+        self.assertIn("否决", banned[0][2])
+
+    def test_认亲函数抛异常不炸_只靠标题判(self):
+        pool = [{"article_id": 1, "title": "佛经诵读 App", "mtime": 1}]
+        def boom(d):
+            raise RuntimeError("认亲挂了")
+        kept, banned = bp.filter_banned_drafts(pool, case_of=boom)
+        self.assertEqual(kept, [])
+        self.assertIn("宗教", banned[0][2])
+
+    def test_干净稿全保留_顺序不变(self):
+        pool = [{"article_id": 1, "title": "A 产品拆解", "mtime": 1},
+                {"article_id": 2, "title": "B 产品拆解", "mtime": 2}]
+        kept, banned = bp.filter_banned_drafts(pool, case_of=lambda d: "clean-case")
+        self.assertEqual([d["article_id"] for d in kept], [1, 2])
+        self.assertEqual(banned, [])
+
+    def test_空池返回空(self):
+        self.assertEqual(bp.filter_banned_drafts([]), ([], []))
+        self.assertEqual(bp.filter_banned_drafts(None), ([], []))
+
 
 class TestFindDraftByTitle(unittest.TestCase):
     """`draft` 建稿前先按标题找既有草稿 —— 同标题就该**就地更新**。

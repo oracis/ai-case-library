@@ -1580,5 +1580,69 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-11 13:41:29"
+ },
+ "ext-nethack-2026-12-13-1": {
+  "case": "ext-nethack",
+  "title": "NetHack：ASCII画面下的规则引擎与状态管理",
+  "platforms": {
+   "aliyun": {
+    "ok": false,
+    "err": "查重失败(LOGIN_REQUIRED)⇒拒绝新建"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-13 15:00:03"
+ },
+ "ext-top-fps-42-2026-12-13-1": {
+  "case": "ext-top-fps-42",
+  "title": "开源FPS源码的技术分层：从软件渲染到网络同步",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "362593",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=362593"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-13 15:00:39"
+ },
+ "ext-nethack-2026-12-13-2": {
+  "case": "ext-nethack",
+  "title": "NetHack：ASCII画面下的规则引擎与状态管理",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1757498",
+    "url": "https://developer.aliyun.com/article/new?edit=1757498#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-13 15:57:41"
+ },
+ "ext-top-puzzle-43-2026-12-14-1": {
+  "case": "ext-top-puzzle-43",
+  "title": "43款开源解谜游戏：从状态搜索到约束满足的实现分层",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "362812",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=362812"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-14 09:22:50"
+ },
+ "ext-top-engine-tools-67-2026-12-14-1": {
+  "case": "ext-top-engine-tools-67",
+  "title": "开源游戏引擎的负载形状：资源、状态与成本的取舍",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1758860",
+    "url": "https://developer.aliyun.com/article/new?edit=1758860#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-14 09:47:04"
  }
 }
