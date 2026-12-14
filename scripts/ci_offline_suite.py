@@ -35,6 +35,7 @@ DATA = os.path.join(ROOT, "data")
 SUITE = [
     "test_case_store", "test_candidate_store", "test_atomicio",
     "test_ledger", "test_ledger_health", "test_scheduled_health",
+    "test_zhihu_ledger_sync",
     "test_fifo_dedupe",
     "test_publish_one", "test_publish_slot", "test_verify_rules",
     "test_cdp_core", "test_money_scale", "test_title_match",
