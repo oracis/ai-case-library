@@ -361,6 +361,21 @@ class FifoQueue(unittest.TestCase):
         finally:
             P.subprocess.call = orig
 
+    def test_fifo_decide_只调一次_P0_3(self):
+        """P0-3（2026-12-14）：run() 曾先 decide 判二号 AI 通道、进分支又 decide。
+
+        同一份「计划」算两次 ⇒ 判据与执行可能看到两份不一致结果。
+        FIFO 四个入口默认路径 decide 必须只调一次（结果传给 _run_fifo）。
+        """
+        for plat in ("xhs", "bilibili", "bilibili2", "wechat"):
+            with mock.patch.object(P.SLOT, "decide",
+                                   return_value={"kind": "game"}) as dec, \
+                    mock.patch.object(P.subprocess, "call", return_value=0), \
+                    mock.patch.object(P, "fifo_note"):
+                P.run(plat, None, yes=False)
+            self.assertEqual(dec.call_count, 1,
+                             "%s FIFO 路径 decide 只该调一次" % plat)
+
     def test_new_flag_bypasses_fifo(self):
         # --new 必须走到「按档期选稿」；FIFO 默认路径则绝不碰 pick
         def boom_pick(*a, **kw):

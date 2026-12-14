@@ -229,9 +229,12 @@ class Wiring(unittest.TestCase):
         self.assertIn("return 3", src)
 
     def test_publish_one_fifo_prints_gate_notice(self):
-        src = _func_src("publish_one.py", "run")
+        # 2026-12-14 P0-3：FIFO 分支从 run() 抽成 _run_fifo()，提示随分支搬走；
+        # 同时钉住 run() 仍把 FIFO 交给 _run_fifo（接入没断）。
+        src = _func_src("publish_one.py", "_run_fifo")
         self.assertIn("PRD #124", src)
         self.assertIn("不发布、不记账", src)
+        self.assertIn("_run_fifo(", _func_src("publish_one.py", "run"))
 
     def test_single_judgement_source(self):
         """不许另立判据：守卫只调 publish_guard.scan_content。"""
