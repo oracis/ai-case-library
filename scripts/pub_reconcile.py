@@ -54,6 +54,7 @@ import json
 import os
 import re
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -69,7 +70,8 @@ LIST_PLATFORMS = ("csdn", "cnblogs", "zhihu")     # 能拉已发列表
 CLOUD_PLATFORMS = ("aliyun", "tencentcloud")      # 只能逐篇公开页核验
 PLATFORMS = LIST_PLATFORMS + CLOUD_PLATFORMS
 
-TODAY = "11-20"
+# 备注日期戳必须是运行当天，不能写死（曾写死 "11-20" 导致 12-14 的回填被记成 11-20）
+TODAY = time.strftime("%m-%d")
 TIP = {
     "noid": "｜%s 对账：补线上 id %s（按标题唯一命中）",
     "stale": "｜%s 对账：id 由 %s 纠正为线上真 id %s",

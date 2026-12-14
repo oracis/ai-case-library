@@ -86,6 +86,13 @@
       "url": "https://zhuanlan.zhihu.com/p/2106371694080402153"
     }
   },
+  "2048": {
+    "csdn": {
+      "remote_id": "172112296",
+      "state": "published",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/172112296"
+    }
+  },
   "3ak-track-field": {
     "aliyun": {
       "at": "2026-11-09 23:10:55",
@@ -2521,6 +2528,11 @@
       "remote_id": "54297367",
       "state": "published",
       "title": "SuperTuxKart：开源卡丁车竞速的引擎与资源拆解"
+    },
+    "csdn": {
+      "remote_id": "172175213",
+      "state": "published",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/172175213"
     }
   },
   "ext-top-arcade-78": {
@@ -2549,6 +2561,11 @@
       "remote_id": "54366881",
       "state": "published",
       "title": "67 个开源引擎：要造轮子先拆别人的"
+    },
+    "csdn": {
+      "remote_id": "172370357",
+      "state": "published",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/172370357"
     }
   },
   "ext-top-fps-42": {
@@ -2580,6 +2597,11 @@
       "state": "published",
       "title": "fastwrite.io：AI 帮学生写学术文本",
       "url": ""
+    },
+    "csdn": {
+      "remote_id": "172060651",
+      "state": "published",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/172060651"
     },
     "toutiao": {
       "at": "2026-10-13 23:41",
