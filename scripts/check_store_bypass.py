@@ -56,8 +56,7 @@ import re
 import subprocess
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+from _bootstrap import ROOT, SCRIPTS  # noqa: E402  统一入口样板（P1-1）
 
 #: (数据真值文件名, 必须 import 的 store 模块)
 RULES = (
@@ -527,7 +526,7 @@ def staged_files():
 
 def all_py():
     out = []
-    for dirpath, dirnames, filenames in os.walk(HERE):
+    for dirpath, dirnames, filenames in os.walk(SCRIPTS):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for fn in filenames:
             if fn.endswith(".py"):
@@ -546,7 +545,7 @@ def main(argv=None):
         if a.staged:
             files = [p for p in staged_files()
                      if p.endswith(".py") and os.path.isfile(p)
-                     and os.path.abspath(p).startswith(HERE + os.sep)]
+                     and os.path.abspath(p).startswith(SCRIPTS + os.sep)]
         else:
             files = all_py()
     except (RuntimeError, OSError) as e:

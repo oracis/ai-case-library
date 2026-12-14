@@ -103,7 +103,7 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
    **绕过由闸拦**：`scripts/check_store_bypass.py`（2026-12-14，P0-1 新增）用 AST 按作用域扫
    写到 `cases.json` / `candidates.json` 的调用（`open(...,'w')`、`write_*`/`json.dump`、
    `shutil.copy*`/`os.replace`/`Path.write_text` 等），文件未 import 对应 store 即 FAIL。
-   已接 `.githooks/pre-commit` 第 6 道闸 + CI `store_bypass` 步（`continue-on-error: true`）。
+   已接 `.githooks/pre-commit` 第 6 道闸（共七道）+ CI `store_bypass` 步（`continue-on-error: true`）。
    确需绕过（如 e2e 探针故意造脏数据）：在该写入行或上方 3 行写 `store-allow: 原因`，
    单测 `scripts/test_check_store_bypass.py` 钉死「真绕过必抓、合法写法不误报」。
    背景：12-08 `_oneoff/fix_picoo_metrics_20261208.py` 直写 `data/cases.json` 改了两条
@@ -120,6 +120,18 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
    提交时新脚本一起 `git add`，否则 `check_tmp_leaks` 闸拦。
 7. **正文禁内部黑话/金额/破折号**：改写归模型、事实裁定归代码；数字必须带时点 + 口径。
    详见 skill 的质量红线与 `docs/DATA_SCHEMA.md`。
+8. **统一入口样板**（2026-12-14，P1-1）：新脚本一律
+   `from _bootstrap import DATA, ROOT, SCRIPTS`（`scripts/_bootstrap.py` 导出
+   三个绝对路径常量 + 幂等引导 `sys.path`；纯标准库，不 import 仓库内模块），
+   不许再手写 `__file__` 上跳两层 / `HERE` / `sys.path.insert` 样板
+   （200+ 存量脚本三种口径分叉，还踩过 `/c/` vs `C:/` 的坑）。
+   存量按 `CODE_STYLE.md`「改到就顺带修」分批替换，不做全局机械替换。
+   **新文件由闸拦**：`scripts/check_bootstrap.py`（AST 查模块顶层 `__file__`，
+   函数/类/lambda 体内不算）已接 `.githooks/pre-commit` 第 7 道闸 + CI
+   `bootstrap` 步；确需自己算 `__file__` 在该行或上方 3 行写
+   `bootstrap-allow: 原因`。单测 `scripts/test_check_bootstrap.py`。
+   ⚠️ `scripts/_bootstrap.py` 名字带 `_` 会被 `.gitignore` 的 `/scripts/_*.py`
+   挡住，已在该文件里显式放行 `!/scripts/_bootstrap.py`——删了它就换机 ImportError。
 
 ---
 

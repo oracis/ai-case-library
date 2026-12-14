@@ -27,9 +27,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(ROOT, "scripts")
-DATA = os.path.join(ROOT, "data")
+from _bootstrap import DATA, ROOT, SCRIPTS  # noqa: E402  统一入口样板（P1-1）
 
 # 顺序固定：先底层数据，再规则/闸，最后 E2E 判据
 SUITE = [
