@@ -1683,3 +1683,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 ### 追加：11:1x 两处遗留复核销账（阿里云过审补账 + CSDN 公开页）
 - **阿里云** `ext-top-engine-tools-67` / 文章 1798659：匿名 GET **200 / 65955 bytes / 标题命中 / 无审核横幅** ⇒ 过审。`YS.record_publish('aliyun', case, '1758860', '1798659', title, keep_url=True, now='2026-12-14 09:51:40')` 落 published，`published_at` 记**真实投稿时点**而非复核日（沿用用户「今天就发今天的、以前的算以前的」口径）；db `id=8282` 单行 auditing→published（note 只追加不覆盖），`data/yun_finalize.json.__community__1758860` 单条同步 published（未整本重刷，红线 #22/#24）。
 - **CSDN** `ext-top-fps-42` / 172408495：`csdn_publish.py list --query` 已发表列表唯一命中；`verify_page.py --chrome csdn` 公开页 **10076 字符**、标题命中、2 个新版特有关键词全中 ⇒ 早上 403 是 WAF 延迟而非未发，双回读齐、确认真发，未重发（红线 #18/#20）。
+
+### 追加：13:35 公众号 OpenTTD 稿删旧重建（用户「样式丢了/内容不对/分割太空没主次」）
+- 旧稿 `2247485179`（12-14 09:10 发）从发表起就是**裸文本污染**：5 处 Markdown `#` 号外露、标题重复 2 次、2 处「调性体检」注释可见、正文一整块无分段——根因是补稿脚本把整篇 HTML `html.escape()` 成纯文本写进公众号。
+- **官方修改通道实测不可行**：`masssendmodify` 二次页（带 `appmsgId=100001530&modify_version=1`）的 `vm.request(true,..)` 不回调、preview 恒空；直接改 `vm.pageData.content`/`vm.content` 后 `currModifyContentCount=0`、`topTipsMsg="检测到内容没有修改"` ⇒ submit 被前端拦下、3 次尝试均未落库（remain 一直 2）。印证 PLATFORM_NOTES「整体替换 content 服务端拒绝，想大改只能删了重建」。中途还遇到 9223 公众号 tab 被清 + 掉登录（`请重新登录`），重开 loginpage 恢复 token。
+- **重建路径**：`out/articles/ext-ep-007-openttd-clean.html` —— 去掉 `#`/重复标题/注释，5 个小标题转 `<h2 style="font-weight:bold;font-size:19px">`，每块正文按句号拆 3 句一段（22 段），去空段；`wechat_publish.py publish --file`（CDP_PORT=9223 复用登录态，否则 autostart 固定 9222 失败 exit 21）建草稿 `100001555`，正文注入 2589 字、封面/原创声明齐全；编辑器真实 DOM 复核 5 处加粗/6 section/25 style、各段字号字重正确（H2 19px/700、正文 17px/400）。
+- `send --appmsgid 100001555` 发布模式，管理员扫码（第 3 次才在 480s 内确认落库；前两次 timeout 脚本如实未记 published，红线 #20）；真 id **2247485204**，URL `https://mp.weixin.qq.com/s/1JhwjvICtdwc15z5X2JOiQ`。公开页浏览器回读 2680 字、导语/小标题/`从技术架构来看` 3 关键词命中，`<!-- 调性体检 -->`/`#它是干什么的`/`#钱从哪来` 三项全缺（污染清零）。
+- 落账：`data/wechat_standalone.json` rebuild 行 status=draft→published + published_appmsgid/url/note；db `id=8279` 单行 UPDATE remote_id/url/published_at→新版（红线 #23）。`wechat_publish.py sync` 只读报告把新旧同标题都列 PUB_ORPHAN，不自动处理，故手动精确落账。
+- **遗留**：旧稿 `2247485179` 仍在线上（同标题两篇并存），删除已发表文章强制管理员扫码、API 绕不过（PLATFORM_NOTES:799），需用户在「发表记录」页手工点删；删后按 `is_deleted` 独立回读。用户已确认走删旧重建路径，本条为 #329 追加，不占新号。
+- 新增脚本 `_oneoff/fix_openttd_style_20261214.py`（改正文尝试，因服务端拒绝未生效，留作排查记录）+ 干净稿 `out/articles/ext-ep-007-openttd-clean.html`。
