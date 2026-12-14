@@ -1679,3 +1679,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **源稿坑**：`out/articles/ext-ep-008-mindustry.html` 的 `body_char_count=3471` 是 HTML `style` 属性被当正文数的**虚高计数**，实际可转 B站段落仅 **1306 字**，不是厚稿；改用昨天 LLM 扩写产物 `out/bili/ext-ep-008-mindustry/article.html`（可转 2439 字）。该产物带补稿 bug——标题重复 3 次 + Markdown `#` 被 `html.escape` 转成可见文本，新增脚本 `clean_html()` 确定性剥净后正文 **2329 字**（重复标题 0、裸 `#` 0）。
 - `edit/opus` 返回 `code:0`；双回读：接口 2329 字 / 11 段 / 薄稿首句清零 / 标题封面保留；B站登录态公开页 2568 字符，新版首句与 `getImports` 命中，页脚「编辑于 2026年12月14日 11:01」。云 profile 回读同一页只有 154 字符空壳（回读无效），按 #20 不据此重发，改用登录态 profile 才读到全文。
 - 新增 `scripts/_oneoff/update_mindustry_bili_body_20261214.py`（`--dry`/`--go`，断言 ≥2000 字、首句命中、薄稿句清零、重复标题与裸 `#` 为零、无来源元叙述）。台账无需改：换正文不改发布状态，`bili_published.json` 无正文字段。本小节属 #329 追加，不占新号。
+
+### 追加：11:1x 两处遗留复核销账（阿里云过审补账 + CSDN 公开页）
+- **阿里云** `ext-top-engine-tools-67` / 文章 1798659：匿名 GET **200 / 65955 bytes / 标题命中 / 无审核横幅** ⇒ 过审。`YS.record_publish('aliyun', case, '1758860', '1798659', title, keep_url=True, now='2026-12-14 09:51:40')` 落 published，`published_at` 记**真实投稿时点**而非复核日（沿用用户「今天就发今天的、以前的算以前的」口径）；db `id=8282` 单行 auditing→published（note 只追加不覆盖），`data/yun_finalize.json.__community__1758860` 单条同步 published（未整本重刷，红线 #22/#24）。
+- **CSDN** `ext-top-fps-42` / 172408495：`csdn_publish.py list --query` 已发表列表唯一命中；`verify_page.py --chrome csdn` 公开页 **10076 字符**、标题命中、2 个新版特有关键词全中 ⇒ 早上 403 是 WAF 延迟而非未发，双回读齐、确认真发，未重发（红线 #18/#20）。
