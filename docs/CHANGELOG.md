@@ -1851,10 +1851,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **未动（历史原文保留）**：`docs/CHANGELOG.md` 旧条目里的 `daily_harvest` 字样不改（历史提法不改惯例）；`.github/workflows/harvest.yml` 注释里「直接调 harvest.py，不再过 daily_harvest.py」是解释为何不过它的准确说明，保留；`scripts/test_daily_harvest.py`（测试对象本身）、`scripts/harvest_sync.py` docstring 里说明旧脚本的句子、`_五源改造方案.md` 里的 `test_daily_harvest` 测试名（测试仍在，不是过时提法）均不改。
 - **验证**：`grep -rn daily_harvest` 复扫——文档/说明类提法只剩软退役标注、历史 CHANGELOG 与上述保留项；改 docstring 后 `python -X utf8 scripts/test_daily_harvest.py` **25 项全部通过**；`py_compile scripts/daily_harvest.py` OK；七道 staged 闸全绿（`check_tmp_leaks --staged-ok` / `check_eol --staged` / `check_write_eol --staged` / `check_wechat_regress --staged` / `check_store_bypass --staged` / `check_bootstrap --staged` / `check_gate_scope`）；六个修改文件仍 LF（0 个 CRLF）。本笔为 #329 追加从属，不占新号。
 
-### 追加：12-15 全平台发布（9/10 发布位落发或在审 + 公众号待扫码）
+### 追加：12-15 全平台发布（10/10 发布位全部落发）
 
 - **背景**：用户「全平台发布」。按 `scripts/publish_slot.py` 当日 10 个发布位串行：侦察 → 补稿/补产物 → 干跑过闸 → 逐平台真发 → 双回读 → 落账（`data/ledger.db` + 各独立 JSON 台账 + manifest 镜像）。
-- **当日结果（10 位中 9 位已落发/在审）**：
+- **当日结果（10/10 全部落发，见下方「终态补记」）**：
 
   | 平台 | 稿件 | 结果 |
   |---|---|---|
@@ -1866,8 +1866,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   | 头条 | 游戏 ep-017 | gid `7719327446213952036`（09:06；`send_existing_draft`，草稿箱补发、回读命中） |
   | 小红书 | AI `vectosolve`（FIFO） | published（09:11；编辑器正文 724 字、图 5 张正常、回读命中所发布列表） |
   | B站一号 | AI `verse`（FIFO） | published aid `54385051`（09:17；草稿 aid 344838 → 按标题命中重分配新 aid） |
-  | 阿里云 | 游戏 ep-017 | 草稿 1760289 → 文章 `1799231`（09:14 滑块通过；平台显示「内容审核中」、匿名 GET 404 ⇒ 台账 `auditing`，published_at/url 留空；过审后跑 `yun_state.py 1799231 'Shattered Pixel Dungeon：开源像素地牢' --platform aliyun` 补账） |
-  | 公众号 | AI（FIFO mausbot 队首） | ⏳ 9222 仍 `loginpage`，等用户管理员微信扫码；未发、无今日台账行 |
+  | 阿里云 | 游戏 ep-017 | 草稿 1760289 → 文章 `1799231`（09:14 滑块通过；投稿后先落 `auditing`，**09:34 复核匿名 GET 200/66879B/标题命中/无横幅 → `published`**，published_at `2026-12-15 09:14:13`，url 补齐） |
+  | 公众号 | AI `vid-ai`（FIFO 实发队首） | published（09:45；草稿 appmsgid `100000446` → 新 appmsgid `2247485205`，管理员扫码过「微信验证」，已发表列表按标题回读命中） |
 
 - **过程要点**：
   - B站一号 `--new` 五候选（cod-dex / boothie-ai-photo-editor / cometly / search1api / stan）干跑全被闸拦（dedupe 旧草稿 + template 内部核验注记 + 薄稿 1031~1444<2000）⇒ 改走 FIFO 发最旧草稿 `verse`（`send-draft`，正文 1071 字，block 0 / warn 1 薄稿分级放行）。
@@ -1880,5 +1880,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - 小红书 `vectosolve`（id=4890）：db title 由旧草稿题改 `VectoSolve：位图转 SVG`、note 由「[11-09 错账清理]…」残留改「草稿箱→发布（send-draft）」，published_at `2026-12-15 09:11` 不动；`data/xhs_published.json` 由 `xhs_publish.py` 追加末条 `{'id':'vectosolve','at':'2026-12-15 09:11'}`（67→68）。
   - 封面回读：`data/cover_readback.json` 今日 ep-017 已记 aliyun（ok，yun_finalize）/ bilibili2（ok，publish-time）/ tencentcloud（ok，yun_finalize）；CSDN `--live` 现场探针跑了 3 次（`_probe_csdn` 三列表共 1 条没找到该标题；公开文章页 403、browser_api 详情接口 404）⇒ 如实记 `unknown`（`source=live`，at 09:25:27，evidence「CSDN 三个列表共 1 条，没找到该标题 ⇒ 无从判断」），不伪造 ok。
 - **复核**：`pub_reconcile.py --platform csdn/cnblogs/zhihu/tencentcloud/aliyun` 只读对账——csdn 线上 49 = 本地 49、cnblogs 62 = 62、zhihu 线上 38/本地 39，A 类 NO_ID/STALE/TITLE/PROMOTE/ORPHAN 全 0；tencentcloud 公开页核验确认公开 46、横幅 0、标题不符 0；`case_store.py --check`「镜像与库一致：是（3782809 bytes）」。
-- **未动**：`db.upsert_post` / `_mark_manifest_published` 的 `published_at` 残留时点根因未修（仅手工修数）；公众号未扫码未发；阿里云 1799231 在审待复核；游戏仓既有未提交改动（ep-012/ep-016/top-fps-42 等）不在本轮提交范围。本笔为 #329 追加从属，不占新号。
+- **终态补记（09:34~09:50 收尾）**：
+  - **阿里云 1799231 过审补账**：`python scripts/yun_state.py 1799231 'Shattered Pixel Dungeon：开源像素地牢' --platform aliyun` → 匿名 GET `https://developer.aliyun.com/article/1799231` HTTP 200 / 66879 bytes / 标题命中 True / 审核横幅 False ⇒ `state=published`；`YS.record_publish('aliyun', 'ep-017-shattered-pixel-dungeon', 1760289, 1799231, 标题, keep_url=True, now='2026-12-15 09:14:13')` 只追加 note 第二段、补 `url` 与 `published_at`（changed: note,published_at,state,url）；`data/yun_finalize.json` 的 `__community__1760289` 文本级单条改 `{"state":"published","article":"1799231","published":"1799231","published_at":"2026-12-15 09:14:13"}`。
+  - **公众号 vid-ai 发表**：9222 管理员扫码登录后 `wechat_fifo.py --list` 对账（草稿 13 / 已发表 89 / 同名已发剔 2 / 已发案例剔 1 / 内容禁区剔 1（100000318 Quran Unlock 用户否决）/ 可发 9），**实发队首是 `100000446《Vid.AI：脚本一键变短视频》`（2026-10-10 16:52），不是先前预期的 mausbot**。`publish_one.py --platform wechat --yes` → 平台正文闸 `platform:appmsg_edit` 1858 字（block 0 / warn 1 薄稿 1662<2000 分级放行）→ 群发通知开关 True→False（发布模式，不推送不占今日额度）→ 弹窗「发表」→ 二级「继续发表」→ 弹「微信验证」扫码框（用户「没弹出二维码」时页面还停在「发表」确认弹窗，扫码框在这一步之后才出现；`_scan_dialog_text` 判据）→ 用户扫码 → `✓ 已发表：vid-ai（新 appmsgid=2247485205，已发表列表出现新记录，标题一致）` → `完成：新发表 1 条…共 1/1`，RC=0（日志 `tmp/wechat_pub_1215.log`，8m37s）。
+  - **公众号落账口径**：`wechat_publish.py` 自动写 `data/wechat_published.json` vid-ai 条（`published_appmsgid: "2247485205"`、`sent_via: "send"`、`verified_at: "2026-12-15 09:45"`）与 `data/publish_kind_log.json`（`wechat/vid-ai（ai）`）；db `id=7955` state=published、remote_id 保持脚本写的草稿 appmsgid `100000446`（与近两日自动发表 `easymix 100000407`、`augora-ai 100000428` 同口径；真 id `2247485205` 存 `published_appmsgid`，`wechat_sync.match_remote` 优先认它），`published_at '2026-12-15 09:45'`、note `｜publish模式自动发表，新 appmsgid=2247485205`。`data/publish_manifest.json` **不镜像 wechat**（历史 openttd 条目为 `{}`），vid-ai.wechat 仍是 2026-11-20 的陈旧 `draft_saved`，按惯例不动。
+  - 本小节原写「9/10 落发或在审」「公众号 FIFO 队首 mausbot」，均已按终态改正。
+- **未动**：`db.upsert_post` / `_mark_manifest_published` 的 `published_at` 残留时点根因未修（仅手工修数）；`publish_manifest.json` 的 wechat 镜像口径未动（不入镜像）；游戏仓既有未提交改动（ep-012/ep-016/top-fps-42 等）不在本轮提交范围。本笔为 #329 追加从属，不占新号。
 - **顺带归档**：一次性脚本 `ep017_md2html.py`（把 ep-017 三套厚 md 转 content.py 同款 inline-style HTML）原先散在临时目录，被第 1 道闸 `check_tmp_leaks` 拦下；`--archive` 因脚本 `ROOT="D:/open-source-games"` 不合「ROOT=仓库根」判据退回，改为手工归档到 `scripts/_oneoff/ep017_md2html.py`（`from _bootstrap import ROOT, SCRIPTS`，游戏仓路径单列 `GAMES`，转换逻辑不变、未重跑），临时目录原文件删除。
