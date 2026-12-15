@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-15 10:24:21",
-  "added": 90,
+  "ran_at": "2026-12-15 19:59:16",
+  "added": 56,
   "by_source": {
     "hn": 43,
-    "trustmrr": 47
+    "trustmrr": 13
   },
   "inbox_total": 400,
-  "archived_this_run": 90,
-  "archive_total": 3686,
+  "archived_this_run": 56,
+  "archive_total": 3742,
   "top": [
     {
-      "name": "Deal Run",
-      "headline": "MRR $1,829，TrustMRR 第 1833 名",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/dealrun"
-    },
-    {
-      "name": "Advise.so",
-      "headline": "MRR $21,142",
-      "heat": 0,
-      "category": "community",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/advise-so"
-    },
-    {
-      "name": "Elyx AI",
-      "headline": "近 30 天收入 $6,206",
+      "name": "Miria AI",
+      "headline": "近 30 天收入 $5,143",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/elyx-ai"
+      "url": "https://trustmrr.com/startup/miria-ai"
     },
     {
-      "name": "BHS Inc.",
-      "headline": "累计收入 $655,748（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "电商",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/bhs-inc"
-    },
-    {
-      "name": "beauty cosmetics",
-      "headline": "累计收入 $639,499（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "电商",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/beauty-cosmetics"
-    },
-    {
-      "name": "Aware",
-      "headline": "累计收入 $427,703（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "营销工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/aware"
-    },
-    {
-      "name": "Agiletestware LLC",
-      "headline": "累计收入 $381,655（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "开发者工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/agiletestware-llc"
-    },
-    {
-      "name": "AI Labs",
-      "headline": "累计收入 $378,374（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "CutUGC",
+      "headline": "MRR $7,957，TrustMRR 第 1258 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/ai-labs"
+      "url": "https://trustmrr.com/startup/cutugc"
+    },
+    {
+      "name": "Scribbble",
+      "headline": "近 30 天收入 $338",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/scribbble"
+    },
+    {
+      "name": "UnderstandMyRating",
+      "headline": "累计收入 $19（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "Utilities",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/understandmyrating"
+    },
+    {
+      "name": "Understand My Policy",
+      "headline": "累计收入 $220（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "Real Estate",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/understand-my-policy-inc"
+    },
+    {
+      "name": "SnapShot Go",
+      "headline": "累计收入 $5（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/snapshot-go"
+    },
+    {
+      "name": "Open AI video pricing index",
+      "headline": "未获取",
+      "heat": 4,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://aivideowatch.com"
+    },
+    {
+      "name": "PebbleOS running on an iPod Nano 7th gen",
+      "headline": "未获取",
+      "heat": 3,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/Shimku/OSoniPodNano"
     }
   ]
 }
