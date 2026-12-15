@@ -490,6 +490,36 @@
    "state": "ok"
   }
  },
+ "ext-ep-017-shattered-pixel-dungeon": {
+  "aliyun": {
+   "at": "2026-12-15 09:14:13",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_b0656345faed408e8546539782b4dbc4.png",
+   "remote_id": "1799231",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "bilibili2": {
+   "at": "2026-12-15 08:49:35",
+   "evidence": "aid=382183 image_urls=http://article.biliimg.com/bfs/article/bc3a8715b2d3806b18d83dd605928de0ec17b25c.png",
+   "remote_id": "",
+   "source": "publish-time",
+   "state": "ok"
+  },
+  "csdn": {
+   "at": "2026-12-15 09:25:27",
+   "evidence": "CSDN 三个列表共 1 条，没找到该标题 ⇒ 无从判断",
+   "remote_id": "172475026",
+   "source": "live",
+   "state": "unknown"
+  },
+  "tencentcloud": {
+   "at": "2026-12-15 08:58:26",
+   "evidence": "线上文章 2810837 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/0b8f803a59814589f797362c1030405e.jpg",
+   "remote_id": "2810837",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "ext-nethack": {
   "aliyun": {
    "at": "2026-12-13 16:00:44",
