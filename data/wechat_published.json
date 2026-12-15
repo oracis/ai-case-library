@@ -1,4 +1,10 @@
 {
+  "ext-ep-007-openttd": {
+    "title": "OpenTTD：用 C++ 重写运输大亨的模拟引擎",
+    "published_at": "2026-12-14 13:35:00",
+    "status": "published",
+    "appmsgid": "2247485204"
+  },
   "verse": {
     "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
     "published_at": "",
@@ -29,24 +35,16 @@
   },
   "vid-ai": {
     "title": "Vid.AI：脚本一键变短视频",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000446",
-    "file": ""
-  },
-  "vectosolve": {
-    "title": "VectoSolve：位图一键转可编辑 SVG",
-    "published_at": "2026-12-10 20:02:44",
+    "published_at": "2026-12-15 09:45",
     "status": "published",
-    "appmsgid": "100001472",
+    "appmsgid": "100000446",
     "file": "",
     "publish_type": "publish",
-    "published_appmsgid": "2247485121",
+    "published_appmsgid": "2247485205",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
-    "note": "｜删了重建，新 appmsgid=2247485121",
-    "verified_at": "2026-12-10 20:02:44",
-    "superseded_appmsgid": "2247485097"
+    "note": "｜publish模式自动发表，新 appmsgid=2247485205",
+    "verified_at": "2026-12-15 09:45"
   },
   "quran-unlock": {
     "title": "Quran Unlock：读古兰经解锁其他 App",
@@ -75,6 +73,28 @@
     "status": "deleted",
     "appmsgid": "100000514",
     "file": ""
+  },
+  "picoo": {
+    "title": "Roblox 里的 AI 代码与模型协作工具形态拆解",
+    "status": "published",
+    "published_at": "2026-12-13 16:18",
+    "appmsgid": "2247485167",
+    "note": "｜已发表列表命中2247485167，草稿已消失，修正台账未重发",
+    "verified_at": "2026-12-13 16:18"
+  },
+  "vectosolve": {
+    "title": "VectoSolve：位图一键转可编辑 SVG",
+    "published_at": "2026-12-10 20:02:44",
+    "status": "published",
+    "appmsgid": "100001472",
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485121",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜删了重建，新 appmsgid=2247485121",
+    "verified_at": "2026-12-10 20:02:44",
+    "superseded_appmsgid": "2247485097"
   },
   "augora-ai": {
     "title": "Augora AI：Shopify 广告追踪自动化",
@@ -847,13 +867,5 @@
     "appmsgid": "2247483775",
     "file": "",
     "url": "https://mp.weixin.qq.com/s/cvS0bE9xKnEdn5GO2wmZeA"
-  },
-  "picoo": {
-    "title": "Roblox 里的 AI 代码与模型协作工具形态拆解",
-    "status": "published",
-    "published_at": "2026-12-13 16:18",
-    "appmsgid": "2247485167",
-    "note": "｜已发表列表命中2247485167，草稿已消失，修正台账未重发",
-    "verified_at": "2026-12-13 16:18"
   }
 }
