@@ -755,5 +755,24 @@
     "published": "1798659",
     "published_at": "2026-12-14 09:51:40",
     "updated": "2026-12-14 09:51:40"
+  },
+  "ext-ep-017-shattered-pixel-dungeon": {
+    "title": "Shattered Pixel Dungeon：开源像素地牢",
+    "tc_draft": "363345",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-15 08:57",
+    "updated": "2026-12-15 08:58:50",
+    "tc_article": "2810837",
+    "al_draft": "1760289",
+    "al_state": "draft",
+    "al_state_at": "2026-12-15 08:58"
+  },
+  "__community__1760289": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_b0656345faed408e8546539782b4dbc4.png",
+    "updated": "2026-12-15 09:14:13",
+    "state": "auditing",
+    "article": "1799231",
+    "published": null,
+    "published_at": null
   }
 }
