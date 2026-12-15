@@ -65,10 +65,7 @@ import subprocess
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(ROOT, "scripts")
-DATA = os.path.join(ROOT, "data")
-sys.path.insert(0, SCRIPTS)
+from _bootstrap import DATA, ROOT, SCRIPTS  # noqa: E402  统一入口样板（P1-1）
 
 import atomicio                                                          # noqa: E402
 import db  # noqa: E402  SQLite 统一台账：两朵云发布记录读 platform_posts (platform='tencentcloud'/'aliyun')
@@ -135,28 +132,52 @@ TERMINAL = {
 #   发现」的内容事故（注释被渲染成可见文本 / 样式丢 / 分段无主次 / 薄稿）挡在
 #   发布前。判据单一源在 scripts/publish_preflight.py，本文件只包一层 (ok, detail)。
 #   封面不在这里重复（已有 cover + cover_remote 两道）。
-GATES = {
-    "wechat": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-               "cover_remote"],
-    "toutiao": ["dedupe", "draft", "link", "tt", "title", "template", "preflight", "cover",
-                "cover_remote"],
-    "xhs": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-            "cover_remote"],
-    "bilibili": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-                 "cover_remote"],
-    "bilibili2": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-                  "cover_remote"],
-    "cnblogs": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-                "cover_remote"],
-    "zhihu": ["dedupe", "draft", "link", "title", "template", "preflight", "cover",
-              "cover_remote"],
-    "csdn": ["dedupe", "draft", "link", "katex", "rules", "title", "template",
-             "preflight", "cover", "cover_remote"],
-    "tencentcloud": ["dedupe", "draft", "link", "katex", "genre", "title",
-                     "template", "preflight", "cover", "cover_remote", "remote"],
-    "aliyun": ["dedupe", "draft", "link", "katex", "title", "template", "preflight", "cover",
-               "cover_remote", "remote"],
+# 🚨 2026-12-14 P0-2：闸表单一源。此前 10 个平台各写一份几乎相同的清单，
+#   加一道全平台闸要改 10 行；改成 `BASE_GATES`（全平台共有）+ `EXTRA_GATES`
+#   （平台特有）由 `_build_gates()` 拼出，行为与改前**逐平台完全一致**
+#   （test_publish_one.TestGateTable.test_gates_match_baseline_20261214 钉死）。
+#   新增平台只要进 `TERMINAL` 就自动带全套基础闸，不再有「漏写 GATES 条目」的洞。
+# 所有平台共有的闸（顺序即执行顺序）
+BASE_GATES = ("dedupe", "draft", "link", "title", "template", "preflight",
+              "cover", "cover_remote")
+
+# 平台特有的闸：键=平台，值=该平台在 BASE 之外额外要过的闸。
+EXTRA_GATES = {
+    "toutiao": ("tt",),                       # 头条社区规范（11-02 禁言根因）
+    "csdn": ("katex", "rules"),               # KaTeX + CSDN 创作规范
+    "tencentcloud": ("katex", "genre", "remote"),   # + 体裁闸 + 远端草稿闸
+    "aliyun": ("katex", "remote"),
 }
+
+# 全量闸的唯一次序。BASE 与 EXTRA 都按这张表归位（声明顺序不影响执行顺序），
+# 新增一道闸必须先在表里登记位置。
+GATE_ORDER = (
+    "dedupe", "draft", "link", "katex", "tt", "genre", "rules",
+    "title", "template", "preflight", "cover", "cover_remote", "remote",
+)
+
+
+def _build_gates():
+    """按「BASE_GATES ∪ EXTRA_GATES[平台]」在 GATE_ORDER 里的位置生成 GATES。
+
+    表写错（平台/闸名没登记）直接抛错，别等发布当天才发现某道闸静默消失。
+    """
+    base = set(BASE_GATES)
+    unknown = (base | {g for v in EXTRA_GATES.values() for g in v}) - set(GATE_ORDER)
+    if unknown:
+        raise ValueError("闸表引用了未在 GATE_ORDER 登记的闸：%s" % sorted(unknown))
+    unknown_plat = set(EXTRA_GATES) - set(TERMINAL)
+    if unknown_plat:
+        raise ValueError("EXTRA_GATES 引用了未在 TERMINAL 登记的平台：%s"
+                         % sorted(unknown_plat))
+    out = {}
+    for platform in TERMINAL:
+        extra = set(EXTRA_GATES.get(platform, ()))
+        out[platform] = [g for g in GATE_ORDER if g in base or g in extra]
+    return out
+
+
+GATES = _build_gates()
 
 # 缺产物时的补建命令（确定性产物才有：排版/二版图，不含 AI 改写）
 BUILD = {
@@ -1040,6 +1061,90 @@ def gen_pack(platform, case):
     return pack_path(platform, case) if rc == 0 else None
 
 
+def _run_fifo(platform, cn, d, yes=False, as_json=False):
+    """FIFO 分支：发草稿箱里存入最久的一条（send-draft 默认），返回退出码。
+
+    从 `run()` 抽出来的（2026-12-14 P0-3）：`d` 是调用方已经算好的
+    `SLOT.decide()` 结果 —— **只调一次**，别在这里重算（旧代码在 `run()` 里
+    先 `_d0 = decide(...)` 判二号 AI 通道、进分支又 `d = decide(...)` 算一遍，
+    同一份「计划」算两次，判据与执行可能看到两份不一致的结果）。
+    """
+    # 🚨 2026-11-04：FIFO 分支原本连档期都不看，直接 send-draft。
+    #   「今日已到上限」时重跑一次就是第二篇 ⇒ 先把配额闸补上。
+    # 🚨 2026-11-07：`kind=None` 有三种来源，只有前两种是 FIFO 的真硬闸：
+    #   ① 平台冻结（frozen）② 当日配额已满（today_count >= quota）
+    #   ③ 「轮到的类无稿」——档期轮换/交替**只管新写选稿**（fifo_note 的
+    #      注释本来就写明「FIFO 发出的旧稿类型可能与当日档期不同」）。
+    #   旧代码三种一律 `return 1`，导致 11-07 小红书箱里明明存着 48 条草稿，
+    #   却因为「轮到游戏无稿」发不出去，与 11-03「草稿箱即 FIFO、箱空才新写」
+    #   的规则直接冲突（和公众号那次同源：入口按新写的判据卡住了旧稿）。
+    hard = (bool(d.get("frozen"))
+            or d.get("today_count", 0) >= d.get("quota", 1))
+    if not d.get("kind") and hard:
+        print("✗ %s 今天不发/已到上限：%s" % (cn, d.get("blocked") or d.get("reason")))
+        print("  （FIFO 发的是箱内存最久的一条；重跑前先按标题查已发表列表，别重发）")
+        return 1
+    if not d.get("kind"):
+        print("  ⓘ 档期没有新稿可写（%s），但草稿箱里还有积压 ⇒ 按 FIFO 发最久一条"
+              % (d.get("blocked") or d.get("reason")))
+    print("▶ %s ｜ FIFO：发草稿箱里存入最久的一条（send-draft 默认）" % cn)
+    print("  规则：箱空才新写 —— 那时加 --new 走当日档期选稿。")
+    print("  ⚠ 这条路径不经过本地选稿；失败先查已发表列表，别原地重跑。")
+    # PRD #124 + P1-2：FIFO 分支仍是 subprocess 直调平台脚本，run_gates()
+    # 全套不跑 —— FIFO 发的是箱里旧稿、没有本地新稿的 pack，照搬 dedupe /
+    # cover / template / 其余 title 规则会误杀（#90 实跑把公众号候选从 49
+    # 误杀到 12）。内容形态闸 + 发前质检因此下沉到四个入口「点发布之前」
+    # （B站验平台 draft/view 真实正文），并且**分级**：注释被渲染 / 内部核验
+    # 注记 / 标题破折号作 block；薄稿、样式、分段只 warn（存量旧稿会整批误拦）。
+    # 这里只提示，不在干跑里起浏览器/挑稿（#88 的教训）。
+    print("  ⚠ 内容形态闸在四个入口的发布动作之前硬拦（PRD #124）：命中内部"
+          "核验注记等 block ⇒ 不发布、不记账、不跳到下一条。")
+    print("    发前质检分级（P1-2）：注释被渲染 block；薄稿/样式/分段只 warn。")
+    if as_json:
+        print(json.dumps({"platform": platform, "mode": "fifo"},
+                         ensure_ascii=False))
+        return 0
+    if platform == "wechat":
+        # 公众号的「最久」必须按**远端对账**算：本地台账滞后，且草稿箱里
+        # 混着已发表过的同名旧稿。干跑也做一次只读对账，让人先看到今天
+        # 要发箱里哪一条；真发加 --go，最后一步仍需管理员扫码。
+        cmd = [PY, "-X", "utf8", os.path.join(SCRIPTS, "wechat_fifo.py"),
+               "--list"] + (["--go"] if yes else [])
+        print("  ⚠ 终点=发表（发布模式不推送、不占额度）；扫码框出现后需管理员微信扫")
+        rc = subprocess.call(cmd, cwd=ROOT, env=_fifo_env(platform))
+        if rc == 0 and yes:
+            fifo_note(platform)
+        return rc
+    script = ("xhs_publish.py" if platform == "xhs"
+              else "bilibili_publish.py")
+    if platform == "bilibili2":
+        # 干跑也要说：二号和一号是两个浏览器，看错账号会以为「箱空」
+        print("  账号：二号 9224 / chrome-bili2-profile（不是一号）")
+    if not yes:
+        print("\n（干跑）将会执行：\n  %s" % _q(os.path.join(
+            SCRIPTS, script)) + " send-draft")
+        return 0
+    print("\n执行 send-draft…")
+    rc = subprocess.call([PY, "-X", "utf8",
+                          os.path.join(SCRIPTS, script), "send-draft"],
+                         cwd=ROOT, env=_fifo_env(platform))
+    if rc != 0:
+        print("\n✗ send-draft 未成功。两种常见情形：")
+        if platform == "bilibili2":
+            print("  · 箱空 → 先按档期建稿：python scripts/publish_one.py "
+                  "--platform bilibili2 --new --yes")
+            print("  · 反查不到 case（「请用 --case 指定」）→ 箱里那条标题"
+                  "与游戏仓 meta.title_alt 不一致，先跑 bili2_draft_refresh.py")
+        else:
+            print("  · 箱空 → 新写：python scripts/publish_one.py "
+                  "--platform %s --new --yes" % platform)
+        print("  · 点了发布但回读没命中 → B站常见 toast「提交成功」+ aid "
+              "重分配，按标题查已发表列表补账（别重发）")
+    else:
+        fifo_note(platform)
+    return rc
+
+
 def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         as_json=False, gen=False, new=False, force=False,
         allow_same_kind=False, draft_override=None, captcha_wait=0):
@@ -1052,83 +1157,19 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
     # 二号轮到 AI case 时不进 FIFO（2026-11-15 开 AI 通道）：FIFO 箱里是
     # 游戏稿，直接 send-draft 会把「今天该发 AI」变成又发一篇游戏，交替失效。
     # 只有二号有这条分支，其余三个 FIFO 入口行为不变。
-    _d0 = (SLOT.decide(platform, day, allow_same_kind=allow_same_kind)
-           if platform in FIFO_PLATFORMS and not new and not case else None)
-    _ai2 = (platform == "bilibili2" and _d0 is not None
-            and _d0.get("kind") == "ai")
+    # 🚨 2026-12-14 P0-3：`decide()` 只在这里调一次，结果 `d` 直接传给
+    #   `_run_fifo()`（旧代码先 `_d0 = SLOT.decide(...)` 判二号 AI 通道，
+    #   进 FIFO 分支后又 `d = SLOT.decide(...)` 再算一遍 —— 同一份「计划」
+    #   算两次，判据与执行可能看到两份不一致的结果）。
+    d = None
+    if platform in FIFO_PLATFORMS and not new and not case:
+        d = SLOT.decide(platform, day, allow_same_kind=allow_same_kind)
+    _ai2 = (platform == "bilibili2" and d is not None
+            and d.get("kind") == "ai")
     if _ai2:
         print("  ⓘ 二号今天轮到 AI case ⇒ 走档期选稿 + publish-ai（不进游戏 FIFO 箱）")
-    if platform in FIFO_PLATFORMS and not new and not case and not _ai2:
-        # 🚨 2026-11-04：FIFO 分支原本连档期都不看，直接 send-draft。
-        #   「今日已到上限」时重跑一次就是第二篇 ⇒ 先把配额闸补上。
-        d = SLOT.decide(platform, day, allow_same_kind=allow_same_kind)
-        # 🚨 2026-11-07：`kind=None` 有三种来源，只有前两种是 FIFO 的真硬闸：
-        #   ① 平台冻结（frozen）② 当日配额已满（today_count >= quota）
-        #   ③ 「轮到的类无稿」——档期轮换/交替**只管新写选稿**（fifo_note 的
-        #      注释本来就写明「FIFO 发出的旧稿类型可能与当日档期不同」）。
-        #   旧代码三种一律 `return 1`，导致 11-07 小红书箱里明明存着 48 条草稿，
-        #   却因为「轮到游戏无稿」发不出去，与 11-03「草稿箱即 FIFO、箱空才新写」
-        #   的规则直接冲突（和公众号那次同源：入口按新写的判据卡住了旧稿）。
-        hard = (bool(d.get("frozen"))
-                or d.get("today_count", 0) >= d.get("quota", 1))
-        if not d.get("kind") and hard:
-            print("✗ %s 今天不发/已到上限：%s" % (cn, d.get("blocked") or d.get("reason")))
-            print("  （FIFO 发的是箱内存最久的一条；重跑前先按标题查已发表列表，别重发）")
-            return 1
-        if not d.get("kind"):
-            print("  ⓘ 档期没有新稿可写（%s），但草稿箱里还有积压 ⇒ 按 FIFO 发最久一条"
-                  % (d.get("blocked") or d.get("reason")))
-        print("▶ %s ｜ FIFO：发草稿箱里存入最久的一条（send-draft 默认）" % cn)
-        print("  规则：箱空才新写 —— 那时加 --new 走当日档期选稿。")
-        print("  ⚠ 这条路径不经过本地选稿；失败先查已发表列表，别原地重跑。")
-        # PRD #124：FIFO 分支仍是 subprocess 直调平台脚本，run_gates() 不跑。
-        # 内容形态闸因此下沉到四个入口「点发布之前」（B站验平台 draft/view
-        # 真实正文），这里只提示，不在干跑里起浏览器/挑稿（#88 的教训）。
-        print("  ⚠ 内容形态闸在四个入口的发布动作之前硬拦（PRD #124）：命中内部"
-              "核验注记等 block ⇒ 不发布、不记账、不跳到下一条。")
-        if as_json:
-            print(json.dumps({"platform": platform, "mode": "fifo"},
-                             ensure_ascii=False))
-            return 0
-        if platform == "wechat":
-            # 公众号的「最久」必须按**远端对账**算：本地台账滞后，且草稿箱里
-            # 混着已发表过的同名旧稿。干跑也做一次只读对账，让人先看到今天
-            # 要发箱里哪一条；真发加 --go，最后一步仍需管理员扫码。
-            cmd = [PY, "-X", "utf8", os.path.join(SCRIPTS, "wechat_fifo.py"),
-                   "--list"] + (["--go"] if yes else [])
-            print("  ⚠ 终点=发表（发布模式不推送、不占额度）；扫码框出现后需管理员微信扫")
-            rc = subprocess.call(cmd, cwd=ROOT, env=_fifo_env(platform))
-            if rc == 0 and yes:
-                fifo_note(platform)
-            return rc
-        script = ("xhs_publish.py" if platform == "xhs"
-                  else "bilibili_publish.py")
-        if platform == "bilibili2":
-            # 干跑也要说：二号和一号是两个浏览器，看错账号会以为「箱空」
-            print("  账号：二号 9224 / chrome-bili2-profile（不是一号）")
-        if not yes:
-            print("\n（干跑）将会执行：\n  %s" % _q(os.path.join(
-                SCRIPTS, script)) + " send-draft")
-            return 0
-        print("\n执行 send-draft…")
-        rc = subprocess.call([PY, "-X", "utf8",
-                              os.path.join(SCRIPTS, script), "send-draft"],
-                             cwd=ROOT, env=_fifo_env(platform))
-        if rc != 0:
-            print("\n✗ send-draft 未成功。两种常见情形：")
-            if platform == "bilibili2":
-                print("  · 箱空 → 先按档期建稿：python scripts/publish_one.py "
-                      "--platform bilibili2 --new --yes")
-                print("  · 反查不到 case（「请用 --case 指定」）→ 箱里那条标题"
-                      "与游戏仓 meta.title_alt 不一致，先跑 bili2_draft_refresh.py")
-            else:
-                print("  · 箱空 → 新写：python scripts/publish_one.py "
-                      "--platform %s --new --yes" % platform)
-            print("  · 点了发布但回读没命中 → B站常见 toast「提交成功」+ aid "
-                  "重分配，按标题查已发表列表补账（别重发）")
-        else:
-            fifo_note(platform)
-        return rc
+    if d is not None and not _ai2:
+        return _run_fifo(platform, cn, d, yes=yes, as_json=as_json)
 
     # 知乎积压消化（2026-11-19 用户裁定：终点=发表，每天一篇消化积压）：
     # 轮到知乎（无显式 --case）时优先发表台账里**最久**的 draft；草稿积压 0
@@ -1193,7 +1234,6 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         print("  ⓘ 草稿积压 0 篇 ⇒ 按当日档期新写（新写后自动发表）")
 
     case, row = pick(platform, case, day, allow_same_kind=allow_same_kind)
-    cn = dict(SLOT.PLATFORMS)[platform]
     if not row.get("kind"):
         print("✗ %s 今天不发：%s" % (cn, row.get("reason")))
         return 1

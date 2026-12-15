@@ -105,13 +105,27 @@
 
 ### 2.4 导入（PEP 8 分组 + 本仓库 bootstrap 模式）
 
+**新脚本一律走统一入口样板**（2026-12-14，P1-1）：
+
 ```python
 import argparse
 import json
 import os
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _bootstrap import DATA, ROOT, SCRIPTS  # noqa: E402  统一入口样板（P1-1）
 import wechat_publish as wp  # noqa: E402  复用 CDP / 案例加载
+```
+
+`scripts/_bootstrap.py` 导出 `ROOT` / `SCRIPTS` / `DATA` 三个绝对路径常量，
+并把 `ROOT`、`SCRIPTS` 幂等放进 `sys.path`（只依赖标准库，**不要**在它里面
+import 仓库内任何脚本）。新脚本再手写 `__file__` 上跳样板会被
+`scripts/check_bootstrap.py`（pre-commit 第 7 道）拦下。
+
+存量脚本按「改到就顺带修」分批替换，**不做全局机械替换**；旧写法（下面这段）
+仍合法，只是新文件不许再这么写：
+
+```python
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ```
 
 - 标准库一组在前；本地模块放最后，`sys.path` 引导行之后。

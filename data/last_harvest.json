@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-14 15:07:17",
-  "added": 51,
+  "ran_at": "2026-12-15 10:24:21",
+  "added": 90,
   "by_source": {
-    "hn": 40,
-    "trustmrr": 11
+    "hn": 43,
+    "trustmrr": 47
   },
   "inbox_total": 400,
-  "archived_this_run": 51,
-  "archive_total": 3596,
+  "archived_this_run": 90,
+  "archive_total": 3686,
   "top": [
     {
-      "name": "AutoReels",
-      "headline": "MRR $24,430，TrustMRR 第 823 名",
+      "name": "Deal Run",
+      "headline": "MRR $1,829，TrustMRR 第 1833 名",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/dealrun"
+    },
+    {
+      "name": "Advise.so",
+      "headline": "MRR $21,142",
+      "heat": 0,
+      "category": "community",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/advise-so"
+    },
+    {
+      "name": "Elyx AI",
+      "headline": "近 30 天收入 $6,206",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/autoreels-ai"
+      "url": "https://trustmrr.com/startup/elyx-ai"
     },
     {
-      "name": "Recipe One",
-      "headline": "近 30 天收入 $1,399",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/recipe-one"
-    },
-    {
-      "name": "Senteur",
-      "headline": "近 30 天收入 $16,749",
+      "name": "BHS Inc.",
+      "headline": "累计收入 $655,748（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
       "category": "电商",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/senteur"
+      "url": "https://trustmrr.com/startup/bhs-inc"
     },
     {
-      "name": "Nova.storage. Affordable European cloud storage",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://nova.storage"
+      "name": "beauty cosmetics",
+      "headline": "累计收入 $639,499（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "电商",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/beauty-cosmetics"
     },
     {
-      "name": "Clackety",
-      "headline": "未获取",
-      "heat": 32,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://clackety.hunvreus.workers.dev/"
+      "name": "Aware",
+      "headline": "累计收入 $427,703（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "营销工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/aware"
     },
     {
-      "name": "An open-source linter for SKILL.md where every rule quotes the docs",
-      "headline": "未获取",
-      "heat": 5,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/skillland-io/skill-validator"
+      "name": "Agiletestware LLC",
+      "headline": "累计收入 $381,655（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "开发者工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/agiletestware-llc"
     },
     {
-      "name": "NousViz, an open-source BI tool you can self-host",
-      "headline": "未获取",
-      "heat": 5,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://nousviz.com/"
-    },
-    {
-      "name": "Wall of Decks",
-      "headline": "未获取",
-      "heat": 4,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://wallofdecks.com"
+      "name": "AI Labs",
+      "headline": "累计收入 $378,374（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/ai-labs"
     }
   ]
 }

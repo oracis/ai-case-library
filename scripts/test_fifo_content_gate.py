@@ -229,9 +229,12 @@ class Wiring(unittest.TestCase):
         self.assertIn("return 3", src)
 
     def test_publish_one_fifo_prints_gate_notice(self):
-        src = _func_src("publish_one.py", "run")
+        # 2026-12-14 P0-3：FIFO 分支从 run() 抽成 _run_fifo()，提示随分支搬走；
+        # 同时钉住 run() 仍把 FIFO 交给 _run_fifo（接入没断）。
+        src = _func_src("publish_one.py", "_run_fifo")
         self.assertIn("PRD #124", src)
         self.assertIn("不发布、不记账", src)
+        self.assertIn("_run_fifo(", _func_src("publish_one.py", "run"))
 
     def test_single_judgement_source(self):
         """不许另立判据：守卫只调 publish_guard.scan_content。"""
@@ -330,6 +333,51 @@ class TitleDashGate(unittest.TestCase):
         out = buf.getvalue()
         self.assertIn("标题含破折号", out)
         self.assertIn("不发布、不记账", out)
+
+
+class PreflightGrading(unittest.TestCase):
+    """P1-2（2026-12-14）：发前质检并入 FIFO 闸，但必须分级。
+
+    FIFO 发的是草稿箱里存最久的旧稿（存量 307 篇 HTML 可见字数中位数
+    1033、80/80 篇 xhs 旧稿），照新写路径的 block 口径会整批拦死 ⇒
+    只留「注释被渲染」作 block，薄稿 / 样式 / 分段一律 warn。
+    """
+
+    ESCAPED_COMMENT_HTML = ('<h1>标题</h1>\n<p style="color:#57606a;">正文 '
+                            '&lt;!-- 调性体检：通过 --&gt; 后续</p>')
+
+    def test_可见注释在_fifo_路径硬拦(self):
+        v = F.guard("wechat", None, "标题", text=self.ESCAPED_COMMENT_HTML)
+        self.assertFalse(v["ok"])
+        self.assertIn("注释被渲染", [b["rule"] for b in v["blocks"]])
+
+    def test_薄稿只_warn_不拦(self):
+        for plat in ("bilibili", "xhs"):
+            v = F.guard(plat, None, "标题", text="短正文")
+            self.assertTrue(v["ok"], "%s 薄稿不该在 FIFO 里 block：%s"
+                            % (plat, v["blocks"]))
+            self.assertIn("薄稿", [w["rule"] for w in v["warns"]])
+
+    def test_公众号裸_html_样式只_warn(self):
+        v = F.guard("wechat", None, "标题",
+                    text="<h1>标题</h1><p>正文</p>")
+        self.assertTrue(v["ok"], "裸 HTML 样式缺失在 FIFO 里只提示：%s"
+                        % v["blocks"])
+        self.assertIn("样式丢失", [w["rule"] for w in v["warns"]])
+
+    def test_分级判据复用_publish_preflight_不另立(self):
+        with io.open(os.path.join(HERE, "fifo_content_gate.py"),
+                     encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn("import publish_preflight as PF", src)
+        self.assertIn("PF.scan(platform, body, is_html)", src)
+        self.assertNotIn("&lt;!--", src, "可见注释判据只能在 publish_preflight 定义一次")
+
+    def test_publish_one_fifo_提示写明分级(self):
+        src = _func_src("publish_one.py", "_run_fifo")
+        self.assertIn("P1-2", src)
+        self.assertIn("注释被渲染", src)
+        self.assertIn("只 warn", src)
 
 
 if __name__ == "__main__":

@@ -2535,6 +2535,15 @@
       "url": "https://blog.csdn.net/sinat_32396037/article/details/172175213"
     }
   },
+  "ext-ep-017-shattered-pixel-dungeon": {
+    "bilibili2": {
+      "at": "2026-12-15 08:51 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-15 08:51",
+      "remote_id": "54384571",
+      "state": "published",
+      "title": "Shattered Pixel Dungeon：像素地牢的 Java 源码拆解"
+    }
+  },
   "ext-top-arcade-78": {
     "bilibili2": {
       "at": "2026-12-06 17:52 草稿箱→发布（send-draft）",
@@ -5082,12 +5091,13 @@
   },
   "verse": {
     "bilibili": {
-      "at": "2026-10-25 02:11",
+      "at": "2026-12-15 09:17 草稿箱→发布（send-draft）",
       "attempt": 1,
       "draft_id": "344838",
       "note": "｜更新草稿 aid=344838（draft/add 回读校验通过）",
-      "remote_id": "344838",
-      "state": "draft_saved",
+      "published_at": "2026-12-15 09:17",
+      "remote_id": "54385051",
+      "state": "published",
       "title": "Verse：Verse 以单次提示构建自主 AI 员工",
       "url": ""
     },

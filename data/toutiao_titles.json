@@ -59,6 +59,10 @@
   "summary": "2002 年《过山车大亨 2》的开源重实现：保留原版经营玩法，加入高分辨率宽屏、多人联机、更快的游戏速度与大量质量改进，兼容原版游戏文件；需自备原版素材、自行构建。",
   "title": "OpenRCT2，过山车大亨 2 的开源重写"
  },
+ "ext-ep-017-shattered-pixel-dungeon": {
+  "summary": "基于 Watabou 的《Pixel Dungeon》源码持续开发的 Java 开源传统 Roguelike 地牢爬行游戏：随机地牢、回合制网格、多种职业与永久死亡，三端共用一套核心代码，GPL-3.0 授权，仓库只给工程源码需自行构建。",
+  "title": "Shattered Pixel Dungeon，开源像素地牢"
+ },
  "mausbot": {
   "summary": "开源桌面 AI 代理：替你开浏览器、填表、写帖、按点跑例行任务，机器人之间能互相传活，危险操作前先问你。",
   "title": "MausBot：把电脑上的重复操作交给一群 AI 机器人"

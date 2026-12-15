@@ -23,14 +23,12 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from _bootstrap import DATA, ROOT  # noqa: E402  统一入口样板（P1-1）
 
 import auth as AUTH                                                  # noqa: E402
 
 PORT = 5053
 HOST = "http://127.0.0.1:%d" % PORT
-DATA = os.path.join(ROOT, "data")
 FILES = ["candidates.json", "verifications.json", "cases.json"]
 PROBE1, PROBE2, PROBE3 = "__hr_probe_a__", "__hr_probe_b__", "__hr_probe_c__"
 
@@ -126,6 +124,7 @@ def main():
         # ⚠ 这里直接改写真实候选池（绕过 candidate_store），只补 newline="" 让
         # 行尾不被 Windows 翻成 CRLF；格式仍是 indent=2 + 无尾换行，与
         # candidate_store 的 LF 口径一致。
+        # store-allow: e2e 探针故意直写候选池造脏数据（开头已备份到 tmp，finally 还原）
         json.dump(cands, open(os.path.join(DATA, "candidates.json"), "w",
                               encoding="utf-8", newline=""),
                   ensure_ascii=False, indent=2)

@@ -283,6 +283,12 @@
     "case_id": "picoo",
     "kind": "ai",
     "at": "2026-12-13 13:26"
+   },
+   {
+    "case_id": "vid-ai",
+    "kind": "ai",
+    "at": "2026-12-15 09:45",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "bilibili": [
@@ -407,6 +413,12 @@
     "case_id": "ext-ep-006-nethack",
     "kind": "game",
     "at": "2026-12-11 12:32"
+   },
+   {
+    "case_id": "verse",
+    "kind": "ai",
+    "at": "2026-12-15 09:17",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "cnblogs": [
@@ -539,6 +551,12 @@
     "kind": "ai",
     "at": "2026-12-04 08:42",
     "note": "send-draft FIFO 发表·已发表列表命中"
+   },
+   {
+    "case_id": "vectosolve",
+    "kind": "ai",
+    "at": "2026-12-15 09:11",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "aliyun": [

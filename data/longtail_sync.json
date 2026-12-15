@@ -1644,5 +1644,35 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-14 09:47:04"
+ },
+ "ext-ep-017-shattered-pixel-dungeon-2026-12-15-1": {
+  "case": "ext-ep-017-shattered-pixel-dungeon",
+  "title": "Shattered Pixel Dungeon：开源像素地牢",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "363345",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=363345"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-ep-017-shattered-pixel-dungeon.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-15 08:57:03"
+ },
+ "ext-ep-017-shattered-pixel-dungeon-2026-12-15-2": {
+  "case": "ext-ep-017-shattered-pixel-dungeon",
+  "title": "Shattered Pixel Dungeon：开源像素地牢",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1760289",
+    "url": "https://developer.aliyun.com/article/new?edit=1760289#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-ep-017-shattered-pixel-dungeon.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-15 08:58:50"
  }
 }

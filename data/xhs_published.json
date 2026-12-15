@@ -1,602 +1,606 @@
 [
- {
-  "id": "divine-widgets",
-  "at": "2026-09-30 15:20",
-  "note_id": "6abcb8460000000012037cc0",
-  "title": "每日经文放上锁屏，一个人做到月入 1254",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 0
+  {
+    "id": "divine-widgets",
+    "at": "2026-09-30 15:20",
+    "note_id": "6abcb8460000000012037cc0",
+    "title": "每日经文放上锁屏，一个人做到月入 1254",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 0
+    },
+    "title_old": "月收$6.2K：卖网站小挂件给站长",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$6.2K：卖网站小挂件给站长",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "uplinked-b-v",
-  "at": "2026-10-01 13:41",
-  "note_id": "6abdf2a60000000013018c63",
-  "title": "分析你的领英档案，生成 12 周内容策略",
-  "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 6,
-   "views": 87
+  {
+    "id": "uplinked-b-v",
+    "at": "2026-10-01 13:41",
+    "note_id": "6abdf2a60000000013018c63",
+    "title": "分析你的领英档案，生成 12 周内容策略",
+    "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 6,
+      "views": 87
+    },
+    "title_old": "月收$2.4K：在领英上自动加客户",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$2.4K：在领英上自动加客户",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "mort",
-  "at": "2026-10-03 17:39",
-  "note_id": "6ac0cd4300000000180297ad",
-  "title": "盯 5 万个招聘页，按简历打分自动投递",
-  "note": "2026-10-03 23:40 人工从草稿箱发布",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 3,
-   "views": 26
+  {
+    "id": "mort",
+    "at": "2026-10-03 17:39",
+    "note_id": "6ac0cd4300000000180297ad",
+    "title": "盯 5 万个招聘页，按简历打分自动投递",
+    "note": "2026-10-03 23:40 人工从草稿箱发布",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 3,
+      "views": 26
+    },
+    "title_old": "月收$42.72：AI 求职代理",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$42.72：AI 求职代理",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "pieter-levels",
-  "at": "2026-10-03 23:30",
-  "note_id": "6ac11f8300000000120373ba",
-  "title": "三款产品月入 25 万美元，不雇全职",
-  "note": "2026-10-03 23:40 人工从草稿箱发布",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 8,
-   "views": 157
+  {
+    "id": "pieter-levels",
+    "at": "2026-10-03 23:30",
+    "note_id": "6ac11f8300000000120373ba",
+    "title": "三款产品月入 25 万美元，不雇全职",
+    "note": "2026-10-03 23:40 人工从草稿箱发布",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 8,
+      "views": 157
+    },
+    "title_old": "月收$250K：靠几个网站收租",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$250K：靠几个网站收租",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "storyshort-ai",
-  "at": "2026-10-04 00:04",
-  "note_id": "6ac1277b000000000a020659",
-  "title": "输入主题就出无露脸短视频，100 人付费",
-  "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 1,
-   "views": 44
+  {
+    "id": "storyshort-ai",
+    "at": "2026-10-04 00:04",
+    "note_id": "6ac1277b000000000a020659",
+    "title": "输入主题就出无露脸短视频，100 人付费",
+    "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 1,
+      "views": 44
+    },
+    "title_old": "月收$20K：批量做不露脸短视频",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$20K：批量做不露脸短视频",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "voklit",
-  "at": "2026-10-05 12:08",
-  "note_id": "6ac322bc000000001a02b5c3",
-  "title": "卖海外号码给跨境团队，整站 6 万挂牌",
-  "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 3,
-   "views": 44
+  {
+    "id": "voklit",
+    "at": "2026-10-05 12:08",
+    "note_id": "6ac322bc000000001a02b5c3",
+    "title": "卖海外号码给跨境团队，整站 6 万挂牌",
+    "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 3,
+      "views": 44
+    },
+    "title_old": "月收$1.6K：把海外号码做成订阅生意",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$1.6K：把海外号码做成订阅生意",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "kibu",
-  "at": "2026-10-05 22:03",
-  "note_id": "6ac3ae3e000000001203fcd9",
-  "title": "给残障服务机构做病历系统，48 个州",
-  "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 1,
-   "views": 8
+  {
+    "id": "kibu",
+    "at": "2026-10-05 22:03",
+    "note_id": "6ac3ae3e000000001203fcd9",
+    "title": "给残障服务机构做病历系统，48 个州",
+    "note": "2026-10-18 21:46 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 1,
+      "views": 8
+    },
+    "title_old": "Kibu：残障机构的病历系统",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Kibu：残障机构的病历系统",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "marc-lou-portfolio",
-  "at": "2026-10-08 12:14",
-  "note_id": "6ac718ad000000001802dd9e",
-  "title": "三年发 25 个产品，12 个在赚钱",
-  "note": "2026-10-23 14:57 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 25
+  {
+    "id": "marc-lou-portfolio",
+    "at": "2026-10-08 12:14",
+    "note_id": "6ac718ad000000001802dd9e",
+    "title": "三年发 25 个产品，12 个在赚钱",
+    "note": "2026-10-23 14:57 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 25
+    },
+    "title_old": "Marc Lou：三年发25个产品",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Marc Lou：三年发25个产品",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "outrank",
-  "at": "2026-10-09 12:57",
-  "note_id": "6ac87451000000001b02d1d7",
-  "title": "从月入 300 到月入 30 万，只做 SEO",
-  "note": "2026-10-23 14:57 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 2,
-   "views": 24
+  {
+    "id": "outrank",
+    "at": "2026-10-09 12:57",
+    "note_id": "6ac87451000000001b02d1d7",
+    "title": "从月入 300 到月入 30 万，只做 SEO",
+    "note": "2026-10-23 14:57 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 2,
+      "views": 24
+    },
+    "title_old": "Outrank：自动做 SEO 排名",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Outrank：自动做 SEO 排名",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "startclaw",
-  "at": "2026-10-10 00:00",
-  "note_id": "6ac90f90000000000a023d03",
-  "title": "不买服务器不配 key，也能跑起 agent",
-  "note": "2026-10-23 14:57 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 9
+  {
+    "id": "startclaw",
+    "at": "2026-10-10 00:00",
+    "note_id": "6ac90f90000000000a023d03",
+    "title": "不买服务器不配 key，也能跑起 agent",
+    "note": "2026-10-23 14:57 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 9
+    },
+    "title_old": "StartClaw：零配置跑 AI 助手",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "StartClaw：零配置跑 AI 助手",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "postiz",
-  "at": "2026-10-10 21:02",
-  "note_id": "6aca376a000000000a01d2d7",
-  "title": "一条内容发十几个平台，6000 订阅撑起",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 2,
-   "views": 19
+  {
+    "id": "postiz",
+    "at": "2026-10-10 21:02",
+    "note_id": "6aca376a000000000a01d2d7",
+    "title": "一条内容发十几个平台，6000 订阅撑起",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 2,
+      "views": 19
+    },
+    "title_old": "月收$202K：给 SaaS 公司的营销",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$202K：给 SaaS 公司的营销",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "bettrbot",
-  "at": "2026-10-11 17:41",
-  "note_id": "6acb59ac000000001801bb7c",
-  "title": "输入想法几分钟出成片，累计赚 162 万",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 2,
-   "views": 51
+  {
+    "id": "bettrbot",
+    "at": "2026-10-11 17:41",
+    "note_id": "6acb59ac000000001801bb7c",
+    "title": "输入想法几分钟出成片，累计赚 162 万",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 2,
+      "views": 51
+    },
+    "title_old": "月收$48K：Turn any",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$48K：Turn any",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "podawaa",
-  "at": "2026-10-12 16:30",
-  "note_id": "6acc9aaa00000000180173ec",
-  "title": "把领英内容当产品运营：排期加分析",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 4,
-   "views": 40
+  {
+    "id": "podawaa",
+    "at": "2026-10-12 16:30",
+    "note_id": "6acc9aaa00000000180173ec",
+    "title": "把领英内容当产品运营：排期加分析",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 4,
+      "views": 40
+    },
+    "title_old": "月收$66K：Publish",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "月收$66K：Publish",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "bustem",
-  "at": "2026-10-16 11:28",
-  "note_id": "6ad199f9000000001c02d723",
-  "title": "38 个平台帮品牌抓仿品，软件加人工",
-  "note": "2026-10-23 15:27 接口对账回填；⚠ 与 6ac513e3 重复发布",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 11
+  {
+    "id": "bustem",
+    "at": "2026-10-16 11:28",
+    "note_id": "6ad199f9000000001c02d723",
+    "title": "38 个平台帮品牌抓仿品，软件加人工",
+    "note": "2026-10-23 15:27 接口对账回填；⚠ 与 6ac513e3 重复发布",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 11
+    },
+    "title_old": "Bustem：帮电商品牌全网打假",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Bustem：帮电商品牌全网打假",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "boothie-ai-photo-editor",
-  "at": "2026-10-17 22:05",
-  "note_id": "6ad380ad000000001a02352d",
-  "title": "选个风格，自拍被重渲染成那种质感",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 12
+  {
+    "id": "boothie-ai-photo-editor",
+    "at": "2026-10-17 22:05",
+    "note_id": "6ad380ad000000001a02352d",
+    "title": "选个风格，自拍被重渲染成那种质感",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 12
+    },
+    "title_old": "Boothie：AI 照片编辑器",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Boothie：AI 照片编辑器",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "meerkats-ai",
-  "at": "2026-10-18 14:58",
-  "note_id": "6ad46e1100000000270212d9",
-  "title": "找线索到约上会议只要 15 分钟",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 3,
-   "views": 24
+  {
+    "id": "meerkats-ai",
+    "at": "2026-10-18 14:58",
+    "note_id": "6ad46e1100000000270212d9",
+    "title": "找线索到约上会议只要 15 分钟",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 3,
+      "views": 24
+    },
+    "title_old": "Meerkats：替营销公司跑获客",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Meerkats：替营销公司跑获客",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "prosp",
-  "at": "2026-10-20 00:04",
-  "note_id": "6ad63f90000000002902f170",
-  "title": "把领英外呼压成一个按钮，一个人做完",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 1,
-   "views": 12
+  {
+    "id": "prosp",
+    "at": "2026-10-20 00:04",
+    "note_id": "6ad63f90000000002902f170",
+    "title": "把领英外呼压成一个按钮，一个人做完",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 1,
+      "views": 12
+    },
+    "title_old": "PROSP：销售线索挖到自动触达",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "PROSP：销售线索挖到自动触达",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "cometly",
-  "at": "2026-10-20 21:53",
-  "note_id": "6ad772480000000028001e50",
-  "title": "哪条广告带来哪笔收入，广告费不白花",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 4
+  {
+    "id": "cometly",
+    "at": "2026-10-20 21:53",
+    "note_id": "6ad772480000000028001e50",
+    "title": "哪条广告带来哪笔收入，广告费不白花",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 4
+    },
+    "title_old": "Cometly：广告数据归因分析",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Cometly：广告数据归因分析",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "gojiberryai",
-  "at": "2026-10-21 12:41",
-  "note_id": "6ad84279000000002b01dbc4",
-  "title": "谁在换工作就推给销售，卖的是时机",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 8
+  {
+    "id": "gojiberryai",
+    "at": "2026-10-21 12:41",
+    "note_id": "6ad84279000000002b01dbc4",
+    "title": "谁在换工作就推给销售，卖的是时机",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 8
+    },
+    "title_old": "GojiberryAI：B2B 自动获客",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "GojiberryAI：B2B 自动获客",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "chatbase",
-  "at": "2026-10-22 11:34",
-  "note_id": "6ad9843b000000003102f89e",
-  "title": "上传文档就有客服机器人，30 分钟成交",
-  "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-10-23 15:27",
-   "likes": 0,
-   "views": 4
+  {
+    "id": "chatbase",
+    "at": "2026-10-22 11:34",
+    "note_id": "6ad9843b000000003102f89e",
+    "title": "上传文档就有客服机器人，30 分钟成交",
+    "note": "2026-10-23 15:27 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-10-23 15:27",
+      "likes": 0,
+      "views": 4
+    },
+    "title_old": "Chatbase：文档一键变客服",
+    "title_fixed_at": "2026-11-02"
   },
-  "title_old": "Chatbase：文档一键变客服",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "comp-ai",
-  "at": "2026-10-23 15:48",
-  "note_id": "6adb113e0000000031024f63",
-  "title": "把 SOC 2 审计从六个月压到几周",
-  "title_old": "Comp AI：帮公司过合规审计",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "downconvert-sketchup-files",
-  "at": "2026-10-24 21:37",
-  "note_id": "6adcb493000000003303733b",
-  "title": "SketchUp 文件转回旧版，月入 3748 美元",
-  "title_old": "DownConvert：SU 版本转换",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "agentsguild",
-  "at": "2026-10-27 12:53",
-  "note_id": "6ae02e43000000001802efb4",
-  "title": "卖 39 美元一次性的游戏开发工具包",
-  "verified_at": "2026-11-20 09:38",
-  "note": "｜草稿箱另有一条同名旧稿（2026-10-26 13:12），台账不再重复记",
-  "title_old": "AgentsGuild",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "promptmonitor-io",
-  "at": "2026-10-28 14:41",
-  "note_id": "6ae199180000000035032b4c",
-  "title": "品牌在 AI 回答里出现几次，现在能查",
-  "title_old": "PromptMon：盯 AI 里的品牌",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "lancer-app",
-  "at": "2026-10-29 11:41",
-  "note_id": "6ae2c075000000002402f84c",
-  "title": "自由职业者的提案，AI 写完替你投出去",
-  "title_old": "Lancer：AI 替接单者写提案",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "trustmrr",
-  "at": "2026-10-31 18:38",
-  "note_id": "6ae5c52b0000000025009c95",
-  "title": "连上 Stripe 才准上榜的收入榜单",
-  "title_old": "TrustMRR：真实收入榜单数据库",
-  "title_fixed_at": "2026-11-02"
- },
- {
-  "id": "cod-dex",
-  "at": "2026-11-01 16:35",
-  "note_id": "6ae6f944000000000e00c0dc",
-  "title": "9.99 美元学编程，6686 人买单",
-  "note": "2026-11-02 改标题，发布后状态为「审核中」。原标题「Codédex：把学编程包装成的互动课程」模板化"
- },
- {
-  "id": "chessigma",
-  "at": "2026-11-01 16:43",
-  "note_id": "6ae6fbae00000000070389e1",
-  "title": "免费下棋，100 万人用，576 人付费",
-  "note": "2026-11-02 改标题：笔记管理→铅笔→/publish/update?id=<noteId>，改完点 xhs-publish-btn 内红色「发布」，回列表已看不到「审核中」（已过审）。原标题「Chessigma：拿下 100 万+」模板化"
- },
- {
-  "id": "wpconvert-ai-convert-ai-sites-to-wordpress",
-  "at": "2026-11-02 20:22",
-  "note_id": "6ae880900000000035008e3f",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）"
- },
- {
-  "id": "upvoty",
-  "at": "2026-11-03 13:40",
-  "note_id": "6ae973da0000000016006f3d",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）"
- },
- {
-  "id": "speel-co",
-  "at": "2026-11-04 13:09",
-  "note_id": "6aeabdf4000000001e0166b6",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）"
- },
- {
-  "id": "coral",
-  "at": "2026-11-05 10:47",
-  "note_id": "6aebee370000000015017dd1",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
- },
- {
-  "id": "search1api",
-  "at": "2026-11-07 17:00",
-  "note_id": "6aeee8b5000000000e035886",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
- },
- {
-  "id": "insect-bite-id",
-  "at": "2026-11-08 14:21",
-  "note_id": "6af014ec00000000200082d9",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
- },
- {
-  "id": "autoreels-ai",
-  "at": "2026-11-09 10:52",
-  "note_id": "6af1355a000000002c01a910",
-  "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
- },
- {
-  "id": "shipfast",
-  "at": "2026-11-10 12:58",
-  "note_id": "6af2a47f000000002a018e90",
-  "title": "ShipFast：卖程序员的开站模板",
-  "evidence": "published_reconcile",
-  "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（ShipFast：卖程序员的开站模板）"
- },
- {
-  "id": "rezi",
-  "at": "2026-11-11 08:22",
-  "note_id": "6af3b539000000002501e202",
-  "title": "Rezi：AI 写简历，验证收入最高",
-  "evidence": "published_reconcile",
-  "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Rezi：AI 写简历，验证收入最高）"
- },
- {
-  "id": "betting-tips",
-  "at": "2026-11-14 13:37",
-  "note_id": "6af7f3890000000024032fb4",
-  "title": "Betting Tips",
-  "verified_at": "2026-11-20 10:00",
-  "evidence": "health_backfill",
-  "note": "2026-11-14 13:37 创作中心笔记管理「全部 39」首条标题命中；publish 报「30 秒未跳 success 页」属假红，未重发；note_id 待补"
- },
- {
-  "id": "visualizee-ai",
-  "at": "2026-11-15 11:34",
-  "note_id": "6af92837000000002b02b5cb",
-  "title": "Visualizee：给建筑师渲效果图",
-  "evidence": "published_reconcile",
-  "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Visualizee：给建筑师渲效果图）"
- },
- {
-  "id": "publbee",
-  "at": "2026-11-16 09:25",
-  "note_id": "6afa5b8f000000002203a199",
-  "title": "Publbee：AI 工具箱写书配图",
-  "verified_at": "2026-11-20 10:00",
-  "evidence": "health_backfill",
-  "note": "2026-11-16 全平台一轮：远端独立回读命中后补账（中断丢写）"
- },
- {
-  "id": "white-glove-content",
-  "at": "2026-11-17 09:45",
-  "note_id": "6afbb1bd000000002b013547",
-  "title": "White Glove：无脸视频代运营",
-  "evidence": "published_reconcile",
-  "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（White Glove：无脸视频代运营）"
- },
- {
-  "id": "ext-ep-001-super-mario-bros",
-  "at": "2026-11-18 13:35",
-  "note_id": "6afd3909000000002903d36f",
-  "title": "马力欧兄弟：JS 重写的 1985 经典",
-  "verified_at": "2026-11-20 10:00",
-  "evidence": "health_backfill",
-  "note": "#169 已知假失败：点发布后 30s 未跳 success 页（退出码2）；笔记管理「全部43」首条标题+时间命中后补账，未重发"
- },
- {
-  "id": "nutria-9e3eaa",
-  "at": "2026-11-19 13:01",
-  "note_id": "6afe82a1000000002b03e707",
-  "title": "Nutria：AI 卡路里追踪应用",
-  "evidence": "published_reconcile",
-  "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Nutria：AI 卡路里追踪应用）"
- },
- {
-  "id": "pet-plus-us",
-  "at": "2026-11-20 08:24",
-  "note_id": "6aff932e000000002b0254c3",
-  "title": "Pet Plus Us：AI合成宠物合影",
-  "evidence": "published_reconcile",
-  "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Pet Plus Us：AI合成宠物合影）"
- },
- {
-  "id": "checkvibe",
-  "at": "2026-11-21 09:31",
-  "note_id": "6b00f44a000000002b000d69",
-  "title": "CheckVibe：给 AI 应用查漏洞",
-  "verified_at": "2026-11-23 15:46:32",
-  "evidence": "online_readback_20261123",
-  "note": "｜11-23 对账：线上唯一命中补 note_id=6b00f44a000000002b000d69（CheckVibe：给 AI 应用查漏洞）｜草稿账同条 2026-10-05 21:02:23 已合并（已发优先）"
- },
- {
-  "id": "ext-ep-002-2048",
-  "at": "2026-11-22 14:10",
-  "note_id": "6b0286e0000000001803ad39",
-  "title": "2048：一个网页就能玩的数字合并",
-  "verified_at": "2026-11-23 15:46:32",
-  "evidence": "online_readback_20261123",
-  "note": "｜11-23 对账：线上唯一命中补 note_id=6b0286e0000000001803ad39（2048：一个网页就能玩的数字合并）"
- },
- {
-  "id": "ai-voice-calls",
-  "at": "2026-11-23 14:41",
-  "note_id": "6b03e02a000000002500a70c",
-  "title": "多语言真人语音接打电话",
-  "note": "2026-11-23 草稿箱正式发布；接口回读补账"
- },
- {
-  "id": "aeo-engine",
-  "at": "2026-11-24 01:10",
-  "note_id": "6b047372000000001603083e",
-  "title": "AEO：让品牌出现在 AI 答案里",
-  "evidence": "published_reconcile",
-  "note": "｜11-24 发布后对账：按线上已发表列表标题唯一命中补 note_id｜草稿箱另有一条同名旧稿（2026-10-15 20:19），台账不再重复记"
- },
- {
-  "id": "verse",
-  "at": "2026-11-25 09:14",
-  "note_id": "6b06365e000000002b02aac2",
-  "title": "Verse：一句话招AI员工",
-  "note": "2026-11-25 09:16 接口对账回填（线上已发布）",
-  "metrics": {
-   "synced_at": "2026-11-25 09:16",
-   "likes": 0,
-   "views": 35
+  {
+    "id": "comp-ai",
+    "at": "2026-10-23 15:48",
+    "note_id": "6adb113e0000000031024f63",
+    "title": "把 SOC 2 审计从六个月压到几周",
+    "title_old": "Comp AI：帮公司过合规审计",
+    "title_fixed_at": "2026-11-02"
+  },
+  {
+    "id": "downconvert-sketchup-files",
+    "at": "2026-10-24 21:37",
+    "note_id": "6adcb493000000003303733b",
+    "title": "SketchUp 文件转回旧版，月入 3748 美元",
+    "title_old": "DownConvert：SU 版本转换",
+    "title_fixed_at": "2026-11-02"
+  },
+  {
+    "id": "agentsguild",
+    "at": "2026-10-27 12:53",
+    "note_id": "6ae02e43000000001802efb4",
+    "title": "卖 39 美元一次性的游戏开发工具包",
+    "verified_at": "2026-11-20 09:38",
+    "note": "｜草稿箱另有一条同名旧稿（2026-10-26 13:12），台账不再重复记",
+    "title_old": "AgentsGuild",
+    "title_fixed_at": "2026-11-02"
+  },
+  {
+    "id": "promptmonitor-io",
+    "at": "2026-10-28 14:41",
+    "note_id": "6ae199180000000035032b4c",
+    "title": "品牌在 AI 回答里出现几次，现在能查",
+    "title_old": "PromptMon：盯 AI 里的品牌",
+    "title_fixed_at": "2026-11-02"
+  },
+  {
+    "id": "lancer-app",
+    "at": "2026-10-29 11:41",
+    "note_id": "6ae2c075000000002402f84c",
+    "title": "自由职业者的提案，AI 写完替你投出去",
+    "title_old": "Lancer：AI 替接单者写提案",
+    "title_fixed_at": "2026-11-02"
+  },
+  {
+    "id": "trustmrr",
+    "at": "2026-10-31 18:38",
+    "note_id": "6ae5c52b0000000025009c95",
+    "title": "连上 Stripe 才准上榜的收入榜单",
+    "title_old": "TrustMRR：真实收入榜单数据库",
+    "title_fixed_at": "2026-11-02"
+  },
+  {
+    "id": "cod-dex",
+    "at": "2026-11-01 16:35",
+    "note_id": "6ae6f944000000000e00c0dc",
+    "title": "9.99 美元学编程，6686 人买单",
+    "note": "2026-11-02 改标题，发布后状态为「审核中」。原标题「Codédex：把学编程包装成的互动课程」模板化"
+  },
+  {
+    "id": "chessigma",
+    "at": "2026-11-01 16:43",
+    "note_id": "6ae6fbae00000000070389e1",
+    "title": "免费下棋，100 万人用，576 人付费",
+    "note": "2026-11-02 改标题：笔记管理→铅笔→/publish/update?id=<noteId>，改完点 xhs-publish-btn 内红色「发布」，回列表已看不到「审核中」（已过审）。原标题「Chessigma：拿下 100 万+」模板化"
+  },
+  {
+    "id": "wpconvert-ai-convert-ai-sites-to-wordpress",
+    "at": "2026-11-02 20:22",
+    "note_id": "6ae880900000000035008e3f",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）"
+  },
+  {
+    "id": "upvoty",
+    "at": "2026-11-03 13:40",
+    "note_id": "6ae973da0000000016006f3d",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）"
+  },
+  {
+    "id": "speel-co",
+    "at": "2026-11-04 13:09",
+    "note_id": "6aeabdf4000000001e0166b6",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 逐字一致（#104 已补正）"
+  },
+  {
+    "id": "coral",
+    "at": "2026-11-05 10:47",
+    "note_id": "6aebee370000000015017dd1",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
+  },
+  {
+    "id": "search1api",
+    "at": "2026-11-07 17:00",
+    "note_id": "6aeee8b5000000000e035886",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
+  },
+  {
+    "id": "insect-bite-id",
+    "at": "2026-11-08 14:21",
+    "note_id": "6af014ec00000000200082d9",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
+  },
+  {
+    "id": "autoreels-ai",
+    "at": "2026-11-09 10:52",
+    "note_id": "6af1355a000000002c01a910",
+    "note": "[11-09 镜像同步] note_id 按平台 user/posted?tab=0 全量列表补齐；配对依据 json.at == 平台 time 唯一候选；SQLite remote_id 已按 #107 回写真值（同一 noteId）"
+  },
+  {
+    "id": "shipfast",
+    "at": "2026-11-10 12:58",
+    "note_id": "6af2a47f000000002a018e90",
+    "title": "ShipFast：卖程序员的开站模板",
+    "evidence": "published_reconcile",
+    "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（ShipFast：卖程序员的开站模板）"
+  },
+  {
+    "id": "rezi",
+    "at": "2026-11-11 08:22",
+    "note_id": "6af3b539000000002501e202",
+    "title": "Rezi：AI 写简历，验证收入最高",
+    "evidence": "published_reconcile",
+    "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Rezi：AI 写简历，验证收入最高）"
+  },
+  {
+    "id": "betting-tips",
+    "at": "2026-11-14 13:37",
+    "note_id": "6af7f3890000000024032fb4",
+    "title": "Betting Tips",
+    "verified_at": "2026-11-20 10:00",
+    "evidence": "health_backfill",
+    "note": "2026-11-14 13:37 创作中心笔记管理「全部 39」首条标题命中；publish 报「30 秒未跳 success 页」属假红，未重发；note_id 待补"
+  },
+  {
+    "id": "visualizee-ai",
+    "at": "2026-11-15 11:34",
+    "note_id": "6af92837000000002b02b5cb",
+    "title": "Visualizee：给建筑师渲效果图",
+    "evidence": "published_reconcile",
+    "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Visualizee：给建筑师渲效果图）"
+  },
+  {
+    "id": "publbee",
+    "at": "2026-11-16 09:25",
+    "note_id": "6afa5b8f000000002203a199",
+    "title": "Publbee：AI 工具箱写书配图",
+    "verified_at": "2026-11-20 10:00",
+    "evidence": "health_backfill",
+    "note": "2026-11-16 全平台一轮：远端独立回读命中后补账（中断丢写）"
+  },
+  {
+    "id": "white-glove-content",
+    "at": "2026-11-17 09:45",
+    "note_id": "6afbb1bd000000002b013547",
+    "title": "White Glove：无脸视频代运营",
+    "evidence": "published_reconcile",
+    "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（White Glove：无脸视频代运营）"
+  },
+  {
+    "id": "ext-ep-001-super-mario-bros",
+    "at": "2026-11-18 13:35",
+    "note_id": "6afd3909000000002903d36f",
+    "title": "马力欧兄弟：JS 重写的 1985 经典",
+    "verified_at": "2026-11-20 10:00",
+    "evidence": "health_backfill",
+    "note": "#169 已知假失败：点发布后 30s 未跳 success 页（退出码2）；笔记管理「全部43」首条标题+时间命中后补账，未重发"
+  },
+  {
+    "id": "nutria-9e3eaa",
+    "at": "2026-11-19 13:01",
+    "note_id": "6afe82a1000000002b03e707",
+    "title": "Nutria：AI 卡路里追踪应用",
+    "evidence": "published_reconcile",
+    "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Nutria：AI 卡路里追踪应用）"
+  },
+  {
+    "id": "pet-plus-us",
+    "at": "2026-11-20 08:24",
+    "note_id": "6aff932e000000002b0254c3",
+    "title": "Pet Plus Us：AI合成宠物合影",
+    "evidence": "published_reconcile",
+    "note": "｜11-20 对账：按线上已发表列表标题唯一命中补 note_id（Pet Plus Us：AI合成宠物合影）"
+  },
+  {
+    "id": "checkvibe",
+    "at": "2026-11-21 09:31",
+    "note_id": "6b00f44a000000002b000d69",
+    "title": "CheckVibe：给 AI 应用查漏洞",
+    "verified_at": "2026-11-23 15:46:32",
+    "evidence": "online_readback_20261123",
+    "note": "｜11-23 对账：线上唯一命中补 note_id=6b00f44a000000002b000d69（CheckVibe：给 AI 应用查漏洞）｜草稿账同条 2026-10-05 21:02:23 已合并（已发优先）"
+  },
+  {
+    "id": "ext-ep-002-2048",
+    "at": "2026-11-22 14:10",
+    "note_id": "6b0286e0000000001803ad39",
+    "title": "2048：一个网页就能玩的数字合并",
+    "verified_at": "2026-11-23 15:46:32",
+    "evidence": "online_readback_20261123",
+    "note": "｜11-23 对账：线上唯一命中补 note_id=6b0286e0000000001803ad39（2048：一个网页就能玩的数字合并）"
+  },
+  {
+    "id": "ai-voice-calls",
+    "at": "2026-11-23 14:41",
+    "note_id": "6b03e02a000000002500a70c",
+    "title": "多语言真人语音接打电话",
+    "note": "2026-11-23 草稿箱正式发布；接口回读补账"
+  },
+  {
+    "id": "aeo-engine",
+    "at": "2026-11-24 01:10",
+    "note_id": "6b047372000000001603083e",
+    "title": "AEO：让品牌出现在 AI 答案里",
+    "evidence": "published_reconcile",
+    "note": "｜11-24 发布后对账：按线上已发表列表标题唯一命中补 note_id｜草稿箱另有一条同名旧稿（2026-10-15 20:19），台账不再重复记"
+  },
+  {
+    "id": "verse",
+    "at": "2026-11-25 09:14",
+    "note_id": "6b06365e000000002b02aac2",
+    "title": "Verse：一句话招AI员工",
+    "note": "2026-11-25 09:16 接口对账回填（线上已发布）",
+    "metrics": {
+      "synced_at": "2026-11-25 09:16",
+      "likes": 0,
+      "views": 35
+    }
+  },
+  {
+    "id": "ai-smart-decor",
+    "at": "2026-11-26 19:32",
+    "note_id": "6b081811000000002b001117",
+    "note": "2026-11-26 续发：平台列表按标题命中回读，note_id 来自 user/posted 三方配对｜草稿箱另有一条同名旧稿（2026-10-25 01:55），台账不再重复记"
+  },
+  {
+    "id": "ai-math-solver",
+    "at": "2026-11-27 10:40",
+    "note_id": "6b08edb1000000002a0245c4",
+    "title": "拍照上传秒解数学题",
+    "note": "2026-11-27 10:47 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）"
+  },
+  {
+    "id": "static-run",
+    "at": "2026-11-28 10:57",
+    "note_id": "6b0a4319000000002b0182bc",
+    "title": "Static.run：静态网站免费托管",
+    "note": "2026-11-28 10:57 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口"
+  },
+  {
+    "id": "roster-for-slack",
+    "at": "2026-11-29 10:51",
+    "note_id": "6b0b8c2c0000000018029aae",
+    "title": "Roster：Slack团队自动排班",
+    "note": "2026-11-29 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）"
+  },
+  {
+    "id": "chatsell-co",
+    "at": "2026-11-30 09:56",
+    "note_id": "6b0cd7b6000000001802af6b",
+    "title": "Chatsell：网店 AI 导购",
+    "note": "2026-11-30 09:56 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）｜草稿箱另有一条同名旧稿（2026-10-25 01:40），台账不再重复记"
+  },
+  {
+    "id": "demopolish",
+    "at": "2026-12-01 07:31"
+  },
+  {
+    "id": "fastwrite-io",
+    "at": "2026-12-03 14:53",
+    "title": "fastwrite.io：提升学术写作",
+    "note": "2026-12-03 有头 CDP 发出（headless 图片体检挂起）；回读命中已发布列表且 URL 跳转；note_id 待 user/posted 回填｜公开页正文回读通过，note_id 已回填",
+    "note_id": "6b1111a0000000000c00f92d",
+    "url": "https://www.xiaohongshu.com/explore/6b1111a0000000000c00f92d?xsec_token=YBcgTOhf8dU9XRzN8LYFQJd2y5O2G1ijYojjGu0Es3uks=&xsec_source=pc_user"
+  },
+  {
+    "id": "1lookup",
+    "at": "2026-12-04 08:42"
+  },
+  {
+    "id": "le19emetrou",
+    "at": "2026-12-05 11:43"
+  },
+  {
+    "id": "magicslides-app",
+    "at": "2026-12-06 10:27"
+  },
+  {
+    "id": "vid-ai",
+    "at": "2026-12-07 22:42"
+  },
+  {
+    "id": "genius-ai",
+    "at": "2026-12-08 20:16"
+  },
+  {
+    "id": "ext-ep-003-freedoom",
+    "at": "2026-12-08 22:16",
+    "title": "Freedoom：免费合法的毁灭战士",
+    "note": "2026-12-08 游戏仓补 3 张 xhs-N.png 配图后 build+send-draft 真发；独立双回读通过（草稿箱 17→16 移出 + 笔记管理全部 63 首条命中 22:16）；note_id 由 user/posted?tab=0 现场证据 total=63 精确配对回填",
+    "note_id": "6b181138000000000901e9ae",
+    "url": "https://www.xiaohongshu.com/explore/6b181138000000000901e9ae"
+  },
+  {
+    "id": "stan",
+    "at": "2026-12-09 12:48"
+  },
+  {
+    "id": "viktor",
+    "at": "2026-12-10 12:28"
+  },
+  {
+    "id": "ext-ep-004-quake",
+    "at": "2026-12-11 13:40"
+  },
+  {
+    "id": "medvi",
+    "at": "2026-12-13 14:48"
+  },
+  {
+    "id": "ext-ep-005-supertux",
+    "at": "2026-12-14 09:43"
+  },
+  {
+    "id": "vectosolve",
+    "at": "2026-12-15 09:11"
   }
- },
- {
-  "id": "ai-smart-decor",
-  "at": "2026-11-26 19:32",
-  "note_id": "6b081811000000002b001117",
-  "note": "2026-11-26 续发：平台列表按标题命中回读，note_id 来自 user/posted 三方配对｜草稿箱另有一条同名旧稿（2026-10-25 01:55），台账不再重复记"
- },
- {
-  "id": "ai-math-solver",
-  "at": "2026-11-27 10:40",
-  "note_id": "6b08edb1000000002a0245c4",
-  "title": "拍照上传秒解数学题",
-  "note": "2026-11-27 10:47 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）"
- },
- {
-  "id": "static-run",
-  "at": "2026-11-28 10:57",
-  "note_id": "6b0a4319000000002b0182bc",
-  "title": "Static.run：静态网站免费托管",
-  "note": "2026-11-28 10:57 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口"
- },
- {
-  "id": "roster-for-slack",
-  "at": "2026-11-29 10:51",
-  "note_id": "6b0b8c2c0000000018029aae",
-  "title": "Roster：Slack团队自动排班",
-  "note": "2026-11-29 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）"
- },
- {
-  "id": "chatsell-co",
-  "at": "2026-11-30 09:56",
-  "note_id": "6b0cd7b6000000001802af6b",
-  "title": "Chatsell：网店 AI 导购",
-  "note": "2026-11-30 09:56 publish_one FIFO 发出；回读命中已发布列表首条，note_id 来自 user/posted 接口回读（脚本未对上 case id，手工补账）｜草稿箱另有一条同名旧稿（2026-10-25 01:40），台账不再重复记"
- },
- {
-  "id": "demopolish",
-  "at": "2026-12-01 07:31"
- },
- {
-  "id": "fastwrite-io",
-  "at": "2026-12-03 14:53",
-  "title": "fastwrite.io：提升学术写作",
-  "note": "2026-12-03 有头 CDP 发出（headless 图片体检挂起）；回读命中已发布列表且 URL 跳转；note_id 待 user/posted 回填｜公开页正文回读通过，note_id 已回填",
-  "note_id": "6b1111a0000000000c00f92d",
-  "url": "https://www.xiaohongshu.com/explore/6b1111a0000000000c00f92d?xsec_token=YBcgTOhf8dU9XRzN8LYFQJd2y5O2G1ijYojjGu0Es3uks=&xsec_source=pc_user"
- },
- {
-  "id": "1lookup",
-  "at": "2026-12-04 08:42"
- },
- {
-  "id": "le19emetrou",
-  "at": "2026-12-05 11:43"
- },
- {
-  "id": "magicslides-app",
-  "at": "2026-12-06 10:27"
- },
- {
-  "id": "vid-ai",
-  "at": "2026-12-07 22:42"
- },
- {
-  "id": "genius-ai",
-  "at": "2026-12-08 20:16"
- },
- {
-  "id": "ext-ep-003-freedoom",
-  "at": "2026-12-08 22:16",
-  "title": "Freedoom：免费合法的毁灭战士",
-  "note": "2026-12-08 游戏仓补 3 张 xhs-N.png 配图后 build+send-draft 真发；独立双回读通过（草稿箱 17→16 移出 + 笔记管理全部 63 首条命中 22:16）；note_id 由 user/posted?tab=0 现场证据 total=63 精确配对回填",
-  "note_id": "6b181138000000000901e9ae",
-  "url": "https://www.xiaohongshu.com/explore/6b181138000000000901e9ae"
- },
- {
-  "id": "stan",
-  "at": "2026-12-09 12:48"
- },
- {
-  "id": "viktor",
-  "at": "2026-12-10 12:28"
- },
- {
-  "id": "ext-ep-004-quake",
-  "at": "2026-12-11 13:40"
- },
- {
-  "id": "medvi",
-  "at": "2026-12-13 14:48"
- },
- {
-  "id": "ext-ep-005-supertux",
-  "at": "2026-12-14 09:43"
- }
 ]

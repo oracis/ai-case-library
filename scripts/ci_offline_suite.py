@@ -27,9 +27,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(ROOT, "scripts")
-DATA = os.path.join(ROOT, "data")
+from _bootstrap import DATA, ROOT, SCRIPTS  # noqa: E402  统一入口样板（P1-1）
 
 # 顺序固定：先底层数据，再规则/闸，最后 E2E 判据
 SUITE = [
@@ -38,7 +36,7 @@ SUITE = [
     "test_zhihu_ledger_sync",
     "test_fifo_dedupe",
     "test_publish_one", "test_publish_slot", "test_verify_rules",
-    "test_cdp_core", "test_money_scale", "test_title_match",
+    "test_cdp_core", "test_wechat_text", "test_money_scale", "test_title_match",
     "test_score_table_guard", "test_handoff_contract",
     "test_reconcile_verdict", "test_hn_evidence",
     # 本轮新增
