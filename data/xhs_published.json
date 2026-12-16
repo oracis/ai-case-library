@@ -541,7 +541,12 @@
   },
   {
     "id": "demopolish",
-    "at": "2026-12-01 07:31"
+    "at": "2026-12-01 07:31",
+    "note_id": "6b0e0746000000002100c838",
+    "title": "DemoPolish：60秒生成演示视频",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b0e0746000000002100c838",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-01 07:31 vs 台账 at=2026-12-01 07:31；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "fastwrite-io",
@@ -553,23 +558,48 @@
   },
   {
     "id": "1lookup",
-    "at": "2026-12-04 08:42"
+    "at": "2026-12-04 08:42",
+    "note_id": "6b120c4d000000001203db81",
+    "title": "1Lookup：一个 API 查电话邮箱",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b120c4d000000001203db81",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-04 08:41 vs 台账 at=2026-12-04 08:42；db 已有同值未改动；published_at 快照不动）"
   },
   {
     "id": "le19emetrou",
-    "at": "2026-12-05 11:43"
+    "at": "2026-12-05 11:43",
+    "note_id": "6b138868000000001b02acc7",
+    "title": "le19emetrou：高尔夫开瓶器",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b138868000000001b02acc7",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-05 11:43 vs 台账 at=2026-12-05 11:43；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "magicslides-app",
-    "at": "2026-12-06 10:27"
+    "at": "2026-12-06 10:27",
+    "note_id": "6b14c7f9000000000f02b053",
+    "title": "MagicSlides：主题自动做PPT",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b14c7f9000000000f02b053",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-06 10:27 vs 台账 at=2026-12-06 10:27；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "vid-ai",
-    "at": "2026-12-07 22:42"
+    "at": "2026-12-07 22:42",
+    "note_id": "6b16c5ac000000002903fd12",
+    "title": "Vid.AI：AI短视频一键制作",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b16c5ac000000002903fd12",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-07 22:41 vs 台账 at=2026-12-07 22:42；db 已有同值未改动；published_at 快照不动）"
   },
   {
     "id": "genius-ai",
-    "at": "2026-12-08 20:16"
+    "at": "2026-12-08 20:16",
+    "note_id": "6b17f50c000000002901161c",
+    "title": "Genius AI：美发店预约收银后台",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b17f50c000000002901161c",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-08 20:16 vs 台账 at=2026-12-08 20:16；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "ext-ep-003-freedoom",
@@ -581,26 +611,59 @@
   },
   {
     "id": "stan",
-    "at": "2026-12-09 12:48"
+    "at": "2026-12-09 12:48",
+    "note_id": "6b18dd90000000000202ce6f",
+    "title": "Stan：帮创作者靠粉丝赚钱",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b18dd90000000000202ce6f",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-09 12:48 vs 台账 at=2026-12-09 12:48；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "viktor",
-    "at": "2026-12-10 12:28"
+    "at": "2026-12-10 12:28",
+    "note_id": "6b1a2a3f000000002501d816",
+    "title": "Viktor：住在群聊里的 AI",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b1a2a3f000000002501d816",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-10 12:27 vs 台账 at=2026-12-10 12:28；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "ext-ep-004-quake",
-    "at": "2026-12-11 13:40"
+    "at": "2026-12-11 13:40",
+    "note_id": "6b1b8bf5000000000202e7b9",
+    "title": "Quake：1999 年开源的雷神之锤",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b1b8bf5000000000202e7b9",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-11 13:36 vs 台账 at=2026-12-11 13:40；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "medvi",
-    "at": "2026-12-13 14:48"
+    "at": "2026-12-13 14:48",
+    "note_id": "6b1e3f2c000000002a00f42c",
+    "title": "省掉的合规成本，最后都变成账单",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b1e3f2c000000002a00f42c",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-13 14:46 vs 台账 at=2026-12-13 14:48；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "ext-ep-005-supertux",
-    "at": "2026-12-14 09:43"
+    "at": "2026-12-14 09:43",
+    "note_id": "6b1f498c000000001203906c",
+    "title": "SuperTux：开源跳跃游戏的关卡设计",
+    "evidence": "online_readback_20261216",
+    "url": "https://www.xiaohongshu.com/explore/6b1f498c000000001203906c",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；线上 time=2026-12-14 09:42 vs 台账 at=2026-12-14 09:43；db 只写 remote_id；published_at 快照不动）"
   },
   {
     "id": "vectosolve",
-    "at": "2026-12-15 09:11"
+    "at": "2026-12-15 09:11",
+    "note_id": "6b2093b4000000000c00f93a",
+    "title": "VectoSolve：位图转 SVG",
+    "evidence": "online_readback_20261215",
+    "note": "线上已发布列表唯一命中回填（noteId 与标题/时点三方一致；SQLite 只写 remote_id，published_at 快照 2026-12-15 09:11 不动）"
+  },
+  {
+    "id": "wagiff-app",
+    "at": "2026-12-16 12:49"
   }
 ]

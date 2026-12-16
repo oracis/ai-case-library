@@ -557,6 +557,12 @@
     "kind": "ai",
     "at": "2026-12-15 09:11",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "wagiff-app",
+    "kind": "ai",
+    "at": "2026-12-16 12:49",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "aliyun": [

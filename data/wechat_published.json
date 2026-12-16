@@ -28,10 +28,16 @@
   },
   "boothie-ai-photo-editor": {
     "title": "Boothie：AI 照片编辑器",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-16 13:22",
+    "status": "published",
     "appmsgid": "100000510",
-    "file": ""
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485206",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485206",
+    "verified_at": "2026-12-16 13:22"
   },
   "vid-ai": {
     "title": "Vid.AI：脚本一键变短视频",

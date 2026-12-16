@@ -1887,3 +1887,32 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - 本小节原写「9/10 落发或在审」「公众号 FIFO 队首 mausbot」，均已按终态改正。
 - **未动**：`db.upsert_post` / `_mark_manifest_published` 的 `published_at` 残留时点根因未修（仅手工修数）；`publish_manifest.json` 的 wechat 镜像口径未动（不入镜像）；游戏仓既有未提交改动（ep-012/ep-016/top-fps-42 等）不在本轮提交范围。本笔为 #329 追加从属，不占新号。
 - **顺带归档**：一次性脚本 `ep017_md2html.py`（把 ep-017 三套厚 md 转 content.py 同款 inline-style HTML）原先散在临时目录，被第 1 道闸 `check_tmp_leaks` 拦下；`--archive` 因脚本 `ROOT="D:/open-source-games"` 不合「ROOT=仓库根」判据退回，改为手工归档到 `scripts/_oneoff/ep017_md2html.py`（`from _bootstrap import ROOT, SCRIPTS`，游戏仓路径单列 `GAMES`，转换逻辑不变、未重跑），临时目录原文件删除。
+
+### 追加：12-16 全平台发布（8 published + 2 auditing）+ 公众号窗口/落账修复 + 小红书 11 条回填
+
+- **背景**：用户「全平台发布」→「A，现在就配合，我双击 launch_9228.bat」→「你没弹出二维码？」。今日 10 入口闸红面远大于昨日（薄稿 5 / 缺产物 2 / 缺稿 2 / 卡审核 2 / CSDN 合规超限 1），按铁律「无稿补稿 / 薄稿自动扩写、人工不参与」自主备课，发布环节扫码/滑块请用户配合。
+- **备稿**：FIFO 入口（wechat/bilibili/xhs）与知乎走草稿箱现成稿，薄稿只 warn 放行不重备；6 个非 FIFO 入口用 `drafts/deep/*.md`（2000+ 厚稿）经 `meta_scrub.scrub`（红线 #35）摆位到产物路径——新增 `scripts/_oneoff/prep_publish_20261216.py`（`--dry`/`--yes`，html 平台先剥注释再 escape，防 12-14 bug）。逐个过闸：头条原 `changelogfy` 被 `tt_compliance` 误判「社群」block → 换零 findings 的 `3dplotter`（未改稿）；CSDN `uizze` 删「公开数字/价格结构」两节降金额密度到零 block + 补一段纯工程判断到 2250 字（**未编造任何数字**，红线 #8）；腾讯云 `autocontent-api` 跑 `katex_money_fix --go` 修 3 处 `$N`（脚本重跑会写回，发前再修一次）；知乎 `ext-ep-014-the-battle-for-wesnoth` 用游戏仓 `article-game.md`（1427 字）+ 一段六边形网格工程拆解补到 2144 字。
+- **发布结果（8 published + 2 auditing）**：
+
+  | 平台 | 稿件 | 结果 |
+  |---|---|---|
+  | 博客园 | AI `picoo` | published 23988854（列表命中 + 公开页正文命中） |
+  | CSDN | AI `uizze` | published 172555839（列表命中 + 公开页正文命中 + 封面） |
+  | B站二号 | AI `advanced-gsc-mcp` | published 54406924（按标题命中 + aid 重分配） |
+  | 知乎 | 游戏 `ext-ep-014-the-battle-for-wesnoth` | published 2116513075641726048（已发表列表命中） |
+  | B站一号 | 游戏 `ext-ep-007-openttd` | published 54406994（FIFO 队首认亲失败 → `send-draft --case` 精确命中，db 自动落账） |
+  | 小红书 | AI `wagiff-app` | published（FIFO，已发布列表命中 + URL 变化） |
+  | 腾讯云 | AI `autocontent-api` | published 2812508（用户开 9228 → CDP 建草稿 → 草稿 364188 发布，匿名 GET 200 + 标题命中 + 无横幅） |
+  | 公众号 | AI `boothie-ai-photo-editor` | published（13:22，新 appmsgid 2247485206，接在昨日 vid-ai 2247485205 之后；已发表列表按标题回读命中） |
+  | 头条 | AI `3dplotter` | auditing——点发布后双读未命中，`toutiao_published_reconcile --apply` 复核线上 56 条无此标题 ⇒ 判死篇号，**未重发**（红线 #20） |
+  | 阿里云 | AI `blawgy-com` | auditing——用户拖滑块提交 article 1800072，平台仍「内容审核中」，匿名 GET 404，按真实语义记 auditing（同昨日 1799231 _path） |
+
+- **公众号窗口/扫码曲折（用户「你没弹出二维码？」）**：根因是**我先用脚本在沙箱起了 9222 占住 ChromeCDP profile，用户双击 `launch_9222.bat` 时窗口秒退、复用了我的窗口**，所以桌面看不到带二维码的窗口；第一次 `publish_one --yes` 等 300 秒超时退出（RC=124），但文章其实扫码成功发出去了（超时卡在发表后校验环节）。`launch_9222.bat` 加一行清理残留 `Default/LOCK`（对齐 `launch_9228.bat`，此前 LOCK 残留致秒退）；停掉沙箱 9222、杀掉 ChromeCDP 进程树、清 LOCK 释放 profile 后，第四次双击窗口真正归用户桌面。补落账后确认队首由 Boothie 前移到 Cometly。第二次尝试发 Cometly 因没等到扫码超时；再重试被额度闸拦（公众号每日 1 篇，Boothie 已是今日 1 篇）⇒ Cometly 留 12-17 轮，**未超额度重发**。
+- **落账修正（单行 UPDATE / 文本级，不整本重洗，红线 #22/#23/#26）**：
+  - CSDN `uizze`：`article_id` 台账 by None → 单条 UPDATE `remote_id=172555839` + 镜像 `data/csdn_drafts.json.uizze.article_id` 文本级填值（备份 `tmp/ledger_uizze_bak_*` / `csdn_drafts_uizze_bak_*`）。
+  - 公众号 `boothie-ai-photo-editor`：脚本超时未落账，按昨日 vid-ai 模板补——db 单条 UPDATE `state=published`/`published_at='2026-12-16 13:22'`/note 追加新 appmsgid（`remote_id` 保持草稿 appmsgid 100000510 口径）；`data/wechat_published.json` 补 `published_appmsgid=2247485206`/`sent_via=send`/`verified_at`（备份 `tmp/ledger_boothie_bak_*` / `wechat_published_boothie_bak_*`）。
+  - 小红书 11 条 BACKFILL（用户明确同意）：新增 `scripts/_oneoff/fix_xhs_vectosolve_20261215.py`（vectosolve 远端 ID + 合并草稿/已发重复登记）与 `scripts/_oneoff/fix_xhs_backfill_11_20261216.py`（11 条线上只读列表逐条锚点/时点/唯一性比对回填 note_id，db 只写 remote_id、published_at 快照不动），产物落 `data/xhs_published.json`（+87 行，note_id/url/title/evidence 齐全）。
+  - 元叙述清洗写回（红线 #35）：干跑 `publish_one --all` 触发，`drafts/newbatch/csdn/stat-ai.md`（去「支付网关 API 直读 verification=stripe / 快照不是现值」等来源元叙述）、`out/articles/advanced-gsc-mcp.html`（改标题、去来源行）、`out/articles/ai-baby-generator.html`。
+  - B站一号 `ext-ep-007-openttd`：`data/bili_drafts.json` FIFO 出队，`data/bili_published.json` +1；头条 `data/toutiao_drafts.json` 出队（white-glove-content/boothie/ext-ep-013-0-a-d）、`data/toutiao_published.json` 键序重排（值全等）；`publish_manifest.json`/`cover_readback.json`/`yun_finalize.json`/`publish_kind_log.json`/`longtail_sync.json` 按各平台发布同步。
+- **遗留（下一轮）**：头条 `3dplotter`（死篇号，不重发）、阿里云 `blawgy-com`（待过审，过审后跑 `yun_state.py 1800072` 补账，同昨日 1799231）、公众号 `cometly`（额度顺延 12-17）；`db.upsert_post` 的 `published_at` 残留根因仍未修（继续手工修数）；孤儿草稿 364187（腾讯云 dry-run 建的）留在草稿箱未清（不影响发布，用台账 364188）。
+- **验证**：6 个非 FIFO 入口逐平台 `--case` 干跑闸从全红转全绿；博客园/CSDN/知乎/腾讯云公开页匿名 GET 标题命中，B站二号/一号按标题命中 + aid 重分配，小红书/公众号已发表列表回读命中；`case_store.py --check` 镜像与库一致。本笔为 #329 追加从属，不占新号。

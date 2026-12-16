@@ -1674,5 +1674,32 @@
   "cover": "https://case.ydtgo.top/covers/ext-ep-017-shattered-pixel-dungeon.png",
   "via": "cdp-9228",
   "ts": "2026-12-15 08:58:50"
+ },
+ "autocontent-api-2026-12-16-1": {
+  "case": "autocontent-api",
+  "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "364188",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=364188"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-16 12:55:33"
+ },
+ "blawgy-com-2026-12-16-1": {
+  "case": "blawgy-com",
+  "title": "让搜索引擎持续看见你：一个自动发文服务的工程账",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1762664",
+    "url": "https://developer.aliyun.com/article/new?edit=1762664#/",
+    "reused": true
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-16 13:02:55"
  }
 }
