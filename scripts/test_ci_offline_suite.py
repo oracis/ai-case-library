@@ -24,7 +24,7 @@ import ci_offline_suite as CS  # noqa: E402
 RECOVERED = ("test_fit_ready", "test_score_value_parity",
              "test_jargon", "test_make_article")
 # 2026-12-16 P1：正式对账脚本的测试，本地早有但 CI 白名单漏收，一并钉死。
-P1_ADDED = ("test_pub_reconcile", "test_repair_manifest_fields")
+P1_ADDED = ("test_pub_reconcile", "test_repair_manifest_fields", "test_backfill_remote_id")
 
 
 def _has_unittest_case(name):

@@ -58,6 +58,8 @@ SUITE = [
     "test_pub_reconcile",
     # 2026-12-16 P1：manifest 字段修复的隔离测试（临时文件 + mock，不碰真台账）
     "test_repair_manifest_fields",
+    # 2026-12-16 工具A：remote_id 回填的隔离测试（临时库 + 临时 manifest，不碰真台账）
+    "test_backfill_remote_id",
     # 公网 E2E：CI 无外网时脚本会 skipTest（诚实跳过，不假绿）
     "test_public_site_e2e",
     # 2026-12-16 从红灯收回（评分数据债已补 + baseline 快照隔离，见文件头）
