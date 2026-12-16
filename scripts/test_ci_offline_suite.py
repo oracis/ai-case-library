@@ -8,7 +8,8 @@
      无人察觉地把本该跑的测试排除在 CI 门外。
   2. 脚本式测试（无 unittest.TestCase）必须在 SCRIPT_TESTS 组、**不能**
      混进 SUITE —— `-m unittest` 加载脚本式文件得 0 项，会假绿。
-  3. 2026-12-16 工具 B 的 test_fix_published_at 也钉在 SUITE（TOOL_B_ADDED）。
+  3. 2026-12-16 工具 B/C 的 test_fix_published_at / test_fix_case_fields
+     也钉在 SUITE（TOOL_B_ADDED / TOOL_C_ADDED）。
 
 只读，不跑被测测试本身（那是 CI 套件的事），只检查白名单声明与文件事实。
 """
@@ -26,8 +27,9 @@ RECOVERED = ("test_fit_ready", "test_score_value_parity",
              "test_jargon", "test_make_article")
 # 2026-12-16 P1：正式对账脚本的测试，本地早有但 CI 白名单漏收，一并钉死。
 P1_ADDED = ("test_pub_reconcile", "test_repair_manifest_fields", "test_backfill_remote_id")
-# 2026-12-16 工具B：新增的 published_at 修正测试也钉进 SUITE，防漏收。
+# 2026-12-16 工具B/C：新增的 published_at / case 字段修正测试也钉进 SUITE，防漏收。
 TOOL_B_ADDED = ("test_fix_published_at",)
+TOOL_C_ADDED = ("test_fix_case_fields",)
 
 
 def _has_unittest_case(name):
@@ -60,6 +62,12 @@ class TestSuiteRoster(unittest.TestCase):
 
     def test_tool_b_added_is_registered(self):
         for name in TOOL_B_ADDED:
+            self.assertIn(name, CS.SUITE, "%s 又被移出 CI 白名单了" % name)
+            self.assertTrue(_has_unittest_case(name),
+                            "%s 没有 TestCase，放进 SUITE 会 0 项假绿" % name)
+
+    def test_tool_c_added_is_registered(self):
+        for name in TOOL_C_ADDED:
             self.assertIn(name, CS.SUITE, "%s 又被移出 CI 白名单了" % name)
             self.assertTrue(_has_unittest_case(name),
                             "%s 没有 TestCase，放进 SUITE 会 0 项假绿" % name)
