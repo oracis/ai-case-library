@@ -517,6 +517,18 @@
       "title": "Shopify 商家的 Meta 追踪本来就是错的，于是有了"
     }
   },
+  "autocontent-api": {
+    "tencentcloud": {
+      "at": "2026-12-16 12:59:22",
+      "attempt": 0,
+      "draft_id": "364188",
+      "published_at": "2026-12-16 12:59:22",
+      "remote_id": "2812508",
+      "state": "published",
+      "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
+      "url": "https://cloud.tencent.com/developer/article/2812508"
+    }
+  },
   "autoreels-ai": {
     "aliyun": {
       "at": "2026-11-25 11:02:00",
@@ -2511,6 +2523,16 @@
       "state": "published",
       "title": "六边形战棋的规则怎么落地：拆韦诺之战的引擎分层",
       "url": "https://cloud.tencent.com/developer/article/2790481"
+    },
+    "zhihu": {
+      "at": "2026-12-16 12:40:43",
+      "attempt": 0,
+      "draft_id": "2116513075641726048",
+      "published_at": "2026-12-16 12:40:43",
+      "remote_id": "2116513075641726048",
+      "state": "published",
+      "title": "The Battle for Wesnoth，开源战棋老兵",
+      "url": "https://zhuanlan.zhihu.com/p/2116513075641726048"
     }
   },
   "ext-ep-015-openrct2": {
@@ -3822,6 +3844,16 @@
       "remote_id": "54204791",
       "state": "published",
       "title": "Roblox 里的 AI 代码与模型协作工具形态拆解"
+    },
+    "cnblogs": {
+      "at": "2026-12-16 12:26:42",
+      "attempt": 0,
+      "draft_id": "23988854",
+      "published_at": "2026-12-16 12:26:42",
+      "remote_id": "23988854",
+      "state": "published",
+      "title": "Roblox 里的 AI 代码与模型协作工具形态拆解",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23988854"
     }
   },
   "pieter-levels": {
@@ -4957,6 +4989,16 @@
       "remote_id": "54165760",
       "state": "published",
       "title": "编码代理也需要看图：一个把设计参考做成工具调用的服务"
+    },
+    "csdn": {
+      "at": "2026-12-16 12:28:22",
+      "attempt": 0,
+      "draft_id": "",
+      "published_at": "2026-12-16 12:28:22",
+      "remote_id": "172555839",
+      "state": "published",
+      "title": "给编码代理喂设计素材：一个 MCP 分发服务的形态拆解",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/172555839"
     }
   },
   "uplinked-b-v": {
