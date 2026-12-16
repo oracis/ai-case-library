@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""2026-11-11 第二轮收尾：补正 CSDN 实际已发表却仍记 draft 的脏行。
+"""回填 remote_id 请用 scripts/backfill_remote_id.py
+
+2026-11-11 第二轮收尾：补正 CSDN 实际已发表却仍记 draft 的脏行。
 
 判据：发布后独立双回读已通过（列表 170501859 标题逐字 + 公开页 8931 字/5 词）。
 只做单行 UPDATE，⛔ 不用 Manifest.save() 整本落盘。

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小红书 11 条 BACKFILL 回填（2026-12-16，用户明确同意）。
+"""回填 remote_id 请用 scripts/backfill_remote_id.py
+
+小红书 11 条 BACKFILL 回填（2026-12-16，用户明确同意）。
 
 判据（每条必须全过，否则整批 abort）
 --------------------------------------
