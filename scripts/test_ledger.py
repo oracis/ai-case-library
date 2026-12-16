@@ -479,5 +479,91 @@ class TestPublishedAtNoRewind(unittest.TestCase):
                          "_db_sync 用陈旧 JSON at 打回了真实发表时点")
 
 
+class TestDbFailureVisible(_TmpData):
+    """P1-3：db 写失败必须可见（计数+告警），但仍不拦 JSON 主流程。
+
+    except 先别动 —— 本组先写测试对着现有 `except: pass` 复现红灯，
+    证明「失败不可见」确实存在；同时钉死两条不变量：
+      ① 失败不 re-raise，save 照常写 JSON；
+      ② _db_enabled() 为 False（db 缺席/临时目录）时不计数、不告警。
+    """
+    def setUp(self):
+        super().setUp()
+        import db
+        self.db = db
+        L.reset_db_fail_stats()
+
+    def tearDown(self):
+        L.reset_db_fail_stats()
+        super().tearDown()
+
+    def _fake_conn(self):
+        """假连接：get_conn 返回它，close_conn 空操作，不碰真库。"""
+        from unittest.mock import MagicMock
+        return MagicMock()
+
+    def test_upsert_failure_is_counted_and_warned(self):
+        """_db_sync 的 upsert 抛异常 ⇒ 计数+1、有样本、stderr 有告警、不抛。"""
+        from unittest.mock import patch
+        import io
+        rec = {"id": "c-fail", "state": "published", "at": "2026-12-16 10:00"}
+        err = RuntimeError("disk full")
+        with patch.object(L, "DATA", os.path.join(L.ROOT, "data")), \
+             patch.object(self.db, "get_conn", return_value=self._fake_conn()), \
+             patch.object(self.db, "close_conn", return_value=None), \
+             patch.object(self.db, "upsert_post", side_effect=err), \
+             patch.object(sys, "stderr", new_callable=io.StringIO) as cap:
+            L._db_sync("bilibili", rec)  # 不许抛
+        st = L.db_fail_stats()
+        self.assertEqual(st["count"], 1, "db upsert 失败没被计数（except 仍吞着）")
+        self.assertTrue(any("c-fail" in s for s in st["samples"]),
+                        "样本里没有失败的 case_id")
+        self.assertIn("db 写失败", cap.getvalue(), "stderr 没有告警")
+
+    def test_remove_failure_is_counted(self):
+        """_db_remove 的 DELETE 抛异常 ⇒ 同样计数+告警、不抛。"""
+        from unittest.mock import patch
+        conn = self._fake_conn()
+        conn.execute.side_effect = RuntimeError("locked")
+        with patch.object(L, "DATA", os.path.join(L.ROOT, "data")), \
+             patch.object(self.db, "get_conn", return_value=conn), \
+             patch.object(self.db, "close_conn", return_value=None), \
+             patch("sys.stderr"):
+            L._db_remove("bilibili", "c-del")  # 不许抛
+        self.assertEqual(L.db_fail_stats()["count"], 1)
+
+    def test_db_absent_does_not_count(self):
+        """_db_enabled() False（db 缺席）⇒ 直接 return，不计数不告警。"""
+        from unittest.mock import patch
+        with patch.object(L, "_db_enabled", return_value=False), \
+             patch("sys.stderr") as cap:
+            L._db_sync("bilibili", {"id": "x", "state": "draft"})
+            L._db_remove("bilibili", "x")
+        self.assertEqual(L.db_fail_stats()["count"], 0,
+                         "db 缺席不该进失败计数（纯 JSON 口径被破坏）")
+        cap.assert_not_called()
+
+    def test_failure_does_not_block_json_save(self):
+        """db 失败不拦 JSON 主流程：save() 照常落盘、不抛异常。"""
+        from unittest.mock import patch
+        p = os.path.join(self.dir, "bili_published.json")
+        recs = {"c-ok": {"id": "c-ok", "state": "published",
+                         "remote_id": "1", "at": "2026-12-16"}}
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write("[]")
+        # 让异常发生在 _db_sync 内部的 try（mock db 出口），而非 patch 掉整个函数，
+        # 才能真正验证「except 吞掉、不拦 JSON 主流程」这条不变量。
+        # DATA 保持临时目录（_TmpData.setUp 已设）——JSON 写临时文件不碰真台账；
+        # 只把 _db_enabled 掰成 True 让 db 同步走 mock 出口。
+        with patch.object(L, "_db_enabled", return_value=True), \
+             patch.object(self.db, "get_conn", return_value=self._fake_conn()), \
+             patch.object(self.db, "close_conn", return_value=None), \
+             patch.object(self.db, "upsert_post", side_effect=RuntimeError("db down")), \
+             patch("sys.stderr"):
+            L.save("bilibili", recs)  # 不许抛
+        with open(p, encoding="utf-8") as f:
+            self.assertIn("c-ok", f.read(), "db 失败把 JSON 落盘也拦了")
+
+
 if __name__ == "__main__":
     unittest.main()

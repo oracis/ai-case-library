@@ -387,6 +387,40 @@ def _db_enabled():
     return _db is not None and DATA == os.path.join(ROOT, "data")
 
 
+# 🚨 2026-12-16 P1-3：db 写失败不再无声。
+# 历史上这里两处 `except: pass` 让 db 写失败完全不可见 —— JSON 显示成功、
+# db 却没写，是台账对账差异的潜伏来源（JSON 镜像反过来污染真值的近亲问题）。
+# 不变量：① 失败**不 re-raise**，JSON 主流程照走（save 已先把 JSON 落盘）；
+#         ② 只统计真正尝试写 db 的失败 —— _db_enabled() 为 False 时（db 缺席
+#            或测试临时目录）在调用方直接 return，不进计数，保「纯 JSON 照常工作」。
+_DB_FAIL_COUNT = 0
+_DB_FAIL_SAMPLES = []          # 有界样本，最多 5 条，供 stderr 之外的追溯
+_DB_FAIL_SAMPLE_MAX = 5
+
+
+def db_fail_stats():
+    """只读：返回 db 写失败的累计计数与最近样本（巡检/测试用，无副作用）。"""
+    return {"count": _DB_FAIL_COUNT, "samples": list(_DB_FAIL_SAMPLES)}
+
+
+def reset_db_fail_stats():
+    """清零失败计数（测试隔离 / 巡检周期重置用）。"""
+    global _DB_FAIL_COUNT
+    _DB_FAIL_COUNT = 0
+    del _DB_FAIL_SAMPLES[:]
+
+
+def _db_fail(op, platform, ident, exc):
+    """记一次 db 写失败：计数 + 有界样本 + stderr 告警，但仍不拦主流程。"""
+    global _DB_FAIL_COUNT
+    _DB_FAIL_COUNT += 1
+    msg = "%s %s/%s: %s: %s" % (op, platform, ident,
+                                type(exc).__name__, exc)
+    if len(_DB_FAIL_SAMPLES) < _DB_FAIL_SAMPLE_MAX:
+        _DB_FAIL_SAMPLES.append(msg)
+    sys.stderr.write("[ledger] ⚠ db 写失败（JSON 已落盘，db 未同步）：%s\n" % msg)
+
+
 def _db_sync(platform, rec):
     """把一条统一视图记录同步进 SQLite `platform_posts`（真值）。
 
@@ -425,8 +459,8 @@ def _db_sync(platform, rec):
             "note": rec.get("note") or "",
         })
         conn.commit()
-    except Exception:                                  # noqa: BLE001
-        pass                                           # db 失败不拦 JSON 主流程
+    except Exception as exc:                           # noqa: BLE001
+        _db_fail("upsert", platform, rec.get("id", "?"), exc)  # 计数+告警，不 re-raise
     finally:
         _db.close_conn()
 
@@ -440,8 +474,8 @@ def _db_remove(platform, cid):
         conn.execute("DELETE FROM platform_posts WHERE case_id=? AND platform=?",
                      (cid, plat))
         conn.commit()
-    except Exception:                                  # noqa: BLE001
-        pass
+    except Exception as exc:                           # noqa: BLE001
+        _db_fail("remove", platform, cid, exc)         # 计数+告警，不 re-raise
     finally:
         _db.close_conn()
 

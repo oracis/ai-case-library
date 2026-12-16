@@ -1960,3 +1960,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - CI 套件 610 → 627 → **636 项 OK、rc=0、真值零污染**（28 模块 + 1 脚本式）；`.github/workflows/ci.yml` 步骤名 610 → 636 用例并补 P1 说明；文件头注释同步。
 - **验证**：`py_compile` 5 文件全过；七闸 tmp_leaks/bootstrap/eol/write_eol/store_bypass/wechat_regress/gate_scope（ci_offline_suite 命中自身闭包 rc=0）全绿；YAML 无 tab、缩进正常。
 - **未做**：P1-3 静默吞异常（`ledger.py:428,443` 两处 `except: pass` 改计数告警 + 测试）——本轮用户选 1+2 未含 3，且改失败路径行为需保「db 缺席时纯 JSON 照常工作」口径，另开一轮。
+
+## #332 P1-3 收尾：db 写失败不再无声（用户「开，把 P1-3 那两处也一起改」→「两处 except 先别动」→「接上 except 让 2 红转绿」）
+
+- **测试先行**：先按「except 先别动」写了 `test_ledger.TestDbFailureVisible`（4 项）对着原 `except: pass` 复现——2 红（`0 != 1`：upsert/remove 失败没被计数，证明失败确实不可见）+ 2 绿（不变量：db 缺席不计数、失败不拦 JSON save），确认测试有效后才接线。
+- **改法**：`ledger.py` 新增 `_DB_FAIL_COUNT`/`_DB_FAIL_SAMPLES`（有界 5）+ 只读 `db_fail_stats()`/`reset_db_fail_stats()` + `_db_fail(op,platform,ident,exc)`（计数+样本+stderr「⚠ db 写失败（JSON 已落盘，db 未同步）」告警）。两处 `except: pass`（`_db_sync` upsert、`_db_remove` DELETE）改为 `except Exception as exc: _db_fail(...)`。
+- **两条不变量守死**：① 仍 **不 re-raise**，JSON 主流程照走（`save` 先落盘 JSON 再同步 db）；② `_db_enabled()` 为 False（db 缺席/测试临时目录）在调用方直接 return、不进计数不告警 ⇒ 保「纯 JSON 照常工作」。失败样本有界 5 条，告警仅在真正尝试写 db 失败时触发，不误报。
+- 测试脚手架两坑（已修）：mock 必须打在 db 出口(`upsert_post`/`conn.execute`)让异常发生在 `_db_sync` 内部 try，patch 整个 `_db_sync` 会穿透；不变量测试不能把 `DATA` patch 回真路径（会写真台账），改 patch `_db_enabled=True` + DATA 留临时目录。
+- **验证**：接线后 4 项全绿（2 红转绿）；完整 `test_ledger` 34 项 OK；`test_bili_settle/publish_slot/publish_one` 100 项 OK（ledger 命中 B站 闭包）；CI 套件 **636 → 640 项 OK、rc=0、真值零污染**。七闸全绿（gate_scope 命中 ledger.py 在 bilibili 闭包）。
+- ⚠️ 本轮会话被**误注入金融 skill**（内容自带「与任务无关请忽略」，用户也质疑），与本项目无关，已忽略。
