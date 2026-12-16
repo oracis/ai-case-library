@@ -34,3 +34,9 @@
 | # | sha | committer | 相对上一版 | CHANGELOG | tree | subject |
 |---|---|---|---|---|---|---|
 | 10 | `aa8fa69` | 2026-12-08 23:39:19 | 起点（父 `f9a74a3`） | 1505 | `631796a` | Bump runbook version to 1.2.6 |
+
+## 2026-12-16（main）
+
+| # | sha | committer | 相对上一版 | CHANGELOG | tree | subject |
+|---|---|---|---|---|---|---|
+| 11 | `0b2a848` | 2026-12-16 14:48:13 | 起点（父 `888de0c`） | 1953 | `a0e9a4d` | data: 补上 P0-2 审计抓到的 4 条 manifest 缺口（#330 从属） |
