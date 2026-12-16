@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""修正阿里云 6 条的 published_at（2026-11-25）。
+"""修正 published_at 请用 scripts/fix_published_at.py
+
+修正阿里云 6 条的 published_at（2026-11-25）。
 
 为什么会错：`yun_state.record_publish()` 落库时用 `now` 写 `published_at`，
 而这次回填的 6 条里，3 条是历史遗留（11-17 / 11-20 / 11-24 就已公开），

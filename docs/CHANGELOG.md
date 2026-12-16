@@ -2022,3 +2022,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **背景**：#338 加的是 3 行详细说明；用户本轮明确要 docstring 顶部就一行「造新 case 请用 ingest_cases.py」。
 - **改动**：4 个 ingest 脚本 docstring 第 1 行改为确切的「造新 case 请用 ingest_cases.py」，原 3 行详细指针删除、原摘要顺延到第 3 行。`store-allow:` 写口豁免保留（否则闸拦）。只动注释、逻辑零改动。`docs/INGEST_PLAN.md` 第六节同步为确切一行措辞。
 - **验证**：4 文件 `py_compile` 过、`check_store_bypass --staged` rc=0；`git diff` 仅 docstring 行移动、无逻辑改动、行尾保持 LF。未推远端（红线 #14）。
+
+## #340 存量 5 个可迁样本加迁移指针（用户确认后落实）
+
+- **背景**：#337 残留段评估「可执行建议」第 1 条——5 个可整段迁 A/B 的样本保留原逻辑、只加 docstring 指针；用户本轮确认落实。
+- **改动**：A 组 3 个（`fix_xhs_vectosolve_20261215`/`fix_xhs_backfill_11_20261216`/`fix_ledger_round2_20261111`）docstring 顶部加一行「回填 remote_id 请用 scripts/backfill_remote_id.py」；B 组 2 个（`fix_aliyun_published_at_20261125`/`fix_ledger_round_20261111`）加「修正 published_at 请用 scripts/fix_published_at.py」（沿用文档建议措辞的序列化单行）。**只动 docstring、逻辑零改动**：5 文件各 +3/-1（加一行指针 + 摘要顺延）。`docs/ONEOFF_RESIDUE_EVAL.md` 第五节建议 1 同步标为已落实。
+- **验证**：5 文件 `py_compile` 过；`git diff` 仅 docstring 加行、无逻辑改动、行尾保持 LF、末尾换行正常。未推远端（红线 #14）。

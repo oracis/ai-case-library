@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""回填 vectosolve 小红书远端 ID + 合并重复登记（2026-12-15，用户明确同意）。
+"""回填 remote_id 请用 scripts/backfill_remote_id.py
+
+回填 vectosolve 小红书远端 ID + 合并重复登记（2026-12-15，用户明确同意）。
 
 背景
 ----

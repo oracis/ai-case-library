@@ -108,8 +108,11 @@ title=?, updated_at=? WHERE ...`，rid 与 pt 与 state/note/title 在同一条 
 
 ## 五、可执行建议（均需用户确认后才动）
 
-1. **不改存量脚本**：5 个可迁样本保留原样，只在脚本 docstring 顶部加一行迁移指针
-   「同类操作请用 `scripts/backfill_remote_id.py` / `fix_published_at.py`」——是否加由用户定。
+1. **不改存量脚本**（2026-12-16 用户确认后已落实）：5 个可迁样本保留原逻辑，只在脚本
+   docstring 顶部加一行迁移指针——A 组 3 个（`fix_xhs_vectosolve`/`fix_xhs_backfill_11`/
+   `fix_ledger_round2`）为「回填 remote_id 请用 scripts/backfill_remote_id.py」，B 组 2 个
+   （`fix_aliyun_published_at`/`fix_ledger_round`）为「修正 published_at 请用
+   scripts/fix_published_at.py」。只动 docstring、逻辑零改动。
 2. **未来新增走工具**：rid 补空、陈旧 at 修正两类新需求强制走 A/B，不再写新 oneoff。
 3. **可选补强工具 B**：若要把 `fix_wx_orphan` 那类"公开页真时点回拨"也纳入，需要新增
    一个独立的"回拨裁定工具"（带用户确认闸），**不是**放宽 B 的只前进口径（红线：
