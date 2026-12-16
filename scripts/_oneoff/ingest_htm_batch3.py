@@ -2,6 +2,10 @@
 # -*- coding: utf-8 -*-
 """「有条件」6 条入库（serviceform / salesrobot / jobright / sandra-ai / outward / workhero）。
 
+> 迁移指针（2026-12-16）：本脚本为历史一次性造册，保留不改以存历史；今后**造新 case**
+> 请改用 `scripts/ingest_cases.py`（清单驱动、默认干跑、`--apply` 才写，走 db.upsert_case +
+> export_cases_to_json 正式出口，含备份与零漂移回读）。详见 docs/INGEST_PLAN.md。
+
 来源：`_howtomakemi_backlog小团队筛选.md` 的「6 条有条件」档 —— 产品形态成立，
 但缺的是渠道、平台、创始人 IP、行业履历或真人兜底，不是产品本身。
 
@@ -437,6 +441,7 @@ def main():
     if not add:
         return 0
     data.extend(add)
+    # store-allow: 历史 oneoff 造册脚本，原写口保留仅存历史；新造册走 ingest_cases.py
     atomicio.write_json(CASES, data, indent=2)
     print("已写入 %s（%d 条）" % (CASES, len(data)))
     return 0
