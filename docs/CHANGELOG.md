@@ -1916,3 +1916,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - B站一号 `ext-ep-007-openttd`：`data/bili_drafts.json` FIFO 出队，`data/bili_published.json` +1；头条 `data/toutiao_drafts.json` 出队（white-glove-content/boothie/ext-ep-013-0-a-d）、`data/toutiao_published.json` 键序重排（值全等）；`publish_manifest.json`/`cover_readback.json`/`yun_finalize.json`/`publish_kind_log.json`/`longtail_sync.json` 按各平台发布同步。
 - **遗留（下一轮）**：头条 `3dplotter`（死篇号，不重发）、阿里云 `blawgy-com`（待过审，过审后跑 `yun_state.py 1800072` 补账，同昨日 1799231）、公众号 `cometly`（额度顺延 12-17）；`db.upsert_post` 的 `published_at` 残留根因仍未修（继续手工修数）；孤儿草稿 364187（腾讯云 dry-run 建的）留在草稿箱未清（不影响发布，用台账 364188）。
 - **验证**：6 个非 FIFO 入口逐平台 `--case` 干跑闸从全红转全绿；博客园/CSDN/知乎/腾讯云公开页匿名 GET 标题命中，B站二号/一号按标题命中 + aid 重分配，小红书/公众号已发表列表回读命中；`case_store.py --check` 镜像与库一致。本笔为 #329 追加从属，不占新号。
+
+### 追加：14:xx 两篇待审台账补进主镜像（用户「待审的那 2 个台账也一起提交」）
+
+- 上一笔 `dcf01cc` 的说明写了「8 published + 2 auditing」，但那 2 篇 auditing 只落在被 gitignore 的 `data/ledger.db`（真值库不进版本库），`longtail_sync`/`cover_readback` 里只有它们的建稿/封面痕迹，被跟踪的主台账镜像 `publish_manifest.json` 里**根本没有** `3dplotter`、`blawgy-com` 条目——等于待审态没真正进版本库。本笔按 db 真值单条补进 manifest。
+- 写入走 `multiplatform.state.patch_manifest_one()`（单条 patch，禁止整本重刷，红线 #22/#24）：`3dplotter/toutiao` = auditing（`at` 12-16 12:30、note「ui_publish_unverified:已发表列表/草稿箱双读均未命中」）；`blawgy-com/aliyun` = auditing（`remote_id=1800072`、`draft_id=1762664`、标题、12-16 13:03:32、审核中 note）。auditing 行**不写 `published_at`**（红线 #19：只属 published 行）。diff 仅两处 case 块、无格式噪音。
+- 本笔为 #329 追加从属，不占新号。

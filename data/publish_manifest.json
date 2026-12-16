@@ -135,6 +135,15 @@
       "url": "https://zhuanlan.zhihu.com/p/2099504180557768154"
     }
   },
+  "3dplotter": {
+    "toutiao": {
+      "at": "2026-12-16 12:30",
+      "attempt": 0,
+      "error": "ui_publish_unverified:已发表列表/草稿箱双读均未命中",
+      "remote_id": "",
+      "state": "auditing"
+    }
+  },
   "advanced-gsc-mcp": {
     "bilibili2": {
       "at": "2026-12-16 12:39 草稿箱→发布（send-draft）",
@@ -659,6 +668,17 @@
       "remote_id": "6acb59ac000000001801bb7c",
       "state": "published",
       "title": "输入想法几分钟出成片，累计赚 162 万"
+    }
+  },
+  "blawgy-com": {
+    "aliyun": {
+      "at": "2026-12-16 13:03:32",
+      "attempt": 0,
+      "draft_id": "1762664",
+      "error": "[2026-12-16 阿里云发布] 草稿 1762664 → 文章 1800072；匿名 GET https://developer.aliyun.com/article/1800072：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）",
+      "remote_id": "1800072",
+      "state": "auditing",
+      "title": "让搜索引擎持续看见你：一个自动发文服务的工程账"
     }
   },
   "blazedocs-io": {
