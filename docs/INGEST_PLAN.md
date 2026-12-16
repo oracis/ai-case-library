@@ -110,6 +110,8 @@ python -X utf8 scripts/ingest_cases.py --in <清单.json> --apply    # 才写盘
 ## 六、存量 4 个脚本的处置（不删不移动）
 
 工具 D 是**新造册的正式入口**。4 个存量 oneoff 不删不移动（历史可追溯），
-**2026-12-16 已在 4 个脚本 docstring 顶部加迁移指针**（用户确认后落实）：指向
-`scripts/ingest_cases.py`，说明「造新 case 请用正式工具，本脚本仅存历史、不再复用」。
-只动 docstring 注释、逻辑零改动（4 文件各 +4 行，行尾保持 LF）。
+**2026-12-16 已在 4 个脚本 docstring 顶部加迁移指针**（用户确认后落实）：docstring
+第 1 行为确切一行「造新 case 请用 ingest_cases.py」（按用户指定措辞，原先的 3 行详细说明
+已精简）。只动 docstring 注释、逻辑零改动（4 文件行尾保持 LF）。另在 4 个写口上方各加
+1 行 `store-allow:` 豁免注释——历史 oneoff 保留原 `atomicio.write_*` 写口，改这 4 个文件
+会触发 `check_store_bypass --staged` 扫到固有写口，按闸既定口径显式豁免。
