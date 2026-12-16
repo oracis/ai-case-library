@@ -397,5 +397,87 @@ class TestDbSyncDraftHasNoPublishedAt(unittest.TestCase):
                          "已删行被 draft 同步打回或补了 pt")
 
 
+class TestPublishedAtNoRewind(unittest.TestCase):
+    """2026-12-15/16：`published_at` 被陈旧建稿时间打回的真根因。
+
+    verse（真实 12-15 09:17 被 10-25 建稿 at 打回）、boothie（真实 13:22 被
+    草稿 at 打回）连续两天靠手工 UPDATE 修数。根因是 send-draft 写对时点后，
+    任何一次 `ledger._db_sync` 全本 upsert 都会用 JSON 里的旧 `at` 覆盖它。
+    两层都要钉：db.upsert_post 的 `_later_ts` 保护 + _db_sync 端到端不再回拨。
+    """
+
+    def _mem_db(self):
+        import sqlite3
+        import db
+        conn = db.get_conn()
+        schemas = conn.execute(
+            "select sql from sqlite_master where type='table' "
+            "and name in ('cases','platform_posts')").fetchall()
+        db.close_conn()
+        mem = sqlite3.connect(':memory:')
+        mem.row_factory = sqlite3.Row          # upsert_post 用 r["col"] 取值
+        for (sql,) in schemas:
+            mem.execute(sql)
+        return mem, db
+
+    def _pt(self, mem, cid="p-no-rewind", plat="bilibili"):
+        return mem.execute(
+            "select state,published_at,updated_at from platform_posts "
+            "where case_id=? and platform=?", (cid, plat)).fetchone()
+
+    def test_upsert_post_keeps_later_published_at(self):
+        """同状态 published 重写：旧真实时点 12-15 不许被 10-25 建稿时间冲掉。"""
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-no-rewind", "bilibili", {
+            "state": "published", "published_at": "2026-12-15 09:17",
+            "remote_id": "54385051"})
+        db.upsert_post(mem, "p-no-rewind", "bilibili", {
+            "state": "published", "published_at": "2026-10-25 02:11",
+            "remote_id": "54385051", "note": "迟到的草稿侧同步"})
+        row = self._pt(mem)
+        self.assertEqual(row[1], "2026-12-15 09:17",
+                         "真实发表时点被陈旧建稿 at 打回了")
+
+    def test_upsert_post_accepts_forward_published_at(self):
+        """保护只挡回拨，不挡前进：过审补账写更晚的真实时点要能落。"""
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-forward", "aliyun", {
+            "state": "auditing", "published_at": "2026-12-16 13:03"})
+        db.upsert_post(mem, "p-forward", "aliyun", {
+            "state": "published", "published_at": "2026-12-16 13:20"})
+        row = self._pt(mem, "p-forward", "aliyun")
+        self.assertEqual(row[0], "published")
+        self.assertEqual(row[1], "2026-12-16 13:20")
+
+    def test_upsert_post_force_state_can_override(self):
+        """force_state=True 是显式出口，允许把 published_at 改回旧值。"""
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-force", "wechat", {
+            "state": "published", "published_at": "2026-12-16 13:22"})
+        db.upsert_post(mem, "p-force", "wechat", {
+            "state": "published", "published_at": "2026-10-01 01:00",
+            "force_state": True})
+        self.assertEqual(self._pt(mem, "p-force", "wechat")[1],
+                         "2026-10-01 01:00")
+
+    def test_db_sync_does_not_rewind_published_at(self):
+        """端到端：JSON at 是建稿时间时，_db_sync 不冲掉 db 里的真实发表时点。"""
+        from unittest.mock import patch
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-e2e", "bilibili", {
+            "state": "published", "published_at": "2026-12-16 13:22",
+            "remote_id": "54406924", "note": "草稿箱→发布（send-draft）"})
+        rec = {"id": "p-e2e", "state": "published", "at": "2026-10-20 03:15",
+               "remote_id": "54406924", "title": "稿件标题",
+               "note": "｜[旧] 建稿时的备注"}
+        with patch.object(L, "DATA", os.path.join(L.ROOT, "data")), \
+             patch.object(db, "get_conn", return_value=mem), \
+             patch.object(db, "close_conn", return_value=None):
+            L._db_sync("bilibili", rec)
+        row = self._pt(mem, "p-e2e", "bilibili")
+        self.assertEqual(row[1], "2026-12-16 13:22",
+                         "_db_sync 用陈旧 JSON at 打回了真实发表时点")
+
+
 if __name__ == "__main__":
     unittest.main()

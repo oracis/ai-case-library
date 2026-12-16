@@ -11,11 +11,19 @@
 
 白名单原则（别往里塞）：
   ✅ 纯逻辑、有临时库/临时目录隔离、单文件 <5s、无平台依赖、无网络；
-  ❌ test_fit_ready / test_make_article / test_score_value_parity —— 真值库
-     564→589 后新增案例缺评分表导致的**已知红灯**（数据债，CI 已红，需另修）；
-  ❌ test_jargon —— 依赖真库可见字段，seed 前后结果不稳（实测批量假红）；
   ❌ 各 *_publish / *_draft / cover_theme / prerender 等慢测试或需浏览器。
      它们保持本地按需跑（python scripts/run_all_tests.py）。
+
+2026-12-16 清掉 4 个「已知红灯」——它们早已不是红灯，白名单却没更新：
+  · test_fit_ready / test_score_value_parity —— 当年真值库 564→589 新增案例
+    缺评分表；库 599→615 时评分已补齐（见 test_score_value_parity 注释），
+    现在只读 cases.json 全绿（26 + 19 项）。
+  · test_jargon —— 当年依赖真库可见字段、seed 前后不稳；现脚本已用固定
+    baseline 快照（scripts/_jargon_baseline/cases.json）复现，seed 无关，17 项绿。
+  · test_make_article —— **脚本式测试**（chk/passed/fails + sys.exit，无
+    unittest.TestCase），`-m unittest scripts.test_make_article` 会加载成 0 项
+    假绿 ⇒ 必须直接 `python scripts/test_make_article.py` 跑、认退出码，87 项绿。
+    它因此单独放在 SCRIPT_TESTS 组，不走 unittest 加载器。
 
 用法：python scripts/ci_offline_suite.py
 退出码：0 全绿 / 1 有失败 / 2 播种失败（环境问题，不算测试失败）
@@ -43,7 +51,15 @@ SUITE = [
     "test_core_guards", "test_e2e_platform_readback",
     # 公网 E2E：CI 无外网时脚本会 skipTest（诚实跳过，不假绿）
     "test_public_site_e2e",
+    # 2026-12-16 从红灯收回（评分数据债已补 + baseline 快照隔离，见文件头）
+    "test_fit_ready", "test_score_value_parity", "test_jargon",
+    # 白名单自身的回归锁（防止红灯再次被悄悄移出 / 脚本式测试假绿）
+    "test_ci_offline_suite",
 ]
+
+# 脚本式测试：无 unittest.TestCase，`-m unittest` 加载会得到 0 项假绿。
+# 必须直接执行脚本、认退出码（0 全绿 / 非 0 失败）。
+SCRIPT_TESTS = ["test_make_article"]
 
 
 def _fingerprint():
@@ -87,6 +103,16 @@ def main():
         env=env, cwd=ROOT)
     rc = r.returncode
 
+    # 脚本式测试（无 unittest.TestCase）：直接执行、认退出码，防止 0 项假绿。
+    for name in SCRIPT_TESTS:
+        path = os.path.join(SCRIPTS, name + ".py")
+        s = subprocess.run([sys.executable, "-X", "utf8", path],
+                           env=env, cwd=ROOT, timeout=300)
+        if s.returncode:
+            rc = 1
+            print("✗ 脚本式测试 %s 失败（rc=%d）" % (name, s.returncode),
+                  file=sys.stderr)
+
     after = _fingerprint()
     keys = sorted(set(before) | set(after))
     dirty = [k for k in keys if before.get(k) != after.get(k)]
@@ -94,8 +120,8 @@ def main():
         print("✗ data/*.json 被测试改动：%s" % ", ".join(dirty), file=sys.stderr)
         rc = 1
 
-    print("\n[ci_offline_suite] %d 个模块，rc=%d，真值%s" % (
-        len(SUITE), rc, "零污染" if not dirty else "被污染"))
+    print("\n[ci_offline_suite] %d 个 unittest 模块 + %d 个脚本式测试，rc=%d，真值%s" % (
+        len(SUITE), len(SCRIPT_TESTS), rc, "零污染" if not dirty else "被污染"))
     return rc
 
 

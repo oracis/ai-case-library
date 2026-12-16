@@ -1922,3 +1922,25 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 上一笔 `dcf01cc` 的说明写了「8 published + 2 auditing」，但那 2 篇 auditing 只落在被 gitignore 的 `data/ledger.db`（真值库不进版本库），`longtail_sync`/`cover_readback` 里只有它们的建稿/封面痕迹，被跟踪的主台账镜像 `publish_manifest.json` 里**根本没有** `3dplotter`、`blawgy-com` 条目——等于待审态没真正进版本库。本笔按 db 真值单条补进 manifest。
 - 写入走 `multiplatform.state.patch_manifest_one()`（单条 patch，禁止整本重刷，红线 #22/#24）：`3dplotter/toutiao` = auditing（`at` 12-16 12:30、note「ui_publish_unverified:已发表列表/草稿箱双读均未命中」）；`blawgy-com/aliyun` = auditing（`remote_id=1800072`、`draft_id=1762664`、标题、12-16 13:03:32、审核中 note）。auditing 行**不写 `published_at`**（红线 #19：只属 published 行）。diff 仅两处 case 块、无格式噪音。
 - 本笔为 #329 追加从属，不占新号。
+
+## #330 代码诊断后的两处加固：published_at 回拨根因 + CI 4 个假红灯
+
+> 2026-12-16。用户「根据现有代码和结构看看什么可以优化？需要补充测试吗」→ 静态诊断后选「先修 P0 两项」，再追加「CI 里那 4 个红灯也一起清掉」。全程只读诊断 + 本地改动，未碰写端点、未发布。
+
+### ① P0-1 `published_at` 被陈旧建稿时间回拨的根因（连续两天手工修数的真凶）
+- **根因**：`db.upsert_post` 原本只在「状态回退」时保护 `published_at`。但 12-15 `verse`、12-16 `boothie` 的事故是**状态没变**（published→published）——`ledger._db_sync` 全本 upsert 时拿 JSON 里残留的建稿 `at`（如 `2026-10-25 02:11`）把 send-draft 写入的真实发表时点（`2026-12-15 09:17`）打了回去，两天都靠手工 UPDATE 修数。
+- **修法**：`scripts/db.py` 新增 `_later_ts(a,b)`（与 `multiplatform/state._later_at` 同语义，db 最底层不能反向 import 故复刻），`upsert_post` 在「状态未回退且新状态 published」时取旧/新 published_at 的较晚者——**挡回拨、不挡前进**，`force_state=True` 显式出口不拦。db 是所有上游统一写出口，`ledger._db_sync` 无需改。
+- **测试**：`scripts/test_ledger.py` 新增 `TestPublishedAtNoRewind`（4 项：回拨挡住/前进放行/force 覆盖/_db_sync 端到端）；测试内存库须设 `sqlite3.Row`（upsert_post 用 `r["col"]`）。
+
+### ② P0-2 manifest 台账缺口只读审计
+- 新增 `scripts/manifest_audit.py`：审计 db 中 `state∈{published,auditing,审核中}` 的 `(case,platform)` 在 `publish_manifest.json` 有无条目、auditing 行是否违规写 `published_at`、时点 drift；`--since` 过滤历史债（真库全量约 74 条早期未镜像缺口）、`--json` 出报告；`mode=ro` 只读打开 db，绝不写盘；补账走 `patch_manifest_one` 单条 patch。
+- 新增 `scripts/test_manifest_audit.py`（8 项，临时 sqlite+manifest，不碰真库）。
+- 真实库 `--since 2026-12-16` 演练抓到 4 条当天已发但未镜像：`autocontent-api/tencentcloud`、`ext-ep-014-the-battle-for-wesnoth/zhihu`、`picoo/cnblogs`、`uizze/csdn`。**仅报告，未擅自补账**（写台账需用户确认）。
+
+### ③ 清掉 CI 的 4 个历史「已知红灯」
+- **复现结论**：`ci_offline_suite.py` 注释称 4 个模块是红灯，但全是**过期状态**——在 CI 临时库 seed 环境下实跑全绿：test_fit_ready 26 + test_score_value_parity 19 + test_jargon 17 + test_make_article 87 项。评分数据债在库 599→615 时已补；jargon 已改固定 baseline 快照与 seed 解耦。
+- **真实障碍**：`test_make_article.py` 是**脚本式测试**（chk/passed/fails + sys.exit，无 TestCase），`-m unittest` 加载得 0 项 → 假绿，必须直接执行认退出码。
+- **改法**：`ci_offline_suite.py` 的 SUITE 拆两组——`SUITE`（unittest 模块）+ `SCRIPT_TESTS`（脚本式，直接跑认退出码、超时 300s）；3 个 unittest 红灯 + 白名单锁收回 SUITE，test_make_article 进脚本组。
+- 新增 `scripts/test_ci_offline_suite.py`（4 项，AST 只读）：钉死 4 个收回模块在册、两组无交集、脚本组无 TestCase、unittest 组有 TestCase；它自己也进 SUITE。改 `.github/workflows/ci.yml` 步骤名 19模块/398用例 → 26模块+1脚本式/610用例 + 红灯注释更新。
+- **未做**：4 条 manifest 缺口未补（待确认）；479 oneoff 脚本 / `ledger._db_sync` 的 `except: pass` 静默吞异常 / 平台大脚本重复未动。
+- **验证**：`py_compile` 全过；`check_bootstrap`（1 新增脚本无手写样板）/ `check_eol`（1943 文件 0 警告）/ `check_write_eol`（0 warn）/ `check_store_bypass` / `check_gate_scope`（命中 db.py/ledger.py 在 bilibili 闭包）/ `check_wechat_regress` 全绿；`test_bili_settle/publish_slot/publish_one` 100 项 OK；`ci_offline_suite.py` **26 unittest 模块 + 1 脚本式 / 610 项 OK、rc=0、真值零污染**；ci.yml 缩进/无 tab 核对通过。
