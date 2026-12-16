@@ -30,9 +30,10 @@
 不碰 db、无写盘副作用）此前只被本地 run_all_tests 的 glob 发现，CI 白名单
 漏收 ⇒ 补进 SUITE，让对账判据也受 CI 门禁保护。
 
-2026-12-16 工具 A/B/C（backfill_remote_id / fix_published_at / fix_case_fields）
-的隔离测试一并进 SUITE：三个工具都只接受调用方核验过的真值，默认干跑、
---apply 才写，测试全程临时库 + 临时 manifest/镜像，不碰真台账。
+2026-12-16 工具 A/B/C/D（backfill_remote_id / fix_published_at / fix_case_fields
+/ ingest_cases）的隔离测试一并进 SUITE：四个工具都只接受调用方核验过的真值，
+默认干跑、--apply 才写，测试全程临时库 + 临时 manifest/镜像，不碰真台账。
+D 收敛批量造新 case（4 个 ingest oneoff），C 改已有 case 字段，动作不同。
 
 用法：python scripts/ci_offline_suite.py
 退出码：0 全绿 / 1 有失败 / 2 播种失败（环境问题，不算测试失败）
@@ -68,6 +69,8 @@ SUITE = [
     "test_fix_published_at",
     # 2026-12-16 工具C：case 字段路径修正的隔离测试（临时库 + 临时镜像，不碰真台账）
     "test_fix_case_fields",
+    # 2026-12-16 工具D：批量造新 case 的隔离测试（同上，收敛 4 个 ingest oneoff）
+    "test_ingest_cases",
     # 公网 E2E：CI 无外网时脚本会 skipTest（诚实跳过，不假绿）
     "test_public_site_e2e",
     # 2026-12-16 从红灯收回（评分数据债已补 + baseline 快照隔离，见文件头）
