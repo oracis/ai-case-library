@@ -397,5 +397,173 @@ class TestDbSyncDraftHasNoPublishedAt(unittest.TestCase):
                          "已删行被 draft 同步打回或补了 pt")
 
 
+class TestPublishedAtNoRewind(unittest.TestCase):
+    """2026-12-15/16：`published_at` 被陈旧建稿时间打回的真根因。
+
+    verse（真实 12-15 09:17 被 10-25 建稿 at 打回）、boothie（真实 13:22 被
+    草稿 at 打回）连续两天靠手工 UPDATE 修数。根因是 send-draft 写对时点后，
+    任何一次 `ledger._db_sync` 全本 upsert 都会用 JSON 里的旧 `at` 覆盖它。
+    两层都要钉：db.upsert_post 的 `_later_ts` 保护 + _db_sync 端到端不再回拨。
+    """
+
+    def _mem_db(self):
+        import sqlite3
+        import db
+        conn = db.get_conn()
+        schemas = conn.execute(
+            "select sql from sqlite_master where type='table' "
+            "and name in ('cases','platform_posts')").fetchall()
+        db.close_conn()
+        mem = sqlite3.connect(':memory:')
+        mem.row_factory = sqlite3.Row          # upsert_post 用 r["col"] 取值
+        for (sql,) in schemas:
+            mem.execute(sql)
+        return mem, db
+
+    def _pt(self, mem, cid="p-no-rewind", plat="bilibili"):
+        return mem.execute(
+            "select state,published_at,updated_at from platform_posts "
+            "where case_id=? and platform=?", (cid, plat)).fetchone()
+
+    def test_upsert_post_keeps_later_published_at(self):
+        """同状态 published 重写：旧真实时点 12-15 不许被 10-25 建稿时间冲掉。"""
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-no-rewind", "bilibili", {
+            "state": "published", "published_at": "2026-12-15 09:17",
+            "remote_id": "54385051"})
+        db.upsert_post(mem, "p-no-rewind", "bilibili", {
+            "state": "published", "published_at": "2026-10-25 02:11",
+            "remote_id": "54385051", "note": "迟到的草稿侧同步"})
+        row = self._pt(mem)
+        self.assertEqual(row[1], "2026-12-15 09:17",
+                         "真实发表时点被陈旧建稿 at 打回了")
+
+    def test_upsert_post_accepts_forward_published_at(self):
+        """保护只挡回拨，不挡前进：过审补账写更晚的真实时点要能落。"""
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-forward", "aliyun", {
+            "state": "auditing", "published_at": "2026-12-16 13:03"})
+        db.upsert_post(mem, "p-forward", "aliyun", {
+            "state": "published", "published_at": "2026-12-16 13:20"})
+        row = self._pt(mem, "p-forward", "aliyun")
+        self.assertEqual(row[0], "published")
+        self.assertEqual(row[1], "2026-12-16 13:20")
+
+    def test_upsert_post_force_state_can_override(self):
+        """force_state=True 是显式出口，允许把 published_at 改回旧值。"""
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-force", "wechat", {
+            "state": "published", "published_at": "2026-12-16 13:22"})
+        db.upsert_post(mem, "p-force", "wechat", {
+            "state": "published", "published_at": "2026-10-01 01:00",
+            "force_state": True})
+        self.assertEqual(self._pt(mem, "p-force", "wechat")[1],
+                         "2026-10-01 01:00")
+
+    def test_db_sync_does_not_rewind_published_at(self):
+        """端到端：JSON at 是建稿时间时，_db_sync 不冲掉 db 里的真实发表时点。"""
+        from unittest.mock import patch
+        mem, db = self._mem_db()
+        db.upsert_post(mem, "p-e2e", "bilibili", {
+            "state": "published", "published_at": "2026-12-16 13:22",
+            "remote_id": "54406924", "note": "草稿箱→发布（send-draft）"})
+        rec = {"id": "p-e2e", "state": "published", "at": "2026-10-20 03:15",
+               "remote_id": "54406924", "title": "稿件标题",
+               "note": "｜[旧] 建稿时的备注"}
+        with patch.object(L, "DATA", os.path.join(L.ROOT, "data")), \
+             patch.object(db, "get_conn", return_value=mem), \
+             patch.object(db, "close_conn", return_value=None):
+            L._db_sync("bilibili", rec)
+        row = self._pt(mem, "p-e2e", "bilibili")
+        self.assertEqual(row[1], "2026-12-16 13:22",
+                         "_db_sync 用陈旧 JSON at 打回了真实发表时点")
+
+
+class TestDbFailureVisible(_TmpData):
+    """P1-3：db 写失败必须可见（计数+告警），但仍不拦 JSON 主流程。
+
+    except 先别动 —— 本组先写测试对着现有 `except: pass` 复现红灯，
+    证明「失败不可见」确实存在；同时钉死两条不变量：
+      ① 失败不 re-raise，save 照常写 JSON；
+      ② _db_enabled() 为 False（db 缺席/临时目录）时不计数、不告警。
+    """
+    def setUp(self):
+        super().setUp()
+        import db
+        self.db = db
+        L.reset_db_fail_stats()
+
+    def tearDown(self):
+        L.reset_db_fail_stats()
+        super().tearDown()
+
+    def _fake_conn(self):
+        """假连接：get_conn 返回它，close_conn 空操作，不碰真库。"""
+        from unittest.mock import MagicMock
+        return MagicMock()
+
+    def test_upsert_failure_is_counted_and_warned(self):
+        """_db_sync 的 upsert 抛异常 ⇒ 计数+1、有样本、stderr 有告警、不抛。"""
+        from unittest.mock import patch
+        import io
+        rec = {"id": "c-fail", "state": "published", "at": "2026-12-16 10:00"}
+        err = RuntimeError("disk full")
+        with patch.object(L, "DATA", os.path.join(L.ROOT, "data")), \
+             patch.object(self.db, "get_conn", return_value=self._fake_conn()), \
+             patch.object(self.db, "close_conn", return_value=None), \
+             patch.object(self.db, "upsert_post", side_effect=err), \
+             patch.object(sys, "stderr", new_callable=io.StringIO) as cap:
+            L._db_sync("bilibili", rec)  # 不许抛
+        st = L.db_fail_stats()
+        self.assertEqual(st["count"], 1, "db upsert 失败没被计数（except 仍吞着）")
+        self.assertTrue(any("c-fail" in s for s in st["samples"]),
+                        "样本里没有失败的 case_id")
+        self.assertIn("db 写失败", cap.getvalue(), "stderr 没有告警")
+
+    def test_remove_failure_is_counted(self):
+        """_db_remove 的 DELETE 抛异常 ⇒ 同样计数+告警、不抛。"""
+        from unittest.mock import patch
+        conn = self._fake_conn()
+        conn.execute.side_effect = RuntimeError("locked")
+        with patch.object(L, "DATA", os.path.join(L.ROOT, "data")), \
+             patch.object(self.db, "get_conn", return_value=conn), \
+             patch.object(self.db, "close_conn", return_value=None), \
+             patch("sys.stderr"):
+            L._db_remove("bilibili", "c-del")  # 不许抛
+        self.assertEqual(L.db_fail_stats()["count"], 1)
+
+    def test_db_absent_does_not_count(self):
+        """_db_enabled() False（db 缺席）⇒ 直接 return，不计数不告警。"""
+        from unittest.mock import patch
+        with patch.object(L, "_db_enabled", return_value=False), \
+             patch("sys.stderr") as cap:
+            L._db_sync("bilibili", {"id": "x", "state": "draft"})
+            L._db_remove("bilibili", "x")
+        self.assertEqual(L.db_fail_stats()["count"], 0,
+                         "db 缺席不该进失败计数（纯 JSON 口径被破坏）")
+        cap.assert_not_called()
+
+    def test_failure_does_not_block_json_save(self):
+        """db 失败不拦 JSON 主流程：save() 照常落盘、不抛异常。"""
+        from unittest.mock import patch
+        p = os.path.join(self.dir, "bili_published.json")
+        recs = {"c-ok": {"id": "c-ok", "state": "published",
+                         "remote_id": "1", "at": "2026-12-16"}}
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write("[]")
+        # 让异常发生在 _db_sync 内部的 try（mock db 出口），而非 patch 掉整个函数，
+        # 才能真正验证「except 吞掉、不拦 JSON 主流程」这条不变量。
+        # DATA 保持临时目录（_TmpData.setUp 已设）——JSON 写临时文件不碰真台账；
+        # 只把 _db_enabled 掰成 True 让 db 同步走 mock 出口。
+        with patch.object(L, "_db_enabled", return_value=True), \
+             patch.object(self.db, "get_conn", return_value=self._fake_conn()), \
+             patch.object(self.db, "close_conn", return_value=None), \
+             patch.object(self.db, "upsert_post", side_effect=RuntimeError("db down")), \
+             patch("sys.stderr"):
+            L.save("bilibili", recs)  # 不许抛
+        with open(p, encoding="utf-8") as f:
+            self.assertIn("c-ok", f.read(), "db 失败把 JSON 落盘也拦了")
+
+
 if __name__ == "__main__":
     unittest.main()

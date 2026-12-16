@@ -135,6 +135,24 @@
       "url": "https://zhuanlan.zhihu.com/p/2099504180557768154"
     }
   },
+  "3dplotter": {
+    "toutiao": {
+      "at": "2026-12-16 12:30",
+      "attempt": 0,
+      "error": "ui_publish_unverified:已发表列表/草稿箱双读均未命中",
+      "remote_id": "",
+      "state": "auditing"
+    }
+  },
+  "advanced-gsc-mcp": {
+    "bilibili2": {
+      "at": "2026-12-16 12:39 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-16 12:39",
+      "remote_id": "54406924",
+      "state": "published",
+      "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账"
+    }
+  },
   "aeo-checker": {
     "bilibili2": {
       "at": "2026-11-29 11:35",
@@ -499,6 +517,18 @@
       "title": "Shopify 商家的 Meta 追踪本来就是错的，于是有了"
     }
   },
+  "autocontent-api": {
+    "tencentcloud": {
+      "at": "2026-12-16 12:59:22",
+      "attempt": 0,
+      "draft_id": "364188",
+      "published_at": "2026-12-16 12:59:22",
+      "remote_id": "2812508",
+      "state": "published",
+      "title": "把内容生成封装成接口的工程取舍与锁定逻辑",
+      "url": "https://cloud.tencent.com/developer/article/2812508"
+    }
+  },
   "autoreels-ai": {
     "aliyun": {
       "at": "2026-11-25 11:02:00",
@@ -650,6 +680,17 @@
       "remote_id": "6acb59ac000000001801bb7c",
       "state": "published",
       "title": "输入想法几分钟出成片，累计赚 162 万"
+    }
+  },
+  "blawgy-com": {
+    "aliyun": {
+      "at": "2026-12-16 13:03:32",
+      "attempt": 0,
+      "draft_id": "1762664",
+      "error": "[2026-12-16 阿里云发布] 草稿 1762664 → 文章 1800072；匿名 GET https://developer.aliyun.com/article/1800072：HTTP 404、0 bytes、标题命中=False、审核横幅=False ⇒ auditing（published 需 200 + 标题命中 + 无审核横幅；url 待过审后独立回读再补）",
+      "remote_id": "1800072",
+      "state": "auditing",
+      "title": "让搜索引擎持续看见你：一个自动发文服务的工程账"
     }
   },
   "blazedocs-io": {
@@ -1995,6 +2036,13 @@
       "title": "OpenTTD，开源版运输大亨",
       "url": "https://developer.aliyun.com/article/1786027"
     },
+    "bilibili": {
+      "at": "2026-12-16 12:45 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-16 12:45",
+      "remote_id": "54406994",
+      "state": "published",
+      "title": "游戏厅：OpenTTD"
+    },
     "bilibili2": {
       "at": "2026-11-10 12:21",
       "attempt": 0,
@@ -2475,6 +2523,16 @@
       "state": "published",
       "title": "六边形战棋的规则怎么落地：拆韦诺之战的引擎分层",
       "url": "https://cloud.tencent.com/developer/article/2790481"
+    },
+    "zhihu": {
+      "at": "2026-12-16 12:40:43",
+      "attempt": 0,
+      "draft_id": "2116513075641726048",
+      "published_at": "2026-12-16 12:40:43",
+      "remote_id": "2116513075641726048",
+      "state": "published",
+      "title": "The Battle for Wesnoth，开源战棋老兵",
+      "url": "https://zhuanlan.zhihu.com/p/2116513075641726048"
     }
   },
   "ext-ep-015-openrct2": {
@@ -3786,6 +3844,16 @@
       "remote_id": "54204791",
       "state": "published",
       "title": "Roblox 里的 AI 代码与模型协作工具形态拆解"
+    },
+    "cnblogs": {
+      "at": "2026-12-16 12:26:42",
+      "attempt": 0,
+      "draft_id": "23988854",
+      "published_at": "2026-12-16 12:26:42",
+      "remote_id": "23988854",
+      "state": "published",
+      "title": "Roblox 里的 AI 代码与模型协作工具形态拆解",
+      "url": "https://www.cnblogs.com/thing-explainer/p/23988854"
     }
   },
   "pieter-levels": {
@@ -4921,6 +4989,16 @@
       "remote_id": "54165760",
       "state": "published",
       "title": "编码代理也需要看图：一个把设计参考做成工具调用的服务"
+    },
+    "csdn": {
+      "at": "2026-12-16 12:28:22",
+      "attempt": 0,
+      "draft_id": "",
+      "published_at": "2026-12-16 12:28:22",
+      "remote_id": "172555839",
+      "state": "published",
+      "title": "给编码代理喂设计素材：一个 MCP 分发服务的形态拆解",
+      "url": "https://blog.csdn.net/sinat_32396037/article/details/172555839"
     }
   },
   "uplinked-b-v": {

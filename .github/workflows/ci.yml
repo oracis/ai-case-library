@@ -237,15 +237,18 @@ jobs:
         continue-on-error: true
         run: python scripts/check_bootstrap.py && python -m unittest scripts.test_check_bootstrap
 
-      - name: 扩展离线测试套件（19 模块 / 398 用例，临时库隔离）
+      - name: 扩展离线测试套件（28 模块 + 1 脚本式 / 636 用例，临时库隔离）
         # 把平时只在本地跑、此前没进 CI 的核心测试纳入门禁：真值层
         # (case_store/ledger/fifo)、规则闸 (verify_rules/score_table)、
         # CDP 协议、双回读判据，以及本轮新增的核心闸 + 公网 E2E。
         # ci_offline_suite 自己从 JSON 播种临时 ledger.db（CI 无真库），
         # 钉住 LEDGER_DB 并在跑后校验 data/*.json 指纹零污染。
-        # ⚠ 已知红灯 test_fit_ready / test_make_article / test_score_value_parity
-        #   是 564→589 数据债，暂不纳入（其中前两个已在上面单独跑）；
-        #   test_jargon 依赖真库可见字段、seed 前后不稳，也不纳入。
+        # 2026-12-16：4 个历史「已知红灯」已清并收回套件——评分数据债补齐、
+        # jargon 改固定 baseline 快照与 seed 解耦；test_make_article 是脚本式
+        # 测试（无 TestCase），放 SCRIPT_TESTS 组直接跑认退出码，避免 0 项假绿。
+        # 2026-12-16 P1：再纳入 test_pub_reconcile（正式对账脚本的纯函数锁，
+        # 16 项，此前本地早有但 CI 漏收）+ test_repair_manifest_fields（manifest
+        # 字段修复的隔离测试，9 项，临时文件 + mock 不碰真台账）。
         # ⚠ 公网 E2E 在 CI 无外网时会 skipTest（诚实跳过，不假绿）。
         id: offline_suite
         continue-on-error: true

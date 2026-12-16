@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-15 19:59:16",
-  "added": 56,
+  "ran_at": "2026-12-16 12:00:24",
+  "added": 46,
   "by_source": {
-    "hn": 43,
-    "trustmrr": 13
+    "hn": 40,
+    "trustmrr": 6
   },
   "inbox_total": 400,
-  "archived_this_run": 56,
-  "archive_total": 3742,
+  "archived_this_run": 46,
+  "archive_total": 3788,
   "top": [
     {
-      "name": "Miria AI",
-      "headline": "近 30 天收入 $5,143",
+      "name": "ScaleMock",
+      "headline": "近 30 天收入 $104",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/miria-ai"
+      "url": "https://trustmrr.com/startup/scalemock"
     },
     {
-      "name": "CutUGC",
-      "headline": "MRR $7,957，TrustMRR 第 1258 名",
+      "name": "Online.jobs",
+      "headline": "近 30 天收入 $3,373",
+      "heat": 0,
+      "category": "Recruiting & HR",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/online-jobs"
+    },
+    {
+      "name": "SiteSeeker",
+      "headline": "近 30 天收入 $1,982",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/cutugc"
+      "url": "https://trustmrr.com/startup/siteseeker"
     },
     {
-      "name": "Scribbble",
-      "headline": "近 30 天收入 $338",
+      "name": "I built a Firecrawl alternative that costs $3 a month",
+      "headline": "未获取",
+      "heat": 1,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://kica.dev"
+    },
+    {
+      "name": "Superscribe.io",
+      "headline": "近 30 天收入 $192",
       "heat": 0,
       "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/scribbble"
+      "url": "https://trustmrr.com/startup/superscribe-io"
     },
     {
-      "name": "UnderstandMyRating",
-      "headline": "累计收入 $19（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "Utilities",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/understandmyrating"
-    },
-    {
-      "name": "Understand My Policy",
-      "headline": "累计收入 $220（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "Real Estate",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/understand-my-policy-inc"
-    },
-    {
-      "name": "SnapShot Go",
-      "headline": "累计收入 $5（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/snapshot-go"
-    },
-    {
-      "name": "Open AI video pricing index",
+      "name": "Goldfish",
       "headline": "未获取",
-      "heat": 4,
+      "heat": 5,
       "category": "未分类",
       "source": "hn",
-      "url": "https://aivideowatch.com"
+      "url": "https://goldfish.getalby.com/"
     },
     {
-      "name": "PebbleOS running on an iPod Nano 7th gen",
+      "name": "Undertone",
       "headline": "未获取",
-      "heat": 3,
+      "heat": 69,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/Shimku/OSoniPodNano"
+      "url": "https://sparkyniner.github.io/undertone/"
+    },
+    {
+      "name": "LocalGPT",
+      "headline": "未获取",
+      "heat": 22,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/yazinsai/localgpt"
     }
   ]
 }

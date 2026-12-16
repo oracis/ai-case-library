@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 howtomakemi.com「官方披露」里**收入口径明确**的 8 条写入 data/cases.json。
+"""造新 case 请用 ingest_cases.py
+
+把 howtomakemi.com「官方披露」里**收入口径明确**的 8 条写入 data/cases.json。
 
 口径纪律（对应 MEMORY 红线）：
 1. 只收页面把金额明确标成 ARR / 年营收 / 月收入 的条目；标成融资额的（如 abstract 的
@@ -481,6 +483,7 @@ def main():
         return
     data.extend(add)
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    # store-allow: 历史 oneoff 造册脚本，原写口保留仅存历史；新造册走 ingest_cases.py
     atomicio.write_text(CASES, text)
     print("已写入 %s（%d 条）" % (CASES, len(data)))
 

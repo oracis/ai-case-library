@@ -1887,3 +1887,144 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - 本小节原写「9/10 落发或在审」「公众号 FIFO 队首 mausbot」，均已按终态改正。
 - **未动**：`db.upsert_post` / `_mark_manifest_published` 的 `published_at` 残留时点根因未修（仅手工修数）；`publish_manifest.json` 的 wechat 镜像口径未动（不入镜像）；游戏仓既有未提交改动（ep-012/ep-016/top-fps-42 等）不在本轮提交范围。本笔为 #329 追加从属，不占新号。
 - **顺带归档**：一次性脚本 `ep017_md2html.py`（把 ep-017 三套厚 md 转 content.py 同款 inline-style HTML）原先散在临时目录，被第 1 道闸 `check_tmp_leaks` 拦下；`--archive` 因脚本 `ROOT="D:/open-source-games"` 不合「ROOT=仓库根」判据退回，改为手工归档到 `scripts/_oneoff/ep017_md2html.py`（`from _bootstrap import ROOT, SCRIPTS`，游戏仓路径单列 `GAMES`，转换逻辑不变、未重跑），临时目录原文件删除。
+
+### 追加：12-16 全平台发布（8 published + 2 auditing）+ 公众号窗口/落账修复 + 小红书 11 条回填
+
+- **背景**：用户「全平台发布」→「A，现在就配合，我双击 launch_9228.bat」→「你没弹出二维码？」。今日 10 入口闸红面远大于昨日（薄稿 5 / 缺产物 2 / 缺稿 2 / 卡审核 2 / CSDN 合规超限 1），按铁律「无稿补稿 / 薄稿自动扩写、人工不参与」自主备课，发布环节扫码/滑块请用户配合。
+- **备稿**：FIFO 入口（wechat/bilibili/xhs）与知乎走草稿箱现成稿，薄稿只 warn 放行不重备；6 个非 FIFO 入口用 `drafts/deep/*.md`（2000+ 厚稿）经 `meta_scrub.scrub`（红线 #35）摆位到产物路径——新增 `scripts/_oneoff/prep_publish_20261216.py`（`--dry`/`--yes`，html 平台先剥注释再 escape，防 12-14 bug）。逐个过闸：头条原 `changelogfy` 被 `tt_compliance` 误判「社群」block → 换零 findings 的 `3dplotter`（未改稿）；CSDN `uizze` 删「公开数字/价格结构」两节降金额密度到零 block + 补一段纯工程判断到 2250 字（**未编造任何数字**，红线 #8）；腾讯云 `autocontent-api` 跑 `katex_money_fix --go` 修 3 处 `$N`（脚本重跑会写回，发前再修一次）；知乎 `ext-ep-014-the-battle-for-wesnoth` 用游戏仓 `article-game.md`（1427 字）+ 一段六边形网格工程拆解补到 2144 字。
+- **发布结果（8 published + 2 auditing）**：
+
+  | 平台 | 稿件 | 结果 |
+  |---|---|---|
+  | 博客园 | AI `picoo` | published 23988854（列表命中 + 公开页正文命中） |
+  | CSDN | AI `uizze` | published 172555839（列表命中 + 公开页正文命中 + 封面） |
+  | B站二号 | AI `advanced-gsc-mcp` | published 54406924（按标题命中 + aid 重分配） |
+  | 知乎 | 游戏 `ext-ep-014-the-battle-for-wesnoth` | published 2116513075641726048（已发表列表命中） |
+  | B站一号 | 游戏 `ext-ep-007-openttd` | published 54406994（FIFO 队首认亲失败 → `send-draft --case` 精确命中，db 自动落账） |
+  | 小红书 | AI `wagiff-app` | published（FIFO，已发布列表命中 + URL 变化） |
+  | 腾讯云 | AI `autocontent-api` | published 2812508（用户开 9228 → CDP 建草稿 → 草稿 364188 发布，匿名 GET 200 + 标题命中 + 无横幅） |
+  | 公众号 | AI `boothie-ai-photo-editor` | published（13:22，新 appmsgid 2247485206，接在昨日 vid-ai 2247485205 之后；已发表列表按标题回读命中） |
+  | 头条 | AI `3dplotter` | auditing——点发布后双读未命中，`toutiao_published_reconcile --apply` 复核线上 56 条无此标题 ⇒ 判死篇号，**未重发**（红线 #20） |
+  | 阿里云 | AI `blawgy-com` | auditing——用户拖滑块提交 article 1800072，平台仍「内容审核中」，匿名 GET 404，按真实语义记 auditing（同昨日 1799231 _path） |
+
+- **公众号窗口/扫码曲折（用户「你没弹出二维码？」）**：根因是**我先用脚本在沙箱起了 9222 占住 ChromeCDP profile，用户双击 `launch_9222.bat` 时窗口秒退、复用了我的窗口**，所以桌面看不到带二维码的窗口；第一次 `publish_one --yes` 等 300 秒超时退出（RC=124），但文章其实扫码成功发出去了（超时卡在发表后校验环节）。`launch_9222.bat` 加一行清理残留 `Default/LOCK`（对齐 `launch_9228.bat`，此前 LOCK 残留致秒退）；停掉沙箱 9222、杀掉 ChromeCDP 进程树、清 LOCK 释放 profile 后，第四次双击窗口真正归用户桌面。补落账后确认队首由 Boothie 前移到 Cometly。第二次尝试发 Cometly 因没等到扫码超时；再重试被额度闸拦（公众号每日 1 篇，Boothie 已是今日 1 篇）⇒ Cometly 留 12-17 轮，**未超额度重发**。
+- **落账修正（单行 UPDATE / 文本级，不整本重洗，红线 #22/#23/#26）**：
+  - CSDN `uizze`：`article_id` 台账 by None → 单条 UPDATE `remote_id=172555839` + 镜像 `data/csdn_drafts.json.uizze.article_id` 文本级填值（备份 `tmp/ledger_uizze_bak_*` / `csdn_drafts_uizze_bak_*`）。
+  - 公众号 `boothie-ai-photo-editor`：脚本超时未落账，按昨日 vid-ai 模板补——db 单条 UPDATE `state=published`/`published_at='2026-12-16 13:22'`/note 追加新 appmsgid（`remote_id` 保持草稿 appmsgid 100000510 口径）；`data/wechat_published.json` 补 `published_appmsgid=2247485206`/`sent_via=send`/`verified_at`（备份 `tmp/ledger_boothie_bak_*` / `wechat_published_boothie_bak_*`）。
+  - 小红书 11 条 BACKFILL（用户明确同意）：新增 `scripts/_oneoff/fix_xhs_vectosolve_20261215.py`（vectosolve 远端 ID + 合并草稿/已发重复登记）与 `scripts/_oneoff/fix_xhs_backfill_11_20261216.py`（11 条线上只读列表逐条锚点/时点/唯一性比对回填 note_id，db 只写 remote_id、published_at 快照不动），产物落 `data/xhs_published.json`（+87 行，note_id/url/title/evidence 齐全）。
+  - 元叙述清洗写回（红线 #35）：干跑 `publish_one --all` 触发，`drafts/newbatch/csdn/stat-ai.md`（去「支付网关 API 直读 verification=stripe / 快照不是现值」等来源元叙述）、`out/articles/advanced-gsc-mcp.html`（改标题、去来源行）、`out/articles/ai-baby-generator.html`。
+  - B站一号 `ext-ep-007-openttd`：`data/bili_drafts.json` FIFO 出队，`data/bili_published.json` +1；头条 `data/toutiao_drafts.json` 出队（white-glove-content/boothie/ext-ep-013-0-a-d）、`data/toutiao_published.json` 键序重排（值全等）；`publish_manifest.json`/`cover_readback.json`/`yun_finalize.json`/`publish_kind_log.json`/`longtail_sync.json` 按各平台发布同步。
+- **遗留（下一轮）**：头条 `3dplotter`（死篇号，不重发）、阿里云 `blawgy-com`（待过审，过审后跑 `yun_state.py 1800072` 补账，同昨日 1799231）、公众号 `cometly`（额度顺延 12-17）；`db.upsert_post` 的 `published_at` 残留根因仍未修（继续手工修数）；孤儿草稿 364187（腾讯云 dry-run 建的）留在草稿箱未清（不影响发布，用台账 364188）。
+- **验证**：6 个非 FIFO 入口逐平台 `--case` 干跑闸从全红转全绿；博客园/CSDN/知乎/腾讯云公开页匿名 GET 标题命中，B站二号/一号按标题命中 + aid 重分配，小红书/公众号已发表列表回读命中；`case_store.py --check` 镜像与库一致。本笔为 #329 追加从属，不占新号。
+
+### 追加：14:xx 两篇待审台账补进主镜像（用户「待审的那 2 个台账也一起提交」）
+
+- 上一笔 `dcf01cc` 的说明写了「8 published + 2 auditing」，但那 2 篇 auditing 只落在被 gitignore 的 `data/ledger.db`（真值库不进版本库），`longtail_sync`/`cover_readback` 里只有它们的建稿/封面痕迹，被跟踪的主台账镜像 `publish_manifest.json` 里**根本没有** `3dplotter`、`blawgy-com` 条目——等于待审态没真正进版本库。本笔按 db 真值单条补进 manifest。
+- 写入走 `multiplatform.state.patch_manifest_one()`（单条 patch，禁止整本重刷，红线 #22/#24）：`3dplotter/toutiao` = auditing（`at` 12-16 12:30、note「ui_publish_unverified:已发表列表/草稿箱双读均未命中」）；`blawgy-com/aliyun` = auditing（`remote_id=1800072`、`draft_id=1762664`、标题、12-16 13:03:32、审核中 note）。auditing 行**不写 `published_at`**（红线 #19：只属 published 行）。diff 仅两处 case 块、无格式噪音。
+- 本笔为 #329 追加从属，不占新号。
+
+## #330 代码诊断后的两处加固：published_at 回拨根因 + CI 4 个假红灯
+
+> 2026-12-16。用户「根据现有代码和结构看看什么可以优化？需要补充测试吗」→ 静态诊断后选「先修 P0 两项」，再追加「CI 里那 4 个红灯也一起清掉」。全程只读诊断 + 本地改动，未碰写端点、未发布。
+
+### ① P0-1 `published_at` 被陈旧建稿时间回拨的根因（连续两天手工修数的真凶）
+- **根因**：`db.upsert_post` 原本只在「状态回退」时保护 `published_at`。但 12-15 `verse`、12-16 `boothie` 的事故是**状态没变**（published→published）——`ledger._db_sync` 全本 upsert 时拿 JSON 里残留的建稿 `at`（如 `2026-10-25 02:11`）把 send-draft 写入的真实发表时点（`2026-12-15 09:17`）打了回去，两天都靠手工 UPDATE 修数。
+- **修法**：`scripts/db.py` 新增 `_later_ts(a,b)`（与 `multiplatform/state._later_at` 同语义，db 最底层不能反向 import 故复刻），`upsert_post` 在「状态未回退且新状态 published」时取旧/新 published_at 的较晚者——**挡回拨、不挡前进**，`force_state=True` 显式出口不拦。db 是所有上游统一写出口，`ledger._db_sync` 无需改。
+- **测试**：`scripts/test_ledger.py` 新增 `TestPublishedAtNoRewind`（4 项：回拨挡住/前进放行/force 覆盖/_db_sync 端到端）；测试内存库须设 `sqlite3.Row`（upsert_post 用 `r["col"]`）。
+
+### ② P0-2 manifest 台账缺口只读审计
+- 新增 `scripts/manifest_audit.py`：审计 db 中 `state∈{published,auditing,审核中}` 的 `(case,platform)` 在 `publish_manifest.json` 有无条目、auditing 行是否违规写 `published_at`、时点 drift；`--since` 过滤历史债（真库全量约 74 条早期未镜像缺口）、`--json` 出报告；`mode=ro` 只读打开 db，绝不写盘；补账走 `patch_manifest_one` 单条 patch。
+- 新增 `scripts/test_manifest_audit.py`（8 项，临时 sqlite+manifest，不碰真库）。
+- 真实库 `--since 2026-12-16` 演练抓到 4 条当天已发但未镜像：`autocontent-api/tencentcloud`、`ext-ep-014-the-battle-for-wesnoth/zhihu`、`picoo/cnblogs`、`uizze/csdn`。**仅报告，未擅自补账**（写台账需用户确认）。
+
+### ③ 清掉 CI 的 4 个历史「已知红灯」
+- **复现结论**：`ci_offline_suite.py` 注释称 4 个模块是红灯，但全是**过期状态**——在 CI 临时库 seed 环境下实跑全绿：test_fit_ready 26 + test_score_value_parity 19 + test_jargon 17 + test_make_article 87 项。评分数据债在库 599→615 时已补；jargon 已改固定 baseline 快照与 seed 解耦。
+- **真实障碍**：`test_make_article.py` 是**脚本式测试**（chk/passed/fails + sys.exit，无 TestCase），`-m unittest` 加载得 0 项 → 假绿，必须直接执行认退出码。
+- **改法**：`ci_offline_suite.py` 的 SUITE 拆两组——`SUITE`（unittest 模块）+ `SCRIPT_TESTS`（脚本式，直接跑认退出码、超时 300s）；3 个 unittest 红灯 + 白名单锁收回 SUITE，test_make_article 进脚本组。
+- 新增 `scripts/test_ci_offline_suite.py`（4 项，AST 只读）：钉死 4 个收回模块在册、两组无交集、脚本组无 TestCase、unittest 组有 TestCase；它自己也进 SUITE。改 `.github/workflows/ci.yml` 步骤名 19模块/398用例 → 26模块+1脚本式/610用例 + 红灯注释更新。
+- **未做**：4 条 manifest 缺口未补（待确认）；479 oneoff 脚本 / `ledger._db_sync` 的 `except: pass` 静默吞异常 / 平台大脚本重复未动。
+- **验证**：`py_compile` 全过；`check_bootstrap`（1 新增脚本无手写样板）/ `check_eol`（1943 文件 0 警告）/ `check_write_eol`（0 warn）/ `check_store_bypass` / `check_gate_scope`（命中 db.py/ledger.py 在 bilibili 闭包）/ `check_wechat_regress` 全绿；`test_bili_settle/publish_slot/publish_one` 100 项 OK；`ci_offline_suite.py` **26 unittest 模块 + 1 脚本式 / 610 项 OK、rc=0、真值零污染**；ci.yml 缩进/无 tab 核对通过。
+
+### 追加：补上 P0-2 审计抓到的 4 条 manifest 缺口（用户「p0 还有什么没做的？继续 p0」）
+
+- 上一笔 `888de0c` 只落了审计工具、4 条缺口「仅报告未补账」——P0-2 的核心（镜像与真值一致）没闭环。本笔补上。
+- 备份 `tmp/manifest_bak_20261216_144729.json` 后，按 db 真值用 `multiplatform.state.patch_manifest_one()` 逐条单条补 4 条（`autocontent-api/tencentcloud`、`ext-ep-014-the-battle-for-wesnoth/zhihu`、`picoo/cnblogs`、`uizze/csdn`），字段取 db 的 state/at/title/attempt/remote_id/url/draft_id/published_at，都记真实发表时点、不塞审计说明进字段。`autocontent-api` 整条 case 原不在 manifest，`setdefault` 安全新建。
+- diff **42 行纯新增 / 0 删除**，只加 4 条 published 条目、无字段被清空或格式重排（红线 #22/#24：单条 patch 不整本重洗）。审计复验 `manifest_audit.py --since 2026-12-16`：缺条目 0 / auditing 带 pt 0 / 时点 drift 0 ⇒ **干净 rc=0**。
+- 验证：manifest 合法 JSON（135 条 case）；`case_store.py --check` 镜像与库一致（3782809 bytes）；行尾/写入源闸过。本笔为 #330 追加从属，不占新号。
+
+## #331 P1 第一轮：把漏收的对账/修复测试接进 CI 门禁（用户「p1 有什么可做的」→ 选 1+2）
+
+- 诊断：CI 4 红灯上轮已清；P1 剩「oneoff 写真值零测试」+「静默吞异常(P2)」。关键发现——`test_pub_reconcile.py`（16 项纯函数、不联网不碰 db 无写盘副作用）此前只被本地 `run_all_tests` 的 glob 发现，**CI 白名单漏收 = 测试白写**；`repair_manifest_fields.py`（修整本落盘洗字段，`merge`/`lost_keys` 纯函数）零测试，`--go` 写盘路径已有固定名备份 `.bak-20261106-manifest` + 原子写 + 回读 assert（核对后无需补备份逻辑）。oneoff 共 479 个、81 个碰真值字段（published_at 61 / remote_id 82，约 74 个写类）。
+- **P1-1**：核实 `test_pub_reconcile` 无写盘副作用、CI 临时库 seed 环境 16 项绿后，加进 `ci_offline_suite.SUITE`；白名单回归锁 `test_ci_offline_suite` 新增 `P1_ADDED` 断言，钉死在册 + 有 TestCase，防再次漏收。
+- **P1-2**：新增 `scripts/test_repair_manifest_fields.py`（9 项，临时文件 + mock 不碰真台账）：状态真变保留 HEAD 旧字段、状态不变保留 HEAD 原记录、`db` 只补空不覆盖已有值、整条新增、error 清理（晋级清/failed 留）、纯函数不改入参、`lost_keys` 报警、`--go` 写盘前备份且备份为写盘前原样、tmp 被 `os.replace` 消费。**也一并进 SUITE**，否则重蹈白写。
+- CI 套件 610 → 627 → **636 项 OK、rc=0、真值零污染**（28 模块 + 1 脚本式）；`.github/workflows/ci.yml` 步骤名 610 → 636 用例并补 P1 说明；文件头注释同步。
+- **验证**：`py_compile` 5 文件全过；七闸 tmp_leaks/bootstrap/eol/write_eol/store_bypass/wechat_regress/gate_scope（ci_offline_suite 命中自身闭包 rc=0）全绿；YAML 无 tab、缩进正常。
+- **未做**：P1-3 静默吞异常（`ledger.py:428,443` 两处 `except: pass` 改计数告警 + 测试）——本轮用户选 1+2 未含 3，且改失败路径行为需保「db 缺席时纯 JSON 照常工作」口径，另开一轮。
+
+## #332 P1-3 收尾：db 写失败不再无声（用户「开，把 P1-3 那两处也一起改」→「两处 except 先别动」→「接上 except 让 2 红转绿」）
+
+- **测试先行**：先按「except 先别动」写了 `test_ledger.TestDbFailureVisible`（4 项）对着原 `except: pass` 复现——2 红（`0 != 1`：upsert/remove 失败没被计数，证明失败确实不可见）+ 2 绿（不变量：db 缺席不计数、失败不拦 JSON save），确认测试有效后才接线。
+- **改法**：`ledger.py` 新增 `_DB_FAIL_COUNT`/`_DB_FAIL_SAMPLES`（有界 5）+ 只读 `db_fail_stats()`/`reset_db_fail_stats()` + `_db_fail(op,platform,ident,exc)`（计数+样本+stderr「⚠ db 写失败（JSON 已落盘，db 未同步）」告警）。两处 `except: pass`（`_db_sync` upsert、`_db_remove` DELETE）改为 `except Exception as exc: _db_fail(...)`。
+- **两条不变量守死**：① 仍 **不 re-raise**，JSON 主流程照走（`save` 先落盘 JSON 再同步 db）；② `_db_enabled()` 为 False（db 缺席/测试临时目录）在调用方直接 return、不进计数不告警 ⇒ 保「纯 JSON 照常工作」。失败样本有界 5 条，告警仅在真正尝试写 db 失败时触发，不误报。
+- 测试脚手架两坑（已修）：mock 必须打在 db 出口(`upsert_post`/`conn.execute`)让异常发生在 `_db_sync` 内部 try，patch 整个 `_db_sync` 会穿透；不变量测试不能把 `DATA` patch 回真路径（会写真台账），改 patch `_db_enabled=True` + DATA 留临时目录。
+- **验证**：接线后 4 项全绿（2 红转绿）；完整 `test_ledger` 34 项 OK；`test_bili_settle/publish_slot/publish_one` 100 项 OK（ledger 命中 B站 闭包）；CI 套件 **636 → 640 项 OK、rc=0、真值零污染**。七闸全绿（gate_scope 命中 ledger.py 在 bilibili 闭包）。
+- ⚠️ 本轮会话被**误注入金融 skill**（内容自带「与任务无关请忽略」，用户也质疑），与本项目无关，已忽略。
+
+## #333 oneoff 收敛工具 A：backfill_remote_id（动作级）+ 两份收敛设计文档
+
+- **方案先行**：逐脚本只读盘点 82 个含 `remote_id` 的 oneoff（大小写敏感口径；另有 `verify_wechat_published.py` 用大写变体不计入）。结论纠正最初粗估——**几乎没有纯 rid 回填样本**：①只读探针/非写 20 + ③混合修复含 rid 写入 45 + ④仅 rid 读取/状态修复 18，rid 多为顺带字段（同时改 state/note/title/pt），整体收敛会丢修复语义 ⇒ 改为**动作级收敛**：只抽「从证据回填 rid 到 db 空值 + manifest 单条」这一段。
+- 产出 `docs/ONEOFF_CONSOLIDATION_DESIGN.md`（91 行，3 工具 A/B/C + 统一 8 步骨架 + 迁移映射）与 `docs/BACKFILL_RID_PLAN.md`（116 行，工具 A 逐脚本方案：82 分组处置、接口契约、8 项隔离测试、验证口径、落地顺序）。**硬边界：全程不删不移动任何 oneoff、不碰平台写端点**。
+- **实现** `scripts/backfill_remote_id.py`：清单驱动（`--in` JSON，真值不硬编码）、默认 dry-run、`--apply` 才写；前置校验（db 行存在/state=published/只补空不覆盖已有值/串号检测/清单内重复）命中即整批拒绝；`--apply` 走备份(db `sqlite3.Connection.backup` + manifest 副本落源文件同目录)→单条 UPDATE 只 SET remote_id（db 已有同值则 `need_db=False` 只补 manifest，避免 rowcount=0）→`patch_manifest_one` 单条→rowcount==1→零漂移回读。退出码 0/1/2。路径 `--db`/`--manifest` 可注入供隔离。走 `_bootstrap` 样板（无手写 `__file__`）。
+- **测试** `scripts/test_backfill_remote_id.py`（9 项，临时库+临时 manifest）：补空零漂移/已有值不覆盖/同值只补manifest/串号拒绝/state前置/备份原样/dry-run零写/rowcount失败回滚/清单内重复。纳入 `ci_offline_suite` SUITE + 白名单锁 `P1_ADDED`。
+- **验证**：CI 套件 **640 → 649 项 OK、rc=0、真值零污染**（29+1 脚本式）；七闸全绿（gate_scope 命中新工具自身闭包）；真库探测走校验失败路径 rc=1 零写入。**未推远端**（用户只确认「按动作级口径走」，推不推另行确认）。
+
+## #334 oneoff 收敛工具 B：`fix_published_at`（存量时点只前进修正）
+
+- **方案先行**：只读盘点 61 个含 `published_at` 的 oneoff（写 db 13 / 写 manifest 19 / 只读探针 4 / 其余顺带或文本级插入 29，交叉），与工具 A 同样**几乎没有纯时点前进修正样本** ⇒ 按动作收敛，只抽「被陈旧建稿 at 打回的真实发表时间向前恢复」这一段。产出 `docs/FIX_PUBLISHED_AT_PLAN.md`（逐脚本分组、接口契约、12 项测试清单、硬边界）。**两类动作明确不归本工具**：① 公开页真时点早于台账的**回拨修正**（如 `fix_wx_orphan_published_at_20261130`，属数字裁定，工具遇回拨整批拒绝）；② 草稿/deleted 行的 pt 清理（`cleanup_draft_published_at`，红线 #19）。不删不移动任何 oneoff，不碰平台写端点。
+- **实现** `scripts/fix_published_at.py`：清单驱动（`--in` JSON，真值不硬编码、不联网）、默认干跑、`--apply` 才写；前置校验（db 行存在且 `state=published` / 合法 `YYYY-MM-DD HH:MM[:SS]` 真日历日 / **只前进不回退**（输入早于 db 现值即冲突交人工）/ manifest 必须有对应条目、不借机新建 / 清单内重复定位）。写入：备份(db sqlite backup + manifest 副本落源文件同目录) → db 单条 UPDATE 只 SET `published_at`（`substr(...,1,16) < ?` 口径，同值跳过） → `patch_manifest_one` 单条同步 `published_at` + `at`（`at` 走 `state._later_at`，保留更晚的状态时点与备注） → rowcount==1 → 零漂移回读（db 非目标字段/其它行、manifest 其它条目逐字段比对）。退出码 0/1/2，全量幂等返回 0。
+- **测试** `scripts/test_fix_published_at.py`（12 项，临时库 + 临时 manifest）：前进成功零漂移 / 回拨拒绝 / 草稿与 deleted 拒绝 / 非法时点（格式+日历日）/ 缺行与缺 manifest 条目 / 同值幂等 / dry-run 零写 / 备份为写前原样 / rowcount 失败回滚 / 清单重复 / manifest at 带更晚备注不回退 / 其它行与 case 零漂移。纳入 `ci_offline_suite.SUITE`，白名单回归锁新增 `TOOL_B_ADDED`。
+- **验证**：CI 套件 **649 → 662 项 OK、rc=0、真值零污染**（30+1 脚本式）；`py_compile` 4 文件过；七闸：`check_eol`/`check_write_eol`/`check_store_bypass`/`check_wechat_regress`/`check_bootstrap` 全绿，`check_tmp_leaks` 提交前因 2 个新脚本未 `git add` 报 FAIL（提交后应绿），`check_gate_scope --entry bilibili_publish` rc=10「不在依赖闭包、可跳过」（本次改动不碰任何平台发布入口）；真库只读干跑 `3ak-track-field/zhihu`：同值 rc=0 跳过、回拨 rc=1 拒绝、db 与 manifest 字节零变化。**未推远端**（红线 #14：推远端先确认）。
+
+## #335 oneoff 收敛工具 C：`fix_case_fields`（case 字段路径修正）
+
+- **方案先行 + 诚实评估复用**：只读盘点 39 个含 `cases.json` 的 oneoff（只读/取真值 8 / 批量 ingest 与新案造册 6 / 单多 case 字段修正 25），产出 `docs/CASES_JSON_PLAN.md`。结论：**底层写出口复用、动作级封装新建**——现有 `db.upsert_case` + `db.export_cases_to_json` + `case_store.save_case` 是正确出口（`export` 从**真值 db** 全量导出且按 field_order 逐字节还原，与红线 #22 禁止的「从 db 子集视图重建整本写回」是两回事）；缺的是「按清单修字段 + 干跑/备份/校验/零漂移」这层，实证：`fix_picoo_metrics_20261208` 手写 `atomicio.update_json` + `UPDATE cases`（**写的是历史归档表而非真值 `case_library`**）、`patch_autoshorts_claims` / `patch_batch2_notes` 只写 JSON 不碰 db、`fix_hn_name_money` 形态最好但整批传全库且硬编码真值。不删不移动任何 oneoff。
+- **实现** `scripts/fix_case_fields.py`：清单驱动（`--in` JSON，路径键如 `metrics.mrr`、`null` 表示删键）、默认干跑、`--apply` 才写；校验 case 在 `case_library` 且非软删 / 路径中间段须为已存在 dict / 删键须存在 / 清单内 case_id 不重复 / 改 name 过 `case_name.assert_clean_name` 金额闸（PRD #183）/ 同值幂等跳过。写入：备份(db sqlite backup + 镜像副本) → 单条 `db.upsert_case`（**保留 updated_at/created_at/field_order/type/deleted 原样**）→ `db.export_cases_to_json` 正式重导 → 零漂移回读（目标 case 逻辑 dict 等于「改前 + fields」、db 其它行与镜像其它 case 逐字段不变、总数不变）。退出码 0/1/2。
+- **两个实现坑（已修）**：① `db.upsert_case` 自己会 `json.dumps` 结构化字段，工具再 dump 一次 ⇒ 双重编码、零漂移回读全红——`_row_from_logical` 保留 dict 交给 upsert；② 工具用 `DB.get_conn()` 共享连接并在 finally 关闭，把调用方/测试手里的连接一起关掉——改用**自管 `sqlite3.connect`**（与工具 A/B 一致），`DB.CASE_TABLE` 等常量和接受显式 conn 的出口照常可用。
+- **测试** `scripts/test_fix_case_fields.py`（12 项，临时库+临时镜像）：顶层字段 / 嵌套 `metrics.mrr` / null 删键 / 末段新增与中间段缺失 / 删不存在的键 / 缺 case 与清单重复 / name 金额闸 / 同值幂等 / dry-run 零写 / 备份原样 / 其它 case 零漂移 / 结构化字段回读为 dict。纳入 `ci_offline_suite.SUITE` + 白名单锁 `TOOL_C_ADDED`。
+- **验证**：CI 套件 **662 → 675 项 OK、rc=0、真值零污染**（31+1 脚本式）；`py_compile` 4 文件过；六道闸（`check_eol`/`check_write_eol`/`check_store_bypass`/`check_wechat_regress`/`check_bootstrap`）全绿 + `check_gate_scope --entry bilibili_publish` rc=10 可跳过；真库只读干跑 `sotie-ai-best-friend`：同值 rc=0 跳过、改字段 rc=0 打印计划、金额闸 rc=1 拒绝、db 与 cases.json 字节零变化。**未推远端**（红线 #14）。至此 A/B/C 三个工具全部落地，oneoff 收敛第一轮闭环。
+
+## #336 oneoff 收敛工具 D：`ingest_cases`（批量造新 case）
+
+- **方案先行 + 动作级盘点**：处理 `CASES_JSON_PLAN.md` 第②组 6 个脚本，产出 `docs/INGEST_PLAN.md`。逐个只读精读 + 写出口交叉：**4 个同构可收敛**（`ingest_htm_official` 8 条 / `ingest_htm_batch2` 3 条 / `ingest_htm_batch3` 6 条 / `ingest_htm_trustmrr_gone` 2 条——都是「硬编码完整 case → 按 id 去重 → extend → 写 cases.json」，**只写镜像、不写 db**，合计 19 id 如今 db+JSON 都在）；**2 个动作不同不迁**（`merge_c_tables` 生成/改 .py 源码、`gen_case_covers_20261201` 出封面 PNG，都不写 cases.json）。不删不移动任何 oneoff；`htm_backlog_screen` 属只读组不在本方案。
+- **与工具 C 分工**：C 改**已有** case 的指定字段路径（要求已存在）；D 造**新** case 写整条（live 已存在幂等跳过、软删 id 拒绝复活）。复用 `db.upsert_case`（写真值表）+ `db.export_cases_to_json`（正式重导镜像），⛔ 不学 4 个 oneoff 的 `atomicio.write_json` 直接改镜像（红线 #22）；不猜数字、不做除法、不写 out/、不碰平台端点。
+- **实现** `scripts/ingest_cases.py`：清单驱动（`--in` JSON 数组=完整 case dict，`evidence` 元字段只打印不落库不进正文/红线 #30）、默认干跑、`--apply` 才写；校验 id 合法且清单内不重复 / db live 幂等跳过 / 软删 id 拒绝 / 镜像已有（脱节）拒绝 / 必填 name+metrics+status+verification / name 金额闸（PRD #183）/ 结构化字段类型对。写入：备份(db sqlite backup + 镜像副本) → 逐条 `db.upsert_case` → `db.export_cases_to_json` 重导 → 零漂移回读（新 case 字段=输入、允许 db 自动补 `updated_at`；原 case 逐字段不变；总数=原数+新增；追加序保持清单顺序）。退出码 0/1/2。
+- **两个口径修正（测试驱动）**：① 已存在 case 从「拒绝」改为**幂等跳过**（忠于原 oneoff「已存在跳过、新的照写」），但**软删 id 收紧为拒绝**（原脚本会复活它）；② 零漂移判据从「逻辑 dict 完全相等」放宽为「输入字段全对 + 只允许多 `updated_at`」——`db.upsert_case` 自动补时间戳是正常行为；测试断言从「db 主库字节变」改为「备份快照里无新行 + 实际读到新行」（WAL 模式下主库字节未必立刻变）。
+- **测试** `scripts/test_ingest_cases.py`（12 项，临时库+临时镜像）：单条新增 / 批量 3 条追加序 / 已存在跳过+新的照写 / 镜像脱节拒绝 / 软删拒绝 / 清单 id 重复 / 缺必填 / 金额闸 / 结构化类型 / evidence 不落库 / 全已存在 noop / dry-run+备份原样+幂等重跑。纳入 `ci_offline_suite.SUITE` + 白名单锁 `TOOL_D_ADDED`。
+- **验证**：CI 套件 **675 → 全部通过（32 模块 + 1 脚本式）、rc=0、真值零污染**；`py_compile` 4 文件过；六闸全绿 + `check_gate_scope --entry bilibili_publish` rc=10 可跳过；真库只读干跑 `sotie-ai-best-friend`：已存在 rc=0 跳过、新 id rc=0 打印计划、金额闸 rc=1 拒绝、db 与 cases.json 零变化。**未推远端**（红线 #14）。A/B/C/D 四工具就位；第②组存量 4 脚本未加迁移指针（改 oneoff 另行确认）。
+
+## #337 oneoff 残留段迁移评估（工具 A/B，纯评估不改脚本）
+
+- **背景**：承接 `BACKFILL_RID_PLAN.md` 落地顺序第 3 步「逐脚本人工核对组③ 45 个、标注可迁清单」，扩到 A+B。产出 `docs/ONEOFF_RESIDUE_EVAL.md`：49 脚本逐项对照表 + 分档 + 可执行建议。**纯评估**：不改工具、不动真值、不删不移动 any oneoff、不碰平台写端点。
+- **口径收紧**：45 是关键词自动分组（文档自注「参数化 SQL 有 21 个误判、名单仅供导航」）；本轮用更稳的客观信号重扫——每条 `UPDATE platform_posts SET` 的**字段集合** + 写哪个文件 + 判据来源（证据文件/线上回读/硬编码）⇒ 得 49 个「写真值字段且有写动作」脚本，逐个精读。可迁判据：目标段是**独立一条 SQL / 一次 patch**，只写 A 或 B 覆盖字段，且满足前置（A 只补空/published/无串号；B 只前进/published 行）。
+- **结论（诚实）**：A 整段可迁 **3**（`fix_xhs_vectosolve`/`fix_xhs_backfill_11`/`fix_ledger_round2`，其中 backfill11 的 xhs_published 专用镜像段 A 不覆盖、留脚本）；B 整段可迁 **2**（`fix_aliyun_published_at` 陈旧 at 打回真时点、`fix_ledger_round` 部分）；部分可迁（仅 manifest/镜像段或语义不同）**8**；不可迁 **36**（rid/pt 与 state/note/title 在**同一条 UPDATE 原子写**，或清空 rid 配合改判 draft / 公开页真时点**回拨** / 只读校验 / 删重等）。
+- **明确排除**：`fix_wx_orphan_published_at` 是「公开页真时点比台账早」的回拨修正，B 只前进、拒绝回拨（红线：数字裁定需用户点头）；`mark_tc_easymix_rejected2` 的 `set remote_id=''` 是清空不是回填，A 不碰。
+- **核心判断**：「把 45 个迁进 A/B」不成立——可整段迁的只 **5 个**（2 个部分、镜像段留脚本），与工具 A 方案「82 里几乎无纯回填样本」一致。A/B 的价值是**让未来新需求不再写第 83 个一次性脚本**，不是消灭存量。建议（均待确认）：存量 5 个 docstring 加迁移指针、未来新增强制走 A/B、回拨类要新增独立带确认闸的工具（不放宽 B）。
+- **验证**：文档内 49 项分档表与汇总计数一致（A3/B2/C8/D36）；工作区仅新增该文档 + 本条，真值零改动。未推远端（红线 #14）。
+
+## #338 第②组存量 4 脚本补迁移指针（用户确认后落实）
+
+- **背景**：#336 工具 D 落地时，4 个同构 ingest 脚本（`ingest_htm_official`/`batch2`/`batch3`/`trustmrr_gone`）按方案第六节「不删不移动、只留档」未加指针；用户本轮确认补上。
+- **改动**：4 个脚本 docstring 顶部各加 3 行迁移指针（指向 `scripts/ingest_cases.py`，说明造新 case 走正式工具、本脚本仅存历史）。**只动注释、逻辑零改动**：docstring 各 +4 行；另在 4 个写口上方各加 1 行 `store-allow:` 豁免注释（历史 oneoff 保留原 `atomicio.write_*` 写口，改这 4 个文件触发 `check_store_bypass --staged` 扫到固有写口，按闸既定口径显式豁免）。`docs/INGEST_PLAN.md` 第六节同步标为「已落实（用户确认后）」。
+- **验证**：`git diff` 仅纯注释新增（docstring 16 行 + 写口豁免 4 行）、无逻辑改动；`check_store_bypass --staged` rc=0（4 文件、零绕过）、`py_compile` 4 文件过、`check_eol` rc=0、行尾保持 LF、末尾换行正常。未推远端（红线 #14）。
+
+## #339 迁移指针精简为用户指定的确切一行
+
+- **背景**：#338 加的是 3 行详细说明；用户本轮明确要 docstring 顶部就一行「造新 case 请用 ingest_cases.py」。
+- **改动**：4 个 ingest 脚本 docstring 第 1 行改为确切的「造新 case 请用 ingest_cases.py」，原 3 行详细指针删除、原摘要顺延到第 3 行。`store-allow:` 写口豁免保留（否则闸拦）。只动注释、逻辑零改动。`docs/INGEST_PLAN.md` 第六节同步为确切一行措辞。
+- **验证**：4 文件 `py_compile` 过、`check_store_bypass --staged` rc=0；`git diff` 仅 docstring 行移动、无逻辑改动、行尾保持 LF。未推远端（红线 #14）。
+
+## #340 存量 5 个可迁样本加迁移指针（用户确认后落实）
+
+- **背景**：#337 残留段评估「可执行建议」第 1 条——5 个可整段迁 A/B 的样本保留原逻辑、只加 docstring 指针；用户本轮确认落实。
+- **改动**：A 组 3 个（`fix_xhs_vectosolve_20261215`/`fix_xhs_backfill_11_20261216`/`fix_ledger_round2_20261111`）docstring 顶部加一行「回填 remote_id 请用 scripts/backfill_remote_id.py」；B 组 2 个（`fix_aliyun_published_at_20261125`/`fix_ledger_round_20261111`）加「修正 published_at 请用 scripts/fix_published_at.py」（沿用文档建议措辞的序列化单行）。**只动 docstring、逻辑零改动**：5 文件各 +3/-1（加一行指针 + 摘要顺延）。`docs/ONEOFF_RESIDUE_EVAL.md` 第五节建议 1 同步标为已落实。
+- **验证**：5 文件 `py_compile` 过；`git diff` 仅 docstring 加行、无逻辑改动、行尾保持 LF、末尾换行正常。未推远端（红线 #14）。

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 howtomakemi 里标注「TrustMRR Stripe 授权验证」的两条（gistly / research-match）
+"""造新 case 请用 ingest_cases.py
+
+把 howtomakemi 里标注「TrustMRR Stripe 授权验证」的两条（gistly / research-match）
 写入 data/cases.json —— 但**降级为 partial**，因为源档案已经查不到了。
 
 ## 为什么是降级而不是 stripe
@@ -228,6 +230,7 @@ def main():
         return
     data.extend(add)
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    # store-allow: 历史 oneoff 造册脚本，原写口保留仅存历史；新造册走 ingest_cases.py
     atomicio.write_text(CASES, text)
     print("已写入 %s（%d 条）" % (CASES, len(data)))
 

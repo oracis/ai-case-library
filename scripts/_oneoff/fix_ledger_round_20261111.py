@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""11-11 全平台发布收尾：三条台账脏行单行补正（先备份 db）。
+"""修正 published_at 请用 scripts/fix_published_at.py
+
+11-11 全平台发布收尾：三条台账脏行单行补正（先备份 db）。
 
 证据见 PRD #134 / .workbuddy/memory/2026-11-11.md。
 """

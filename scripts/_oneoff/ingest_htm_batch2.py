@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""按「小团队/SaaS 可复制」筛出的第一梯队 3 条入库。
+"""造新 case 请用 ingest_cases.py
+
+按「小团队/SaaS 可复制」筛出的第一梯队 3 条入库。
 
 来源：`_howtomakemi_backlog小团队筛选.md` 的「6 条形态可抄」里的前三条
 （autoshorts / rosie / boredhumans）。
@@ -266,6 +268,7 @@ def main():
     if not add:
         return 0
     data.extend(add)
+    # store-allow: 历史 oneoff 造册脚本，原写口保留仅存历史；新造册走 ingest_cases.py
     atomicio.write_json(CASES, data, indent=2)
     print("已写入 %s（%d 条）" % (CASES, len(data)))
     return 0
