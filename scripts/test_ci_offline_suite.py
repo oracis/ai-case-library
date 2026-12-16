@@ -23,6 +23,8 @@ import ci_offline_suite as CS  # noqa: E402
 
 RECOVERED = ("test_fit_ready", "test_score_value_parity",
              "test_jargon", "test_make_article")
+# 2026-12-16 P1：正式对账脚本的测试，本地早有但 CI 白名单漏收，一并钉死。
+P1_ADDED = ("test_pub_reconcile", "test_repair_manifest_fields")
 
 
 def _has_unittest_case(name):
@@ -46,6 +48,12 @@ class TestSuiteRoster(unittest.TestCase):
         registered = set(CS.SUITE) | set(CS.SCRIPT_TESTS)
         for name in RECOVERED:
             self.assertIn(name, registered, "%s 又被移出 CI 白名单了" % name)
+
+    def test_p1_added_are_registered(self):
+        for name in P1_ADDED:
+            self.assertIn(name, CS.SUITE, "%s 又被移出 CI 白名单了" % name)
+            self.assertTrue(_has_unittest_case(name),
+                            "%s 没有 TestCase，放进 SUITE 会 0 项假绿" % name)
 
     def test_script_tests_are_not_in_unittest_suite(self):
         overlap = set(CS.SUITE) & set(CS.SCRIPT_TESTS)
