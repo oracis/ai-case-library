@@ -1944,3 +1944,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 新增 `scripts/test_ci_offline_suite.py`（4 项，AST 只读）：钉死 4 个收回模块在册、两组无交集、脚本组无 TestCase、unittest 组有 TestCase；它自己也进 SUITE。改 `.github/workflows/ci.yml` 步骤名 19模块/398用例 → 26模块+1脚本式/610用例 + 红灯注释更新。
 - **未做**：4 条 manifest 缺口未补（待确认）；479 oneoff 脚本 / `ledger._db_sync` 的 `except: pass` 静默吞异常 / 平台大脚本重复未动。
 - **验证**：`py_compile` 全过；`check_bootstrap`（1 新增脚本无手写样板）/ `check_eol`（1943 文件 0 警告）/ `check_write_eol`（0 warn）/ `check_store_bypass` / `check_gate_scope`（命中 db.py/ledger.py 在 bilibili 闭包）/ `check_wechat_regress` 全绿；`test_bili_settle/publish_slot/publish_one` 100 项 OK；`ci_offline_suite.py` **26 unittest 模块 + 1 脚本式 / 610 项 OK、rc=0、真值零污染**；ci.yml 缩进/无 tab 核对通过。
+
+### 追加：补上 P0-2 审计抓到的 4 条 manifest 缺口（用户「p0 还有什么没做的？继续 p0」）
+
+- 上一笔 `888de0c` 只落了审计工具、4 条缺口「仅报告未补账」——P0-2 的核心（镜像与真值一致）没闭环。本笔补上。
+- 备份 `tmp/manifest_bak_20261216_144729.json` 后，按 db 真值用 `multiplatform.state.patch_manifest_one()` 逐条单条补 4 条（`autocontent-api/tencentcloud`、`ext-ep-014-the-battle-for-wesnoth/zhihu`、`picoo/cnblogs`、`uizze/csdn`），字段取 db 的 state/at/title/attempt/remote_id/url/draft_id/published_at，都记真实发表时点、不塞审计说明进字段。`autocontent-api` 整条 case 原不在 manifest，`setdefault` 安全新建。
+- diff **42 行纯新增 / 0 删除**，只加 4 条 published 条目、无字段被清空或格式重排（红线 #22/#24：单条 patch 不整本重洗）。审计复验 `manifest_audit.py --since 2026-12-16`：缺条目 0 / auditing 带 pt 0 / 时点 drift 0 ⇒ **干净 rc=0**。
+- 验证：manifest 合法 JSON（135 条 case）；`case_store.py --check` 镜像与库一致（3782809 bytes）；行尾/写入源闸过。本笔为 #330 追加从属，不占新号。
