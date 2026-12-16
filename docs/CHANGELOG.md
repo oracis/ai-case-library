@@ -2016,3 +2016,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **背景**：#336 工具 D 落地时，4 个同构 ingest 脚本（`ingest_htm_official`/`batch2`/`batch3`/`trustmrr_gone`）按方案第六节「不删不移动、只留档」未加指针；用户本轮确认补上。
 - **改动**：4 个脚本 docstring 顶部各加 3 行迁移指针（指向 `scripts/ingest_cases.py`，说明造新 case 走正式工具、本脚本仅存历史）。**只动注释、逻辑零改动**：docstring 各 +4 行；另在 4 个写口上方各加 1 行 `store-allow:` 豁免注释（历史 oneoff 保留原 `atomicio.write_*` 写口，改这 4 个文件触发 `check_store_bypass --staged` 扫到固有写口，按闸既定口径显式豁免）。`docs/INGEST_PLAN.md` 第六节同步标为「已落实（用户确认后）」。
 - **验证**：`git diff` 仅纯注释新增（docstring 16 行 + 写口豁免 4 行）、无逻辑改动；`check_store_bypass --staged` rc=0（4 文件、零绕过）、`py_compile` 4 文件过、`check_eol` rc=0、行尾保持 LF、末尾换行正常。未推远端（红线 #14）。
+
+## #339 迁移指针精简为用户指定的确切一行
+
+- **背景**：#338 加的是 3 行详细说明；用户本轮明确要 docstring 顶部就一行「造新 case 请用 ingest_cases.py」。
+- **改动**：4 个 ingest 脚本 docstring 第 1 行改为确切的「造新 case 请用 ingest_cases.py」，原 3 行详细指针删除、原摘要顺延到第 3 行。`store-allow:` 写口豁免保留（否则闸拦）。只动注释、逻辑零改动。`docs/INGEST_PLAN.md` 第六节同步为确切一行措辞。
+- **验证**：4 文件 `py_compile` 过、`check_store_bypass --staged` rc=0；`git diff` 仅 docstring 行移动、无逻辑改动、行尾保持 LF。未推远端（红线 #14）。

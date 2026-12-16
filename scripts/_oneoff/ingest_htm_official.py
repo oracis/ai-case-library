@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 howtomakemi.com「官方披露」里**收入口径明确**的 8 条写入 data/cases.json。
+"""造新 case 请用 ingest_cases.py
 
-> 迁移指针（2026-12-16）：本脚本为历史一次性造册，保留不改以存历史；今后**造新 case**
-> 请改用 `scripts/ingest_cases.py`（清单驱动、默认干跑、`--apply` 才写，走 db.upsert_case +
-> export_cases_to_json 正式出口，含备份与零漂移回读）。详见 docs/INGEST_PLAN.md。
+把 howtomakemi.com「官方披露」里**收入口径明确**的 8 条写入 data/cases.json。
 
 口径纪律（对应 MEMORY 红线）：
 1. 只收页面把金额明确标成 ARR / 年营收 / 月收入 的条目；标成融资额的（如 abstract 的

@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 howtomakemi 里标注「TrustMRR Stripe 授权验证」的两条（gistly / research-match）
-写入 data/cases.json —— 但**降级为 partial**，因为源档案已经查不到了。
+"""造新 case 请用 ingest_cases.py
 
-> 迁移指针（2026-12-16）：本脚本为历史一次性造册，保留不改以存历史；今后**造新 case**
-> 请改用 `scripts/ingest_cases.py`（清单驱动、默认干跑、`--apply` 才写，走 db.upsert_case +
-> export_cases_to_json 正式出口，含备份与零漂移回读）。详见 docs/INGEST_PLAN.md。
+把 howtomakemi 里标注「TrustMRR Stripe 授权验证」的两条（gistly / research-match）
+写入 data/cases.json —— 但**降级为 partial**，因为源档案已经查不到了。
 
 ## 为什么是降级而不是 stripe
 

@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""「有条件」6 条入库（serviceform / salesrobot / jobright / sandra-ai / outward / workhero）。
+"""造新 case 请用 ingest_cases.py
 
-> 迁移指针（2026-12-16）：本脚本为历史一次性造册，保留不改以存历史；今后**造新 case**
-> 请改用 `scripts/ingest_cases.py`（清单驱动、默认干跑、`--apply` 才写，走 db.upsert_case +
-> export_cases_to_json 正式出口，含备份与零漂移回读）。详见 docs/INGEST_PLAN.md。
+「有条件」6 条入库（serviceform / salesrobot / jobright / sandra-ai / outward / workhero）。
 
 来源：`_howtomakemi_backlog小团队筛选.md` 的「6 条有条件」档 —— 产品形态成立，
 但缺的是渠道、平台、创始人 IP、行业履历或真人兜底，不是产品本身。
