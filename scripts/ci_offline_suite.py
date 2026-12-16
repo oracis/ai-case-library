@@ -25,6 +25,11 @@
     假绿 ⇒ 必须直接 `python scripts/test_make_article.py` 跑、认退出码，87 项绿。
     它因此单独放在 SCRIPT_TESTS 组，不走 unittest 加载器。
 
+2026-12-16 P1 纳入 test_pub_reconcile：`pub_reconcile.py` 是为收敛「oneoff
+写真值」造的正式对账脚本，`test_pub_reconcile.py` 16 项纯函数测试（不联网、
+不碰 db、无写盘副作用）此前只被本地 run_all_tests 的 glob 发现，CI 白名单
+漏收 ⇒ 补进 SUITE，让对账判据也受 CI 门禁保护。
+
 用法：python scripts/ci_offline_suite.py
 退出码：0 全绿 / 1 有失败 / 2 播种失败（环境问题，不算测试失败）
 """
@@ -49,6 +54,10 @@ SUITE = [
     "test_reconcile_verdict", "test_hn_evidence",
     # 本轮新增
     "test_core_guards", "test_e2e_platform_readback",
+    # 2026-12-16 P1：正式对账脚本的纯函数回归锁（本地早有，CI 白名单漏收）
+    "test_pub_reconcile",
+    # 2026-12-16 P1：manifest 字段修复的隔离测试（临时文件 + mock，不碰真台账）
+    "test_repair_manifest_fields",
     # 公网 E2E：CI 无外网时脚本会 skipTest（诚实跳过，不假绿）
     "test_public_site_e2e",
     # 2026-12-16 从红灯收回（评分数据债已补 + baseline 快照隔离，见文件头）

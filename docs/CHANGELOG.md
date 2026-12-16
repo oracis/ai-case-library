@@ -1951,3 +1951,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 备份 `tmp/manifest_bak_20261216_144729.json` 后，按 db 真值用 `multiplatform.state.patch_manifest_one()` 逐条单条补 4 条（`autocontent-api/tencentcloud`、`ext-ep-014-the-battle-for-wesnoth/zhihu`、`picoo/cnblogs`、`uizze/csdn`），字段取 db 的 state/at/title/attempt/remote_id/url/draft_id/published_at，都记真实发表时点、不塞审计说明进字段。`autocontent-api` 整条 case 原不在 manifest，`setdefault` 安全新建。
 - diff **42 行纯新增 / 0 删除**，只加 4 条 published 条目、无字段被清空或格式重排（红线 #22/#24：单条 patch 不整本重洗）。审计复验 `manifest_audit.py --since 2026-12-16`：缺条目 0 / auditing 带 pt 0 / 时点 drift 0 ⇒ **干净 rc=0**。
 - 验证：manifest 合法 JSON（135 条 case）；`case_store.py --check` 镜像与库一致（3782809 bytes）；行尾/写入源闸过。本笔为 #330 追加从属，不占新号。
+
+## #331 P1 第一轮：把漏收的对账/修复测试接进 CI 门禁（用户「p1 有什么可做的」→ 选 1+2）
+
+- 诊断：CI 4 红灯上轮已清；P1 剩「oneoff 写真值零测试」+「静默吞异常(P2)」。关键发现——`test_pub_reconcile.py`（16 项纯函数、不联网不碰 db 无写盘副作用）此前只被本地 `run_all_tests` 的 glob 发现，**CI 白名单漏收 = 测试白写**；`repair_manifest_fields.py`（修整本落盘洗字段，`merge`/`lost_keys` 纯函数）零测试，`--go` 写盘路径已有固定名备份 `.bak-20261106-manifest` + 原子写 + 回读 assert（核对后无需补备份逻辑）。oneoff 共 479 个、81 个碰真值字段（published_at 61 / remote_id 82，约 74 个写类）。
+- **P1-1**：核实 `test_pub_reconcile` 无写盘副作用、CI 临时库 seed 环境 16 项绿后，加进 `ci_offline_suite.SUITE`；白名单回归锁 `test_ci_offline_suite` 新增 `P1_ADDED` 断言，钉死在册 + 有 TestCase，防再次漏收。
+- **P1-2**：新增 `scripts/test_repair_manifest_fields.py`（9 项，临时文件 + mock 不碰真台账）：状态真变保留 HEAD 旧字段、状态不变保留 HEAD 原记录、`db` 只补空不覆盖已有值、整条新增、error 清理（晋级清/failed 留）、纯函数不改入参、`lost_keys` 报警、`--go` 写盘前备份且备份为写盘前原样、tmp 被 `os.replace` 消费。**也一并进 SUITE**，否则重蹈白写。
+- CI 套件 610 → 627 → **636 项 OK、rc=0、真值零污染**（28 模块 + 1 脚本式）；`.github/workflows/ci.yml` 步骤名 610 → 636 用例并补 P1 说明；文件头注释同步。
+- **验证**：`py_compile` 5 文件全过；七闸 tmp_leaks/bootstrap/eol/write_eol/store_bypass/wechat_regress/gate_scope（ci_offline_suite 命中自身闭包 rc=0）全绿；YAML 无 tab、缩进正常。
+- **未做**：P1-3 静默吞异常（`ledger.py:428,443` 两处 `except: pass` 改计数告警 + 测试）——本轮用户选 1+2 未含 3，且改失败路径行为需保「db 缺席时纯 JSON 照常工作」口径，另开一轮。
