@@ -50,6 +50,25 @@ _STATE_RANK = {
 }
 
 
+def _later_ts(a, b):
+    """两个 `YYYY-MM-DD HH:MM[:SS]` 时点取较晚者；空值当最早。
+
+    `published_at` 是**发表时点**，语义上单调不减：一旦写进真实发表时间，
+    就不许被后来重试/对账带来的陈旧草稿时间往回拨（2026-12-15 verse、
+    12-16 boothie 事故：send-draft 写入真实时点后，`ledger._db_sync` 用
+    JSON 里残留的建稿 `at` 全本 upsert，把 `published_at` 打回建稿日）。
+    与 `multiplatform/state.py:_later_at` 同一口径，但那层在 scripts/ 子包、
+    db 是最底层不能反向 import，故在此同语义复刻（够短，且此处只看前 16 位）。
+    """
+    a = (a or "").strip()
+    b = (b or "").strip()
+    if not b:
+        return a
+    if not a:
+        return b
+    return b if b[:16] > a[:16] else a
+
+
 def _db_path():
     """解析 db 文件路径：环境变量 `LEDGER_DB` 可覆盖默认 `data/ledger.db`。
 
@@ -516,6 +535,13 @@ def upsert_post(conn, case_id, platform, row):
             row["state"] = old.get("state")
             row["published_at"] = old.get("published_at") or row.get("published_at")
             row["updated_at"] = old.get("updated_at") or row.get("updated_at")
+        elif (row.get("state") == "published" and old.get("published_at")):
+            # 🚨 状态没回退、但新数据仍然published时，published_at 只许前进：
+            #   重试/对账/JSON 全本同步带来的陈旧建稿时间不许覆盖真实发表时点
+            #   （2026-12-15 verse / 12-16 boothie：真实 09:17 被 10-25 建稿 at 打回）。
+            #   force_state=True 是显式改状态的出口，不在这里拦截。
+            row["published_at"] = _later_ts(old.get("published_at"),
+                                            row.get("published_at"))
         # 空字段回填：新数据没带的东西不要冲掉已有的
         for k in ("remote_id", "url", "title", "draft_id", "note"):
             if not row.get(k) and old.get(k):
