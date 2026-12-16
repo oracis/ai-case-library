@@ -135,6 +135,15 @@
       "url": "https://zhuanlan.zhihu.com/p/2099504180557768154"
     }
   },
+  "advanced-gsc-mcp": {
+    "bilibili2": {
+      "at": "2026-12-16 12:39 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-16 12:39",
+      "remote_id": "54406924",
+      "state": "published",
+      "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账"
+    }
+  },
   "aeo-checker": {
     "bilibili2": {
       "at": "2026-11-29 11:35",
@@ -1994,6 +2003,13 @@
       "state": "published",
       "title": "OpenTTD，开源版运输大亨",
       "url": "https://developer.aliyun.com/article/1786027"
+    },
+    "bilibili": {
+      "at": "2026-12-16 12:45 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-16 12:45",
+      "remote_id": "54406994",
+      "state": "published",
+      "title": "游戏厅：OpenTTD"
     },
     "bilibili2": {
       "at": "2026-11-10 12:21",

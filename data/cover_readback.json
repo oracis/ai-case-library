@@ -81,6 +81,13 @@
    "remote_id": "171751368",
    "source": "oneoff_cover_fix_20261206",
    "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-16 12:59:22",
+   "evidence": "线上文章 2812508 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/f6cc8455a82d91dcf26101f1617b05ef.jpg",
+   "remote_id": "2812508",
+   "source": "yun_finalize",
+   "state": "ok"
   }
  },
  "autoreels-ai": {
@@ -100,6 +107,13 @@
   }
  },
  "blawgy-com": {
+  "aliyun": {
+   "at": "2026-12-16 13:03:31",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_9df25f5f59ec4d9b9e21d8225893be86.png",
+   "remote_id": "1800072",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "cnblogs": {
    "at": "2026-12-01 13:09:13",
    "evidence": "公开页 #cnblogs_post_body 首图=https://img2024.cnblogs.com/blog/3864458/202612/3864458-20261201124231605-1630208018.png（正文首图即列表缩略图，原 0 图）",

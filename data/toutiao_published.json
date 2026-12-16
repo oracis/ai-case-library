@@ -323,9 +323,9 @@
   {
     "id": "picoo",
     "at": "2026-12-04 08:25",
-    "evidence": "api_send_readback",
+    "gid": "7715238249781903887",
     "verified_at": "2026-12-04 08:25",
-    "gid": "7715238249781903887"
+    "evidence": "api_send_readback"
   },
   {
     "id": "ext-ep-012-openra",
@@ -338,65 +338,65 @@
   {
     "id": "boothie-ai-photo-editor",
     "at": "2026-12-05 10:59",
-    "evidence": "send_existing_draft",
+    "gid": "7696901580452348454",
     "verified_at": "2026-12-05 10:59",
-    "gid": "7696901580452348454"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ext-ep-014-the-battle-for-wesnoth",
     "at": "2026-12-06 17:28",
-    "evidence": "send_existing_draft",
-    "verified_at": "2026-12-06 17:28",
     "gid": "7716117914813743659",
+    "verified_at": "2026-12-06 17:28",
+    "evidence": "send_existing_draft",
     "note": "后台作品列表「已发布」，但 reviewInfo.status=3（审核中）、公开页渲染「你访问的内容不存在」⇒ 未过审不可读，按红线18 记 auditing，过审后补回读"
   },
   {
     "id": "ext-ep-015-openrct2",
     "at": "2026-12-06 17:43",
-    "evidence": "send_existing_draft",
+    "gid": "7716122348214895123",
     "verified_at": "2026-12-06 17:43",
-    "gid": "7716122348214895123"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "white-glove-content",
     "at": "2026-12-09 12:33",
-    "evidence": "send_existing_draft",
+    "gid": "7697602646835806771",
     "verified_at": "2026-12-09 12:33",
-    "gid": "7697602646835806771"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ext-ep-013-0-a-d",
     "at": "2026-12-10 11:40",
-    "evidence": "send_existing_draft",
+    "gid": "7717510913762378259",
     "verified_at": "2026-12-10 11:40",
-    "gid": "7717510913762378259"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "backlinker-ai",
     "at": "2026-12-11 13:27",
-    "evidence": "api_send_readback",
+    "gid": "7717913716121928255",
     "verified_at": "2026-12-11 13:27",
-    "gid": "7717913716121928255"
+    "evidence": "api_send_readback"
   },
   {
     "id": "ext-top-puzzle-43",
     "at": "2026-12-13 13:49",
-    "evidence": "send_existing_draft",
+    "gid": "7718658468399432211",
     "verified_at": "2026-12-13 13:49",
-    "gid": "7718658468399432211"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ext-top-fps-42",
     "at": "2026-12-14 08:29",
-    "evidence": "send_existing_draft",
+    "gid": "7718946929463280143",
     "verified_at": "2026-12-14 08:29",
-    "gid": "7718946929463280143"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ext-ep-017-shattered-pixel-dungeon",
     "at": "2026-12-15 09:06",
-    "evidence": "send_existing_draft",
+    "gid": "7719327446213952036",
     "verified_at": "2026-12-15 09:06",
-    "gid": "7719327446213952036"
+    "evidence": "send_existing_draft"
   }
 ]

@@ -175,12 +175,12 @@
  },
  {
   "id": "verse",
-  "at": "2026-10-25 02:11",
+  "at": "2026-12-15 09:17",
   "article_id": "344838",
   "title": "Verse：Verse 以单次提示构建自主 AI 员工",
   "verified_at": "2026-12-15 09:17",
   "evidence": "editor-ui-publish",
-  "note": "｜更新草稿 aid=344838（draft/add 回读校验通过）"
+  "note": "草稿箱→发布（send-draft）"
  },
  {
   "id": "cod-dex",

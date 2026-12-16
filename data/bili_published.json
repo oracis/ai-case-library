@@ -532,5 +532,13 @@
     "verified_at": "2026-12-15 09:17",
     "evidence": "editor-ui-publish",
     "note": "草稿箱→发布（send-draft）"
+  },
+  {
+    "id": "ext-ep-007-openttd",
+    "at": "2026-12-16 12:45",
+    "article_id": "54406994",
+    "title": "游戏厅：OpenTTD",
+    "verified_at": "2026-12-16 12:45",
+    "evidence": "editor-ui-publish"
   }
 ]
