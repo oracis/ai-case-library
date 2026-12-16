@@ -1969,3 +1969,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 测试脚手架两坑（已修）：mock 必须打在 db 出口(`upsert_post`/`conn.execute`)让异常发生在 `_db_sync` 内部 try，patch 整个 `_db_sync` 会穿透；不变量测试不能把 `DATA` patch 回真路径（会写真台账），改 patch `_db_enabled=True` + DATA 留临时目录。
 - **验证**：接线后 4 项全绿（2 红转绿）；完整 `test_ledger` 34 项 OK；`test_bili_settle/publish_slot/publish_one` 100 项 OK（ledger 命中 B站 闭包）；CI 套件 **636 → 640 项 OK、rc=0、真值零污染**。七闸全绿（gate_scope 命中 ledger.py 在 bilibili 闭包）。
 - ⚠️ 本轮会话被**误注入金融 skill**（内容自带「与任务无关请忽略」，用户也质疑），与本项目无关，已忽略。
+
+## #333 oneoff 收敛工具 A：backfill_remote_id（动作级）+ 两份收敛设计文档
+
+- **方案先行**：逐脚本只读盘点 82 个含 `remote_id` 的 oneoff（大小写敏感口径；另有 `verify_wechat_published.py` 用大写变体不计入）。结论纠正最初粗估——**几乎没有纯 rid 回填样本**：①只读探针/非写 20 + ③混合修复含 rid 写入 45 + ④仅 rid 读取/状态修复 18，rid 多为顺带字段（同时改 state/note/title/pt），整体收敛会丢修复语义 ⇒ 改为**动作级收敛**：只抽「从证据回填 rid 到 db 空值 + manifest 单条」这一段。
+- 产出 `docs/ONEOFF_CONSOLIDATION_DESIGN.md`（91 行，3 工具 A/B/C + 统一 8 步骨架 + 迁移映射）与 `docs/BACKFILL_RID_PLAN.md`（116 行，工具 A 逐脚本方案：82 分组处置、接口契约、8 项隔离测试、验证口径、落地顺序）。**硬边界：全程不删不移动任何 oneoff、不碰平台写端点**。
+- **实现** `scripts/backfill_remote_id.py`：清单驱动（`--in` JSON，真值不硬编码）、默认 dry-run、`--apply` 才写；前置校验（db 行存在/state=published/只补空不覆盖已有值/串号检测/清单内重复）命中即整批拒绝；`--apply` 走备份(db `sqlite3.Connection.backup` + manifest 副本落源文件同目录)→单条 UPDATE 只 SET remote_id（db 已有同值则 `need_db=False` 只补 manifest，避免 rowcount=0）→`patch_manifest_one` 单条→rowcount==1→零漂移回读。退出码 0/1/2。路径 `--db`/`--manifest` 可注入供隔离。走 `_bootstrap` 样板（无手写 `__file__`）。
+- **测试** `scripts/test_backfill_remote_id.py`（9 项，临时库+临时 manifest）：补空零漂移/已有值不覆盖/同值只补manifest/串号拒绝/state前置/备份原样/dry-run零写/rowcount失败回滚/清单内重复。纳入 `ci_offline_suite` SUITE + 白名单锁 `P1_ADDED`。
+- **验证**：CI 套件 **640 → 649 项 OK、rc=0、真值零污染**（29+1 脚本式）；七闸全绿（gate_scope 命中新工具自身闭包）；真库探测走校验失败路径 rc=1 零写入。**未推远端**（用户只确认「按动作级口径走」，推不推另行确认）。
