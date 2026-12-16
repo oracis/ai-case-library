@@ -109,6 +109,7 @@ python -X utf8 scripts/ingest_cases.py --in <清单.json> --apply    # 才写盘
 
 ## 六、存量 4 个脚本的处置（不删不移动）
 
-工具 D 是**新造册的正式入口**。4 个存量 oneoff 不删不改（历史可追溯），
-在脚本 docstring 顶部加一行迁移指针即可（「造新 case 请用 scripts/ingest_cases.py」）——
-但这属于改 oneoff，本轮**不动**，只在本方案留档；是否加指针另行确认。
+工具 D 是**新造册的正式入口**。4 个存量 oneoff 不删不移动（历史可追溯），
+**2026-12-16 已在 4 个脚本 docstring 顶部加迁移指针**（用户确认后落实）：指向
+`scripts/ingest_cases.py`，说明「造新 case 请用正式工具，本脚本仅存历史、不再复用」。
+只动 docstring 注释、逻辑零改动（4 文件各 +4 行，行尾保持 LF）。
