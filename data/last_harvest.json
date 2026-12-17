@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-16 12:00:24",
-  "added": 46,
+  "ran_at": "2026-12-17 06:50:56",
+  "added": 62,
   "by_source": {
-    "hn": 40,
-    "trustmrr": 6
+    "hn": 50,
+    "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 46,
-  "archive_total": 3788,
+  "archived_this_run": 62,
+  "archive_total": 3850,
   "top": [
     {
-      "name": "ScaleMock",
-      "headline": "近 30 天收入 $104",
+      "name": "Liniqo",
+      "headline": "近 30 天收入 $449",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "创作者经济",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/scalemock"
+      "url": "https://trustmrr.com/startup/liniqo"
     },
     {
-      "name": "Online.jobs",
-      "headline": "近 30 天收入 $3,373",
+      "name": "Blort AI",
+      "headline": "近 30 天收入 $7,294",
       "heat": 0,
-      "category": "Recruiting & HR",
+      "category": "创作者经济",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/online-jobs"
+      "url": "https://trustmrr.com/startup/blort-ai"
     },
     {
-      "name": "SiteSeeker",
-      "headline": "近 30 天收入 $1,982",
+      "name": "Field Bend",
+      "headline": "近 30 天收入 $16,235",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "Utilities",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/siteseeker"
+      "url": "https://trustmrr.com/startup/fieldbend"
     },
     {
-      "name": "I built a Firecrawl alternative that costs $3 a month",
+      "name": "I abliterated a 35B model in 69 minutes for $7.38, Here's the Story",
       "headline": "未获取",
       "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://kica.dev"
+      "url": "https://huggingface.co/Oathbreaker-AI/oathbreaker-qwen4-35b-a3b-abliterated-GGUF"
     },
     {
-      "name": "Superscribe.io",
-      "headline": "近 30 天收入 $192",
+      "name": "corevia",
+      "headline": "近 30 天收入 $660",
       "heat": 0,
-      "category": "企业服务",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/superscribe-io"
+      "url": "https://trustmrr.com/startup/razorpay-business-36"
     },
     {
-      "name": "Goldfish",
+      "name": "Deployz",
       "headline": "未获取",
-      "heat": 5,
+      "heat": 3,
       "category": "未分类",
       "source": "hn",
-      "url": "https://goldfish.getalby.com/"
+      "url": "https://deployz.dev/"
     },
     {
-      "name": "Undertone",
+      "name": "Compare Prices and ETAS on DoorDash / Uber Eats / Grubhub",
       "headline": "未获取",
-      "heat": 69,
+      "heat": 3,
       "category": "未分类",
       "source": "hn",
-      "url": "https://sparkyniner.github.io/undertone/"
+      "url": "https://www.eatfooze.com/"
     },
     {
-      "name": "LocalGPT",
+      "name": "Mediarr, Manage TV shows, movies and requests",
       "headline": "未获取",
-      "heat": 22,
+      "heat": 2,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/yazinsai/localgpt"
+      "url": "https://github.com/boscovn/mediarr"
     }
   ]
 }

@@ -106,6 +106,22 @@
    "state": "ok"
   }
  },
+ "berace": {
+  "aliyun": {
+   "at": "2026-12-17 13:35:13",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_009833bf054044fab5edaa43ad738ee4.png",
+   "remote_id": "1800755",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-17 13:32:00",
+   "evidence": "线上文章 2813659 卡片缩略图 background-image=抽屉封面：https://developer.qcloudimg.com/http-save/yehe-12743977/1aadfb84c63a70a3e79019da311d2bf1.jpg",
+   "remote_id": "2813659",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "blawgy-com": {
   "aliyun": {
    "at": "2026-12-16 13:03:31",

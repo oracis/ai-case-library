@@ -1701,5 +1701,31 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-16 13:02:55"
+ },
+ "berace-2026-12-17-1": {
+  "case": "berace",
+  "title": "BERACE 是 F1 与 MotoGP 预测应用 的架构取舍：状态、幂等与成本（BERACE）",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "364842",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=364842"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-17 13:27:35"
+ },
+ "berace-2026-12-17-2": {
+  "case": "berace",
+  "title": "BERACE 是 F1 与 MotoGP 预测应用：负载形状怎么反过来约束架构（BERACE）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1764455",
+    "url": "https://developer.aliyun.com/article/new?edit=1764455#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-17 13:32:47"
  }
 }
