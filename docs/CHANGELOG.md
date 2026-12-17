@@ -2039,3 +2039,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **脏 published_at 清理（用户两次确认）**：三条 toutiao auditing 行误填 published_at（berace `13:14`/3dplotter `12-16 12:30`/mausbot `12-06 19:12`）清成 NULL 对齐主流口径。逐次备份 + 单条定向 UPDATE + 657 行全表零漂移校验；整库 auditing 带 published_at 脏数据归零。
 - **berace 灌水稿重写（用户「重写成工程稿，去掉灌水稿」→「把 toutiao 重建也一起跑一遍」）**：`out/articles/berace.md`（compaction 前另一 LLM 产物，MRR 复述 12 次）备份后按 CSDN 工程稿骨架重写，每个数字只在「数据口径」节出现 1 次、厚度 2284/meta 0/标题无金额破折号/调性注释 2 份。**回源纠偏**：清除被 corrections 否决的过期缓存（`$2,085`/`-6.8%`/`532`/`$22,995`/`$936`）、修正 PRO 月费 `490€`→`4.90€`（百倍错）。`toutiao_publish build --case berace` 重建产物（2382 字/数字各 1 次）；自动标题重复截断 `BERACE：BERACE 是…`，因 berace 未发小红书、无 xhs 产物，加 override `BERACE：赛事预测产品的工程账` 后重建。头条仍 auditing 不重发，仅本地产物。
 - **验证/范围**：6 个 JSON 台账逐条与 db 真值核对一致（零漂移）；5 篇备稿厚度 2187~2937 过闸、无出处行、标题干净；重写稿与重建产物全闸绿。`out/*` 被 gitignore（头条产物不进 git）。未推远端（红线 #14，本次仅 `AI_SKIP_AUTOPUSH=1` 提交到工作树）。
+
+## #342 berace 头条重建产物入库 + 推远端
+
+- **背景**：#341 提交后用户「推远端也推吧，顺便把 out 里的重建产物也加进 git」。berace 头条死篇号不重发，但重建后的工程稿产物留在本地 `out/toutiao/berace/`，属不可从 cases 原样重算的成稿快照（标题 override + 工程稿重建结果），用户要求一并入库。
+- **改动**：`git add -f` 强制纳入 `out/toutiao/berace/article.html`（2382 字工程稿正文）与 `meta.json`（标题 `BERACE：赛事预测产品的工程账`），不改 `.gitignore` 的 `out/*` 策略（避免动全库入库规则）。`cover.png`（12:15 旧封面、非本次重建）未纳入。两文件经 `check_eol --fix` 从 CRLF 转 LF 对齐 `.gitattributes`，重新暂存后行尾闸绿。
+- **验证**：入库快照内容与重建产物一致（数字各 1 次、被否决的废值全零、标题为 override 后的干净标题）；行尾闸 rc=0；#341+#342 一并推 origin/main（用户明确授权推远端）。
