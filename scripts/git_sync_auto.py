@@ -28,6 +28,30 @@ BRANCHES = ("main", "data")
 BRANCH_ENV = "GIT_SYNC_BRANCHES"          # 逗号分隔覆盖默认分支集
 SKIP_ENV = "GIT_SYNC_AUTO"                # =0 跳过
 
+# fetch 超时保护（2026-12-17）：代理环境下 SSH 连接会间歇性卡死，git 默认没有
+# 连接超时，post-commit 会长时间挂起并刷 WARN。显式给短连接超时 + 保活；
+# fetch 失败只静默降级返回 0（同步是尽力而为，push 才是关键，且每日定时同步保底）。
+FETCH_SSH_OPTS = "-o ConnectTimeout=8 -o ServerAliveInterval=5 -o ServerAliveCountMax=2"
+FETCH_WALL_TIMEOUT = 60                   # 秒，整体兜底超时
+
+
+def fetch_remote():
+    """带超时地 fetch origin。返回 (ok, 摘要)，失败不抛异常、不刷 WARN。"""
+    env = os.environ.copy()
+    base = env.get("GIT_SSH_COMMAND", "").strip() or "ssh"
+    if "ConnectTimeout" not in base:
+        env["GIT_SSH_COMMAND"] = base + " " + FETCH_SSH_OPTS
+    try:
+        r = subprocess.run(["git", "fetch", REMOTE, "--prune"], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env, timeout=FETCH_WALL_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return False, "fetch 超过 %ds 未完成（网络不可达）" % FETCH_WALL_TIMEOUT
+    detail = (r.stdout.strip() or r.stderr.strip()).replace("\n", " | ")
+    if r.returncode != 0:
+        return False, detail
+    return True, detail
+
 
 def git(*args, check=False):
     r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
@@ -123,12 +147,14 @@ def main():
         return 0
 
     branches = [b.strip() for b in os.environ.get(BRANCH_ENV, ",".join(BRANCHES)).split(",") if b.strip()]
-    r = git("fetch", REMOTE, "--prune")
-    if r.returncode != 0:
-        print("[sync] WARN fetch --prune 失败：%s" % r.stderr.strip(), file=sys.stderr)
-        return 2
-    if r.stdout.strip() or r.stderr.strip():
-        print("[sync] fetch: %s" % (r.stdout.strip() or r.stderr.strip()).replace("\n", " | "))
+    ok_fetch, fetch_detail = fetch_remote()
+    if not ok_fetch:
+        # 静默降级：不再刷 WARN。同步是尽力而为，push 才是关键；
+        # 每日 09:00 定时同步会保底，下次提交也会重试。
+        print("[sync] 跳过本次同步（fetch 不可达，不影响提交）：%s" % fetch_detail)
+        return 0
+    if fetch_detail:
+        print("[sync] fetch: %s" % fetch_detail)
 
     cur = current_branch()
     ok = True

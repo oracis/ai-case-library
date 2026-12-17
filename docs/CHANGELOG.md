@@ -2045,3 +2045,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **背景**：#341 提交后用户「推远端也推吧，顺便把 out 里的重建产物也加进 git」。berace 头条死篇号不重发，但重建后的工程稿产物留在本地 `out/toutiao/berace/`，属不可从 cases 原样重算的成稿快照（标题 override + 工程稿重建结果），用户要求一并入库。
 - **改动**：`git add -f` 强制纳入 `out/toutiao/berace/article.html`（2382 字工程稿正文）与 `meta.json`（标题 `BERACE：赛事预测产品的工程账`），不改 `.gitignore` 的 `out/*` 策略（避免动全库入库规则）。`cover.png`（12:15 旧封面、非本次重建）未纳入。两文件经 `check_eol --fix` 从 CRLF 转 LF 对齐 `.gitattributes`，重新暂存后行尾闸绿。
 - **验证**：入库快照内容与重建产物一致（数字各 1 次、被否决的废值全零、标题为 override 后的干净标题）；行尾闸 rc=0；#341+#342 一并推 origin/main（用户明确授权推远端）。
+
+## #343 git 同步 fetch 超时保护 + SSH 切 443（不再刷 WARN）
+
+- **背景**：#342 推远端时 post-commit 的 sync 阶段 fetch 走 ssh 22 端口超时刷 WARN。实测 22/443 当时都通（认证成功）= 间歇性卡死；git 默认无连接超时，一卡就长期挂起。
+- **改动①（脚本·治本）**：`scripts/git_sync_auto.py` 新增 `fetch_remote()`——`GIT_SSH_COMMAND` 注入 `ConnectTimeout=8 + ServerAliveInterval=5 + ServerAliveCountMax=2`，整体 `timeout=60` 兜底；fetch 失败从 `return 2` 刷 WARN 改为**静默降级返回 0**（stdout 一行中性提示、stderr 空）。同步是尽力而为、push 才是关键，每日定时同步保底。
+- **改动②（用户级·降概率·不在 git）**：`~/.ssh/config` 的 github.com 走 `ssh.github.com:443` + 保活；写 known_hosts 前逐一比对 443 与 22 的 host key 指纹（RSA/ECDSA/ED25519 三项一致=官方同组 key）再幂等写入。备份 `~/.ssh/config.bak-fetch443-20261217`、`known_hosts.bak-fetch443-20261217`。
+- **验证**：`ssh -G` 确认 443 + 正确 key；`ssh -T` 认证成功；`--check` rc=0 三处 SHA 一致；故意 `GIT_SSH_COMMAND=false` 触发 fetch 失败 → rc=0、stderr 全空、stdout 一行提示；恢复后仍绿；py_compile 过。
+- **范围**：仅 `scripts/git_sync_auto.py` 入库（SSH 配置在用户家目录、不属本仓）。用户中途要求「加个兜底」后改口「这个兜底不要做了」，已把额外加的 `git()` 全局超时/`_git_env` 精确回退，diff 保持 32+/6- 即本条所述范围。
