@@ -206,5 +206,14 @@
   "verified_at": "2026-12-13 14:54",
   "evidence": "editor-ui-publish",
   "note": "｜更新草稿 aid=349661（draft/add 回读校验通过）"
+ },
+ {
+  "id": "viktor",
+  "at": "2026-10-05 12:11",
+  "article_id": "350233",
+  "title": "Viktor：住进 Slack 的 AI 同事",
+  "verified_at": "2026-10-19 01:53",
+  "evidence": "read_page_verify",
+  "note": "对账补登: 读公开页正文确认(cv53298456) → Viktor：住进 Slack 的 AI 同事｜更新草稿 aid=350233（draft/add 回读校验通过）"
  }
 ]

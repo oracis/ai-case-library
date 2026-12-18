@@ -398,5 +398,12 @@
     "gid": "7719327446213952036",
     "verified_at": "2026-12-15 09:06",
     "evidence": "send_existing_draft"
+  },
+  {
+    "id": "aeo-engine",
+    "at": "2026-12-18 22:12",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-18 22:12",
+    "gid": "7720646578012160531"
   }
 ]

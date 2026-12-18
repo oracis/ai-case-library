@@ -343,5 +343,20 @@
     "published_appmsgid": "2247485204",
     "url": "https://mp.weixin.qq.com/s/1JhwjvICtdwc15z5X2JOiQ",
     "note": "干净重建稿发表（appmsgid 100001555→2247485204），#号/调性注释/重复标题清零、5小标题加粗、正文分段；旧稿2247485179待人工删除"
+  },
+  "medvi": {
+    "title": "省掉的合规成本，最后都以账单的形式回来",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-18 21:04",
+    "status": "published",
+    "appmsgid": "100001580",
+    "file": "medvi.html",
+    "published_appmsgid": "2247485229",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "url": "https://mp.weixin.qq.com/s/A-NPiIsoGPgY5iZ-DlFveg",
+    "verified_at": "2026-12-18 21:10"
   }
 }
