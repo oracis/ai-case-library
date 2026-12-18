@@ -897,6 +897,15 @@
    "state": "ok"
   }
  },
+ "tool-site-teardown": {
+  "tencentcloud": {
+   "at": "2026-12-19 00:40:50",
+   "evidence": "线上文章 2815352 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261219-e8236933.jpeg?x-cos-security-token=dWirqRfuc7r3lrSzXRDz8zdBkhtgAJBa890a13f34fef5733c9b2ed8ee4d88a13cDybPkNOeJTBob3TTpiqFwdcJXSPfnOAYvkdFvqZWxfTzZszySNCxYJX-TBCxx",
+   "remote_id": "2815352",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "uizze": {
   "bilibili2": {
    "at": "2026-12-01 13:47:15",

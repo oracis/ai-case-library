@@ -534,6 +534,29 @@ class UploadRemote(unittest.TestCase):
         self.assertIn("sync_longtail.py", " ".join(cmd))
         self.assertIn("aliyun", cmd)
 
+    def test_upload_passes_pack_file(self):
+        """2026-12-19：建稿必须读与过闸/发表同一份 pack，别落到 drafts/wechat 老母版。"""
+        seen = {}
+
+        def fake_call(cmd, **kw):
+            seen["cmd"] = cmd
+            return 0
+
+        P.subprocess.call = fake_call
+        fd, p = tempfile.mkstemp(suffix=".md", prefix="pack_")
+        os.close(fd)
+        try:
+            self.assertEqual(
+                P.upload_remote("tencentcloud", "demo", dry=False, pack=p), 0)
+        finally:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+        cmd = seen["cmd"]
+        self.assertIn("--file", cmd)
+        self.assertEqual(cmd[cmd.index("--file") + 1], p)
+
     def test_upload_dry_never_spawns(self):
         def boom(*a, **kw):
             raise AssertionError("干跑居然真的执行了上传")

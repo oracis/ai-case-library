@@ -38,6 +38,7 @@ import time
 from urllib.parse import urlencode
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ui_wait as W  # noqa: E402  条件等待：页面/接口就绪即继续（原固定 sleep）
 import link_hygiene as link_hygiene  # noqa: E402  营销推广硬闸（域名 + 引流话术）
 import wechat_publish as wp  # noqa: E402  复用 CDP / cases 加载 / 公众号标题
 import xhs_publish as x      # noqa: E402  复用模糊匹配
@@ -903,7 +904,15 @@ def _open(url, wait=8):
     t = cdp.new_target(url)
     if not cdp.connect_target(t["id"]):
         raise SystemExit("连不上新标签页：%s" % url)
-    time.sleep(wait)
+    # 原固定 sleep(wait)：改条件等待页面就绪（最坏上限仍 wait 秒）
+    # 编辑器页额外等标题框渲染出来（SPA 壳先 complete、控件后挂载）。
+    cond = ("(document.readyState==='complete' && "
+            "(location.href||'').indexOf('mp.toutiao.com')>=0)")
+    if url == TT_EDITOR:
+        cond = ("(document.readyState==='complete' && "
+                "(location.href||'').indexOf('mp.toutiao.com')>=0 && "
+                "!!document.querySelector(%s))" % json.dumps(SEL["title"]))
+    W.wait_js(cdp, cond, float(wait), gap=0.25)
     return cdp, t
 
 
@@ -1338,13 +1347,14 @@ def _wait_autosave(cdp, timeout=45):
         try:
             txt = cdp.eval(js) or ""
         except Exception:                             # noqa: BLE001
-            time.sleep(2)
+            time.sleep(0.4)
             continue
         for kw in ("保存成功", "已保存", "草稿已保存"):
             if kw in txt and kw not in seen:
                 seen.add(kw)
                 return True
-        time.sleep(2)
+        # 轮询粒度 2s → 0.4s（总超时 timeout 不变，提示出现即返回）
+        time.sleep(0.4)
     return False
 
 
@@ -1571,10 +1581,20 @@ def publish_one(c, dry=False, yes=False, cover=True):
             "expression": ("document.execCommand('insertHTML', false, %s)"
                            % json.dumps(body_html, ensure_ascii=False)),
             "returnByValue": True})
-        time.sleep(1.5)
-        n = cdp.eval("(function(){var e=document.querySelector(%s);"
+        # 原固定 sleep(1.5)：正文真的进编辑区即继续（最坏上限仍 1.5s）
+        _n = {"v": 0}
+        _body_cnt = ("(function(){var e=document.querySelector(%s);"
                      "return (e&&(e.innerText||'').length)||0;})()"
                      % json.dumps(body_sel))
+
+        def _body_ready():
+            try:
+                _n["v"] = int(cdp.eval(_body_cnt) or 0)
+            except Exception:                         # noqa: BLE001
+                _n["v"] = 0
+            return _n["v"] > 0
+        W.wait_until(_body_ready, 1.5, gap=0.1)
+        n = _n["v"]
         print("    正文：%s 字" % n)
         if cover:
             cp = cover_path(c["id"])
@@ -3444,14 +3464,22 @@ def fetch_published_articles(cdp, max_page=5):
     box = wp.CDP(CDP_PORT)
     try:
         box.connect_target(tid)
-        time.sleep(4)
+        # 原固定 sleep(4)：等文章页文档就绪（最坏仍 4s）
+        W.wait_js(box, "document.readyState==='complete'", 4.0, gap=0.2)
         for pg in range(1, max_page + 1):
             off = (pg - 1) * 10
             try:
                 box.send("Page.navigate",
                          {"url": _article_api_url(off, pg)})
-                time.sleep(3.5)
-                txt = str(box.eval("(document.body.innerText||'')") or "")
+                # 原固定 sleep(3.5)：等 JSON 正文出现即读（最坏仍 3.5s）
+                def _json_txt(_b=box):
+                    try:
+                        v = str(_b.eval("(document.body.innerText||'')") or "")
+                    except Exception:                     # noqa: BLE001
+                        return ""
+                    return v if v.startswith("{") else ""
+                txt, _w = W.wait_value(_json_txt, 3.5, gap=0.2)
+                txt = txt or ""
             except Exception as e:
                 print("[warn] 第 %d 页读取失败：%s" % (pg, e))
                 break
@@ -3801,12 +3829,19 @@ def grab_anti_token(cdp, attempts=4, per_attempt=25, page=None):
             cdp.eval(_HOOK_ANTI_TOKEN)
             _focus_and_type(cdp, SEL["title"], "__probe_tok%d__" % attempt)
             end = time.time() + per_attempt
-            while time.time() < end:
-                time.sleep(1.5)
-                tok = cdp.eval("(window.__antiRec||[])[window.__antiRec.length-1]"
-                               " || ''")
-                if tok:
-                    return str(tok)
+
+            def _tok():
+                try:
+                    return str(cdp.eval(
+                        "String((window.__antiRec||[])"
+                        "[window.__antiRec.length-1] || '')") or "")
+                except Exception:                            # noqa: BLE001
+                    return ""
+            # 原固定 sleep(1.5) 轮询：token 一出现即返回（单轮上限仍 per_attempt）
+            tok, _w = W.wait_value(
+                _tok, float(max(0.0, end - time.time())), gap=0.25)
+            if tok:
+                return str(tok)
         except Exception as e:                               # noqa: BLE001
             print("    [warn] 取 token 异常：%s" % str(e)[:70])
     print("    [warn] %d 轮都没抓到 token" % max(1, attempts))
@@ -3828,7 +3863,13 @@ def open_api_session(wait=10):
     tid = cdp.new_target(TT_EDITOR)["id"]
     if not cdp.connect_target(tid):
         return None
-    time.sleep(wait)
+    # 原固定 sleep(wait=10)：改条件等待编辑器就绪（标题框出现即继续；未登录
+    # 会停在登录页 ⇒ 条件不成立、等满原上限后再走下面的登录判定，行为不变）
+    W.wait_until(lambda: bool(cdp.eval(
+        "(document.readyState==='complete' && "
+        "(location.href||'').indexOf('/auth/page/login')<0 && "
+        "!!document.querySelector(%s))" % json.dumps(SEL["title"]))),
+        float(wait), gap=0.25)
     if "/auth/page/login" in str(cdp.eval("location.href") or ""):
         try:
             cdp.close_target(tid)
@@ -4373,13 +4414,21 @@ def published_index(cdp, max_page=3):
     box = wp.CDP(CDP_PORT)
     try:
         box.connect_target(tid)
-        time.sleep(4)
+        # 原固定 sleep(4)：等文章页文档就绪（最坏仍 4s）
+        W.wait_js(box, "document.readyState==='complete'", 4.0, gap=0.2)
         for pg in range(1, max_page + 1):
             off = (pg - 1) * 10
             try:
                 box.send("Page.navigate", {"url": _article_api_url(off, pg)})
-                time.sleep(3.5)
-                txt = str(box.eval("(document.body.innerText||'')") or "")
+                # 原固定 sleep(3.5)：等 JSON 正文出现即读（最坏仍 3.5s）
+                def _json_txt(_b=box):
+                    try:
+                        v = str(_b.eval("(document.body.innerText||'')") or "")
+                    except Exception:                     # noqa: BLE001
+                        return ""
+                    return v if v.startswith("{") else ""
+                txt, _w = W.wait_value(_json_txt, 3.5, gap=0.2)
+                txt = txt or ""
             except Exception as e:                     # noqa: BLE001
                 print("[warn] 第 %d 页读取失败：%s" % (pg, e))
                 break

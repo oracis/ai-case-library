@@ -1765,5 +1765,20 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-18 22:45:48"
+ },
+ "tool-site-teardown-2026-12-19-1": {
+  "case": "tool-site-teardown",
+  "title": "采集器设计笔记：有界抓取、正则静默失败与跨源求交的假阳性",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "365866",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=365866"
+   }
+  },
+  "category": "人工智能",
+  "cover": "",
+  "via": "cdp-9228",
+  "ts": "2026-12-19 00:37:22"
  }
 }

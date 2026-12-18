@@ -896,7 +896,7 @@ def plan(day=None, platforms=None, as_json=False, allow_same_kind=False):
 
 # ---------------------------------------------------------------- 执行
 
-def upload_remote(platform, case, dry=False):
+def upload_remote(platform, case, dry=False, pack=None):
     """把稿子上传到两朵云草稿箱（拿到 tc_draft / al_draft）。
 
     ⚠ 2026-11-04 修：显式带 `--via cdp`（`yun_draft_cdp.py`，9228 常驻
@@ -905,9 +905,16 @@ def upload_remote(platform, case, dry=False):
     必失败，报错还把人往「浏览器/扩展没开」上带，其实两朵云早有
     不依赖扩展的通道（sync_longtail 的 help 自己都写着「推荐」）。
     仍不做默认自动执行 —— 失败时给明确的下一步，不静默跳过。
+    🚨 2026-12-19 补 `--file pack`：sync_longtail 不带 `--file` 时读的是
+    `drafts/wechat/<case>.md`（11-23 老母版），而闸校验/发表读的是
+    `drafts/newbatch/<platform>/<case>.md` —— 实测 tool-site-teardown
+    因此在腾讯云建出一条**标题/正文都不是过闸那篇**的草稿（draftId=365865，
+    已删）。path 由调用方传当前过闸的 pack，建稿与发表同源。
     """
     cmd = [PY, "-X", "utf8", os.path.join(SCRIPTS, "sync_longtail.py"),
            "--case", case, "--platforms", platform, "--via", "cdp"]
+    if pack and os.path.isfile(pack):
+        cmd += ["--file", pack]
     print("上传草稿：%s" % " ".join(_q(c) for c in cmd))
     if dry:
         return 0
@@ -1353,7 +1360,7 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
     # remote 闸不过 + 用户给了 --upload ⇒ 先补上传，再重跑闸（别的闸不因此放行）
     if upload and platform in ("tencentcloud", "aliyun") and any(
             g["gate"] == "remote" and not g["ok"] for g in gates):
-        if upload_remote(platform, case, dry=not yes) == 0:
+        if upload_remote(platform, case, dry=not yes, pack=pack) == 0:
             gates = run_gates(platform, case, pack, force=force,
                               allow_existing_draft=allow_existing,
                               draft_override=draft_override)
