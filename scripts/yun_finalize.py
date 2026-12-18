@@ -33,6 +33,22 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402
+import ui_wait as W                               # noqa: E402
+
+# 「去发布」按钮定位表达式（finalize_tencent / _open_publish_drawer 共用；
+# 轮询就绪条件也拿它当判据 —— 按钮出现=编辑器渲染完成，比固定 sleep 可靠）
+_JS_GO_PUBLISH = """[].filter.call(document.querySelectorAll('button,[role=button],a,span,div'),
+        function(e){ return e.offsetParent !== null
+          && (e.textContent||'').trim() === '去发布'; })[0]"""
+
+# 腾讯云编辑器草稿标题回填（= 草稿内容已就绪）：非空才算，空标题时按超时兜底
+_JS_TC_TITLE_LOADED = ("(function(){var t=document.querySelector('#title');"
+                       "return !!(t && (t.value||'').length > 0);})()")
+
+# 提交后的「已观察」判据：URL 不再带 draftId（跳回 write-new）或抓包钩子
+# 已收到发布响应（window.__pub 非空）。只用于**提前结束等待**，不改后续判据。
+_JS_TC_SUBMITTED = ("(location.href.indexOf('draftId=') < 0 || "
+                    "((window.__pub||[]).length > 0))")
 
 PORT = 9228
 PROFILE = os.path.expandvars(r"%USERPROFILE%\chrome-yun-profile")
@@ -291,16 +307,16 @@ def finalize_tencent(cdp, draft_id):
     """封面（正文图选）+ 摘要（一键提取）。返回摘要文本。"""
     cdp.open("https://cloud.tencent.com/developer/article/write-new"
              "?draftId=%s" % draft_id)
-    time.sleep(7)
+    # 等「去发布」按钮渲染出来（= 编辑器就绪）；最多等 7s（原固定 sleep(7)）
+    W.wait_js(cdp, "!!(" + _JS_GO_PUBLISH + ")", 7.0, gap=0.25)
     # 1) 开发布抽屉（去发布按钮：真实鼠标）
-    pos = _pos_of(cdp, """
-      [].filter.call(document.querySelectorAll('button,[role=button],a,span,div'),
-        function(e){ return e.offsetParent !== null
-          && (e.textContent||'').trim() === '去发布'; })[0]""")
+    pos = _pos_of(cdp, _JS_GO_PUBLISH)
     if not isinstance(pos, dict):
         raise SystemExit("腾讯云：没找到「去发布」按钮")
     _click_real(cdp, pos)
-    time.sleep(5)
+    # 等抽屉出现（原固定 sleep(5)；抽屉出来就往下走）
+    W.wait_js(cdp, "!!document.querySelector('.editor-publish-drawer')",
+              5.0, gap=0.2)
     # 2) 封面：点第一张正文图缩略图（synthetic click 实测一次成功）
     cover = cdp.eval("""
 (function(){
@@ -309,7 +325,12 @@ def finalize_tencent(cdp, draft_id):
   it.click();
   return 'ok';
 })()""")
-    time.sleep(2)
+    # 等封面槽位由 empty → set（原固定 sleep(2)；轮询该状态，最多 2s）
+    W.wait_js(cdp, """
+(function(){
+  var c = document.querySelector('.editor-publish-drawer__img-cover');
+  return !!(c && c.className.indexOf('is-empt') < 0);
+})()""", 2.0, gap=0.15)
     state = cdp.eval("""
 (function(){
   var c = document.querySelector('.editor-publish-drawer__img-cover');
@@ -324,13 +345,11 @@ def finalize_tencent(cdp, draft_id):
     abstract = ""
     if isinstance(pos, dict):
         _click_real(cdp, pos)
-        for _ in range(6):
-            time.sleep(3)
-            abstract = cdp.eval(
+        # 原固定 6×sleep(3) 轮询：一提取出来就返回（上限仍 18s）
+        abstract, _ = W.wait_value(
+            lambda: str(cdp.eval(
                 "(document.querySelector('.editor-publish-drawer__textarea-main')"
-                "||{}).value || ''") or ""
-            if abstract:
-                break
+                "||{}).value || ''") or ""), 18.0, gap=0.4)
     print("  腾讯云摘要: %s" % (abstract[:40] + "…" if abstract else "(提取失败，人工补)"))
     return abstract
 
@@ -342,7 +361,15 @@ def select_community(cdp, draft_id, community=None):
     返回选中的社区名；失败返回 ""（不硬失败，人工兜底）。
     """
     cdp.open("https://developer.aliyun.com/article/new?edit=%s" % draft_id)
-    time.sleep(7)
+    # 等编辑页渲染出社区下拉（原固定 sleep(7)）
+    W.wait_js(cdp, """
+(function(){
+  var lab = [].filter.call(document.querySelectorAll('label'),
+    function(l){ return /发布子社区/.test(l.textContent||''); })[0];
+  if (!lab) return false;
+  var item = lab.closest('.next-form-item');
+  return !!(item && item.querySelector('.next-select, [class*=select]'));
+})()""", 7.0, gap=0.25)
     _close_disclaimer(cdp)
     # 1) 点开下拉（真实鼠标）
     pos = _pos_of(cdp, """
@@ -358,7 +385,12 @@ def select_community(cdp, draft_id, community=None):
         print("  阿里云社区: 没找到下拉（人工兜底）")
         return ""
     _click_real(cdp, pos)
-    time.sleep(2)
+    # 等下拉菜单渲染出可见选项（原固定 sleep(2)）
+    W.wait_js(cdp, """
+(function(){
+  return [].filter.call(document.querySelectorAll('.next-menu-item'),
+    function(e){ return e.offsetParent !== null; }).length > 0;
+})()""", 2.0, gap=0.15)
     # 2) 选目标项（全等匹配）
     want = json.dumps(community or "")
     opt = cdp.eval("""
@@ -393,7 +425,16 @@ def select_community(cdp, draft_id, community=None):
                  "code": "Escape", "windowsVirtualKeyCode": 27})
         return ""
     _click_real(cdp, opt)
-    time.sleep(1.5)
+    # 等选中值写回下拉（原固定 sleep(1.5)；回读判据仍按原样校验 cur == name）
+    name_wait = opt.get("name") or community or ""
+    W.wait_until(lambda: name_wait in str(cdp.eval("""
+(function(){
+  var lab = [].filter.call(document.querySelectorAll('label'),
+    function(l){ return /发布子社区/.test(l.textContent||''); })[0];
+  var item = lab && lab.closest('.next-form-item');
+  var sel = item && item.querySelector('.next-select, [class*=select]');
+  return sel ? sel.textContent.trim() : '?';
+})()""") or ""), 1.5, gap=0.15)
     # 3) 确认显示值
     cur = cdp.eval("""
 (function(){
@@ -489,7 +530,8 @@ def upload_image(cdp, cover):
     deadline = time.time() + 75
     seen = []
     while time.time() < deadline:
-        time.sleep(2)
+        # 轮询间隔 2s → 0.4s：总超时仍是 75s，回图后最多早 1.6s 发现
+        time.sleep(0.4)
         try:
             probe = cdp.eval(r"""
 (function(){
@@ -562,7 +604,10 @@ def finalize_aliyun(cdp, draft_id, abstract, cover_url, community=None):
     """
     draft_id = int(draft_id)
     cdp.open("https://developer.aliyun.com/article/new")
-    time.sleep(6)
+    # 等页面加载完成（原固定 sleep(6)）
+    W.wait_js(cdp, "document.readyState === 'complete' && "
+                   "location.href.indexOf('developer.aliyun.com') >= 0",
+              6.0, gap=0.2, dwell=0.1)
     js = ("""
 fetch("/developer/api/articleDraft/draftDetail?aid=%d", {credentials: "include"})
   .then(function(r){ return r.json(); })
@@ -697,13 +742,10 @@ def inject_cover(cdp, cover_file, timeout=20):
     if tip.startswith("ERR"):
         return "failed", "注入抛错：%s" % tip[4:70]
 
-    deadline = time.time() + timeout
-    src = before
-    while time.time() < deadline:
-        time.sleep(1.5)
-        src = _cover_src(cdp)
-        if src and src != before:
-            break
+    # 等封面区 img.src 变化（原每 1.5s 才读一次；总上限 timeout 不变）
+    W.wait_until(lambda: (_cover_src(cdp) or "") not in ("", before),
+                 timeout, gap=0.25)
+    src = _cover_src(cdp)
     if not src or src == before:
         return "failed", "注入后封面区无变化（文件可能未被接受），src=%s" % (src or "(空)")
     if src.startswith("http"):
@@ -772,15 +814,14 @@ def _published_article_id(cdp):
 
 def _open_publish_drawer(cdp):
     """在已打开的编辑器页点「去发布」把抽屉叫出来。"""
-    pos = _pos_of(cdp, """
-      [].filter.call(document.querySelectorAll('button,[role=button],a,span,div'),
-        function(e){ return e.offsetParent !== null
-          && (e.textContent||'').trim() === '去发布'; })[0]""")
+    pos = _pos_of(cdp, _JS_GO_PUBLISH)
     if not isinstance(pos, dict):
         return False
     _click_real(cdp, pos)
-    time.sleep(5)
-    return bool(cdp.eval("!!document.querySelector('.editor-publish-drawer')"))
+    # 原固定 sleep(5)：抽屉出现即返回，最多仍等 5s
+    ok, _ = W.wait_js(cdp, "!!document.querySelector('.editor-publish-drawer')",
+                      5.0, gap=0.2)
+    return bool(ok)
 
 
 def _tc_existing_article(cdp, title, pages=4):
@@ -799,7 +840,11 @@ def _tc_existing_article(cdp, title, pages=4):
     try:
         import tc_manage as TM
         cdp.open(TM.LIST_URL)
-        time.sleep(8)
+        # 等列表卡片渲染出来（原固定 sleep(8)；只认文章链接出现 —— 不拿
+        # 「草稿箱/已发布」页签当就绪，否则数据没回来就早退，幂等闸会漏判）
+        W.wait_js(cdp, "document.readyState === 'complete' && "
+                       "!!document.querySelector('a[href*=\"/developer/article/\"]')",
+                  8.0, gap=0.25)
         rows = TM.fetch_list(cdp, pages=pages)
     except Exception as e:                             # noqa: BLE001
         # 幂等检查失败不能反过来阻塞发表：宁可记 warn 继续，也不能把正常
@@ -849,7 +894,8 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
     LAST_COVER.update(state="", evidence="")
     cdp.open("https://cloud.tencent.com/developer/article/write-new"
              "?draftId=%s" % draft_id)
-    time.sleep(10)
+    # 等草稿标题回填（= 草稿已载入编辑器）；原固定 sleep(10)，上限不变
+    W.wait_js(cdp, _JS_TC_TITLE_LOADED, 10.0, gap=0.25)
 
     # 🚨 幂等闸（2026-11-22 重复发布 5 篇事故）：读草稿标题 → 查创作中心是否
     # 已有同标题文章。命中就拒绝提交，避免同一 draftId 第 N 次点确认发布。
@@ -881,27 +927,28 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
         if not isinstance(p, dict):
             return False, "找不到标签输入框"
         _click_real(cdp, p)
-        time.sleep(1)
+        # 等输入框拿到焦点（原固定 sleep(1)）
+        W.wait_js(cdp, "(function(){var i=document.querySelectorAll("
+                       "'.cdc-tags-input__input')[0];"
+                       "return !!i && document.activeElement===i;})()",
+                  1.0, gap=0.1)
         for ch in tag:
             cdp.send("Input.dispatchKeyEvent", {"type": "char", "text": ch})
             time.sleep(0.12)
-        time.sleep(3)
-        opt = _pos_of(cdp, """
+        # 等下拉候选出现并命中（原固定 sleep(3)+兜底再 sleep(3)，共 6s 上限）
+        opt_js = """
           [].filter.call(document.querySelectorAll('li,div[class*=option],span,div'),
             function(e){ return e.offsetParent !== null
               && (e.textContent||'').trim() === %s
-              && e.children.length === 0; })[0]""" % json.dumps(tag))
-        if not isinstance(opt, dict):
-            time.sleep(3)
-            opt = _pos_of(cdp, """
-              [].filter.call(document.querySelectorAll('li,div[class*=option],span,div'),
-                function(e){ return e.offsetParent !== null
-                  && (e.textContent||'').trim() === %s
-                  && e.children.length === 0; })[0]""" % json.dumps(tag))
+              && e.children.length === 0; })[0]""" % json.dumps(tag)
+        opt, _ = W.wait_value(lambda: _pos_of(cdp, opt_js), 6.0, gap=0.2)
         if not isinstance(opt, dict):
             return False, "标签「%s」没有下拉候选" % tag
         _click_real(cdp, opt)
-        time.sleep(2)
+        # 原固定 sleep(2)：轮询到标签区挂上该标签即返回（上限仍 2s）
+        W.wait_until(lambda: tag in str(cdp.eval(
+            "(document.querySelector('.cdc-tags-input')"
+            "||{}).innerText||''") or ""), 2.0, gap=0.15)
         # 回读：标签区必须真的挂上这个标签（只输入不点候选时这里是空的，
         # 而点「确认发布」只会静默存草稿 —— 11-03 就卡在这一步）
         zone = str(cdp.eval("(document.querySelector('.cdc-tags-input')"
@@ -952,7 +999,9 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
     if not isinstance(p2, dict):
         return False, "没找到「确认发布」"
     _click_real(cdp, p2)
-    time.sleep(16)
+    # 原固定 sleep(16)：URL 跳回 write-new（不带 draftId）或发布响应被抓到
+    # 即返回；确认发布失败/卡住时仍等满 16s，后续判据原样不动。
+    W.wait_js(cdp, _JS_TC_SUBMITTED, 16.0, gap=0.25)
     url = str(cdp.eval("location.href") or "")
     if "draftId=" in url:
         return False, ("点了确认发布但 URL 仍带 draftId：%s —— ⛔ 可能已提交成功"
@@ -999,12 +1048,20 @@ def update_cover(cdp, article_id, cover_file, verify=True):
         return False, "封面文件不存在：%s" % cover_file
     prev = ""
     cdp.open("https://cloud.tencent.com/developer/creator/article")
-    time.sleep(10)
-    prev, _st = _card_of(cdp, article_id)
+    # 等目标卡片渲染（原固定 sleep(10)；读到卡片即继续，上限不变）
+    box = {"v": ("", "")}
+
+    def _card_ready():
+        box["v"] = _card_of(cdp, article_id)
+        return bool(box["v"][0] or box["v"][1])
+
+    W.wait_until(_card_ready, 10.0, gap=0.3)
+    prev = box["v"][0]
     if prev:
         print("  改前线上封面：%s" % prev[:80])
     cdp.open("https://cloud.tencent.com/developer/article/write-new/%s" % article_id)
-    time.sleep(10)
+    # 等编辑器渲染出「去发布」（原固定 sleep(10)）
+    W.wait_js(cdp, "!!(" + _JS_GO_PUBLISH + ")", 10.0, gap=0.3)
     if not _open_publish_drawer(cdp):
         return False, "没找到「去发布」或发布抽屉没打开"
     state, info = inject_cover(cdp, cover_file)
@@ -1072,13 +1129,26 @@ def verify_cover_online(cdp, article_id, baseline="", timeout=360):
     last = ("", "")
     while time.time() < deadline:
         cdp.open("https://cloud.tencent.com/developer/creator/article")
-        time.sleep(10)
-        last = _card_of(cdp, article_id)
+        # 等目标卡片渲染（原固定 sleep(10)；读到卡片状态即继续）
+        box = {"v": last}
+
+        def _card_ready():
+            box["v"] = _card_of(cdp, article_id)
+            return bool(box["v"][0] or box["v"][1])
+
+        W.wait_until(_card_ready, min(10.0, max(0.5, deadline - time.time())),
+                     gap=0.3)
+        last = box["v"]
         cover, state = last
         if cover.startswith("http") and state == "已发布":
             if not baseline or cover.split("?")[0] != baseline.split("?")[0]:
                 return True, cover
-        time.sleep(15)
+        # 卡片还没换图：隔 5s 重开整页复查（原固定 sleep(15)；平台侧换图
+        # 传播仍需时间，这里只是提高检测粒度，不改 timeout 总上限）
+        remain = deadline - time.time()
+        if remain <= 0:
+            break
+        time.sleep(min(5.0, remain))
     cover, state = last
     if not cover.startswith("http"):
         # 卡片一直读不到缩略图时兜底：开编辑页抽屉读 `img.src`（https 才算落库）
@@ -1099,12 +1169,17 @@ def verify_cover_in_drawer(cdp, article_id, timeout=90):
     src = ""
     while time.time() < deadline:
         cdp.open("https://cloud.tencent.com/developer/article/write-new/%s" % article_id)
-        time.sleep(10)
+        # 等编辑器渲染出「去发布」（原固定 sleep(10)）
+        W.wait_js(cdp, "!!(" + _JS_GO_PUBLISH + ")", 10.0, gap=0.3)
         if _open_publish_drawer(cdp):
             src = _cover_src(cdp)
             if src.startswith("http"):
                 return True, "抽屉封面：%s" % src
-        time.sleep(15)
+        remain = deadline - time.time()
+        if remain <= 0:
+            break
+        # 改前固定 sleep(15)：抽屉里没封面时提前复查，总超时仍 timeout
+        time.sleep(min(5.0, remain))
     return False, "抽屉里也没有封面（src=%s）" % (src or "(空)")
 
 
@@ -1166,7 +1241,11 @@ def _aliyun_fill_content(cdp, body_md, title=""):
             ok = False
     except Exception:                                          # noqa: BLE001
         ok = False
-    time.sleep(2)
+    # 原固定 sleep(2)：等真身 textarea 回读长度到位即继续（上限仍 2s）
+    W.wait_until(
+        lambda: len(str(cdp.eval(
+            "(document.querySelector('.mditor textarea.textarea')||{}).value||''"
+        ) or "")) == len(body_md), 2.0, gap=0.2)
     return ok
 
 
@@ -1255,7 +1334,15 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
         #   WS，没 attach 任何 page ⇒ 直接 eval 会 `NoneType.send_text` 崩。
         #   （「不发布到技术圈」走首页 feed 是平台允许的，社区可以留空。）
         cdp.open(draft_url)
-        time.sleep(8)
+        # 等草稿页骨架出现（原固定 sleep(8)；标题/滑块/编辑器/免责声明任一
+        # 出现即算就绪 —— 只看 readyState 会抢在 SPA 挂载前）
+        W.wait_js(cdp, """(function(){
+          if (document.readyState !== 'complete') return false;
+          return !!(document.querySelector('#title')
+            || document.querySelector('.aliyunCaptcha-top')
+            || document.querySelector('.mditor')
+            || document.querySelector('.next-dialog-close'));
+        })()""", 8.0, gap=0.25)
         _close_disclaimer(cdp)
     # ⚠ 2026-11-03：滑块在**开页面时**就弹，且挡在草稿读取之前 ⇒
     #   必须先过验证，等草稿回填，再做后面的社区/传图/发布。
@@ -1265,10 +1352,13 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
     #   时被整体覆盖（实测注入 ok len=1905，3 秒后复读变成 0 字，随后还触发
     #   CDP WS 10054）。所以先等读数稳定（连续两次一致），再判断要不要注入。
     filled = _aliyun_content_state(cdp)
-    for _ in range(8):
-        time.sleep(1.5)
+    # 原 8×sleep(1.5)=12s 的「读数稳定」检查：改为 0.3s 粒度轮询，至少观察
+    # 1.1s（原首读 1.5s 的提前量）后两次读数一致即算稳定，总上限仍 12s。
+    t_fill = time.time()
+    while time.time() - t_fill < 12.0:
+        time.sleep(0.3)
         nxt = _aliyun_content_state(cdp)
-        if nxt == filled:
+        if time.time() - t_fill >= 1.1 and nxt == filled:
             break
         filled = nxt
     print("  草稿回填：标题 %d 字 / 正文 %d 字"
@@ -1283,6 +1373,8 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
               % (filled["body"], len(body_md)))
         for attempt in range(1, 4):
             _aliyun_fill_content(cdp, body_md, title=title)
+            # 保持固定 3s：11-04 实测注入后 ~3s 异步回填可能整体覆盖，
+            # 这段是「等它可能翻脸」的观察窗，不能提前退出
             time.sleep(3)
             first = _aliyun_content_state(cdp)
             time.sleep(1.5)
@@ -1296,6 +1388,7 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
         print("  ⚠ 草稿没回填 ⇒ 用本地稿重新注入")
         for attempt in range(1, 4):
             _aliyun_fill_content(cdp, body_md, title=title)
+            # 同上：保留 3s 观察窗，防异步回填在注入后覆盖
             time.sleep(3)
             filled = _aliyun_content_state(cdp)
             print("  注入后（第 %d 次）：标题 %d 字 / 正文 %d 字"
@@ -1337,7 +1430,10 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
               return 'ok len=' + t.value.length;
             })()""" % json.dumps(abstract))
             print("  摘要覆盖: 原 %d 字 → %s" % (len(cur_text), r))
-            time.sleep(1)
+            # 原固定 sleep(1)：回读一致即继续（上限仍 1s）
+            W.wait_until(lambda: str(cdp.eval(
+                "(function(){var t=document.querySelector('#abstractContent');"
+                "return t?t.value:'';})()") or "") == abstract, 1.0, gap=0.1)
         got_text = cdp.eval(
             "(function(){var t=document.querySelector('#abstractContent');"
             "return t?t.value:'';})()")
@@ -1372,7 +1468,15 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
     if not isinstance(pos, dict):
         raise SystemExit("阿里云发表：没找到「发布文章」按钮")
     _click_real(cdp, pos)
-    time.sleep(3)
+    # 原固定 sleep(3)：确认框 / 跳转 / 二次滑块出现即继续（上限仍 3s）
+    W.wait_js(cdp, """(function(){
+      if (/\\/article\\/\\d+/.test(location.href)) return true;
+      if (document.querySelector('.next-dialog button')) return true;
+      var c = document.querySelector('.aliyunCaptcha-top');
+      if (c) { var r = c.getBoundingClientRect();
+        if (r.width >= 5 && r.height >= 5) return true; }
+      return false;
+    })()""", 3.0, gap=0.15)
     # 确认框。⚠ 实测文案是「确认 / 取消」（2026-11-01），老版本才是「继续发布」。
     #   必须限定在 .next-dialog 内找，否则会命中页面上别处的「确认」。
     for label in ("继续发布", "确认"):
@@ -1386,36 +1490,43 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
             break
     # 发布后可能**又**弹一次滑块（风控二次校验）——同样原地等
     _wait_captcha(cdp, captcha_wait, where="（点发布后）")
-    # 等跳转 /article/<id>
-    for _ in range(20):
-        time.sleep(2)
-        url = cdp.eval("location.href") or ""
-        import re
-        m = re.search(r"/article/(\d+)", url)
-        if m:
-            aid = m.group(1)
-            # 🚨 2026-11-07：**跳转 ≠ 已公开**。阿里云新文发布后先进入
-            #   「内容审核中」：带登录态能看到全文与横幅，无登录态
-            #   /article/<id> 直接 404（实测 gojiberryai → 1780408，公开页
-            #   HTTP 404、登录态页头「内容审核中，请耐心等待」）。
-            #   旧写法把跳转写成「✅ 已发表」并落 published/published_at
-            #   ⇒ 台账假绿，公开页却打不开。按 PRD #70 口径：提交成功不算生效。
-            try:
-                page_txt = str(cdp.eval(
-                    "(document.body?document.body.innerText:'')") or "")
-            except Exception:                                  # noqa: BLE001
-                page_txt = ""
-            if "内容审核中" in page_txt:
-                print("  ⏳ 已提交，平台显示「内容审核中」⇒ 未公开、不算真发："
-                      "https://developer.aliyun.com/article/%s" % aid)
-                ledger_set("__community__%s" % draft_id, state="auditing",
-                           article=aid, published=None, published_at=None)
-            else:
-                print("  ✅ 已发表: https://developer.aliyun.com/article/%s" % aid)
-                ledger_set("__community__%s" % draft_id, published=aid,
-                           published_at=time.strftime("%Y-%m-%d %H:%M:%S"))
-            return aid
-    raise SystemExit("阿里云发表：20s×2 内未见跳转，去页面人工确认（可能卡审核/弹窗）")
+    # 等跳转 /article/<id>（原 20×sleep(2)=40s 轮询 → 0.4s 粒度，上限仍 40s）
+    hit = {"url": ""}
+
+    def _jumped():
+        try:
+            u = str(cdp.eval("location.href") or "")
+        except Exception:                                      # noqa: BLE001
+            return False
+        hit["url"] = u
+        return bool(re.search(r"/article/(\d+)", u))
+
+    W.wait_until(_jumped, 40.0, gap=0.4)
+    m = re.search(r"/article/(\d+)", hit["url"])
+    if m:
+        aid = m.group(1)
+        # 🚨 2026-11-07：**跳转 ≠ 已公开**。阿里云新文发布后先进入
+        #   「内容审核中」：带登录态能看到全文与横幅，无登录态
+        #   /article/<id> 直接 404（实测 gojiberryai → 1780408，公开页
+        #   HTTP 404、登录态页头「内容审核中，请耐心等待」）。
+        #   旧写法把跳转写成「✅ 已发表」并落 published/published_at
+        #   ⇒ 台账假绿，公开页却打不开。按 PRD #70 口径：提交成功不算生效。
+        try:
+            page_txt = str(cdp.eval(
+                "(document.body?document.body.innerText:'')") or "")
+        except Exception:                                      # noqa: BLE001
+            page_txt = ""
+        if "内容审核中" in page_txt:
+            print("  ⏳ 已提交，平台显示「内容审核中」⇒ 未公开、不算真发："
+                  "https://developer.aliyun.com/article/%s" % aid)
+            ledger_set("__community__%s" % draft_id, state="auditing",
+                       article=aid, published=None, published_at=None)
+        else:
+            print("  ✅ 已发表: https://developer.aliyun.com/article/%s" % aid)
+            ledger_set("__community__%s" % draft_id, published=aid,
+                       published_at=time.strftime("%Y-%m-%d %H:%M:%S"))
+        return aid
+    raise SystemExit("阿里云发表：40s 内未见跳转，去页面人工确认（可能卡审核/弹窗）")
 
 
 def first_paragraph(body, limit=300):

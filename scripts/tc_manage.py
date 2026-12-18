@@ -38,6 +38,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from juejin_publish import _CDP  # noqa: E402
+import ui_wait as W              # noqa: E402
 
 CDP_PORT = 9228
 LIST_URL = "https://cloud.tencent.com/developer/creator/article"
@@ -144,7 +145,15 @@ def fetch_list(cdp, pages=4):
             break
         pos = json.loads(nxt)
         _click(cdp, pos["x"], pos["y"])
-        time.sleep(3.5)
+        # 等下一页卡片渲染（原固定 sleep(3.5)；出现新 id 即继续，上限仍 3.5s）。
+        # 点了翻页但没新数据（按钮点空/已到末页）就直接收手 —— 旧代码会对着
+        # 同一个按钮连点满 pages 次，每次白睡 3.5s。
+        ok, _ = W.wait_until(
+            lambda: any(r["id"] not in seen
+                        for r in json.loads(cdp.eval(LIST_JS) or "[]")),
+            3.5, gap=0.25)
+        if not ok:
+            break
     return rows
 
 
@@ -180,7 +189,11 @@ def cmd_delete(cdp, args):
             print("  （预演，未点击）")
             continue
         _click(cdp, pos["x"], pos["y"])
-        time.sleep(1.8)
+        # 等确认弹窗（原固定 sleep(1.8)）
+        W.wait_until(
+            lambda: any(b["w"] > 20
+                        for b in json.loads(cdp.eval(CONFIRM_JS) or "[]")),
+            1.8, gap=0.15)
         btns = json.loads(cdp.eval(CONFIRM_JS) or "[]")
         hit = [b for b in btns if b["w"] > 20]
         if not hit:
@@ -190,7 +203,10 @@ def cmd_delete(cdp, args):
         # 🚨 这个弹窗把「取消」做成 cdc-btn--primary，只能按文案点
         print("  确认按钮：%s" % hit[0]["txt"])
         _click(cdp, hit[0]["x"], hit[0]["y"])
-        time.sleep(3.0)
+        # 等卡片从列表消失（原固定 sleep(3.0)；删掉即继续，上限仍 3s）
+        W.wait_until(
+            lambda: str(cdp.eval(EXISTS_JS.replace("__ID__", aid))) != "true",
+            3.0, gap=0.2)
         if args.forever:
             print("  ⚠ --forever 只是意图声明：回收站里的彻底删除要人工，"
                   "接口 forever:1 未实测，本轮仍按 forever:0 走")
@@ -224,7 +240,10 @@ def main():
     tid = cdp.open(LIST_URL)
     try:
         cdp.send("Page.enable")
-        time.sleep(9)
+        # 等列表卡片出来（原固定 sleep(9)；只认文章链接出现再开跑）
+        W.wait_js(cdp, "document.readyState === 'complete' && "
+                       "!!document.querySelector('a[href*=\"/developer/article/\"]')",
+                  9.0, gap=0.25)
         return args.fn(cdp, args)
     finally:
         try:
