@@ -1240,6 +1240,67 @@ class LlmTruncateBudgetTest(unittest.TestCase):
         self.assertEqual(seen[1], A.AI_MAX_TOKENS + A.LLM_TRUNCATE_STEP)
         self.assertEqual(seen[2], A.AI_MAX_TOKENS + 2 * A.LLM_TRUNCATE_STEP)
 
+    def test_空白洪泛退化_保持预算重试(self):
+        """2026-12-18：空格/制表符洪泛不是预算不够，不能每次都 +4000 继续空转。"""
+        seen = []
+
+        def fake(messages, temperature, mt, base=None, key=None, model=None,
+                 extra=None):
+            seen.append(mt)
+            raise A._Truncated("退化", degenerate=True, whitespace_ratio=0.96)
+
+        old = A._llm_once
+        A._llm_once = fake
+        try:
+            with self.assertRaises(RuntimeError):
+                A.llm([{"role": "user", "content": "x"}], max_tokens=1500)
+        finally:
+            A._llm_once = old
+        self.assertEqual(seen, [1500, 1500, 1500])
+
+    def test_响应空白洪泛被识别并同预算重试成功(self):
+        """假端点：第 1 次 length + 空格洪泛，第 2 次正常。
+
+        断言：_llm_once 标出 degenerate 且 llm() 重试时预算保持 1500 不涨到 5500。
+        """
+        payloads = []
+        calls = {"n": 0}
+
+        class FakeResp:
+            def __init__(self, obj):
+                self._b = json.dumps(obj).encode("utf-8")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return self._b
+
+        def fake_urlopen(req, timeout=None):
+            payloads.append(json.loads(req.data.decode("utf-8")))
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return FakeResp({"choices": [{
+                    "finish_reason": "length",
+                    "message": {"content": '{"body":"正常开头' + " " * 3000,
+                                "reasoning_content": ""}}]})
+            return FakeResp({"choices": [{
+                "finish_reason": "stop",
+                "message": {"content": '{"body":"ok"}'}}]})
+
+        old = A.urllib.request.urlopen
+        A.urllib.request.urlopen = fake_urlopen
+        try:
+            out = A.llm([{"role": "user", "content": "写一节"}], max_tokens=1500)
+        finally:
+            A.urllib.request.urlopen = old
+        self.assertEqual(out, '{"body":"ok"}')
+        self.assertEqual([p["max_tokens"] for p in payloads], [1500, 1500])
+        self.assertGreaterEqual(A.LLM_DEGENERATE_WS_RATIO, 0.5)
+
 
 class EndpointExtraAndContentTest(unittest.TestCase):
     """端点私有参数透传 + content 为空时回落 reasoning_content（2026-11-03）。

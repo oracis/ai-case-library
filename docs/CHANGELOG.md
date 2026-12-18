@@ -2069,3 +2069,14 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **3 个改写**：`drafts/newbatch/aliyun/tool-site-teardown.md`（「支付网关直读」→「公开记录」/「流水」2 处）、`drafts/newbatch/csdn/3dplotter.md`（删去「近 30 天流水…不是现值」快照元叙述 1 句）、`drafts/newbatch/zhihu/tool-site-teardown.md`（删「数据时点：2026-11-23 抓取」引用块 + 「支付网关直读」→「公开记录」）。
 - **6 个新增**：`drafts/newbatch/aliyun/{100percentmarket,20-0,7running}.md`、`drafts/newbatch/cnblogs/3dplotter.md`、`drafts/newbatch/csdn/{100percentmarket,meerkats-ai}.md`（首行均为对应平台调性体检 HTML 注释，其后为标题与正文）。
 - **范围/验证**：只提交上述 9 个草稿文件（内容原样未改，行尾统一 LF，七闸全过）；发布流程遗留的 `data/*.json` 12 个与 `out/articles/` 2 个仍未提交。随 post-commit 自动推 origin/main。
+
+## #346 写稿按节并行 10x 提速（huashu-flash，2026-12-18）
+
+- **背景**：用户「现在给各个平台写稿太慢了，把速度提高 10 倍」+「尝试使用 huashu-flash」。只围绕仓库已有的免费 LLM 降级链（Sage-A1.5 主 → Agents-A1 → glm-4-flash 备），不换供应商；按 huashu-flash 跑完简报 → 基线 → 护栏 → 改动 → 复测 → 报告。
+- **改动①（`scripts/gen_thick.py`·核心）**：新增「按节并行」默认路径——每平台 4 节各发 1 次短调用（`SECTION_SYSTEM`、`_parse_section` 宽松兼容 body/content/bodies/markdown/坏 JSON、`_gen_one_section`、`_expand_sections`），单节 `max_tokens=1500`；某节编数字/过短/命中套话只重试该节（`SECTION_MAX_ATTEMPTS=2`），不整篇重来；`tone_report` 与双处体检注释照旧。`CASE_LIB_GEN_FAST=0` 回退旧整篇扩写 + 去 AI 味二次调用链路（`de_ai` 保留）。
+- **改动②（`scripts/gen_platform_md.py`）**：平台间并行（`ThreadPoolExecutor`，默认 `CASE_LIB_GEN_WORKERS=5`，可调），与节并行叠成最多 20 路；结果各自落盘、失败仍汇总 rc 非零；`--no-llm` 纯离线路径不变。
+- **改动③（`scripts/ai_verify.py`）**：① `LAST_ENDPOINT` 改线程隔离（`threading.local` + `last_endpoint()`），并发时端点记录不串；② 修复空白洪泛退化——`_llm_once` 在 `finish_reason=length` 且正文空白占比 ≥ `LLM_DEGENERATE_WS_RATIO=0.5` 时抛带 `degenerate=True` 的 `_Truncated`，`llm()` 对退化保持原预算立即重试（不再 3000→7000 白烧），正常截断仍按 `LLM_TRUNCATE_STEP=4000` 加预算；错误文案不再误报「模型思考太长」。
+- **基线/实测（picoo × 五平台 zhihu/cnblogs/csdn/aliyun/tencentcloud，`perf/gen/`）**：基线串行 248.93s（12 次 LLM、rc=1，aliyun 厚稿失败被闸拦）；同代码旧链路 A/B 239.8s 仅 1/5 成稿；新链路 4 轮 **25.41 / 30.80 / 70.06 / 80.08s，全部 5/5 rc=0**、2150~2924 字、红线 0、调性 0、注释各 2 处；棘轮 p75 248.93 → 72.57s。
+- **长尾根因与复测（方向 1+2）**：查实 `fast_2` 549 字卡 79s 不是网络/并发，而是 Sage 输出退化成数千空白字符吃到 `max_tokens` → `_Truncated` → 自动加预算重试（探测 3/130 次、占 2.3%，退化单次 45~52s）。修复后 3 轮 **18.64 / 34.73 / 27.50s**，5/5 rc=0、红线 0、调性 0、注释各 2 处，撞退化也只耗 22~29s + 同预算重试约 5~6s；棘轮 p75 收紧至 **34.73s**。如实记：未稳定达 10x（最佳 25.41s≈9.8x，退化长尾下 p75 34.73s≈7.2x）。
+- **护栏/证据**：新增 `scripts/test_gen_sections.py`（7 项：按节并行/单节编数字只重试该节/单节过短/持续过短干净失败/多形状解析/端点隔离/单节预算 1500）；`test_ai_verify.LlmTruncateBudgetTest` 新增 2 项（退化同预算重试、假端点空白洪泛）；`perf/gen/guard_gen.py` PASS（render 黄金哈希 25/25，写稿相关单测 82 项全过）；`perf/gen/{BRIEF.md,基线.md,报告.md,ceilings.json,golden_render.json,bench_gen.py,guard_gen.py}` 与各轮 JSON（baseline_single_case/exp1-6/exp_run/fast_2-4/pair_old_1/retest_after_fix）入库。
+- **范围**：只提交 `scripts/{ai_verify,gen_platform_md,gen_thick,test_ai_verify,test_gen_sections}.py`、`perf/gen/**`、本条 CHANGELOG。**未纳入**遗留无关变动：`data/*.json` 14 个、`out/articles/{cooldock,viktor}.html`、未跟踪 `drafts/newbatch/tencentcloud/sandra-ai.md`。用户确认提交，随 post-commit 自动推 origin/main。

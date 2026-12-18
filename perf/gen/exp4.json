@@ -1,0 +1,147 @@
+{
+ "task": "gen_platform_md main bench",
+ "env": {},
+ "ids": "picoo",
+ "platforms": "zhihu,cnblogs,csdn,aliyun,tencentcloud",
+ "wall_sec": 151.88,
+ "rc": 0,
+ "error": null,
+ "llm_calls": 12,
+ "llm_sum_sec": 395.88,
+ "calls": [
+  {
+   "start": 0.32,
+   "sec": 18.72,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1982
+  },
+  {
+   "start": 0.32,
+   "sec": 19.49,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1994
+  },
+  {
+   "start": 0.32,
+   "sec": 28.9,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 3490
+  },
+  {
+   "start": 0.32,
+   "sec": 34.68,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4203
+  },
+  {
+   "start": 0.32,
+   "sec": 40.66,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4678
+  },
+  {
+   "start": 29.22,
+   "sec": 21.47,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2560
+  },
+  {
+   "start": 40.98,
+   "sec": 16.86,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2018
+  },
+  {
+   "start": 19.82,
+   "sec": 41.28,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4892
+  },
+  {
+   "start": 50.7,
+   "sec": 18.56,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2502
+  },
+  {
+   "start": 35.0,
+   "sec": 34.42,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4223
+  },
+  {
+   "start": 61.11,
+   "sec": 26.82,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 3556
+  },
+  {
+   "start": 57.85,
+   "sec": 94.02,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1720
+  }
+ ],
+ "outputs": {
+  "zhihu/picoo": {
+   "exists": true,
+   "chars": 2018,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "cnblogs/picoo": {
+   "exists": true,
+   "chars": 3348,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "csdn/picoo": {
+   "exists": true,
+   "chars": 4054,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "aliyun/picoo": {
+   "exists": true,
+   "chars": 2026,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "tencentcloud/picoo": {
+   "exists": true,
+   "chars": 2493,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  }
+ },
+ "ts": "2026-12-18 23:19:22"
+}

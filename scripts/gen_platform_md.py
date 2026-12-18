@@ -358,6 +358,46 @@ def _make_builder(platform):
 BUILDERS = {p: _make_builder(p) for p in TONE.TEXT_PLATFORMS}
 
 
+def _generate_one(plat, cid, c, fp, no_llm):
+    """生成一个 (case, platform) 成稿并落盘；返回 (计数, 日志行列表)。
+
+    线程安全：只读全局模块表，写各自唯一的 fp；不共享可变状态。
+    """
+    res = {"made": 0, "expanded": 0, "failed_llm": 0, "blocked": 0}
+    lines = []
+    txt = render(plat, c)
+    # ① 薄稿先经 LLM 按平台调性扩写（默认开；--no-llm 关）。
+    #    扩写模块自带数字/红线/措辞守卫，扩完仍过下面的 guard_thickness 终闸。
+    if guard_thickness(plat, cid, txt) and not no_llm:
+        import gen_thick
+        txt2, info = gen_thick.expand_with_llm(plat, c, txt)
+        if txt2:
+            txt = txt2
+            res["expanded"] = 1
+            lines.append("  ↻ LLM 扩写: %s %s %s 字(第 %s 次尝试)"
+                         % (plat, cid, info.get("chars"), info.get("attempt")))
+        else:
+            res["failed_llm"] = 1
+            lines.append("  ✗ LLM 扩写失败: %s %s %s"
+                         % (plat, cid, info.get("error")))
+    # ② 最终厚度闸（扩写后或纯离线路径都要过）。
+    bad = guard_thickness(plat, cid, txt)
+    if bad:
+        lines.append("✗ 拒绝生成: %s" % bad["detail"])
+        res["blocked"] = 1
+        return res, lines
+    # ③ 落盘前统一附调性体检注释（幂等）：标题旁 + 文末各一份，
+    #    两处复用同一串；LLM 路径原有文末那份会被复位后重排，不重复。
+    txt = ensure_tone_comments(plat, c, txt)
+    d = os.path.dirname(fp)
+    os.makedirs(d, exist_ok=True)
+    with open(fp, "w", encoding="utf-8", newline="") as f:
+        f.write(txt)
+    res["made"] = 1
+    lines.append("生成: %s %s %s 字" % (plat, cid, body_char_count(txt)))
+    return res, lines
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids")
@@ -366,6 +406,8 @@ def main(argv=None):
     ap.add_argument("--no-llm", action="store_true",
                     help="纯离线：薄稿直接拒绝，不调大模型（CI/无模型场景用）")
     ap.add_argument("--tone-report", action="store_true", help="打印九平台调性表")
+    ap.add_argument("--workers", type=int, default=0,
+                    help="并行生成线程数（默认 0=读 CASE_LIB_GEN_WORKERS，缺省 5；1=串行）")
     a = ap.parse_args(argv)
     if a.tone_report:
         for k, v in TONE.TONE.items():
@@ -377,10 +419,7 @@ def main(argv=None):
     cases = load_cases()
     ids = [x.strip() for x in a.ids.split(",") if x.strip()]
     plats = [x.strip() for x in a.platforms.split(",") if x.strip()]
-    made = 0
-    blocked = 0
-    expanded = 0
-    failed_llm = 0
+    tasks = []
     for cid in ids:
         c = cases.get(cid)
         if not c:
@@ -391,38 +430,55 @@ def main(argv=None):
                 print("未知平台:", plat)
                 continue
             d = os.path.join(ROOT, "drafts", "newbatch", plat)
-            os.makedirs(d, exist_ok=True)
             fp = os.path.join(d, cid + ".md")
             if os.path.exists(fp) and not a.overwrite:
                 print("已有跳过:", plat, cid)
                 continue
-            txt = render(plat, c)
-            # ① 薄稿先经 LLM 按平台调性扩写（默认开；--no-llm 关）。
-            #    扩写模块自带数字/红线/措辞守卫，扩完仍过下面的 guard_thickness 终闸。
-            if guard_thickness(plat, cid, txt) and not a.no_llm:
-                import gen_thick
-                txt2, info = gen_thick.expand_with_llm(plat, c, txt)
-                if txt2:
-                    txt = txt2
-                    expanded += 1
-                    print("  ↻ LLM 扩写:", plat, cid, info.get("chars"), "字"
-                          "(第 %s 次尝试)" % info.get("attempt"))
-                else:
-                    failed_llm += 1
-                    print("  ✗ LLM 扩写失败:", plat, cid, info.get("error"))
-            # ② 最终厚度闸（扩写后或纯离线路径都要过）。
-            bad = guard_thickness(plat, cid, txt)
-            if bad:
-                print("✗ 拒绝生成:", bad["detail"])
-                blocked += 1
-                continue
-            # ③ 落盘前统一附调性体检注释（幂等）：标题旁 + 文末各一份，
-            #    两处复用同一串；LLM 路径原有文末那份会被复位后重排，不重复。
-            txt = ensure_tone_comments(plat, c, txt)
-            with open(fp, "w", encoding="utf-8", newline="") as f:
-                f.write(txt)
-            made += 1
-            print("生成:", plat, cid, body_char_count(txt), "字")
+            tasks.append((plat, cid, c, fp))
+
+    workers_n = a.workers
+    if not workers_n:
+        try:
+            workers_n = int(os.environ.get("CASE_LIB_GEN_WORKERS", "5"))
+        except (TypeError, ValueError):
+            workers_n = 5
+    if workers_n < 1:
+        workers_n = 1
+    workers_n = min(workers_n, len(tasks)) if tasks else 1
+
+    totals = {"made": 0, "expanded": 0, "failed_llm": 0, "blocked": 0}
+    if workers_n <= 1 or len(tasks) <= 1:
+        for plat, cid, c, fp in tasks:
+            res, lines = _generate_one(plat, cid, c, fp, a.no_llm)
+            for k in totals:
+                totals[k] += res[k]
+            for ln in lines:
+                print(ln)
+    else:
+        import threading
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        plock = threading.Lock()
+
+        def _job(t):
+            res, lines = _generate_one(t[0], t[1], t[2], t[3], a.no_llm)
+            with plock:
+                for ln in lines:
+                    print(ln)
+            return res
+
+        with ThreadPoolExecutor(max_workers=workers_n) as ex:
+            futs = [ex.submit(_job, t) for t in tasks]
+            for fu in as_completed(futs):
+                try:
+                    res = fu.result()
+                except Exception as e:                       # noqa: BLE001
+                    print("✗ 生成任务异常:", e)
+                    totals["failed_llm"] += 1
+                    continue
+                for k in totals:
+                    totals[k] += res[k]
+    made, expanded, failed_llm, blocked = (
+        totals["made"], totals["expanded"], totals["failed_llm"], totals["blocked"])
     print("完成，新增", made, "篇；LLM 扩写", expanded, "篇，失败", failed_llm,
           "篇；薄稿拒绝", blocked, "篇")
     # 有薄稿被拦或扩写失败就返回非零，让 CI/调用方看得见失败，不静默当成功。
