@@ -1,0 +1,103 @@
+{
+ "task": "gen_platform_md main bench",
+ "env": {},
+ "ids": "picoo",
+ "platforms": "zhihu,cnblogs,csdn,aliyun,tencentcloud",
+ "wall_sec": 109.73,
+ "rc": 1,
+ "error": null,
+ "llm_calls": 8,
+ "llm_sum_sec": 265.72,
+ "calls": [
+  {
+   "start": 0.42,
+   "sec": 17.69,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1531
+  },
+  {
+   "start": 0.42,
+   "sec": 21.3,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2026
+  },
+  {
+   "start": 0.42,
+   "sec": 23.9,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2371
+  },
+  {
+   "start": 18.14,
+   "sec": 12.35,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1376
+  },
+  {
+   "start": 0.42,
+   "sec": 41.05,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 3049
+  },
+  {
+   "start": 24.31,
+   "sec": 40.13,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4750
+  },
+  {
+   "start": 0.42,
+   "sec": 66.03,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 5544
+  },
+  {
+   "start": 66.45,
+   "sec": 43.27,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4696
+  }
+ ],
+ "outputs": {
+  "zhihu/picoo": {
+   "exists": false
+  },
+  "cnblogs/picoo": {
+   "exists": true,
+   "chars": 3012,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "csdn/picoo": {
+   "exists": true,
+   "chars": 2026,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "aliyun/picoo": {
+   "exists": false
+  },
+  "tencentcloud/picoo": {
+   "exists": false
+  }
+ },
+ "ts": "2026-12-18 22:52:10"
+}

@@ -1,0 +1,243 @@
+{
+ "task": "gen_platform_md main bench",
+ "env": {},
+ "ids": "picoo",
+ "platforms": "zhihu,cnblogs,csdn,aliyun,tencentcloud",
+ "wall_sec": 80.08,
+ "rc": 0,
+ "error": null,
+ "llm_calls": 24,
+ "llm_sum_sec": 363.56,
+ "calls": [
+  {
+   "start": 0.44,
+   "sec": 5.75,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 256
+  },
+  {
+   "start": 1.09,
+   "sec": 5.69,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 288
+  },
+  {
+   "start": 0.44,
+   "sec": 7.57,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 346
+  },
+  {
+   "start": 1.09,
+   "sec": 7.61,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 373
+  },
+  {
+   "start": 1.08,
+   "sec": 12.18,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 559
+  },
+  {
+   "start": 1.08,
+   "sec": 12.55,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 688
+  },
+  {
+   "start": 0.45,
+   "sec": 13.8,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 611
+  },
+  {
+   "start": 1.09,
+   "sec": 13.34,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 723
+  },
+  {
+   "start": 1.09,
+   "sec": 14.06,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 655
+  },
+  {
+   "start": 0.44,
+   "sec": 15.65,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 787
+  },
+  {
+   "start": 1.09,
+   "sec": 15.13,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 739
+  },
+  {
+   "start": 1.09,
+   "sec": 15.16,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 800
+  },
+  {
+   "start": 0.6,
+   "sec": 15.84,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 810
+  },
+  {
+   "start": 1.09,
+   "sec": 17.08,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 603
+  },
+  {
+   "start": 1.09,
+   "sec": 17.18,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 891
+  },
+  {
+   "start": 16.22,
+   "sec": 2.08,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 186
+  },
+  {
+   "start": 0.87,
+   "sec": 17.49,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 643
+  },
+  {
+   "start": 1.09,
+   "sec": 17.81,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 814
+  },
+  {
+   "start": 0.45,
+   "sec": 19.0,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 444
+  },
+  {
+   "start": 1.08,
+   "sec": 20.16,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 945
+  },
+  {
+   "start": 18.37,
+   "sec": 5.17,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 599
+  },
+  {
+   "start": 18.37,
+   "sec": 5.65,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 594
+  },
+  {
+   "start": 18.37,
+   "sec": 8.61,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 971
+  },
+  {
+   "start": 1.06,
+   "sec": 79.0,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 549
+  }
+ ],
+ "outputs": {
+  "zhihu/picoo": {
+   "exists": true,
+   "chars": 2429,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "cnblogs/picoo": {
+   "exists": true,
+   "chars": 2735,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "csdn/picoo": {
+   "exists": true,
+   "chars": 2163,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "aliyun/picoo": {
+   "exists": true,
+   "chars": 2773,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "tencentcloud/picoo": {
+   "exists": true,
+   "chars": 2888,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  }
+ },
+ "ts": "2026-12-18 23:29:05"
+}

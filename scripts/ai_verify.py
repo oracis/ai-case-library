@@ -71,6 +71,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -155,6 +156,15 @@ AI_FB2_MODEL = _cfg("CASE_LIB_AI_FALLBACK2_MODEL", "ai_fallback2_model", "")
 # 最近一次实际用的端点（llm() 成功后写）。草稿 note 必须记这个，
 # 而不是记配置里的主模型 —— 降级发生时两者不是一回事（见 llm() 内注释）。
 LAST_ENDPOINT = {"tag": "", "model": "", "base": ""}
+# 线程局部副本：写稿链路并发调用 LLM 时，全局 LAST_ENDPOINT 会互相覆盖，
+# 每篇稿要记「自己那次实际用的端点」。last_endpoint() 优先取本线程记录。
+_LLM_TLS = threading.local()
+
+
+def last_endpoint():
+    """返回当前线程最近一次 llm() 实际用的端点（无则回退全局 LAST_ENDPOINT）。"""
+    ep = getattr(_LLM_TLS, "endpoint", None)
+    return dict(ep) if ep else dict(LAST_ENDPOINT)
 # 🚨 **截断自动重试**（2026-10-10）。
 # 推理模型把思考 token 也算进 max_tokens，核一条要烧 4000+（思考约 3600），
 # 16000 仍偶发被吃光 —— `publbee`、`vectosolve` 都因此失败过，而同批里
@@ -163,6 +173,12 @@ LAST_ENDPOINT = {"tag": "", "model": "", "base": ""}
 AI_MAX_TOKENS = int(os.environ.get("CASE_LIB_AI_MAX_TOKENS") or 16000)
 LLM_TRUNCATE_RETRIES = 2
 LLM_TRUNCATE_STEP = 4000
+# 🚨 2026-12-18 实测：Sage-A1.5 偶发「空白洪泛」——正常写了 JSON 开头后
+#    突然连吐几千个空格/制表符直到吃满 max_tokens（finish_reason=length）。
+#    单节 max_tokens=3000 时一次空转 45~52s，原逻辑还按「思考太长」把预算
+#    加到 7000 重试，但 reasoning_tokens=0、根本不是预算不够。判据：被截断的
+#    正文里空白字符占比 ≥ 此阈值即视为退化，保持原预算立即重试（不加 4000）。
+LLM_DEGENERATE_WS_RATIO = 0.5
 
 
 def _parse_extra_map(raw):
@@ -895,6 +911,8 @@ def llm(messages, temperature=0.2, max_tokens=None):
             LAST_ENDPOINT["tag"] = ep["tag"]
             LAST_ENDPOINT["model"] = ep["model"]
             LAST_ENDPOINT["base"] = ep["base"]
+            _LLM_TLS.endpoint = {"tag": ep["tag"], "model": ep["model"],
+                                 "base": ep["base"]}
             return out
         except (_RateLimited, _QuotaBlocked, _EndpointDown) as e:
             last_err = e
@@ -921,6 +939,12 @@ def llm(messages, temperature=0.2, max_tokens=None):
             truncates += 1
             if truncates > LLM_TRUNCATE_RETRIES:
                 break
+            # 🚨 2026-12-18：空白洪泛退化不是预算不够，加预算只会让它继续
+            #    空转更久；保持当前预算立即重试（见 LLM_DEGENERATE_WS_RATIO）。
+            if getattr(e, "degenerate", False):
+                print("   ↻ LLM 输出退化（空白占比 %.0f%%），保持预算 %d 重试"
+                      % (getattr(e, "whitespace_ratio", 0.0) * 100, budget))
+                continue
             # 🚨 2026-10-29 修：这里原来写 `AI_MAX_TOKENS + truncates * STEP`，
             # 把调用方传的 `max_tokens` 直接扔掉 —— `llm(max_tokens=900)`
             # （backfill_narrative）或 2200（draft_case_text）一旦截断，
@@ -951,7 +975,22 @@ class _EndpointDown(RuntimeError):
 
 
 class _Truncated(RuntimeError):
-    """内部信号：回答被 max_tokens 截断（可重试）。"""
+    """内部信号：回答被 max_tokens 截断（可重试）。
+
+    `degenerate=True` 表示内容主要是空白字符（空白洪泛退化），不是思考
+    吃光预算；`llm()` 对这种情况保持预算重试，不按步长加预算。
+    """
+
+    def __init__(self, msg, degenerate=False, whitespace_ratio=0.0):
+        super().__init__(msg)
+        self.degenerate = bool(degenerate)
+        self.whitespace_ratio = float(whitespace_ratio)
+
+
+def _whitespace_ratio(text):
+    if not text:
+        return 0.0
+    return sum(1 for c in text if c.isspace()) / float(len(text))
 
 
 def _llm_once(messages, temperature, max_tokens,
@@ -1047,10 +1086,16 @@ def _llm_once(messages, temperature, max_tokens,
     with resp:
         data = json.loads(resp.read().decode("utf-8"))
     ch = (data.get("choices") or [{}])[0]
-    if ch.get("finish_reason") == "length":
-        raise _Truncated("LLM 回答被 max_tokens 截断（finish_reason=length）"
-                         "——模型思考太长，正文没输出完整 JSON")
     msg = ch.get("message") or {}
+    content = msg.get("content") or msg.get("reasoning_content") or ""
+    if ch.get("finish_reason") == "length":
+        ratio = _whitespace_ratio(content)
+        if ratio >= LLM_DEGENERATE_WS_RATIO:
+            raise _Truncated(
+                "LLM 输出退化：空白占比 %.0f%%（重复空格/制表符吃满 max_tokens）"
+                % (ratio * 100), degenerate=True, whitespace_ratio=ratio)
+        raise _Truncated("LLM 回答被 max_tokens 截断（finish_reason=length）"
+                         "——正文没输出完整 JSON")
     # 🚨 2026-11-03 实测：同一个模型名在不同入口的行为并不一致。
     # 浦语 `chat.intern-ai.org.cn` 的 intern-s2 把 JSON 放 content、
     # 思考放 reasoning_content；端砚 `discovery-api` 的 intern-s2 却把
@@ -1058,7 +1103,7 @@ def _llm_once(messages, temperature, max_tokens,
     # `_llm_once` 原来只读 content → 拿到 None，ping 显示「[OK] 响应：」
     # 后面空一串，看起来像通了其实是空壳，后面 extract_json 必然炸。
     # 所以 content 为空时回落到 reasoning_content；两者都空才算真空。
-    return msg.get("content") or msg.get("reasoning_content") or ""
+    return content
 
 
 def ping_llm():

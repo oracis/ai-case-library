@@ -1,0 +1,5 @@
+{
+ "metric": "gen_platform_md.main wall_sec p75 (picoo x 5 platforms, CASE_LIB_GEN_FAST=1 workers=5)",
+ "value": 34.73,
+ "note": "修复后3轮 [18.64, 34.73, 27.5] 的 p75≈34.73（其中两轮各撞1次空白洪泛退化，单次 28.9/22.4s，同预算重试成功）；旧链路 239.8~248.93s，修复前4轮 p75 72.57s。棘轮只许降不许升。"
+}

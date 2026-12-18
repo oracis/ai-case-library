@@ -1,0 +1,235 @@
+{
+ "task": "gen_platform_md main bench",
+ "env": {},
+ "ids": "picoo",
+ "platforms": "zhihu,cnblogs,csdn,aliyun,tencentcloud",
+ "wall_sec": 70.06,
+ "rc": 0,
+ "error": null,
+ "llm_calls": 23,
+ "llm_sum_sec": 403.24,
+ "calls": [
+  {
+   "start": 0.26,
+   "sec": 4.86,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 194
+  },
+  {
+   "start": 0.73,
+   "sec": 6.35,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 276
+  },
+  {
+   "start": 0.72,
+   "sec": 10.97,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 519
+  },
+  {
+   "start": 0.72,
+   "sec": 11.12,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 538
+  },
+  {
+   "start": 0.73,
+   "sec": 11.55,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 630
+  },
+  {
+   "start": 0.25,
+   "sec": 12.67,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 587
+  },
+  {
+   "start": 0.72,
+   "sec": 13.35,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 722
+  },
+  {
+   "start": 0.25,
+   "sec": 13.99,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 733
+  },
+  {
+   "start": 0.26,
+   "sec": 14.5,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 806
+  },
+  {
+   "start": 0.72,
+   "sec": 14.95,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 811
+  },
+  {
+   "start": 0.73,
+   "sec": 15.82,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 629
+  },
+  {
+   "start": 0.72,
+   "sec": 17.31,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 924
+  },
+  {
+   "start": 0.73,
+   "sec": 20.85,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 827
+  },
+  {
+   "start": 0.73,
+   "sec": 21.45,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 711
+  },
+  {
+   "start": 16.55,
+   "sec": 5.87,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 679
+  },
+  {
+   "start": 0.25,
+   "sec": 23.87,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 614
+  },
+  {
+   "start": 0.25,
+   "sec": 24.61,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 795
+  },
+  {
+   "start": 0.73,
+   "sec": 24.46,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 765
+  },
+  {
+   "start": 0.7,
+   "sec": 24.69,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 790
+  },
+  {
+   "start": 18.04,
+   "sec": 7.65,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 651
+  },
+  {
+   "start": 22.17,
+   "sec": 5.16,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 555
+  },
+  {
+   "start": 0.72,
+   "sec": 27.87,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 902
+  },
+  {
+   "start": 0.73,
+   "sec": 69.32,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 3000,
+   "content_len": 509
+  }
+ ],
+ "outputs": {
+  "zhihu/picoo": {
+   "exists": true,
+   "chars": 2432,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "cnblogs/picoo": {
+   "exists": true,
+   "chars": 2569,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "csdn/picoo": {
+   "exists": true,
+   "chars": 2594,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "aliyun/picoo": {
+   "exists": true,
+   "chars": 2341,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "tencentcloud/picoo": {
+   "exists": true,
+   "chars": 2735,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  }
+ },
+ "ts": "2026-12-18 23:30:17"
+}

@@ -1,0 +1,104 @@
+{
+ "task": "gen_platform_md main baseline",
+ "ids": [
+  "picoo"
+ ],
+ "platforms": [
+  "zhihu",
+  "cnblogs",
+  "csdn",
+  "aliyun",
+  "tencentcloud"
+ ],
+ "wall_sec": 248.93,
+ "rc": 1,
+ "llm_calls": 12,
+ "llm_sum_sec": 248.66,
+ "calls": [
+  {
+   "start": 0.16,
+   "sec": 11.62,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 1328
+  },
+  {
+   "start": 11.8,
+   "sec": 18.41,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2129
+  },
+  {
+   "start": 30.22,
+   "sec": 14.92,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2110
+  },
+  {
+   "start": 45.15,
+   "sec": 24.51,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2547
+  },
+  {
+   "start": 69.67,
+   "sec": 19.94,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2379
+  },
+  {
+   "start": 89.62,
+   "sec": 18.92,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2161
+  },
+  {
+   "start": 108.55,
+   "sec": 16.98,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2120
+  },
+  {
+   "start": 125.54,
+   "sec": 17.53,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 1984
+  },
+  {
+   "start": 143.08,
+   "sec": 44.37,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 6468
+  },
+  {
+   "start": 187.46,
+   "sec": 17.97,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 1583
+  },
+  {
+   "start": 205.43,
+   "sec": 25.48,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 2130
+  },
+  {
+   "start": 230.91,
+   "sec": 18.01,
+   "model": "Sage-A1.5",
+   "max_tokens": 9000,
+   "content_len": 1768
+  }
+ ],
+ "tmp_root": "C:\\Users\\DELL\\AppData\\Local\\Temp\\gen_baseline_oiotue50"
+}

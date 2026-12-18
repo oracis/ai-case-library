@@ -1,0 +1,165 @@
+{
+ "task": "retest after fix1+2 (max_tokens=1500, degenerate no-growth)",
+ "rounds": [
+  {
+   "round": 1,
+   "wall_sec": 18.64,
+   "rc": 0,
+   "attempts": 25,
+   "fails": [],
+   "slow30": [],
+   "max_sec": 14.44,
+   "outputs": {
+    "zhihu": {
+     "exists": true,
+     "chars": 2459,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "cnblogs": {
+     "exists": true,
+     "chars": 2674,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "csdn": {
+     "exists": true,
+     "chars": 2089,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "aliyun": {
+     "exists": true,
+     "chars": 2502,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "tencentcloud": {
+     "exists": true,
+     "chars": 2242,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    }
+   }
+  },
+  {
+   "round": 2,
+   "wall_sec": 34.73,
+   "rc": 0,
+   "attempts": 23,
+   "fails": [
+    {
+     "start": 0.18,
+     "sec": 28.9,
+     "max_tokens": 1500,
+     "ok": false,
+     "err": "_Truncated",
+     "degenerate": true,
+     "ws": 0.9,
+     "msg": "LLM 输出退化：空白占比 90%（重复空格/制表符吃满 max_tokens）"
+    }
+   ],
+   "slow30": [],
+   "max_sec": 28.9,
+   "outputs": {
+    "zhihu": {
+     "exists": true,
+     "chars": 2630,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "cnblogs": {
+     "exists": true,
+     "chars": 2338,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "csdn": {
+     "exists": true,
+     "chars": 2116,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "aliyun": {
+     "exists": true,
+     "chars": 2314,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "tencentcloud": {
+     "exists": true,
+     "chars": 2171,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    }
+   }
+  },
+  {
+   "round": 3,
+   "wall_sec": 27.5,
+   "rc": 0,
+   "attempts": 28,
+   "fails": [
+    {
+     "start": 0.28,
+     "sec": 22.4,
+     "max_tokens": 1500,
+     "ok": false,
+     "err": "_Truncated",
+     "degenerate": true,
+     "ws": 0.86,
+     "msg": "LLM 输出退化：空白占比 86%（重复空格/制表符吃满 max_tokens）"
+    }
+   ],
+   "slow30": [],
+   "max_sec": 22.4,
+   "outputs": {
+    "zhihu": {
+     "exists": true,
+     "chars": 2840,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "cnblogs": {
+     "exists": true,
+     "chars": 2436,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "csdn": {
+     "exists": true,
+     "chars": 2300,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "aliyun": {
+     "exists": true,
+     "chars": 2025,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    },
+    "tencentcloud": {
+     "exists": true,
+     "chars": 2189,
+     "red_hits": 0,
+     "tone_hits": [],
+     "tone_comments": 2
+    }
+   }
+  }
+ ]
+}
