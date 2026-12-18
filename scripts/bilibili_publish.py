@@ -47,6 +47,7 @@ import wechat_publish as wp  # noqa: E402  复用 CDP / 案例加载
 import bili_draft_api as bili_api  # noqa: E402  草稿箱接口层（读/写/删）
 import link_hygiene as _lh  # noqa: E402  外链卫生硬闸（2026-11-02）
 import db  # noqa: E402  SQLite 统一台账：bilibili 发布记录写 platform_posts (platform='bilibili')
+import ui_wait as W  # noqa: E402  条件等待：页面/iframe/按钮就绪即继续
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out", "bili")
@@ -670,7 +671,11 @@ def _open_editor_tab(cdp):
     sub.connect_target(tid)
     if "new-edit" not in (sub.eval("location.href") or ""):
         sub.send("Page.navigate", {"url": BILI_NEW_ARTICLE})
-        time.sleep(8)
+        # 原固定 sleep(8)：等导航落定（新编辑器页 load 完）；iframe 就绪由
+        # 调用方 _wait_iframe_ready 接着轮询
+        W.wait_js(sub, "(function(){return document.readyState === 'complete' "
+                       "&& (location.href||'').indexOf('new-edit') >= 0;})()",
+                  8.0, gap=0.3)
     return sub, tid
 
 
@@ -706,7 +711,8 @@ def _wait_iframe_ready(sub, kw, probe_sel, timeout=25):
                           + json.dumps(kw) + "," + json.dumps(probe_sel) + ")")
             if r2 is True or r2 == "true" or r2 is True:
                 return True
-        time.sleep(1.5)
+        # 轮询粒度 1.5s → 0.35s：iframe 就绪即返回（上层 timeout 不变）
+        time.sleep(0.35)
     return False
 
 
@@ -1216,7 +1222,10 @@ def _verify_saved(cdp, title, expect_head, old_mtime):
     lid = cdp.new_target(BILI_DRAFT_LIST_PAGE)["id"]
     cdp.connect_target(lid)
     try:
-        time.sleep(4)
+        # 原固定 sleep(4)：等列表页加载到 bilibili 原点即可用页内 fetch
+        W.wait_js(cdp, "(function(){return document.readyState === 'complete' "
+                       "&& (location.href||'').indexOf('bilibili.com') >= 0;})()",
+                  4.0, gap=0.25, dwell=0.1)
         end = time.time() + 30
         last = "no-draft"
         while time.time() < end:
@@ -1240,7 +1249,8 @@ def _verify_saved(cdp, title, expect_head, old_mtime):
                     last = "summary 开头不匹配：远端 %r" % got[:20]
                 else:
                     return "ok"
-            time.sleep(4)
+            # 轮询 mtime 更新（原 4s；缩短到 1.5s 早发现，总窗口仍 30s）
+            time.sleep(1.5)
         return last
     finally:
         try:
@@ -1766,7 +1776,10 @@ def _open_editor_tab(cdp, aid, tries=2):
     for attempt in range(1, tries + 1):
         tid = cdp.new_target(BILI_EDIT_URL % aid)["id"]
         cdp.connect_target(tid)
-        time.sleep(7 if attempt == 1 else 4)
+        # 等编辑器页导航/加载完成（原固定 7s / 4s）；iframe 由 _wait_iframe_ready 轮询
+        W.wait_js(cdp, "(function(){return document.readyState === 'complete' "
+                       "&& (location.href||'').indexOf('bilibili.com') >= 0;})()",
+                  7.0 if attempt == 1 else 4.0, gap=0.3)
         if _wait_iframe_ready(cdp, "read-editor", SEL["body"], 30):
             return tid
         print("    iframe 未就绪（第 %d 次），换 tab 重来" % attempt)
@@ -2085,7 +2098,10 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
         tid = _open_editor_tab(cdp, aid)
         if not tid:
             return False, "编辑器 iframe 两次都没就绪"
-        time.sleep(2)
+        # 原固定 sleep(2)：等发布按钮/额度提示渲染出来即继续（上限仍 2s）
+        W.wait_until(
+            lambda: (lambda s: bool(s.get("found") or s.get("quota")))(
+                publish_btn_state(cdp)), 2.0, gap=0.2)
 
         # 3) 能不能点
         st = publish_btn_state(cdp)
@@ -2101,7 +2117,13 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
         print("    点发布：%s" % r)
         if r != "clicked":
             return False, "发布按钮没点动（%s）" % r
-        time.sleep(2.5)
+        # 原固定 sleep(2.5)：等确认弹窗或成功提示出现（只读探测，不点按钮；
+        # 真正的点击仍只在下面 JS_CONFIRM_DIALOG 调一次）
+        W.wait_until(lambda: bool(cdp.eval(_iframe_js(
+            "var t=d.body.innerText||'';"
+            "return !!(d.querySelector('.vui-dialog, .vui-modal, [class*=dialog]'))"
+            " || t.indexOf('提交成功')>=0 || t.indexOf('发布成功')>=0;"),
+            refresh_context=True)), 2.5, gap=0.2)
         dlg = cdp.eval(JS_CONFIRM_DIALOG, refresh_context=True)
         if dlg == "confirmed":
             print("    二次确认已点")
@@ -2114,7 +2136,8 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
             hint = cdp.eval(JS_SUCCESS_HINT, refresh_context=True) or ""
             if hint:
                 break
-            time.sleep(1.5)
+            # 轮询间隔 1.5s → 0.3s：成功提示一出现就抓（窗口仍 20s）
+            time.sleep(0.3)
         if hint:
             print("    编辑器提示：%s" % hint)
 

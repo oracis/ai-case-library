@@ -1,0 +1,10 @@
+{
+ "measure": "_tc_existing_article new live CDP 9228 (read-only idempotency check)",
+ "sec": 5.15,
+ "result": [
+  true,
+  "2812508",
+  "published",
+  ""
+ ]
+}

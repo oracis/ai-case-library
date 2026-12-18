@@ -1,0 +1,273 @@
+{
+ "yun_finalize.py": {
+  "before_calls": 41,
+  "before_literal_sec": 204.7,
+  "after_calls": 13,
+  "after_literal_sec": 32.9,
+  "after_detail": [
+   {
+    "fn": "_click_real",
+    "sec": 0.08
+   },
+   {
+    "fn": "_connect",
+    "sec": 0.5
+   },
+   {
+    "fn": "upload_image",
+    "sec": 1.0
+   },
+   {
+    "fn": "upload_image",
+    "sec": 2.0
+   },
+   {
+    "fn": "upload_image",
+    "sec": 0.4
+   },
+   {
+    "fn": "finalize_aliyun",
+    "sec": 2.0
+   },
+   {
+    "fn": "publish_tencent",
+    "sec": 0.12
+   },
+   {
+    "fn": "update_cover",
+    "sec": 16.0
+   },
+   {
+    "fn": "_wait_captcha",
+    "sec": 3.0
+   },
+   {
+    "fn": "publish_aliyun",
+    "sec": 0.3
+   },
+   {
+    "fn": "publish_aliyun",
+    "sec": 3.0
+   },
+   {
+    "fn": "publish_aliyun",
+    "sec": 1.5
+   },
+   {
+    "fn": "publish_aliyun",
+    "sec": 3.0
+   }
+  ]
+ },
+ "tc_manage.py": {
+  "before_calls": 4,
+  "before_literal_sec": 17.3,
+  "after_calls": 0,
+  "after_literal_sec": 0,
+  "after_detail": []
+ },
+ "csdn_publish.py": {
+  "before_calls": 2,
+  "before_literal_sec": 10.0,
+  "after_calls": 1,
+  "after_literal_sec": 5.0,
+  "after_detail": [
+   {
+    "fn": "cmd_login",
+    "sec": 5.0
+   }
+  ]
+ },
+ "csdn_set_cover.py": {
+  "before_calls": 8,
+  "before_literal_sec": 59.0,
+  "after_calls": 3,
+  "after_literal_sec": 12.4,
+  "after_detail": [
+   {
+    "fn": "open_cdp",
+    "sec": 2.0
+   },
+   {
+    "fn": "_feed_and_confirm",
+    "sec": 0.4
+   },
+   {
+    "fn": "set_cover",
+    "sec": 10.0
+   }
+  ]
+ },
+ "bilibili_publish.py": {
+  "before_calls": 45,
+  "before_literal_sec": 134.9,
+  "after_calls": 41,
+  "after_literal_sec": 113.55,
+  "after_detail": [
+   {
+    "fn": "probe",
+    "sec": 6.0
+   },
+   {
+    "fn": "probe",
+    "sec": 15.0
+   },
+   {
+    "fn": "_wait_iframe_ready",
+    "sec": 0.35
+   },
+   {
+    "fn": "publish_one",
+    "sec": 5.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 5.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 0.4
+   },
+   {
+    "fn": "publish_one",
+    "sec": 1.2
+   },
+   {
+    "fn": "publish_one",
+    "sec": 1.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 1.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 2.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 1.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 1.5
+   },
+   {
+    "fn": "publish_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "publish_all",
+    "sec": 4.0
+   },
+   {
+    "fn": "publish_all",
+    "sec": 3.0
+   },
+   {
+    "fn": "_verify_saved",
+    "sec": 1.5
+   },
+   {
+    "fn": "save_via_api",
+    "sec": 1.5
+   },
+   {
+    "fn": "_open_editor_tab",
+    "sec": 2.0
+   },
+   {
+    "fn": "ui_publish_draft",
+    "sec": 0.3
+   },
+   {
+    "fn": "cmd_draft",
+    "sec": 1.5
+   },
+   {
+    "fn": "_open_cover_switch",
+    "sec": 2.5
+   },
+   {
+    "fn": "_open_cover_switch",
+    "sec": 1.2
+   },
+   {
+    "fn": "_drop_existing_cover",
+    "sec": 1.5
+   },
+   {
+    "fn": "_drop_existing_cover",
+    "sec": 1.0
+   },
+   {
+    "fn": "_drop_existing_cover",
+    "sec": 1.0
+   },
+   {
+    "fn": "_upload_cover_file",
+    "sec": 1.0
+   },
+   {
+    "fn": "_upload_cover_file",
+    "sec": 1.5
+   },
+   {
+    "fn": "_crop_confirm",
+    "sec": 1.0
+   },
+   {
+    "fn": "_crop_confirm",
+    "sec": 1.2
+   },
+   {
+    "fn": "_save_draft",
+    "sec": 5.0
+   },
+   {
+    "fn": "_save_draft",
+    "sec": 1.2
+   },
+   {
+    "fn": "cover_one",
+    "sec": 5.0
+   },
+   {
+    "fn": "cover_one",
+    "sec": 2.0
+   },
+   {
+    "fn": "cover_via_api",
+    "sec": 5.0
+   },
+   {
+    "fn": "cover_all",
+    "sec": 5.0
+   },
+   {
+    "fn": "cover_all",
+    "sec": 2.0
+   },
+   {
+    "fn": "cover_all",
+    "sec": 3.0
+   },
+   {
+    "fn": "dedup",
+    "sec": 6.0
+   },
+   {
+    "fn": "dedup",
+    "sec": 1.2
+   },
+   {
+    "fn": "cover_status",
+    "sec": 5.0
+   }
+  ]
+ }
+}

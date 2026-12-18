@@ -66,6 +66,7 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 
 import db  # noqa: E402  SQLite 统一台账：CSDN 发布记录写 platform_posts (platform='csdn')
+import ui_wait as W  # noqa: E402  条件等待：页面就绪即继续（原固定 sleep(5)）
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -246,7 +247,13 @@ def _cdp_eval(js, port=None):
     try:
         if not cdp.connect_target(tid):
             raise ApiError("连不上 CDP target（端口 %s）" % port)
-        time.sleep(5)                       # 等编辑器把会话刷出来，别抢跑
+        # 原固定 sleep(5)「等编辑器把会话刷出来」：等页面真正加载到
+        # editor.csdn.net（readyState=complete + 原点已就位）即继续，
+        # 上限仍 5s；这里只依赖浏览器上下文的 cookie/origin，不依赖 Vue 挂载。
+        W.wait_js(cdp, "(document.readyState === 'complete' && "
+                       "location.hostname.indexOf('csdn.net') >= 0 && "
+                       "typeof fetch === 'function' && !!document.cookie)",
+                  5.0, gap=0.2, dwell=0.15)
         return cdp.eval(js)
     finally:
         try:

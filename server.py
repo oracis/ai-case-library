@@ -54,6 +54,9 @@ import auth as AUTH                                               # noqa: E402
 import ai_verify as AIV                                           # noqa: E402
 # 读者不该看到的元数据标注（「（Stripe 验证，2026-09-17 快照）」这类）的清理规则
 from text_clean import clean_snapshot_marks                       # noqa: E402
+# /api/data 装配缓存（2026-12-18 性能冲刺）：纯读接口的装配结果按数据源签名缓存。
+# CASE_LIB_NO_CACHE=1 可整段旁路，用于前后配对测量。
+import payload_cache as PCACHE                                    # noqa: E402
 
 # 对外数据契约（/api/data 与 dist/data.json）。字段说明见 docs/DATA_SCHEMA.md。
 # 改字段名 / 类型 / 枚举值时要同步改这里和那份文档；只加新字段不用动。
@@ -429,8 +432,8 @@ def score_card(c, field):
     return card
 
 
-def build_payload(include_private=False):
-    """组装 /api/data 的响应。
+def _assemble_payload(include_private=False):
+    """纯装配：从数据源重建完整 payload（慢路径，仅缓存未命中时调用）。
 
     include_private 控制「核实草稿」这类后台数据是否带出。未登录时不带：
     草稿里记的是人工核实过程中的判断和来源，属于内部作业内容，
@@ -589,6 +592,22 @@ def build_payload(include_private=False):
         "stats": stats,
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+
+
+def build_payload(include_private=False):
+    """取 /api/data 的装配结果（带缓存）。
+
+    缓存命中时直接返回已装配好的结构，generated_at 刷成当前秒 —— 纯读接口
+    不再每次重载 3.7MB cases。任何数据源文件（含 SQLite 真值与镜像）变化
+    都会让签名失效并重新装配。CASE_LIB_NO_CACHE=1 可整段旁路。
+    调用方拿到的是隔离副本，改它不会污染缓存（build_static 会改 inbox/stats）。
+    """
+    return PCACHE.get_dict(include_private, lambda: _assemble_payload(include_private))
+
+
+def build_payload_bytes(include_private=False):
+    """给 /api/data 用的字节快路径：命中缓存时连 json.dumps 都省掉。"""
+    return PCACHE.get_json_bytes(include_private, lambda: _assemble_payload(include_private))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -764,7 +783,10 @@ class Handler(BaseHTTPRequestHandler):
             # cookie 是不认端口的，登录后台后再打开公开站，is_admin() 仍为 True，
             # 所以这里必须再拿站点判定挡一道，否则核实草稿就从公开站漏出去了。
             private = self.is_admin() and self.is_admin_site
-            return self._json(build_payload(include_private=private))
+            # 字节快路径：命中缓存时直接用预序列化好的 body，省掉装配 + dumps。
+            # generated_at 在缓存层刷成当前秒；_send 保持 no-store，数据变了会换签名。
+            return self._send(200, build_payload_bytes(include_private=private),
+                              "application/json; charset=utf-8")
         if path == "/api/stats":
             private = self.is_admin() and self.is_admin_site
             return self._json(build_payload(include_private=private)["stats"])

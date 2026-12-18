@@ -1,0 +1,40 @@
+{
+ "measure": "verify_cover_online live (CDP 9228, article 2812508, cover already online, read-only)",
+ "results": [
+  {
+   "run": 1,
+   "variant": "old",
+   "sec": 10.34,
+   "ok": true,
+   "info": "https://developer.qcloudimg.com/http-save/yehe-12743977/f6cc",
+   "closed": 1
+  },
+  {
+   "run": 1,
+   "variant": "new",
+   "sec": 1.44,
+   "ok": true,
+   "info": "https://developer.qcloudimg.com/http-save/yehe-12743977/f6cc",
+   "closed": 1
+  },
+  {
+   "run": 2,
+   "variant": "old",
+   "sec": 10.23,
+   "ok": true,
+   "info": "https://developer.qcloudimg.com/http-save/yehe-12743977/f6cc",
+   "closed": 1
+  },
+  {
+   "run": 2,
+   "variant": "new",
+   "sec": 1.21,
+   "ok": true,
+   "info": "https://developer.qcloudimg.com/http-save/yehe-12743977/f6cc",
+   "closed": 1
+  }
+ ],
+ "old_median": 10.23,
+ "new_median": 1.21,
+ "speedup": 8.45
+}

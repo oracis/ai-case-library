@@ -1,0 +1,50 @@
+{
+ "measure": "tc_manage status --json (live CDP 9228, read-only)",
+ "results": [
+  {
+   "run": 1,
+   "variant": "old",
+   "sec": 23.8,
+   "rc": 0,
+   "rows": 5
+  },
+  {
+   "run": 1,
+   "variant": "new",
+   "sec": 5.72,
+   "rc": 0,
+   "rows": 5
+  },
+  {
+   "run": 2,
+   "variant": "old",
+   "sec": 23.74,
+   "rc": 0,
+   "rows": 5
+  },
+  {
+   "run": 2,
+   "variant": "new",
+   "sec": 5.81,
+   "rc": 0,
+   "rows": 5
+  },
+  {
+   "run": 3,
+   "variant": "old",
+   "sec": 23.86,
+   "rc": 0,
+   "rows": 5
+  },
+  {
+   "run": 3,
+   "variant": "new",
+   "sec": 6.35,
+   "rc": 0,
+   "rows": 5
+  }
+ ],
+ "median_old": 23.8,
+ "median_new": 5.81,
+ "speedup": 4.1
+}
