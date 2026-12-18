@@ -2086,3 +2086,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **背景**：用户「未跟踪的 draft 文件也提交进去」；#346 后工作区仅余 1 个未跟踪文件 `drafts/newbatch/tencentcloud/sandra-ai.md`。
 - **文件**：腾讯云平台 Sandra AI 成稿（8963 字节，22 行，LF 且末尾换行）；标题 `# Sandra AI：给车行做AI语音前台的工程拆解`；首行与文末各有 1 份 `<!-- 调性体检：通过（tencentcloud，硬禁忌 0 项） -->`（双处注释格式）；正文为 4 节工程拆解稿。
 - **范围/验证**：只提交该草稿 + 本条 CHANGELOG；遗留 `data/*.json` 14 个与 `out/articles/{cooldock,viktor}.html` 仍未提交。行尾与七道闸通过，随 post-commit 自动推 origin/main。
+
+## #348 12-18 发布流程遗留 14 个 JSON 台账入库
+
+- **背景**：用户「那 14 个 json 也一起提交进去」；这批是 12-18 发布/回读/封面核验流程留下的数据台账更新（+154/-1，14 文件）。
+- **逐文件**：`bili_drafts.json`（补登 viktor aid=350233）、`bili_published.json`（viktok 备注 + lichess id=54443973）、`cnblogs_drafts.json`（3dplotter id=24012421 已发）、`csdn_drafts.json`（meerkats-ai id=172688187）、`zhihu_drafts.json`（tool-site-teardown id=2117253736053710849 已发）、`cover_readback.json`（7running/aliyun 与 sandra-ai/tencentcloud 封面回读）、`publish_manifest.json`（bilibili lichess published）、`publish_kind_log.json`（stealth-rdp send-draft FIFO）、`xhs_published.json`（stealth-rdp）、`toutiao_published.json`（aeo-engine gid=7720646578012160531）、`wechat_published.json` + `wechat_standalone.json`（medvi publish 发表，appmsgid 100001580 / 已发表 2247485229）、`yun_finalize.json`（7running 社区稿 auditing article=1801662 与 sandra-ai 腾讯云草稿/文章 id）、`longtail_sync.json`（7running 长尾同步失败记录：阿里云编辑器未出现）。
+- **范围/验证**：只提交上述 14 个 `data/*.json` + 本条 CHANGELOG；`out/articles/{cooldock,viktor}.html` 仍未提交。行尾闸与七道闸通过，随 post-commit 自动推 origin/main。
