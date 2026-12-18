@@ -813,5 +813,13 @@
     "tc_draft": "365844",
     "tc_article": "2815326",
     "updated": "2026-12-18 22:51:50"
+  },
+  "tool-site-teardown": {
+    "title": "采集器设计笔记：有界抓取、正则静默失败与跨源求交的假阳性",
+    "tc_draft": "365866",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-19 00:37",
+    "updated": "2026-12-19 00:40:50",
+    "tc_article": "2815352"
   }
 }

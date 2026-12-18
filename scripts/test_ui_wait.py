@@ -109,6 +109,20 @@ class WaitUntilTests(unittest.TestCase):
             self.assertEqual(waited, 5.0)
             self.assertEqual(self.clk.sleeps, [5.0])
 
+    def test_wait_value_disabled_sleeps_then_reads_final(self):
+        with mock.patch.dict(os.environ, {"CASE_LIB_FAST_WAIT": "0"}):
+            calls = []
+
+            def _fetch():
+                calls.append(1)
+                return "OK"
+            v, waited = W.wait_value(_fetch, 2.0, gap=0.1)
+            self.assertEqual(v, "OK", "关闭早退时应睡满后读一次最终值")
+            self.assertEqual(waited, 2.0)
+            self.assertEqual(self.clk.sleeps, [2.0],
+                             "等待期间不该轮询，只睡满一次")
+            self.assertEqual(len(calls), 1)
+
     def test_env_leave_off_aliases(self):
         for v in ("0", "false", "OFF", "no"):
             with mock.patch.dict(os.environ, {"CASE_LIB_FAST_WAIT": v}):

@@ -1,7 +1,7 @@
 {
  "yun_finalize.py": {
-  "before_calls": 41,
-  "before_literal_sec": 204.7,
+  "before_calls": 13,
+  "before_literal_sec": 32.9,
   "after_calls": 13,
   "after_literal_sec": 32.9,
   "after_detail": [
@@ -60,15 +60,15 @@
   ]
  },
  "tc_manage.py": {
-  "before_calls": 4,
-  "before_literal_sec": 17.3,
+  "before_calls": 0,
+  "before_literal_sec": 0,
   "after_calls": 0,
   "after_literal_sec": 0,
   "after_detail": []
  },
  "csdn_publish.py": {
-  "before_calls": 2,
-  "before_literal_sec": 10.0,
+  "before_calls": 1,
+  "before_literal_sec": 5.0,
   "after_calls": 1,
   "after_literal_sec": 5.0,
   "after_detail": [
@@ -79,8 +79,8 @@
   ]
  },
  "csdn_set_cover.py": {
-  "before_calls": 8,
-  "before_literal_sec": 59.0,
+  "before_calls": 3,
+  "before_literal_sec": 12.4,
   "after_calls": 3,
   "after_literal_sec": 12.4,
   "after_detail": [
@@ -99,8 +99,8 @@
   ]
  },
  "bilibili_publish.py": {
-  "before_calls": 45,
-  "before_literal_sec": 134.9,
+  "before_calls": 41,
+  "before_literal_sec": 113.55,
   "after_calls": 41,
   "after_literal_sec": 113.55,
   "after_detail": [
@@ -267,6 +267,558 @@
    {
     "fn": "cover_status",
     "sec": 5.0
+   }
+  ]
+ },
+ "toutiao_publish.py": {
+  "before_calls": 52,
+  "before_literal_sec": 142.6,
+  "after_calls": 46,
+  "after_literal_sec": 121.4,
+  "after_detail": [
+   {
+    "fn": "_focus_and_type",
+    "sec": 0.5
+   },
+   {
+    "fn": "_focus_and_type",
+    "sec": 0.8
+   },
+   {
+    "fn": "render_tt_cover",
+    "sec": 1.0
+   },
+   {
+    "fn": "_click_selector",
+    "sec": 0.5
+   },
+   {
+    "fn": "upload_cover",
+    "sec": 0.5
+   },
+   {
+    "fn": "upload_cover",
+    "sec": 2.0
+   },
+   {
+    "fn": "upload_cover",
+    "sec": 2.0
+   },
+   {
+    "fn": "_clear_editor",
+    "sec": 1.5
+   },
+   {
+    "fn": "_wait_autosave",
+    "sec": 0.4
+   },
+   {
+    "fn": "_wait_autosave",
+    "sec": 0.4
+   },
+   {
+    "fn": "_open_login_page",
+    "sec": 6.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 6.0
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 8.0
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 1.0
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 1.2
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 4.0
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 1.0
+   },
+   {
+    "fn": "_open_published_editor",
+    "sec": 3.0
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 6.0
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 2.0
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 1.5
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 1.2
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 1.5
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 4.0
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 1.0
+   },
+   {
+    "fn": "open_draft_editor",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_cover",
+    "sec": 3.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 3.0
+   },
+   {
+    "fn": "fetch_draft_titles",
+    "sec": 1.5
+   },
+   {
+    "fn": "_count_dup_and_delbtn",
+    "sec": 0.9
+   },
+   {
+    "fn": "_replace_textarea",
+    "sec": 0.2
+   },
+   {
+    "fn": "_replace_textarea",
+    "sec": 0.6
+   },
+   {
+    "fn": "_replace_textarea",
+    "sec": 0.8
+   },
+   {
+    "fn": "_retitle_one",
+    "sec": 1.5
+   },
+   {
+    "fn": "_retitle_one",
+    "sec": 6.0
+   },
+   {
+    "fn": "_retitle_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "_retitle_one",
+    "sec": 5.0
+   },
+   {
+    "fn": "_confirm_delete",
+    "sec": 2.2
+   },
+   {
+    "fn": "_confirm_delete",
+    "sec": 3.5
+   },
+   {
+    "fn": "_dedup_batch",
+    "sec": 2.0
+   },
+   {
+    "fn": "cmd_unpublish",
+    "sec": 6.0
+   },
+   {
+    "fn": "cmd_dedup",
+    "sec": 2.2
+   },
+   {
+    "fn": "cmd_dedup",
+    "sec": 4.0
+   },
+   {
+    "fn": "cmd_dedup",
+    "sec": 9.0
+   }
+  ]
+ },
+ "wechat_publish.py": {
+  "before_calls": 77,
+  "before_literal_sec": 113.71,
+  "after_calls": 65,
+  "after_literal_sec": 100.11,
+  "after_detail": [
+   {
+    "fn": "_gen_cover",
+    "sec": 0.6
+   },
+   {
+    "fn": "_mouse_click",
+    "sec": 0.05
+   },
+   {
+    "fn": "_center_of",
+    "sec": 0.7
+   },
+   {
+    "fn": "_set_cover_from_body",
+    "sec": 1.3
+   },
+   {
+    "fn": "_set_cover_from_body",
+    "sec": 2.5
+   },
+   {
+    "fn": "_set_cover_from_body",
+    "sec": 1.3
+   },
+   {
+    "fn": "_set_cover_from_body",
+    "sec": 2.8
+   },
+   {
+    "fn": "_set_cover_from_body",
+    "sec": 2.5
+   },
+   {
+    "fn": "_set_cover_from_body",
+    "sec": 0.6
+   },
+   {
+    "fn": "_open_editor",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_discover",
+    "sec": 3.0
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 1.0
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 0.3
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 0.1
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 0.2
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 0.03
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 0.3
+   },
+   {
+    "fn": "_declare_original",
+    "sec": 0.3
+   },
+   {
+    "fn": "_setup_reward_reply/mouse",
+    "sec": 0.05
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 1.0
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 1.5
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 1.5
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 1.5
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 0.3
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 0.3
+   },
+   {
+    "fn": "_setup_reward_reply",
+    "sec": 1.5
+   },
+   {
+    "fn": "_enable_reward/_mouse_click",
+    "sec": 0.05
+   },
+   {
+    "fn": "_enable_reward",
+    "sec": 0.5
+   },
+   {
+    "fn": "_enable_reward/_acct_clear",
+    "sec": 0.3
+   },
+   {
+    "fn": "_enable_reward/_acct_clear",
+    "sec": 0.15
+   },
+   {
+    "fn": "_enable_reward/_acct_clear",
+    "sec": 0.35
+   },
+   {
+    "fn": "_enable_reward/_acct_type_and_pick",
+    "sec": 0.3
+   },
+   {
+    "fn": "_enable_reward/_acct_type_and_pick",
+    "sec": 0.03
+   },
+   {
+    "fn": "_enable_reward/_acct_type_and_pick",
+    "sec": 1.0
+   },
+   {
+    "fn": "_enable_reward",
+    "sec": 0.8
+   },
+   {
+    "fn": "_enable_reward",
+    "sec": 0.8
+   },
+   {
+    "fn": "_enable_reward",
+    "sec": 0.3
+   },
+   {
+    "fn": "_enable_reward",
+    "sec": 0.3
+   },
+   {
+    "fn": "_enable_reward",
+    "sec": 1.0
+   },
+   {
+    "fn": "_reward_after_reload",
+    "sec": 1.0
+   },
+   {
+    "fn": "_reward_after_reload",
+    "sec": 1.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 1.0
+   },
+   {
+    "fn": "publish_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "finish_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "_connect_mp",
+    "sec": 1.0
+   },
+   {
+    "fn": "_connect_mp",
+    "sec": 2.0
+   },
+   {
+    "fn": "_connect_mp",
+    "sec": 2.0
+   },
+   {
+    "fn": "_connect_mp",
+    "sec": 2.0
+   },
+   {
+    "fn": "_open_draft_editor",
+    "sec": 1.0
+   },
+   {
+    "fn": "read_draft_body",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_fix_cover",
+    "sec": 1.0
+   },
+   {
+    "fn": "_delete_draft_api",
+    "sec": 2.5
+   },
+   {
+    "fn": "_delete_draft_api",
+    "sec": 0.5
+   },
+   {
+    "fn": "_delete_draft_ui",
+    "sec": 2.0
+   },
+   {
+    "fn": "_delete_draft_ui",
+    "sec": 3.0
+   },
+   {
+    "fn": "_set_notify",
+    "sec": 1.0
+   },
+   {
+    "fn": "_wait_send_dialog",
+    "sec": 1.0
+   },
+   {
+    "fn": "_open_draft_editor_for_send",
+    "sec": 1.0
+   },
+   {
+    "fn": "send_one",
+    "sec": 4.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 20.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 2.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 2.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_refresh",
+    "sec": 6.0
+   }
+  ]
+ },
+ "xhs_publish.py": {
+  "before_calls": 34,
+  "before_literal_sec": 58.22,
+  "after_calls": 21,
+  "after_literal_sec": 16.17,
+  "after_detail": [
+   {
+    "fn": "ensure_chrome",
+    "sec": 0.5
+   },
+   {
+    "fn": "render_case_pngs",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 0.25
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 1.5
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 1.2
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 1.2
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 0.8
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 1.5
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 1.0
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 0.2
+   },
+   {
+    "fn": "cmd_publish",
+    "sec": 0.12
+   },
+   {
+    "fn": "_wait_draft_entry",
+    "sec": 0.4
+   },
+   {
+    "fn": "shadow_publish_btn",
+    "sec": 0.4
+   },
+   {
+    "fn": "_click_shadow_btn",
+    "sec": 0.15
+   },
+   {
+    "fn": "_click_publish",
+    "sec": 0.15
+   },
+   {
+    "fn": "_real_click",
+    "sec": 0.18
+   },
+   {
+    "fn": "_real_click",
+    "sec": 0.12
+   },
+   {
+    "fn": "_purge_one",
+    "sec": 0.9
+   },
+   {
+    "fn": "_purge_one",
+    "sec": 1.4
+   },
+   {
+    "fn": "_purge_one",
+    "sec": 2.2
    }
   ]
  }

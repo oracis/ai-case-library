@@ -1021,7 +1021,7 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
             return True, ("%s%s\n    封面：已随提交上传，但没抓到 articleId，未能线上复核"
                           "（用 tc_manage.py status 或文章页 og:image 复查）"
                           % (url[:80], idline))
-        ok, info = verify_cover_online(cdp, aid, timeout=180)
+        ok, info = verify_cover_after_submit(cdp, aid, timeout=180)
         if ok:
             _set_cover("ok", "线上文章 %s 卡片缩略图 background-image=%s" % (aid, info))
             return True, "%s%s\n    封面已落库：%s" % (url[:70], idline, str(info)[:80])
@@ -1181,6 +1181,49 @@ def verify_cover_in_drawer(cdp, article_id, timeout=90):
         # 改前固定 sleep(15)：抽屉里没封面时提前复查，总超时仍 timeout
         time.sleep(min(5.0, remain))
     return False, "抽屉里也没有封面（src=%s）" % (src or "(空)")
+
+
+def verify_cover_after_submit(cdp, article_id, timeout=180):
+    """刚提交的新文章封面复核：先卡片快读，审核中立刻试抽屉，卡片轮询兜底。
+
+    2026-12-19 真发实测（腾讯云 tool-site-teardown → articleId 2815352）：
+    新文章提交后处于「审核中」，创作中心卡片 `_card_of` 返回
+    ('', '审核中')（10 分钟后复查仍是），而 `verify_cover_online` 只在
+    `state == '已发布'` 才认封面 ⇒ 必等满 180s 超时、再落到
+    `verify_cover_in_drawer`（刚提交时抽屉里能读到正式 cover src 并成功）。
+    本次 `publish_one` 真跑 199s 里约 180s 就是这段必然超时的空等。
+
+    新顺序：① 卡片快读（≤5s）；已发布且带封面即返回；② 未到已发布 ⇒
+    立刻走抽屉判据（预算 min(40s, 剩余)，与旧兜底同一 https 判据）；
+    ③ 抽屉不过再用剩余预算走 `verify_cover_online`（原逻辑）。
+    最坏总预算 ≈ 原 timeout + 兜底 90s（与旧实现同量级，不缩短上限）。
+    """
+    t0 = time.time()
+    state = ""
+    try:
+        cdp.open("https://cloud.tencent.com/developer/creator/article")
+        box = {"v": ("", "")}
+
+        def _card_ready():
+            box["v"] = _card_of(cdp, article_id)
+            return bool(box["v"][0] or box["v"][1])
+
+        W.wait_until(_card_ready, min(5.0, max(0.5, float(timeout))), gap=0.3)
+        cover, state = box["v"]
+        if str(cover or "").startswith("http") and state == "已发布":
+            return True, cover
+    except Exception:                                      # noqa: BLE001
+        pass
+    remain = float(timeout) - (time.time() - t0)
+    if remain > 1:
+        ok2, msg2 = verify_cover_in_drawer(
+            cdp, article_id, timeout=min(40.0, remain))
+        if ok2:
+            return True, msg2
+    remain = float(timeout) - (time.time() - t0)
+    if remain > 1:
+        return verify_cover_online(cdp, article_id, timeout=remain)
+    return False, "封面复核超时（卡片 state=%s）" % (state or "未知")
 
 
 def _aliyun_content_state(cdp):

@@ -37,6 +37,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ui_wait as W  # noqa: E402  条件等待：页面/组件就绪即继续（原固定 sleep）
 import wechat_publish as wp  # noqa: E402  复用 CDP / 色板 / 案例加载
 import link_hygiene as _lh  # noqa: E402  外链卫生硬闸（2026-11-02）
 import lead_templates        # noqa: E402  四型开头钩子模板库
@@ -1321,15 +1322,10 @@ def _save_draft(sub, note):
     except Exception as e:
         print("[warn] 导航离开失败：%s" % e)
         return False, before
-    left = False
-    for _ in range(10):          # 等 URL 真的离开发布页
-        time.sleep(1.2)
-        try:
-            if "publish/publish" not in (sub.eval("location.href") or ""):
-                left = True
-                break
-        except Exception:
-            pass
+    # 原固定 sleep(1.2)×10：等 URL 真的离开发布页即继续（最坏上限仍 12s）
+    left = W.wait_until(
+        lambda: "publish/publish" not in str(sub.eval("location.href") or ""),
+        12.0, gap=0.25)[0]
     # 导航换了 JS context，这里每次都要带 refresh_context（否则拿的是
     # 已销毁的旧 context，会一直重试）。自动暂存有几秒延迟，轮询几轮。
     # ⚠ 判据必须是**计数增长**（2026-10-21 修）：此前只看「n>0 或有 hint」，
@@ -1337,16 +1333,22 @@ def _save_draft(sub, note):
     #    mark_drafted 一写，这条就永远不再发了。docstring 里「计数 +1 即
     #    暂存成功」才是设计判据，代码却退化成了全局信号。
     bn = before.get("n") if isinstance(before.get("n"), int) else None
-    for _ in range(8):
-        time.sleep(1.5)
+
+    def _saved_now():
         s = _draft_signal(sub)
         if not s:
-            continue
+            return ""
         n = s.get("n") if isinstance(s.get("n"), int) else None
         if (n is not None and bn is not None and n > bn) or \
                 (s.get("hint") and not before.get("hint")):
-            print("  ✅ 已存草稿（草稿箱计数 %s → %s）" % (bn, n))
-            return True, s
+            return s
+        return ""
+    # 原固定 sleep(1.5)×8：计数真增长/提示出现即返回（最坏上限仍 12s）
+    s, _w = W.wait_value(_saved_now, 12.0, gap=0.35)
+    if s:
+        n = s.get("n") if isinstance(s.get("n"), int) else None
+        print("  ✅ 已存草稿（草稿箱计数 %s → %s）" % (bn, n))
+        return True, s
     print("[warn] 离开编辑页后没确认到草稿箱计数增长%s，请去草稿箱核对：《%s》"
           % ("" if left else "（页面没真的离开）", note["title"]))
     return False, before
@@ -1414,9 +1416,13 @@ def cmd_publish(args):
             except Exception:                  # noqa: BLE001
                 pass
         tid = cdp.new_target(PUB_URL)["id"]
-        time.sleep(4)
+        # 原固定 sleep(4)：connect_target 自己会重试等 target 可连（≤5s），
+        # 连上后条件等待页面加载到 creator 域（最坏仍记 4s，就绪即继续）
         if not sub.connect_target(tid):
             raise SystemExit("[err] 新开 creator 页也连不上，去浏览器看一眼")
+        W.wait_js(sub, "(document.readyState==='complete' && "
+                       "(location.href||'').indexOf('creator.xiaohongshu.com')>=0)",
+                  4.0, gap=0.2)
     # 收尾必须关掉自己这个编辑器页（--keep 除外）。编辑器活着 = 自动保存定时器
     # 活着；而发布成功后页面会回到**空白新建态**，那条空白就成了草稿箱里新冒出来
     # 的「暂无笔记标题」（2026-11-02 复盘）。atexit 能盖住 SystemExit 退出路径。
@@ -1437,7 +1443,10 @@ def cmd_publish(args):
     url = sub.eval("location.href")
     if "publish" not in url:
         sub.send("Page.navigate", {"url": PUB_URL})
-        time.sleep(4)
+        # 原固定 sleep(4)：等导航到发布页就绪（最坏仍 4s）
+        W.wait_js(sub, "(document.readyState==='complete' && "
+                       "(location.href||'').indexOf('publish')>=0)",
+                  4.0, gap=0.2)
         url = sub.eval("location.href")
     if "login" in url or "passport" in url:
         raise SystemExit("该 Chrome 还没登录小红书，请先人工登录后再跑 publish。")
@@ -1446,29 +1455,39 @@ def cmd_publish(args):
     # 想接着上一次的编辑继续，加 --keep。
     if not getattr(args, "keep", False):
         sub.send("Page.navigate", {"url": PUB_URL})
-        time.sleep(6)
+        # 原固定 sleep(6)：等导航到发布页 DOM 就绪即继续（最坏仍 6s）
+        W.wait_js(sub, "(document.readyState==='complete' && "
+                       "(location.href||'').indexOf('publish')>=0)",
+                  6.0, gap=0.2)
     _T0 = time.time()
     print("  [%.0fs] 页面已就绪" % (time.time() - _T0))
 
     # ---- 1) 切到「上传图文」tab（默认停在视频 tab，没有编辑表单）----
     # 页面是异步挂载的：navigate 完直接找 tab 会偶发失败，
     # 这里先等 .creator-tab 出现再切，并允许点完再复查几轮。
+    # 轮询粒度 1.0s → 0.3s（总预算 25s 不变：84×0.3≈25.2s）
     if _wait(sub, "document.querySelectorAll('.creator-tab').length",
-             lambda v: int(v or 0) > 0, tries=25, gap=1.0) is None:
+             lambda v: int(v or 0) > 0, tries=84, gap=0.3) is None:
         raise SystemExit(
             "[err] 发布页 25 秒都没渲染出 tab，检查网络或登录态。")
     r = {}
-    for _ in range(6):
-        r = json.loads(sub.eval(_js_switch_photo_tab(), refresh_context=True))
-        if r.get("ok"):
+    # 原固定 sleep(2)×6：tab 可点即切（总预算 12s 不变）
+    _end = time.time() + 12.0
+    while True:
+        try:
+            r = json.loads(sub.eval(_js_switch_photo_tab(), refresh_context=True))
+        except Exception:                             # noqa: BLE001
+            r = {}
+        if r.get("ok") or time.time() >= _end:
             break
-        time.sleep(2)
+        time.sleep(0.25)
     if not r.get("ok"):
         raise SystemExit("[err] 找不到「上传图文」tab：%s" % r)
     # 切 tab 后 DOM 是异步替换的；注意 .img-list 是「传了图之后」才出现的，
     # 所以这里只能等裸的 input[type=file]（2026-09-25 实测）。
+    # 轮询粒度 1.0s → 0.3s（总预算 20s 不变：66×0.3≈19.8s）
     if _wait(sub, "document.querySelectorAll('%s').length" % SEL_FILE_ANY,
-             lambda v: int(v or 0) > 0, tries=20, gap=1.0) is None:
+             lambda v: int(v or 0) > 0, tries=66, gap=0.3) is None:
         raise SystemExit(
             "[err] 切到图文 tab 后 20 秒仍没有 file input，页面结构可能又变了。")
 
@@ -1492,7 +1511,7 @@ def cmd_publish(args):
         sub.send("DOM.setFileInputFiles", {"nodeId": nid, "files": [p]})
         got = _wait(
             sub, "document.querySelectorAll('%s').length" % SEL_IMG,
-            lambda v, b=before: (int(v or 0) > b), tries=45, gap=1.0)
+            lambda v, b=before: (int(v or 0) > b), tries=150, gap=0.3)
         if got is None:
             print("[warn] %s 上传没被识别（列表没增加），可能要手动传" % fn)
         else:
@@ -1501,7 +1520,7 @@ def cmd_publish(args):
 
     # ---- 3) 等编辑表单出现 ----
     if _wait(sub, "!!document.querySelector('.edit-container')",
-             lambda v: v and v != "false") is None:
+             lambda v: v and v != "false", tries=100, gap=0.3) is None:
         raise SystemExit(
             "[err] 等了 30 秒编辑表单还没出来。图传完没？去浏览器里看一眼。")
 
@@ -1625,12 +1644,17 @@ def cmd_publish(args):
     sub.send("Input.dispatchMouseEvent",
              {"type": "mouseReleased", "x": x, "y": y, "button": "left",
               "clickCount": 1})
-    for _ in range(20):
-        time.sleep(1.5)
-        if "success" in (sub.eval("location.href") or ""):
-            print("✅ 发布成功（页面已跳 /publish/success）")
-            mark_published(c["id"])
-            return
+    # 原固定 sleep(1.5)×20：改条件轮询（跳 success 即返回，最坏上限仍 30s）
+    def _jumped_success():
+        try:
+            return "success" in str(sub.eval("location.href") or "")
+        except Exception:                             # noqa: BLE001
+            return False
+    ok_succ, _w = W.wait_until(_jumped_success, 30.0, gap=0.3)
+    if ok_succ:
+        print("✅ 发布成功（页面已跳 /publish/success）")
+        mark_published(c["id"])
+        return
     print("[warn] 点击后 30 秒没跳 success 页，请回浏览器确认是否成稿。")
     print("       视口诊断：inner=%sx%s 点击点=(%d,%d) —— 若宽 <1000 说明视口覆盖没生效"
           % (sub.eval("window.innerWidth"), sub.eval("window.innerHeight"), x, y))
@@ -1730,14 +1754,18 @@ JS_DRAFT_ENTRY_W = """(function(){
 
 
 def _wait_draft_entry(sub, timeout=30):
-    """等草稿箱入口渲染出尺寸。返回等了多少秒（None = 超时）。"""
-    for i in range(int(timeout / 2) or 1):
+    """等草稿箱入口渲染出尺寸。返回等了多少秒（None = 超时）。
+
+    轮询粒度 2s → 0.4s（总预算 30s 不变，入口一渲染出尺寸就返回）。
+    """
+    t0 = time.time()
+    while time.time() - t0 < timeout:
         try:
             if int(_js(sub, JS_DRAFT_ENTRY_W) or 0) > 0:
-                return i * 2
-        except (TypeError, ValueError):
+                return round(time.time() - t0, 2)
+        except (TypeError, ValueError, RuntimeError):
             pass
-        time.sleep(2)
+        time.sleep(0.4)
     return None
 
 
@@ -1782,7 +1810,10 @@ def _draft_cdp(fresh=True, url=None):
     except Exception as e:
         print("[warn] setDeviceMetricsOverride 失败：%s: %s"
               % (type(e).__name__, e))
-    time.sleep(6)
+    # 原固定 sleep(6)：改条件等待页面加载到 creator 域（最坏仍 6s）
+    W.wait_js(sub, "(document.readyState==='complete' && "
+                   "(location.href||'').indexOf('creator.xiaohongshu.com')>=0)",
+              6.0, gap=0.25)
     sub.eval("1", refresh_context=True)
     waited = _wait_draft_entry(sub)
     if waited is None:
@@ -1902,12 +1933,12 @@ def fetch_drafts(sub=None):
         box = js(DRAWER_BOX)
         if not box:
             print("[warn] 抽屉入口没找到（第 %d 次），等 3 秒重来" % (attempt + 1))
-            time.sleep(3)
+            # 原固定 sleep(3)：等入口渲染出坐标即进入下一轮（最坏仍 3s）
+            W.wait_until(lambda: js(DRAWER_BOX), 3.0, gap=0.3)
             continue
         _real_click(sub, box)
-        time.sleep(4)
-        if js(DRAWER_UP):
-            opened = True
+        # 原固定 sleep(4)：抽屉展开即继续（最坏仍 4s）
+        opened, _w = W.wait_until(lambda: js(DRAWER_UP), 4.0, gap=0.3)
     if not opened:
         raise SystemExit("打不开草稿箱抽屉（真实鼠标点了 3 次都没开）")
 
@@ -1917,7 +1948,8 @@ def fetch_drafts(sub=None):
         if js(HAS_CARDS):
             break
         js(CLICK_TAB)
-        time.sleep(2.5)
+        # 原固定 sleep(2.5)：卡片渲染出来即继续（最坏仍 2.5s）
+        W.wait_until(lambda: js(HAS_CARDS), 2.5, gap=0.25)
     else:
         raise SystemExit("草稿箱里卡片一直没出来（图文笔记 tab 点了也没用）")
     return js(JS_CARDS) or []
@@ -2165,20 +2197,27 @@ JS_IMG_HEALTH = """(function(){
   return JSON.stringify({total:t, broken:b, bad:bad});})()"""
 
 
-def _wait_publish_ready(sub, timeout=30, gap=1.5):
+def _wait_publish_ready(sub, timeout=30, gap=0.3):
     """等编辑器**真的就位**：`<xhs-publish-btn>` 组件渲染出来。
 
     `_open_draft_editor` 只看到标题输入框有值就返回了 —— 那会儿编辑器还是个
     空壳（实测：图片 0 张、发布组件压根不在 DOM 里），后面体检和找按钮全是
     在空气里比划。这个组件才是「内容加载完了、可以谈发布」的标志。
 
+    轮询粒度 1.5s → 0.3s（总预算 timeout 不变：组件一出来就返回）。
+
     返回等了多少秒（None = 超时）。
     """
-    for i in range(int(timeout / gap) or 1):
-        if publish_btn_state(sub).get("host"):
-            return i * gap
+    t0 = time.time()
+    while True:
+        try:
+            if publish_btn_state(sub).get("host"):
+                return round(time.time() - t0, 2)
+        except Exception:                             # noqa: BLE001
+            pass
+        if time.time() - t0 >= timeout:
+            return None
         time.sleep(gap)
-    return None
 
 
 def _wait_imgs_settled(sub, stable=3, gap=1.2, tries=15):
@@ -2318,11 +2357,17 @@ def _open_draft_editor(sub, title, timeout=40):
     js_up = ("(function(){var e=document.querySelector(%s);"
              "return e&&(e.value||'').trim().length>0 ? (e.value||'').trim() : '';})()"
              % json.dumps(SEL_TITLE))
-    for _ in range(int(timeout / 1.5) or 1):
-        time.sleep(1.5)
-        v = _js(sub, js_up)
-        if v:
-            return True, v
+
+    def _title_probe():
+        try:
+            v = _js(sub, js_up)
+        except Exception:                             # noqa: BLE001
+            return ""
+        return str(v) if v else ""
+    # 原固定 sleep(1.5)×(timeout/1.5)：标题框有值即返回（最坏上限仍 timeout 秒）
+    v, _w = W.wait_value(_title_probe, float(timeout), gap=0.3)
+    if v:
+        return True, v
     return False, ""
 
 
@@ -2573,15 +2618,22 @@ def _readback_published(sub, title, timeout=40):
     """去笔记管理页回读：已发布列表里找不找得到这条标题。"""
     sub.send("Page.navigate", {"url": NOTE_MANAGER_URL})
     key = norm_title(title)[:12]
-    for _ in range(int(timeout / 2) or 1):
-        time.sleep(2)
+    if not key:
+        return False
+
+    def _hit():
         try:
-            txt = sub.eval("document.body.innerText", refresh_context=True) or ""
-        except Exception:
-            continue
-        if key and key in norm_title(txt):
-            return True
-    return False
+            href = str(sub.eval("location.href") or "")
+            if "note-manager" not in href:
+                return False
+            txt = sub.eval("document.body.innerText",
+                           refresh_context=True) or ""
+        except Exception:                             # noqa: BLE001
+            return False
+        return key in norm_title(txt)
+    # 原固定 sleep(2)×(timeout/2)：改条件轮询（命中即返回，最坏上限仍 timeout 秒）
+    ok, _w = W.wait_until(_hit, float(timeout), gap=0.4)
+    return bool(ok)
 
 
 def cmd_send_draft(args):
@@ -2687,15 +2739,10 @@ def _send_draft_on(sub, args):
         raise SystemExit(
             "[err] 发布按钮点不了（%s）—— 多半是标题/正文/图片有没过校验的项，"
             "或这条草稿不给发。去浏览器看红色提示，别盲点。" % strategy)
-    url_changed = False
-    for _ in range(20):
-        time.sleep(1.5)
-        try:
-            if url_published(sub.eval("location.href") or ""):
-                url_changed = True
-                break
-        except Exception:
-            pass
+    # 原固定 sleep(1.5)×20：改条件轮询（URL 落到已发布态即继续，最坏上限仍 30s）
+    url_changed, _w = W.wait_until(
+        lambda: url_published(str(sub.eval("location.href") or "")),
+        30.0, gap=0.3)
     hit = _readback_published(sub, d.get("title"))
     r = evaluate_send(clicked, url_changed, hit)
     print("判定：%s —— %s" % (r["status"], r["reason"]))

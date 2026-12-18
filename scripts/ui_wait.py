@@ -90,6 +90,8 @@ def wait_value(fetch, timeout, gap=GAP, dwell=0.0, min_wait=0.0):
     """轮询 `fetch()` 直到返回 truthy；返回 (最后一次的值, waited_seconds)。
 
     超时返回最后一次读到的值（可能是 falsy / None），调用方按原逻辑处理失败。
+    关闭早退（`CASE_LIB_FAST_WAIT=0`）时退回「睡满 timeout 再读一次」——
+    与 wait_until 的固定 sleep 回退一致，调用方拿到最终值而不是 None。
     """
     last = {"v": None}
 
@@ -98,6 +100,14 @@ def wait_value(fetch, timeout, gap=GAP, dwell=0.0, min_wait=0.0):
         last["v"] = v
         return v
 
+    if not enabled():
+        if timeout > 0:
+            time.sleep(float(timeout))
+        try:
+            _probe()
+        except Exception:                                  # noqa: BLE001
+            pass
+        return last["v"], float(timeout)
     ok, waited = wait_until(_probe, timeout, gap=gap, dwell=dwell,
                             min_wait=min_wait)
     # 条件在最后一拍成立但 dwell/min_wait 没走完时，也把值交回调用方

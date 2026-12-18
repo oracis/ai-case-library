@@ -26,6 +26,10 @@ FILES = [
     "csdn_publish.py",      # CSDN 发布（浏览器内请求回退）
     "csdn_set_cover.py",    # CSDN 封面上传抽屉
     "bilibili_publish.py",  # B站 存草稿/UI 发布/封面
+    # 第二轮（2026-12-18 深夜）：剩余三大块固定空等
+    "toutiao_publish.py",   # 头条 API 发布 / 列表回读 / 正文注入
+    "wechat_publish.py",    # 公众号独立稿存草稿（publish_one）/ 封面 / 原创和赞赏
+    "xhs_publish.py",       # 小红书发布（cmd_publish）+ 草稿箱/抽屉/回读
 ]
 
 
@@ -79,8 +83,9 @@ def main():
                  out[fn]["after_literal_sec"]))
     dst = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                        "wait_budget.json")
-    with open(dst, "w", encoding="utf-8") as f:
+    with open(dst, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
+        f.write("\n")
     print("→ %s" % os.path.relpath(dst, ROOT))
     return 0
 
