@@ -2062,3 +2062,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **线上只读 A/B（CDP 9228，未发任何稿，红线 #14）**：`tc_manage.py status --json` 3 轮交替中位 **23.80s → 5.81s（4.10x）**、每轮 5 行 id 一致；`verify_cover_online` 对已发布 2812508 **10.23s → 1.21s（8.45x）**、同一封面 URL；新 `_tc_existing_article` 5.15s 命中。证据落 `perf/publish/*.json`、两份 `报告.md`/`实验日志.md`，`wait_budget.py` 可复跑统计。
 - **验证**：`test_yun_finalize + test_bilibili_publish + test_wechat_publish + test_xhs_publish + test_csdn_publish + test_toutiao_publish + test_publish_one + test_ui_wait` **524 项 OK**（新增 `test_ui_wait.py` 14 项：早退/超时上限/异常容错/dwell/min_wait/开关退回/`wait_value`/`wait_card`）。⚠ 未跑端到端真实发表（需人工滑块/扫码与发布确认），已发数据零改动。
 - **范围**：本条含两轮性能改动（`server.py`、`scripts/payload_cache.py`、`scripts/ui_wait.py`、`scripts/test_ui_wait.py`、5 个发布脚本、`perf/**`）。**未纳入**发布流程遗留变动：`data/*.json` 12 个、`drafts/newbatch/` 3 改 + 6 新增、`out/articles/cooldock.html`（两份与 HEAD 相同的临时 A/B 旧版副本已删）。用户确认提交，随 post-commit 自动推 origin/main。
+
+## #345 发布流程遗留 drafts 草稿入库（3 改 + 6 新增）
+
+- **背景**：用户确认「drafts 那 3 个修改和 6 个新增文件也一起提交」；这批是 12-18 发布流程里改写/新生成的平台草稿（`drafts/` 自 #20 起纳入版本控制，属不可从 cases 原样重算的成稿资产）。
+- **3 个改写**：`drafts/newbatch/aliyun/tool-site-teardown.md`（「支付网关直读」→「公开记录」/「流水」2 处）、`drafts/newbatch/csdn/3dplotter.md`（删去「近 30 天流水…不是现值」快照元叙述 1 句）、`drafts/newbatch/zhihu/tool-site-teardown.md`（删「数据时点：2026-11-23 抓取」引用块 + 「支付网关直读」→「公开记录」）。
+- **6 个新增**：`drafts/newbatch/aliyun/{100percentmarket,20-0,7running}.md`、`drafts/newbatch/cnblogs/3dplotter.md`、`drafts/newbatch/csdn/{100percentmarket,meerkats-ai}.md`（首行均为对应平台调性体检 HTML 注释，其后为标题与正文）。
+- **范围/验证**：只提交上述 9 个草稿文件（内容原样未改，行尾统一 LF，七闸全过）；发布流程遗留的 `data/*.json` 12 个与 `out/articles/` 2 个仍未提交。随 post-commit 自动推 origin/main。
