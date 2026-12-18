@@ -2080,3 +2080,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **长尾根因与复测（方向 1+2）**：查实 `fast_2` 549 字卡 79s 不是网络/并发，而是 Sage 输出退化成数千空白字符吃到 `max_tokens` → `_Truncated` → 自动加预算重试（探测 3/130 次、占 2.3%，退化单次 45~52s）。修复后 3 轮 **18.64 / 34.73 / 27.50s**，5/5 rc=0、红线 0、调性 0、注释各 2 处，撞退化也只耗 22~29s + 同预算重试约 5~6s；棘轮 p75 收紧至 **34.73s**。如实记：未稳定达 10x（最佳 25.41s≈9.8x，退化长尾下 p75 34.73s≈7.2x）。
 - **护栏/证据**：新增 `scripts/test_gen_sections.py`（7 项：按节并行/单节编数字只重试该节/单节过短/持续过短干净失败/多形状解析/端点隔离/单节预算 1500）；`test_ai_verify.LlmTruncateBudgetTest` 新增 2 项（退化同预算重试、假端点空白洪泛）；`perf/gen/guard_gen.py` PASS（render 黄金哈希 25/25，写稿相关单测 82 项全过）；`perf/gen/{BRIEF.md,基线.md,报告.md,ceilings.json,golden_render.json,bench_gen.py,guard_gen.py}` 与各轮 JSON（baseline_single_case/exp1-6/exp_run/fast_2-4/pair_old_1/retest_after_fix）入库。
 - **范围**：只提交 `scripts/{ai_verify,gen_platform_md,gen_thick,test_ai_verify,test_gen_sections}.py`、`perf/gen/**`、本条 CHANGELOG。**未纳入**遗留无关变动：`data/*.json` 14 个、`out/articles/{cooldock,viktor}.html`、未跟踪 `drafts/newbatch/tencentcloud/sandra-ai.md`。用户确认提交，随 post-commit 自动推 origin/main。
+
+## #347 未跟踪 tencentcloud 草稿入库（sandra-ai.md）
+
+- **背景**：用户「未跟踪的 draft 文件也提交进去」；#346 后工作区仅余 1 个未跟踪文件 `drafts/newbatch/tencentcloud/sandra-ai.md`。
+- **文件**：腾讯云平台 Sandra AI 成稿（8963 字节，22 行，LF 且末尾换行）；标题 `# Sandra AI：给车行做AI语音前台的工程拆解`；首行与文末各有 1 份 `<!-- 调性体检：通过（tencentcloud，硬禁忌 0 项） -->`（双处注释格式）；正文为 4 节工程拆解稿。
+- **范围/验证**：只提交该草稿 + 本条 CHANGELOG；遗留 `data/*.json` 14 个与 `out/articles/{cooldock,viktor}.html` 仍未提交。行尾与七道闸通过，随 post-commit 自动推 origin/main。
