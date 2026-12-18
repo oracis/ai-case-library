@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-17 06:50:56",
-  "added": 62,
+  "ran_at": "2026-12-18 06:08:02",
+  "added": 57,
   "by_source": {
-    "hn": 50,
+    "hn": 45,
     "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 62,
-  "archive_total": 3850,
+  "archived_this_run": 57,
+  "archive_total": 3907,
   "top": [
     {
-      "name": "Liniqo",
-      "headline": "近 30 天收入 $449",
+      "name": "ScanStay.io",
+      "headline": "MRR $102，TrustMRR 第 5334 名",
       "heat": 0,
-      "category": "创作者经济",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/liniqo"
+      "url": "https://trustmrr.com/startup/revender"
     },
     {
-      "name": "Blort AI",
-      "headline": "近 30 天收入 $7,294",
+      "name": "Helm",
+      "headline": "累计收入 $2（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
-      "category": "创作者经济",
+      "category": "电商",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/blort-ai"
+      "url": "https://trustmrr.com/startup/helm-1"
     },
     {
-      "name": "Field Bend",
-      "headline": "近 30 天收入 $16,235",
+      "name": "Built with Muse",
+      "headline": "累计收入 $200（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
-      "category": "Utilities",
+      "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/fieldbend"
+      "url": "https://trustmrr.com/startup/built-with-muse"
     },
     {
-      "name": "I abliterated a 35B model in 69 minutes for $7.38, Here's the Story",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://huggingface.co/Oathbreaker-AI/oathbreaker-qwen4-35b-a3b-abliterated-GGUF"
-    },
-    {
-      "name": "corevia",
-      "headline": "近 30 天收入 $660",
+      "name": "LayerSplit",
+      "headline": "近 30 天收入 $180",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/razorpay-business-36"
+      "url": "https://trustmrr.com/startup/layersplit"
     },
     {
-      "name": "Deployz",
+      "name": "Nvidia Proposes New Revenue-Sharing Terms to Cloud Providers",
       "headline": "未获取",
       "heat": 3,
       "category": "未分类",
       "source": "hn",
-      "url": "https://deployz.dev/"
+      "url": "https://www.bloomberg.com/news/articles/2026-12-17/nvidia-proposes-new-revenue-sharing-terms-to-cloud-providers"
     },
     {
-      "name": "Compare Prices and ETAS on DoorDash / Uber Eats / Grubhub",
-      "headline": "未获取",
-      "heat": 3,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://www.eatfooze.com/"
+      "name": "Rough Estimate",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/silent-tone-enterprises"
     },
     {
-      "name": "Mediarr, Manage TV shows, movies and requests",
+      "name": "Microlens",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "heat": 0,
+      "category": "Analytics",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/microlens"
+    },
+    {
+      "name": "Kitten Red",
       "headline": "未获取",
-      "heat": 2,
+      "heat": 65,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/boscovn/mediarr"
+      "url": "https://github.com/FedNazar/KittenRed"
     }
   ]
 }
