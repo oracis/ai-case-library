@@ -2092,3 +2092,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **背景**：用户「那 14 个 json 也一起提交进去」；这批是 12-18 发布/回读/封面核验流程留下的数据台账更新（+154/-1，14 文件）。
 - **逐文件**：`bili_drafts.json`（补登 viktor aid=350233）、`bili_published.json`（viktok 备注 + lichess id=54443973）、`cnblogs_drafts.json`（3dplotter id=24012421 已发）、`csdn_drafts.json`（meerkats-ai id=172688187）、`zhihu_drafts.json`（tool-site-teardown id=2117253736053710849 已发）、`cover_readback.json`（7running/aliyun 与 sandra-ai/tencentcloud 封面回读）、`publish_manifest.json`（bilibili lichess published）、`publish_kind_log.json`（stealth-rdp send-draft FIFO）、`xhs_published.json`（stealth-rdp）、`toutiao_published.json`（aeo-engine gid=7720646578012160531）、`wechat_published.json` + `wechat_standalone.json`（medvi publish 发表，appmsgid 100001580 / 已发表 2247485229）、`yun_finalize.json`（7running 社区稿 auditing article=1801662 与 sandra-ai 腾讯云草稿/文章 id）、`longtail_sync.json`（7running 长尾同步失败记录：阿里云编辑器未出现）。
 - **范围/验证**：只提交上述 14 个 `data/*.json` + 本条 CHANGELOG；`out/articles/{cooldock,viktor}.html` 仍未提交。行尾闸与七道闸通过，随 post-commit 自动推 origin/main。
+
+## #349 out/articles 两篇成稿产物更新入库（cooldock / viktor）
+
+- **背景**：用户「cooldock.html 和 viktor.html 也一起提交」；这是工作区最后两个未提交文件。
+- **out/articles/cooldock.html**：仅 1 行措辞修订——「来源与边界」段把「TrustMRR 收录的支付网关直读快照」改为「TrustMRR 收录的公开记录快照」，消除支付网关直读表述；其余内容不变（LF + 末尾换行）。
+- **out/articles/viktor.html**：替换为 bilibili 平台成稿产物——首行与文末各 1 份 `<!-- 调性体检：通过（bilibili，硬禁忌 0 项） -->`，标题「Viktor：住进 Slack 的 AI 同事，跨系统把活干完」，4 节正文（9688 字节、13 行、LF + 末尾换行）；原文章 HTML 被整篇替换。
+- **范围/验证**：只提交上述 2 个 HTML + 本条 CHANGELOG；行尾闸与七道闸通过，提交后工作区干净，随 post-commit 自动推 origin/main。
