@@ -2158,3 +2158,17 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **改动**：`drafts/newbatch/csdn/3dplotter.md` 只删一个句号（「快照。。」→「快照。」），其余一字未动；LF 行尾 + 末尾换行保持（8349 → 8346 字节）。
 - **验证**：`drafts/` 全库（`.md` + `.html`）连号标点 **0 残留**（改前 1 处）；该稿 `scan()` 仍归零、`scrub()` 幂等（不会被闸再洗一次）。`out/articles/picoo.html` 的「；。」是已发布产物，按红线 #35「已发布的不管」不动。
 - **范围**：只提交 `drafts/newbatch/csdn/3dplotter.md` + 本条 CHANGELOG；工作区无留下批。用户「提交吧，按 #354 走一遍」确认，随 post-commit 自动推 origin/main。
+
+## #355 picoo 已发表正文补回后半句（本地 html + 线上公众号一并改）
+
+- **背景**：`out/articles/picoo.html` 与同源 `out/articles/picoo.md` 的同一句不一致——html 版丢了后半句，只剩「积分包怎么计价，本文都不知道；。」。用户「picoo.html 的「；。」按 #35 一起改掉」→ 接着「补回 html 那半句」→「先别提交，把线上那篇也一起改了吧」。**本条同时收口本地与线上两处**。
+- **本地改动**：`out/articles/picoo.html` 第 30 行与 md 同句对齐，补回「；能确认的只有公开产品描述和支付网关数字。」（一个字未改，取自 md 原文）；LF + 末尾换行保持，`<p>`/`</p>` 各 30 配平、连号标点 0、`meta_scrub.scan()` 归零、scrub 幂等。
+- **线上改动**（已发表 `2247485167`，2026-12-13 14:07）：正文 1 个字符位由「；。」改为完整句；`diffCount=19 ≤ maxModifyTextCount=120`；落库 `remain_modify_count` **3 → 2**、`appmsg_modified=1`、页面提示「还可以修改2次」。封面/摘要/标题一律未动。**独立回读 PASS**：`pageData.content`（5180 字）+ DOM 逐字 span（2623 个）双路断言，新句命中、旧「；。」清零、连号标点 0。
+- **🚨 机制（已发表正文怎么改，勿再重写一遍）**：
+  1. **整体替换被服务端拒**：改 `vm.pageData.content` 整篇再 `vm.request(true,…)` preview，直接走 error 回调——POST 只有 `content`、无 `modify_detail`（与 #126 / #135 记录一致）。作废脚本 `fix_picoo_published_body_20261219.py` 已加 ⛔ 头注留作排障证据。
+  2. **必须走平台自己的逐字 diff 交互**：点正文 `span.character`（本篇 2604 个）→ 菜单「修改」→ 填 `input.frm_input` → 「确定」，由平台生成 `vm.modifyTextList`（index / modifyType / beforeText / afterText / diffCount）。**目标字符要先 `scrollIntoView`**（本篇在 y=3388 视口外，不滚会点空）。
+  3. **preview 与 dry 都不消耗修改次数**，只有 `vm.submit()` 才扣（每篇 3 次）；改动量受 `maxModifyTextCount` 限制（本篇 120 字）。
+  4. **改过一次后再进修改页必须带 `appmsgId=<id>&modify_version=1`**，否则拿到的是「内容已修改」空壳页（`found:false`，#125 已知）；独立回读脚本按此拼 URL。
+  5. 本地改文件**不会**改线上那篇；线上正文只能走上述官方通道，改完重进审核（红线 #15 的公众号版）。
+- **脚本**（`scripts/_oneoff/`，均入库）：`probe_picoo_modify_20261219.py`（只读探正文/额度）、`probe_picoo_modify_mech_20261219.py`（只读探提交机制与被拒真因）、`probe_picoo_char_modify_20261219.py`（只读探逐字交互）、`fix_picoo_char_body_20261219.py`（`--dry` 校验 / `--go` 真提交）、`fix_picoo_published_body_20261219.py`（⛔ 作废的整体替换路线）、`readback_picoo_published_20261219.py`（独立回读）。
+- **范围**：`out/articles/picoo.html` + `scripts/_oneoff/` 6 个一次性脚本 + 本条 CHANGELOG；台账 `data/wechat_standalone.json` 未改（appmsgid / published_appmsgid 均未变）。用户「可以，按 #355 提交，带上那条机制」确认，随 post-commit 自动推 origin/main。
