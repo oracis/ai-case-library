@@ -460,6 +460,28 @@ class TestTtCoverNum(unittest.TestCase):
         # 金额已被移除需求覆盖掉，不该再出现。
         self.assertNotIn("$128,000", html)
 
+    def test_16x9_cover_never_carries_wechat_only_copy(self):
+        """两朵云/头条/B站共用的 16:9 封面不得印公众号专属文案。
+
+        2026-12-19 实测踩坑：给阿里云 20-0 生成封面时误用公众号 `_gen_cover`
+        （wechat_text.cover_html），右下角出现「拆解海外 · 第 1 篇」、左上
+        「CASE STUDY」——那是公众号 2.35:1 专属，用户当场指出「那是给公众号用的」。
+        头条模板 tt_cover_html 只有「项目名 + 一句话介绍」，不含这些。钉死它，
+        防止将来再有人把公众号模板套到非公众号平台。
+        """
+        cases = [
+            {"id": "20-0", "name": "20-0",
+             "one_liner": "MRR $835，为足球迷提供免费梦幻球队构建游戏"},
+            {"id": "1lookup", "name": "1Lookup",
+             "one_liner": "一个 API 做电话、邮箱、IP 的实时数据校验"},
+        ]
+        for c in cases:
+            html = tp.tt_cover_html(c)
+            for wechat_only in ("拆解海外", "第 1 篇", "第1篇", "CASE STUDY",
+                                "万物解释者", "numsub"):
+                self.assertNotIn(wechat_only, html,
+                                 "%s 的 16:9 封面混入了公众号文案：%s" % (c["id"], wechat_only))
+
     def test_cover_desc_priority_and_blank_fallback(self):
         """"没简要介绍就不显示"这条要真的成立：四种取值路径各钉一遍。"""
         base = {"id": "x", "name": "X", "metrics": {"headline": "$9 MRR"}}

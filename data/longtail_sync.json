@@ -1780,5 +1780,35 @@
   "cover": "",
   "via": "cdp-9228",
   "ts": "2026-12-19 00:37:22"
+ },
+ "genius-ai-2026-12-19-1": {
+  "case": "genius-ai",
+  "title": "给美发店做一体化后台：预约排班、支付通道与短信触达的工程拆解",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "366149",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=366149"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/genius-ai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-19 20:49:17"
+ },
+ "20-0-2026-12-19-1": {
+  "case": "20-0",
+  "title": "为足球迷提供免费梦幻球队构建游：负载形状怎么反过来约束架构（20-0）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1768806",
+    "url": "https://developer.aliyun.com/article/new?edit=1768806#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/20-0.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-19 20:56:47"
  }
 }
