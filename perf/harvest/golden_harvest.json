@@ -1,0 +1,10 @@
+{
+ "scenarios": {
+  "hn": "d839eb72580369e1",
+  "ih": "1f656c6cef3edfbb",
+  "trustmrr": "99e79ae8ce99fc6a",
+  "enrich": "2eb7d5b0e4ae5628",
+  "main": "d76c9d63d2736aa6",
+  "main_enrich": "04469987c101616f"
+ }
+}

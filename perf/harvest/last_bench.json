@@ -1,0 +1,15 @@
+{
+ "harvest_all_total_s": 5.98,
+ "harvest_all_range_s": [
+  5.92,
+  6.45
+ ],
+ "harvest_all_median_s": 5.98,
+ "fetch_tm_md_total_s": 3.0,
+ "source_of_truth": [
+  "perf/harvest/sc_on_r1.json",
+  "perf/harvest/sc_on_r2.json",
+  "perf/harvest/sc_on_r3.json"
+ ],
+ "note": "2026-12-19 迭代 10：seen_keys 跨运行磁盘缓存（tmp/seen_keys.cache.json，4 文件 mtime_ns+size 指纹）+ 单飞行构建锁。启动段 seen_keys 解析 ~0.3-0.5s → 热命中 0.013s；同窗 A/B ON [5.92, 5.98, 6.45] vs OFF [6.03, 6.28, 6.66]（OFF 轮删缓存逼重建）。当前网络窗口偏吵（另见 seencache_r4 的 sitemap 32.6s 外部停摆单点）。"
+}
