@@ -15,6 +15,15 @@
    "state": "ok"
   }
  },
+ "20-0": {
+  "aliyun": {
+   "at": "2026-12-19 21:00:31",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_573b76712b22450298ed73f27fd287fa.png",
+   "remote_id": "",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "3ak-track-field": {
   "tencentcloud": {
    "at": "2026-11-30 10:30:14",
@@ -664,11 +673,11 @@
  },
  "genius-ai": {
   "tencentcloud": {
-   "at": "2026-12-06 21:30:09",
-   "evidence": "线上文章 2803555 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261206-7c1e1068.jpeg?x-cos-security-token=PBiUGZXf5pXAcuw375zTc2g8N3LXkgza296842a1e43fd742b79c6a80e7b4152eUjhaibm1iUZWKf0AJqwJrXL8N1G_bIERU1Bx17e135zQ7GtqqR4fsiiZmNZ8II",
-   "remote_id": "2803555",
+   "at": "2026-12-19 20:54:10",
+   "evidence": "已发布 articleId=2815819，线上卡片缩略图为空：卡片读不到缩略图（状态=未知），抽屉里也没有封面：抽屉里也没有封面（src=(空)）",
+   "remote_id": "",
    "source": "yun_finalize",
-   "state": "ok"
+   "state": "empty"
   }
  },
  "getdavid": {

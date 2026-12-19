@@ -380,6 +380,16 @@ def main():
 
     cover_path, cover_bytes = find_cover(case, args.cover)
     cover_url = ""
+    inject_body = args.cover_mode in ("body", "both")
+    if cover_bytes and args.via == "cdp" and inject_body:
+        # 🚨 2026-12-19 事故（阿里云 1802095 正文裂图）：CDP 通道（两朵云）下
+        #   body 注入的是 OSS 外链 `https://case.ydtgo.top/covers/<case>.png`，
+        #   阿里云服务端抓不到该外链，把它落成 `ucc.alicdn.com/notfound.png`
+        #   占位 ⇒ 公开页第一屏「图片无法显示」。CDP 通道发表阶段本来就用
+        #   `yun_finalize --cover` 单独传封面，不需要正文首图。
+        print("⚠ CDP 通道不往正文注入外链封面（平台抓不到会落成 notfound.png 裂图），"
+              "仅扩展同步注入；封面在发表阶段单独传")
+        inject_body = False
     if cover_bytes:
         if args.cover_mode in ("body", "both", "param"):
             if args.cover_mode == "param":
@@ -387,7 +397,7 @@ def main():
             else:
                 cover_url = oss_put_cover(case, cover_path, cover_bytes)
                 print("封面已托管: %s" % cover_url)
-        if args.cover_mode in ("body", "both"):
+        if inject_body:
             # 正文首图注入：腾讯云发布弹窗「正文图」区会自动抓正文内图片，
             # 添加封面可直接选它（2026-10-28 实测 cover 参数会被腾讯云适配器丢弃）
             body = "![](%s)\n\n%s" % (cover_url, body)

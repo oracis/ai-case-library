@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-19 20:08:52",
+  "scope": "先发无需扫码的（用户 2026-12-19 确认）",
+  "measured": [
+    {
+      "platform": "bilibili",
+      "case": "ext-ep-010-cataclysm-dark-days-ahead",
+      "wall_seconds": 40.0,
+      "history_seconds": 202.0,
+      "speedup": 5.05,
+      "verdict": "真发成功",
+      "readback": "toast 提交成功 + 已发表列表按标题命中（aid 345606→54462800）+ 台账 state=published"
+    }
+  ],
+  "blocked": [
+    {
+      "platform": "xhs",
+      "reason": "本轮未真发小红书（用户 12-19 选「先发无需扫码的」，xhs 未纳入实测）。曾误判为「FIFO 链路断、xhs 无 send-draft 子命令」——错。真相：xhs_publish.py 一直有 send-draft（448b74f 加入、test_xhs_send_draft 钉着、--help 正常），publish_one --platform xhs 干跑正确打印 xhs_publish.py send-draft，链路是通的。误判根因：助手跑错 publish --dry 撞到 picoo 造卡片（9333 未起），把脚本标注当事实写进本文件。已加 scripts/test_publish_one.py::FifoCommandContract 从 publish_one 拼出的命令反查目标脚本 --help，钉死两端契约。",
+      "my_error": true,
+      "corrected_at": "2026-12-19 20:13"
+    },
+    {
+      "platform": "wechat",
+      "reason": "用户要求本轮先发无需扫码的；公众号终点需管理员扫码，留下一轮"
+    },
+    {
+      "platform": "zhihu",
+      "reason": "ext-ep-015-openrct2 母版正文 1543 字 < 2000 闸；按红线 #7 不灌水，排除"
+    }
+  ],
+  "note": "B站墙钟 40s 为本次真发实测；历史 202s 取自 perf/publish/基线.md，非同轮配对。真发不可重复，故无 A/B 配对。",
+  "correction": "用户 2026-12-19 20:09 指出「我没说小红书要先造卡片」——该判断系我用错命令+把脚本标注当既定事实，已撤回。"
+}

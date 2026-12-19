@@ -405,5 +405,12 @@
     "evidence": "api_send_readback",
     "verified_at": "2026-12-18 22:12",
     "gid": "7720646578012160531"
+  },
+  {
+    "id": "uizze",
+    "at": "2026-12-19 20:45",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-19 20:45",
+    "gid": "7720994994164630067"
   }
 ]

@@ -20,6 +20,7 @@
 import contextlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -387,6 +388,77 @@ class FifoQueue(unittest.TestCase):
                               "bilibili", None, yes=False, new=True)
         finally:
             P.pick = orig
+
+
+class FifoCommandContract(unittest.TestCase):
+    """FIFO 两端契约：publish_one 拼的命令，目标脚本必须真的接得住。
+
+    2026-12-19 实撞：助手把「xhs FIFO 调 `send-draft`」误判成「xhs 无此
+    子命令，链路是断的」，还写进 e2e_live.json —— 真相是子命令一直在
+    （448b74f 就加、test_xhs_send_draft 钉着、--help 正常）。根因不是代码
+    断了，而是**两端从没有一条测试一起验过**：publish_one 这边拼字符串，
+    xhs_publish 那边注册子命令，各测各的， rename 任一端都不会有人发现。
+
+    这道测试从 publish_one 真实拼出的命令里取「脚本 + 子命令」，拿去问
+    目标脚本 `--help`：`--help` 在 argparse 阶段退出，不碰浏览器、不联网、
+    不写台账，纯契约校验。任一端改名/删子命令 ⇒ 这里立刻红。
+    """
+
+    # 平台 → publish_one FIFO 实际拼出的子命令（见 publish_one._run_fifo）
+    SUBCMD = {
+        "xhs": "send-draft",
+        "bilibili": "send-draft",
+        "bilibili2": "send-draft",
+    }
+    # wechat 走 wechat_fifo.py --list，没有子命令，单独测
+    WECHAT_FLAG = "--list"
+
+    def _captured_cmd(self, platform):
+        """跑一次 FIFO 真发分支（mock 掉子进程），拿 publish_one 拼出的命令行。"""
+        with mock.patch.object(P.SLOT, "decide",
+                               return_value={"kind": "game"}), \
+                mock.patch.object(P.subprocess, "call", return_value=0) as sp, \
+                mock.patch.object(P, "fifo_note"):
+            P.run(platform, None, yes=True)
+            return sp.call_args.args[0]
+
+    def _help_rc(self, cmd):
+        """cmd = [PY, '-X', 'utf8', <script>, <subcmd>, ...] → 问目标脚本 --help。"""
+        script = cmd[3]
+        self.assertTrue(os.path.isfile(script),
+                        "publish_one 拼出的脚本不存在：%s" % script)
+        sub = cmd[4:]
+        p = subprocess.run([sys.executable, "-X", "utf8", script] + sub
+                           + ["--help"],
+                           capture_output=True, text=True, cwd=HERE)
+        return p.returncode, p.stdout + p.stderr
+
+    def test_xhs_fifo拼的send_draft目标脚本真有(self):
+        """2026-12-19 误判的那条：publish_one 拼 send-draft，xhs 必须有。"""
+        cmd = self._captured_cmd("xhs")
+        self.assertEqual(cmd[4], self.SUBCMD["xhs"])
+        rc, out = self._help_rc(cmd)
+        self.assertEqual(rc, 0, "xhs_publish.py send-draft 不可调用：%s" % out)
+        self.assertIn("send-draft", out)
+        self.assertIn("--dry", out)
+
+    def test_bilibili两个号拼的send_draft目标脚本真有(self):
+        for plat in ("bilibili", "bilibili2"):
+            with self.subTest(platform=plat):
+                cmd = self._captured_cmd(plat)
+                self.assertEqual(cmd[4], self.SUBCMD[plat])
+                rc, out = self._help_rc(cmd)
+                self.assertEqual(rc, 0,
+                                 "%s → bilibili_publish.py send-draft 不可调用：%s"
+                                 % (plat, out))
+                self.assertIn("send-draft", out)
+
+    def test_wechat_fifo拼的list目标脚本真有(self):
+        cmd = self._captured_cmd("wechat")
+        self.assertIn(self.WECHAT_FLAG, cmd)
+        rc, out = self._help_rc(cmd)
+        self.assertEqual(rc, 0, "wechat_fifo.py --list 不可调用：%s" % out)
+        self.assertIn(self.WECHAT_FLAG, out)
 
 
 class Bili2Fifo(unittest.TestCase):
