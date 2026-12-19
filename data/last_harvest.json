@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-19 05:54:30",
+  "ran_at": "2026-12-19 18:10:50",
   "added": 59,
   "by_source": {
-    "hn": 46,
-    "trustmrr": 13
+    "hn": 13,
+    "trustmrr": 46
   },
   "inbox_total": 400,
   "archived_this_run": 59,
-  "archive_total": 3966,
+  "archive_total": 4025,
   "top": [
     {
-      "name": "Maybole.ai",
-      "headline": "MRR $816，TrustMRR 第 4422 名",
+      "name": "Aprende Hebreo",
+      "headline": "近 30 天收入 $1,424",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/maybole-ai"
+      "url": "https://trustmrr.com/startup/aprende-hebreo"
     },
     {
-      "name": "AskStanley AI",
-      "headline": "近 30 天收入 $7,066",
+      "name": "Artisania",
+      "headline": "累计收入 $3,428（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/askstanley-llc"
+      "url": "https://trustmrr.com/startup/artisania"
     },
     {
-      "name": "Glance",
-      "headline": "MRR $103，TrustMRR 第 5957 名",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/glance"
-    },
-    {
-      "name": "Formato",
-      "headline": "近 30 天收入 $550",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/formato"
-    },
-    {
-      "name": "SaasUnlock",
-      "headline": "近 30 天收入 $1,241",
+      "name": "Cleabby",
+      "headline": "累计收入 $3,358（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/saasunlock"
+      "url": "https://trustmrr.com/startup/cleabby"
     },
     {
-      "name": "taletok",
-      "headline": "近 30 天收入 $3,588",
+      "name": "BeginFlow",
+      "headline": "累计收入 $3,287（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/taletok"
+      "url": "https://trustmrr.com/startup/beginflow"
     },
     {
-      "name": "Distribution Factory",
-      "headline": "疑似金额 $1000",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://telosplatforms.com/products/distribution-factory"
+      "name": "assistants.ae",
+      "headline": "累计收入 $3,240（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/assistants-ae"
     },
     {
-      "name": "Niblings",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://bloodynora.ai/"
+      "name": "ByeDispute",
+      "headline": "累计收入 $3,166（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/byedispute-1"
+    },
+    {
+      "name": "BizGenius",
+      "headline": "累计收入 $3,060（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/bizgenius"
+    },
+    {
+      "name": "AI Selfie Studio",
+      "headline": "累计收入 $3,030（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "创作者经济",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/ai-selfie-studio"
     }
   ]
 }

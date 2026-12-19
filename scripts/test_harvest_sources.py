@@ -309,7 +309,8 @@ def test_integration():
                      "points": 7, "comments": 3, "created_at": "2026-09-01",
                      "object_id": "111", "_blob": "HN Thing mrr revenue", "_origin": "hn"}]
 
-        def fake_ih(limit, delay=1.5, refresh_slugs=False, persist=True, breadth=False):
+        def fake_ih(limit, delay=1.5, refresh_slugs=False, persist=True, breadth=False,
+                    budget=None):
             return [{"name": "IH Thing", "one_liner": "自报 mrr",
                      "url": "https://www.indiehackers.com/product/ih-thing",
                      "website": "https://ih.example", "points": 0, "comments": 0,

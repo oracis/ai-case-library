@@ -1,0 +1,7 @@
+{
+ "note": "获取源数据链路棘轮：total_s 为固定 fixture 真实网络实测墙钟上限（留抖动余量）；基线 harvest --source all 串行 160-162s、fetch_tm_md 40 条串行 40.1s。S1（2026-12-19 预算/缓存/重叠）5 轮 13.93-17.22s（中位 14.73）。R2（2026-12-19 银行池 sleep 占位 + t=0 同步预生成 + _fetch_text/_fetch_html keep-alive 连接池）5 轮 5.21-9.73s（中位 5.52；9.73 单点是 IH 服务器慢波，外部抖动）。上限 12.0 ≈ 中位 2.2x，覆盖已观测单点再加余量",
+ "total_s": {
+  "harvest_all_total_s": 12.0,
+  "fetch_tm_md_total_s": 8.0
+ }
+}
