@@ -67,6 +67,8 @@ def main():
     ap.add_argument("--ai-model", default=None, help="覆盖模型名")
     ap.add_argument("--ai-key", default=None,
                     help="覆盖 API key（显式传空串 = 清空）")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="并发条数（默认 CASE_LIB_INGEST_WORKERS 或 5；1=串行旧行为）")
     args = ap.parse_args()
 
     _no_proxy_env()
@@ -92,24 +94,28 @@ def main():
         return 0
 
     admin = make_admin()
-    print("LLM：%s @ %s｜后台：%s（自签 cookie，未改口令）｜%s\n" % (
+    workers = args.workers if args.workers is not None else AV._ingest_workers()
+    workers = max(1, min(int(workers), 12))
+    print("LLM：%s @ %s｜后台：%s（自签 cookie，未改口令）｜%s%s\n" % (
         AV.AI_MODEL, AV.AI_BASE, ADMIN_BASE,
-        "核完直接发布" if args.publish else "只存草稿"))
+        "核完直接发布" if args.publish else "只存草稿",
+        ("｜并发 %d 条" % workers) if workers > 1 else ""))
 
+    # 2026-12-19 提速（#351）：条级并发（workers=1 原串行）；逐条输出由 verify_many
+    # 在每条完成后整段写出，不交错。异常/计数口径与原循环一致。
+    results = AV.verify_many(selected, admin, publish=args.publish,
+                             min_score=args.min_score, workers=workers)
     done = published = failed = 0
-    for c in selected:
-        try:
-            r = AV.verify_one(c, admin, publish=args.publish,
-                               min_score=args.min_score)
-            done += 1
-            if r.get("published"):
-                published += 1
-            elif not r.get("ok", True):
-                failed += 1
-        except Exception as e:                                # noqa: BLE001
+    for item in results:
+        if item.get("error") is not None:
             failed += 1
-            print("== %s  [失败] %s" % (c.get("id"), e))
-        print("")
+            continue
+        r = item.get("result") or {}
+        done += 1
+        if r.get("published"):
+            published += 1
+        elif not r.get("ok", True):
+            failed += 1
 
     print("=" * 56)
     print("处理 %d 条｜已发布 %d 条｜未成 %d 条" % (done, published, failed))

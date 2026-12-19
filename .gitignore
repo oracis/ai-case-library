@@ -50,6 +50,10 @@ data/pdf31_buyers.csv
 # 本地服务日志
 *.log
 
+# 腾讯云真发实测日志（perf/publish/live_tc_*.log）：虽已被上面的 *.log 覆盖，
+# 单独列一条，防止将来放宽 *.log 规则时把真发日志误入库（2026-12-19）
+perf/publish/live_tc_*.log
+
 # IndieHackers sitemap slug 缓存（scripts/harvest.py 生成）
 # 属派生数据：默认通道走列表页，不需要它；提交进来只会变成会长期增长的噪音。
 data/ih_slugs.json

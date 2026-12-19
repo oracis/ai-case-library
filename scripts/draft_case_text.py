@@ -40,7 +40,9 @@ import json
 import os
 import re
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -837,6 +839,80 @@ def revalidate_stage(stage, summ, tm_dir=None, reporter=print, cands=None):
     return bad, skipped
 
 
+def draft_targets(targets, by_id, summ, stage, article_items=None,
+                  sleep=1.0, workers=1, save=None, log=print):
+    """按 targets=[(cid, slug), ...] 起草并写入 stage；返回 (ok, fail)。
+
+    2026-12-19 提速（#351）：workers>1 时条级并发（`CASE_LIB_INGEST_WORKERS`
+    默认 5；=1 时与原串行循环完全一致：同顺序、同 sleep、每条成功即落盘）。
+    每条仍调同一个 `draft_one`（result/guards 一字不改）；`save(stage)` 在每条
+    成功时调用（每条落盘的原语义保留，进程被杀最多丢在途条目）。
+    并发模式下 `sleep` 是**提交间隔**（逐条提交、不一次性灌满队列）。
+    """
+    article_items = article_items or {}
+    targets = list(targets)
+    ok = fail = 0
+    if workers <= 1 or len(targets) <= 1:
+        for i, (cid, slug) in enumerate(targets, 1):
+            cand = by_id.get(cid) or {}
+            ev = (cand.get("hn_evidence")
+                  if str(cand.get("harvest_source") or "") == "hn_evidence" else None)
+            article_ev = article_items.get(cid)
+            data, err = draft_one(cid, slug, summ, ev=ev, article_ev=article_ev)
+            if err:
+                fail += 1
+                log("  [%d/%d] ✗ %-32s %s" % (i, len(targets), cid[:32], err))
+            else:
+                ok += 1
+                stage[cid] = data
+                log("  [%d/%d] ✓ %-32s %s" % (
+                    i, len(targets), cid[:32], (data.get("one_liner") or "")[:44]))
+            # 🚨 2026-10-29 改成**每条都落盘**（原来是每 10 条）。
+            # 为什么必须改：当天那次 78 条的全量跑在第 1 条之后被掐死，而这 10 条
+            # 队列里唯一跑完的 private-venture-1 只活在内存里 —— 续跑时又要重调一次
+            # LLM（主端点是 2 粒/次的旗舰档），钱和 3 分钟一起白扔。
+            # 一条草稿才几 KB，原子写一次不到 1ms，没有任何理由攒 10 条再存。
+            # 并发模式同样每条成功即 save（见上方分支）。
+            if not err and save:
+                save(stage)
+            if sleep and i < len(targets):
+                time.sleep(sleep)
+        return ok, fail
+
+    lock = threading.Lock()
+
+    def _one(cid, slug):
+        cand = by_id.get(cid) or {}
+        ev = (cand.get("hn_evidence")
+              if str(cand.get("harvest_source") or "") == "hn_evidence" else None)
+        article_ev = article_items.get(cid)
+        return draft_one(cid, slug, summ, ev=ev, article_ev=article_ev)
+
+    with ThreadPoolExecutor(max_workers=min(workers, len(targets))) as ex:
+        fut_map = {}
+        for n, (cid, slug) in enumerate(targets):
+            if sleep and n:
+                time.sleep(sleep)
+            fut_map[ex.submit(_one, cid, slug)] = (cid, slug)
+        i = 0
+        for fut in as_completed(fut_map):
+            cid, slug = fut_map[fut]
+            i += 1
+            data, err = fut.result()
+            if err:
+                fail += 1
+                log("  [%d/%d] ✗ %-32s %s" % (i, len(targets), cid[:32], err))
+            else:
+                ok += 1
+                with lock:
+                    stage[cid] = data
+                    if save:
+                        save(stage)
+                log("  [%d/%d] ✓ %-32s %s" % (
+                    i, len(targets), cid[:32], (data.get("one_liner") or "")[:44]))
+    return ok, fail
+
+
 def main():
     ap = argparse.ArgumentParser(description="批量起草案例正文到暂存区")
     ap.add_argument("--ids", help="逗号分隔的候选 id")
@@ -844,6 +920,8 @@ def main():
     ap.add_argument("--only-missing", action="store_true",
                     help="跳过暂存区里已经有的")
     ap.add_argument("--sleep", type=float, default=1.0, help="每条之间间隔秒")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="并发条数（默认 CASE_LIB_INGEST_WORKERS 或 5；1=串行旧行为）")
     ap.add_argument("--revalidate", action="store_true",
                     help="不调 LLM：把守卫回套到暂存区已有草稿上，"
                          "只更新 _problems / _needs_human")
@@ -882,31 +960,14 @@ def main():
 
     print("待起草 %d 条（暂存区已有 %d 条）\n" % (len(targets), len(stage)))
 
-    ok = fail = 0
-    for i, (cid, slug) in enumerate(targets, 1):
-        cand = by_id.get(cid) or {}
-        ev = (cand.get("hn_evidence")
-              if str(cand.get("harvest_source") or "") == "hn_evidence" else None)
-        article_ev = article_items.get(cid)
-        data, err = draft_one(cid, slug, summ, ev=ev, article_ev=article_ev)
-        if err:
-            fail += 1
-            print("  [%d/%d] ✗ %-32s %s" % (i, len(targets), cid[:32], err))
-        else:
-            ok += 1
-            stage[cid] = data
-            print("  [%d/%d] ✓ %-32s %s" % (
-                i, len(targets), cid[:32], (data.get("one_liner") or "")[:44]))
-        # 🚨 2026-10-29 改成**每条都落盘**（原来是每 10 条）。
-        # 为什么必须改：当天那次 78 条的全量跑在第 1 条之后被掐死，而这 10 条
-        # 队列里唯一跑完的 private-venture-1 只活在内存里 —— 续跑时又要重调一次
-        # LLM（主端点是 2 粒/次的旗舰档），钱和 3 分钟一起白扔。
-        # 一条草稿才几 KB，原子写一次不到 1ms，没有任何理由攒 10 条再存。
-        if not err:
-            save_stage(stage)
-        if args.sleep and i < len(targets):
-            time.sleep(args.sleep)
+    workers = args.workers if args.workers is not None else ai_verify._ingest_workers()
+    workers = max(1, min(int(workers), 12))
+    if workers > 1:
+        print("并发 %d 条（CASE_LIB_INGEST_WORKERS；1=串行旧行为）\n" % workers)
 
+    ok, fail = draft_targets(targets, by_id, summ, stage,
+                             article_items=article_items, sleep=args.sleep,
+                             workers=workers, save=save_stage, log=print)
     save_stage(stage)
     print("\n完成：成功 %d，失败 %d → %s" % (ok, fail, STAGE))
     return 0

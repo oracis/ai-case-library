@@ -1,0 +1,32 @@
+{
+ "collect": {
+  "known_enough": {
+   "pages": 2,
+   "searched": [],
+   "sha": "cf60a9af929749ca198a0fe769beffa4b5d39dd7535e9f81b48e5700dc78c54d",
+   "used": [
+    "https://trustmrr.com/startup/demo2.md",
+    "https://demo2.example/"
+   ]
+  },
+  "mixed": {
+   "pages": 5,
+   "sha": "f7a1b2c4c408db448141837e368ab59898c8e5cce46fdf7ca789b800c87a52b0",
+   "used": [
+    "https://trustmrr.com/startup/demo1.md",
+    "https://demo1.example/",
+    "https://good.example/a",
+    "https://good.example/c",
+    "https://good.example/d"
+   ]
+  }
+ },
+ "draft_guard": {
+  "card_sha": "b70b9b65a904a6e6013f740d97a2b2d661773674af8d41513cc625f9bc03d122",
+  "problems": [
+   "replicability 键名不对："
+  ],
+  "scrub_sha": "f4a3a5a4760cf29a195bc0626a41577760151d7d092992b48f78db2c5b5cf5a0",
+  "src_numbers_sha": "6b00d1777c647b4bebd141a10678580034da9d0342ec41ed1d3c65bd9506a476"
+ }
+}
