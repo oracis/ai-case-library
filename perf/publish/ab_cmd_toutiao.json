@@ -1,0 +1,33 @@
+{
+  "cmd": [
+    "scripts/toutiao_publish.py",
+    "drafts"
+  ],
+  "rows": [
+    {
+      "wall": 30.2,
+      "rc": 0,
+      "tail": "· Chatbase：文档一键变客服   [10-24 00:40]\n  · Comp AI：帮公司过合规审计   [10-24 00:40]\n  · Nutria：AI 卡路里追踪应用   [10-24 00:40]\n  · QuoteDeck：保险报价解决方案   [10-24 00:39]\n  · Wagiff App：男性社交戒除不良   [10-24 00:39]\n  · Stealth RDP：VPS托管服务   [10-24 00:38]\n  · Homy：Mac文件搜索更聪明   [10-24 00:38]\n  · MacWall：Mac 4K动态壁纸   [10-24 00:37]\n  · StoryShort：输入文字自动生成「无脸视频」并定时发布   [10-24 00:36]\n  · MORT：AI 求职代理自动投简历   [10-24 00:36]\n  · AEO Checker：为营销人员提供网站SEO AEO检查   [10-24 00:35]\n  · VectoSolve：位图转 SVG   [10-24 00:35]\n  · Pet Plus Us：AI合成宠物合影   [10-24 00:34]\n  · Nitra：小诊所的钱和库存后台   [10-24 00:33]\n  · 把英国公开抵押记录连成网卖给贷款经纪   [10-17 19:59]\n",
+      "err": "",
+      "round": 1,
+      "mode": "old"
+    },
+    {
+      "wall": 8.3,
+      "rc": 0,
+      "tail": "· Chatbase：文档一键变客服   [10-24 00:40]\n  · Comp AI：帮公司过合规审计   [10-24 00:40]\n  · Nutria：AI 卡路里追踪应用   [10-24 00:40]\n  · QuoteDeck：保险报价解决方案   [10-24 00:39]\n  · Wagiff App：男性社交戒除不良   [10-24 00:39]\n  · Stealth RDP：VPS托管服务   [10-24 00:38]\n  · Homy：Mac文件搜索更聪明   [10-24 00:38]\n  · MacWall：Mac 4K动态壁纸   [10-24 00:37]\n  · StoryShort：输入文字自动生成「无脸视频」并定时发布   [10-24 00:36]\n  · MORT：AI 求职代理自动投简历   [10-24 00:36]\n  · AEO Checker：为营销人员提供网站SEO AEO检查   [10-24 00:35]\n  · VectoSolve：位图转 SVG   [10-24 00:35]\n  · Pet Plus Us：AI合成宠物合影   [10-24 00:34]\n  · Nitra：小诊所的钱和库存后台   [10-24 00:33]\n  · 把英国公开抵押记录连成网卖给贷款经纪   [10-17 19:59]\n",
+      "err": "",
+      "round": 1,
+      "mode": "new"
+    }
+  ],
+  "old": {
+    "p50": 30.2,
+    "p75": 30.2
+  },
+  "new": {
+    "p50": 8.3,
+    "p75": 8.3
+  },
+  "speedup_p75": 3.6385542168674694
+}

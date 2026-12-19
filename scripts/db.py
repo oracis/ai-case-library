@@ -99,9 +99,13 @@ def get_conn(db_path=None):
         conn = None
     if conn is None:
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
-        conn = sqlite3.connect(db_path)
+        # 🚨 2026-12-19（并行发布）：写锁等待从默认 5s 提到 30s。并行跑多个
+        # 平台时几个子进程会同时写 platform_posts，WAL 下写是串行的，等不到锁
+        # 就直接抛 `database is locked` —— 那会被误读成「发布失败」并触发重发。
+        conn = sqlite3.connect(db_path, timeout=30.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL")      # 并发读更友好
+        conn.execute("PRAGMA busy_timeout=30000")    # 与上面的 timeout 同口径
         conn.execute("PRAGMA foreign_keys=ON")
         _init_schema(conn)
         _local.conn = conn

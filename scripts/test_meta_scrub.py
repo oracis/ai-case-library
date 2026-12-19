@@ -118,5 +118,70 @@ class TestPublishGate(unittest.TestCase):
         self.assertNotIn('os.walk(os.path.join(root, "out"))', src)
 
 
+class TestPunctCollapse(unittest.TestCase):
+    """2026-12-19 用户点名：scrub 删除整句后留下「。。」这类连号标点病句，单独修掉。"""
+
+    def test_双句号病句被收口(self):
+        t = ("第一个坑是时点。上面都是 2026-12-07 的快照，不是现值。"
+             "收入每天都在动，把快照当现值是这类拆解里最常见的错误。")
+        c, h = MS.scrub(t)
+        self.assertGreater(h, 0)
+        self.assertNotIn("。。", c)
+        self.assertEqual(
+            c, "第一个坑是时点。收入每天都在动，把快照当现值是这类拆解里最常见的错误。")
+        self.assertEqual(MS.scan(c), [])
+
+    def test_逗号句号分号冒号连号都收成一个(self):
+        for raw, want in (("来自公开记录，。", "来自公开记录。"),
+                          ("来自公开记录，，。", "来自公开记录。"),
+                          ("年化；。", "年化。"),
+                          ("进账 26.9 万美元。；下文", "进账 26.9 万美元。下文"),
+                          ("口径：：", "口径：")):
+            c, _ = MS.scrub("收入来自支付网关 API 直读，是快照不是现值。" + raw)
+            self.assertNotIn("。。", c)
+            self.assertNotIn("，。", c)
+            self.assertNotIn("；。", c)
+            self.assertNotIn("：：", c)
+            # 收口后整段只剩一个标点接在「直读」被改写后的位置
+            self.assertNotIn(raw, c, "未收口: %s -> %s" % (raw, c))
+            self.assertIn(want[:2], c)
+
+    def test_不误伤省略号与问叹号(self):
+        t = "MRR $301，是快照不是现值。他说……真的？！"
+        c, _ = MS.scrub(t)
+        self.assertIn("……", c)
+        self.assertIn("？！", c)
+        self.assertNotIn("。。", c)
+
+    def test_原文自带的连号不被顺手改(self):
+        """没被 scrub 改过的行，连号标点保持原样（只收口自己造出来的）。"""
+        t = "MRR $301，是快照不是现值。\n另一行本来就写成了。。这样。\n"
+        c, _ = MS.scrub(t)
+        self.assertIn("。。这样", c)
+
+    def test_全库scrub后无连号标点(self):
+        import re
+        from pathlib import Path
+        pat = re.compile(r"[。，；：][ \t]*[。，；：]")
+        n = 0
+        for fp in Path(os.path.join(ROOT, "drafts")).rglob("*.md"):
+            try:
+                t = fp.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            if not MS.scan(t):
+                continue
+            n += 1
+            c, _ = MS.scrub(t)
+            self.assertIsNone(pat.search(c), "%s scrub 后仍有连号标点" % fp)
+        self.assertGreater(n, 10)
+
+    def test_收口不丢数字(self):
+        import re
+        t = "数据时点是 2026-10-14 的支付网关快照。逐项照录：近 30 天收入 2,179 美元。"
+        c, _ = MS.scrub(t)
+        self.assertEqual(re.findall(r"\d[\d,\.]*", t), re.findall(r"\d[\d,\.]*", c))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

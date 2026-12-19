@@ -112,6 +112,27 @@ SCAN_PAT = re.compile(
     r"支付记录\s*(?:API\s*)?直读|快照直读值)", re.I)
 
 
+# ── 删除后留下的连号标点（2026-12-19 用户点名「双句号病句」单独修）──
+# 根因：RULES / TAIL_CLAUSES 是「整句/整从句删除」，被删文本两侧的标点会贴到一起，
+# 产出「第一个坑是时点。。收入每天都在动」「来自公开记录，。」这类读不通的病句
+# （2026-12-19 全库 scrub 预览命中 12 处）。这里统一收口成一个标点。
+# 只收 全角句读 {。，；：}，**不碰** ？！……、ASCII 标点、代码/表格分隔符。
+_PUNCT_RUN = re.compile(r"[。，；：](?:[ \t]*[。，；：])+")
+# 收口时保留哪一个：句末 > 分号 > 冒号 > 逗号（保留语义更强的那个）。
+_PUNCT_PRIORITY = "。；：，"
+
+
+def _collapse_punct(text):
+    """把删除后贴在一起的连号标点收成一个（保留优先级最高的那个）。"""
+    def pick(m):
+        run = m.group(0)
+        for ch in _PUNCT_PRIORITY:
+            if ch in run:
+                return ch
+        return run[0]
+    return _PUNCT_RUN.sub(pick, text)
+
+
 def _without_comments(text):
     """把 HTML 注释占位，避免注释里的来源句被当正文改（来源放注释是允许的）。"""
     holds = []
@@ -148,6 +169,7 @@ def scrub(text, is_html=False):
     if not hits:
         return text, 0
     work, holds = _without_comments(text)
+    before = work.split("\n")
     if is_html:
         for pat, rep in HTML_BLOCK_RULES:
             work = re.sub(pat, rep, work)
@@ -164,6 +186,14 @@ def scrub(text, is_html=False):
         new_line = re.sub(r"[，,]\s*[，,]", "，", new_line)
         new_line = re.sub(r"^[，,；;]\s*", "", new_line)
         lines[i] = new_line
+    # 连号标点收口：**只动被本模块改过的行**（行数不变时按行比对，行数变了就全量收口），
+    # 不去碰原文里本来就有的写法。
+    if len(lines) == len(before):
+        for i, line in enumerate(lines):
+            if line != before[i]:
+                lines[i] = _collapse_punct(line)
+    else:
+        lines = [_collapse_punct(x) for x in lines]
     work = "\n".join(lines)
     return _restore(work, holds), hits
 

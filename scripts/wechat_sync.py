@@ -70,12 +70,22 @@ MAX_PAGES = 30                      # 最多翻 300 条，远端不可能更多
 # ======================================================================
 # 远端拉取
 # ======================================================================
-def _xhr_json(cdp, url):
-    """在 mp 页面上下文里发同步 XHR 并解析 JSON。"""
+def _xhr_json(cdp, url, refresh=True):
+    """在 mp 页面上下文里发同步 XHR 并解析 JSON。
+
+    🚨 2026-12-19（发布提速）：`refresh_context=True` 会重抓执行上下文，而
+    `cdp_core._enable_and_grab_context` 在**没有新的 executionContextCreated
+    事件**时会等满 6s 超时才返回。实测（`perf/publish/probe_wechat_fetch.py`）
+    公众号只读对账 12 次分页 = **73.3s 纯空等**，而 XHR 本身只要 ~0.6s/次。
+
+    分页循环里页面并不导航 ⇒ 只有第一页需要 refresh，后续页复用同一个
+    context；万一 context 真被销毁，`CDP.eval` 自己会按 `-32000` 重抓并重试
+    （cdp_core 已实现），所以 `refresh=False` 不会把失败变成静默错值。
+    """
     js = ("(function(){var x=new XMLHttpRequest();"
           "x.open('GET',%s,false);x.send(null);"
           "return x.responseText;})()" % json.dumps(url))
-    raw = cdp.eval(js, refresh_context=True)
+    raw = cdp.eval(js, refresh_context=refresh)
     if not isinstance(raw, str) or not raw.strip():
         return None
     try:
@@ -96,7 +106,10 @@ def fetch_draft_remote(cdp, tok):
         url = ("https://mp.weixin.qq.com/cgi-bin/appmsg?action=list_ex&type=77"
                "&sub=all&begin=%d&count=%d&token=%s&lang=zh_CN"
                "&f=json&ajax=1&random=0.7" % (begin, PAGE, tok))
-        d = _xhr_json(cdp, url)
+        d = _xhr_json(cdp, url, refresh=(begin == 0))
+        if not isinstance(d, dict) and begin > 0:
+            # 复用 context 失败 ⇒ 重抓一次上下文再试，别静默当成「后面没有了」
+            d = _xhr_json(cdp, url, refresh=True)
         if not isinstance(d, dict):
             # 第一页就挂 ⇒ 明确失败，**不能当成「远端为空」**
             if begin == 0:
@@ -155,7 +168,10 @@ def fetch_published_remote(cdp, tok):
         url = ("https://mp.weixin.qq.com/cgi-bin/appmsgpublish?sub=list"
                "&search_field=null&begin=%d&count=%d&token=%s"
                "&lang=zh_CN&f=json&ajax=1" % (begin, PAGE, tok))
-        d = _xhr_json(cdp, url)
+        d = _xhr_json(cdp, url, refresh=(begin == 0))
+        if not isinstance(d, dict) and begin > 0:
+            # 复用 context 失败 ⇒ 重抓一次上下文再试，别静默当成「后面没有了」
+            d = _xhr_json(cdp, url, refresh=True)
         if not isinstance(d, dict):
             if begin == 0:
                 return [], False
