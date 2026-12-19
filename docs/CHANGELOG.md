@@ -2150,3 +2150,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **回滚**：`CASE_LIB_PUBLISH_PARALLEL=0`（并行→串行）、`CASE_LIB_CTX_GRACE=0`（宽限早退→旧等待）、`CASE_LIB_FAST_WAIT=0`（第一轮条件轮询→固定 sleep）；或 `git checkout -- scripts/{publish_parallel,publish_one,cdp_core,db,meta_scrub,wechat_sync}.py scripts/multiplatform/state.py`。
 - **附带**：`perf/publish/_ab_runner.py` 被 `.gitignore` 的 `_*.py` 挡住（换机即缺件），改名 `ab_runner.py` 入库并同步 `ab_cmd.py` 引用（重命名后冒烟复跑 xhs drafts：old 86.3s / new 15.0s = 5.75x，与报告一致）。
 - **范围**：`scripts/{publish_parallel,test_publish_parallel,test_cdp_ctx_grace}.py`（新）+ `scripts/{cdp_core,db,meta_scrub,test_meta_scrub,publish_one,wechat_sync}.py` + `scripts/multiplatform/state.py` + `perf/publish/`（第三轮文档与 A/B 证据）+ `drafts/newbatch/zhihu/picoo.md` + 本条 CHANGELOG。用户「提交吧，这次改动一起提交」确认，随 post-commit 自动推 origin/main。
+
+## #354 清掉 drafts 存量连号标点（3dplotter CSDN 草稿「。。」）
+
+- **背景**：#353 修好 `meta_scrub` 的连号标点病句后，全库复查发现还剩一处**历史存量**——`drafts/newbatch/csdn/3dplotter.md` 第 51 行「数据时点是 2026-10-14 的支付网关快照。。近 30 天经常性维度增速为零…」。用户「把 drafts 里那处历史「。。」清掉」。
+- **为什么 scrub 治不了它**：该稿 `meta_scrub.scan()` 本就归零（红线词早被清过），`scrub()` 命中数为 0 时直接返回原文 ⇒ 只能手工改。#353 的 `_collapse_punct()` 只收口「被本模块改过的行」，刻意不去碰原文自带的写法（避免顺手改稿），这条存量正落在该保护范围内。
+- **改动**：`drafts/newbatch/csdn/3dplotter.md` 只删一个句号（「快照。。」→「快照。」），其余一字未动；LF 行尾 + 末尾换行保持（8349 → 8346 字节）。
+- **验证**：`drafts/` 全库（`.md` + `.html`）连号标点 **0 残留**（改前 1 处）；该稿 `scan()` 仍归零、`scrub()` 幂等（不会被闸再洗一次）。`out/articles/picoo.html` 的「；。」是已发布产物，按红线 #35「已发布的不管」不动。
+- **范围**：只提交 `drafts/newbatch/csdn/3dplotter.md` + 本条 CHANGELOG；工作区无留下批。用户「提交吧，按 #354 走一遍」确认，随 post-commit 自动推 origin/main。
