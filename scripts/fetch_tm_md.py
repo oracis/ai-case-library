@@ -22,11 +22,18 @@ import os
 import re
 import sys
 import time
+import ssl
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tmp", "tm_md")
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"}
+
+# 2026-12-19（#352）：urllib 每次请求默认 ssl.create_default_context()（Windows 上
+# 枚举证书库 ~0.1s/次，Python 侧被 GIL 串行化）——8 并发 40 条档案的出发被拖成
+# 匀速错峰。共享一个上下文后每请求只剩 ~1ms。
+_SSL_CTX = ssl.create_default_context()
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atomicio  # noqa: E402  原子写盘（半截档案 = 后面的摘要全空）
@@ -47,8 +54,10 @@ def fetch(slug):
     """抓一份档案。返回 `(text, 失败原因)`：成功时原因为空串。"""
     url = "https://trustmrr.com/startup/%s.md" % slug
     req = urllib.request.Request(url, headers=UA)
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=_SSL_CTX))
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with opener.open(req, timeout=25) as r:
             return r.read().decode("utf-8", "replace"), ""
     except Exception as e:                                  # noqa: BLE001
         # 原因要带出来：404（slug 不存在）和 timeout（网络/限流）处置完全不同
@@ -132,6 +141,32 @@ def summarize(slug, md):
     return d
 
 
+# 2026-12-19 提速（#352 · huashu-flash）：官方 .md 档案逐条串行抓（每条还
+# sleep 0.35–0.4s），78 条约 171s。档案请求彼此独立 ⇒ 有界并发抓，summary
+# 仍按 todo 原顺序组装（输出顺序/字段完全一致）。逃生开关：
+#   CASE_LIB_TM_MD_WORKERS=1  或者 CASE_LIB_HARVEST_SERIAL=1  回退旧串行路径
+TM_MD_WORKERS = 8
+
+
+def _tm_md_workers():
+    if os.environ.get("CASE_LIB_HARVEST_SERIAL", "0") == "1":
+        return 1
+    raw = os.environ.get("CASE_LIB_TM_MD_WORKERS")
+    try:
+        n = int(raw) if raw else TM_MD_WORKERS
+    except (TypeError, ValueError):
+        n = TM_MD_WORKERS
+    return max(1, min(n, 16))
+
+
+def _grab_one(slug):
+    """抓单条并判完整。返回 (md, why, error_kind)：成功 why=""；失败 md=None。"""
+    md, why = fetch(slug)
+    if is_complete(md):
+        return md, "", ""
+    return None, why or "内容不完整（缺 %s 页脚）" % FOOTER_MARK, "bad"
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     # 显式传 path：测试会把 F.ROOT 指到临时目录并在里面放 candidates.json 替身
@@ -144,28 +179,76 @@ def main():
 
     summary = {}
     ok = fail = skip = 0
-    for i, c in enumerate(todo, 1):
-        slug = c.get("trustmrr_slug") or c.get("id")
-        path = os.path.join(OUT, slug + ".md")
-        md = load_cached(path)
-        if md is not None:
-            skip += 1
-        else:
-            md, why = fetch(slug)
-            if not is_complete(md):
+    workers = _tm_md_workers()
+
+    if workers > 1 and len(todo) > 1:
+        # 先按原顺序把缓存命中的挑出来；缺的进并发抓取列表（同 slug 只抓一次）
+        targets, cached = [], {}
+        seen_slugs = set()
+        for c in todo:
+            slug = c.get("trustmrr_slug") or c.get("id")
+            path = os.path.join(OUT, slug + ".md")
+            md = load_cached(path)
+            if md is not None:
+                cached[c["id"]] = md
+                continue
+            if slug in seen_slugs:
+                continue
+            seen_slugs.add(slug)
+            targets.append((slug, path))
+        with ThreadPoolExecutor(max_workers=min(workers, max(1, len(targets)))) as ex:
+            results = dict(zip([t[0] for t in targets],
+                               ex.map(lambda t: _grab_one(t[0]), targets)))
+        fetched, failed = {}, {}
+        for slug, path in targets:
+            md, why, kind = results[slug]
+            if md is None:
+                failed[slug] = why
+            else:
+                atomicio.write_text(path, md)
+                fetched[slug] = md
+
+        # 按 todo 原顺序组装 summary（与串行路径同序）并计数/打印
+        for i, c in enumerate(todo, 1):
+            slug = c.get("trustmrr_slug") or c.get("id")
+            if c["id"] in cached:
+                md = cached[c["id"]]
+                skip += 1
+            elif slug in fetched:
+                md = fetched[slug]
+                ok += 1
+            else:
                 fail += 1
                 print("  [%d/%d] %-38s 抓取失败：%s"
-                      % (i, len(todo), slug,
-                         why or "内容不完整（缺 %s 页脚）" % FOOTER_MARK))
-                time.sleep(0.4)
+                      % (i, len(todo), slug, failed.get(slug, "未知原因")))
                 continue
-            atomicio.write_text(path, md)
-            ok += 1
-            time.sleep(0.35)
-        summary[c["id"]] = summarize(slug, md)
-        if i % 10 == 0:
-            print("  [%d/%d] 进度（新抓 %d / 缓存 %d / 失败 %d）"
-                  % (i, len(todo), ok, skip, fail))
+            summary[c["id"]] = summarize(slug, md)
+            if i % 10 == 0:
+                print("  [%d/%d] 进度（新抓 %d / 缓存 %d / 失败 %d）"
+                      % (i, len(todo), ok, skip, fail))
+    else:
+        for i, c in enumerate(todo, 1):
+            slug = c.get("trustmrr_slug") or c.get("id")
+            path = os.path.join(OUT, slug + ".md")
+            md = load_cached(path)
+            if md is not None:
+                skip += 1
+            else:
+                md, why = fetch(slug)
+                if not is_complete(md):
+                    fail += 1
+                    print("  [%d/%d] %-38s 抓取失败：%s"
+                          % (i, len(todo), slug,
+                             why or "内容不完整（缺 %s 页脚）" % FOOTER_MARK))
+                    time.sleep(0.4)
+                    continue
+                atomicio.write_text(path, md)
+                ok += 1
+                time.sleep(0.35)
+            summary[c["id"]] = summarize(slug, md)
+            if i % 10 == 0:
+                print("  [%d/%d] 进度（新抓 %d / 缓存 %d / 失败 %d）"
+                      % (i, len(todo), ok, skip, fail))
 
     atomicio.write_json(os.path.join(OUT, "summary.json"), summary, indent=1)
     print("\n完成：新抓 %d，缓存 %d，失败 %d，素材 -> tmp/tm_md/summary.json"

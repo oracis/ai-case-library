@@ -1,0 +1,19 @@
+{
+ "workers_env": null,
+ "slugs": 40,
+ "total_s": 3.09,
+ "rc": 0,
+ "err": null,
+ "summary_keys": 37,
+ "md_files": 37,
+ "stdout_tail": [
+  "  [16/40] 1devtool                               抓取失败：HTTPError: HTTP Error 404: Not Found",
+  "  [20/40] 进度（新抓 18 / 缓存 0 / 失败 2）",
+  "  [30/40] 进度（新抓 28 / 缓存 0 / 失败 2）",
+  "  [38/40] 3idy                                   抓取失败：HTTPError: HTTP Error 404: Not Found",
+  "  [40/40] 进度（新抓 37 / 缓存 0 / 失败 3）",
+  "",
+  "完成：新抓 37，缓存 0，失败 3，素材 -> tmp/tm_md/summary.json",
+  "抓取失败 3 条：1-pixel-workout, 1devtool, 3idy"
+ ]
+}

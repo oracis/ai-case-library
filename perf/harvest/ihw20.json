@@ -1,0 +1,61 @@
+{
+ "source": "all",
+ "limit": 40,
+ "dry_run": false,
+ "rc": 0,
+ "err": null,
+ "total_s": 14.14,
+ "phases_s": {
+  "enrich_added": 11.63,
+  "harvest_indiehackers": 9.08,
+  "harvest_trustmrr_sitemap": 8.21,
+  "harvest_hn": 4.25,
+  "harvest_trustmrr": 1.45,
+  "prune_inbox": 0.18,
+  "write_report": 0.01,
+  "harvest_producthunt": 0.0
+ },
+ "counts": {
+  "harvest_producthunt": 0,
+  "harvest_trustmrr": 40,
+  "harvest_hn": 171,
+  "harvest_trustmrr_sitemap": 40,
+  "harvest_indiehackers": 7,
+  "prune_inbox": 400
+ },
+ "calls": {
+  "_fetch_html": 53,
+  "http_json": 54,
+  "_fetch_text": 31
+ },
+ "max_active_net": 24,
+ "serial_env": "",
+ "workers_env": {},
+ "stdout_tail": [
+  "[*] 新增采集队列条目 119 条（去重后）",
+  "    来源分布：trustmrr 63、hn 56",
+  "",
+  "[*] 给新增条目补详情页…",
+  "    补到 5 条 HN 评论正文",
+  "    补到 50 条 TrustMRR 数据新鲜度",
+  "",
+  "已写入 data/inbox.json（采集队列 400 条）",
+  "  已归档 119 条到 data/inbox_archive.json（留底不删，累计 3861 条）",
+  "  已写入 data/last_harvest.json（本次简报）",
+  "",
+  "[*] 本次最值得先看的 8 条：",
+  "   · Maybole.ai                   [trustmrr] MRR $816，TrustMRR 第 4423 名",
+  "   · AskStanley AI                [trustmrr] 近 30 天收入 $7,066",
+  "   · Glance                       [trustmrr] MRR $103，TrustMRR 第 5958 名",
+  "   · ScanStay.io                  [trustmrr] MRR $102，TrustMRR 第 5344 名",
+  "   · Formato                      [trustmrr] 近 30 天收入 $550",
+  "   · SaasUnlock                   [trustmrr] 近 30 天收入 $1,241",
+  "   · taletok                      [trustmrr] 近 30 天收入 $3,588",
+  "   · Liniqo                       [trustmrr] 近 30 天收入 $449",
+  "",
+  "三级漏斗的下一步：",
+  "  1. 打开案例库 →「采集队列」，扫一眼挑出值得看的",
+  "  2. 点「转入候选池」，它会进人工候选池",
+  "  3. 逐条核实数字后，再「提升为精写案例」"
+ ]
+}

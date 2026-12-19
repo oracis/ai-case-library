@@ -27,12 +27,18 @@
 """
 
 import argparse
+import builtins
+import contextlib
 import gzip
 import html
+import http.client
+import io
 import json
 import os
 import re
+import ssl
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -50,10 +56,160 @@ UA = "Mozilla/5.0 (compatible; CaseLibraryHarvester/1.0)"
 PROXY_ENV_KEYS = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy",
                   "ALL_PROXY", "all_proxy")
 
+# 2026-12-19 提速（#352 · huashu-flash）：采集是 IO 串行叠加 —— 逐查询（HN 9 个
+# Algolia 查询）、逐详情页（IH 40 页，每页之间 sleep 1.5s）、逐补富请求
+# （enrich_added 50+ 次）、各源之间也按顺序排队。这些请求彼此独立，改成
+# **有界并发**，输出仍按原顺序组装：过滤/去重/入队/落盘/判据一行不改。
+# 逃生开关：
+#   CASE_LIB_HARVEST_SERIAL=1   回到改动前的纯串行路径（同顺序、同 sleep）
+#   CASE_LIB_HARVEST_WORKERS=N  并发度（默认 12，范围 1–16；=1 等同串行细节）
+HARVEST_WORKERS = 12
+_SERIAL_ENV = "CASE_LIB_HARVEST_SERIAL"
+
+
+def _harvest_serial():
+    return os.environ.get(_SERIAL_ENV, "0") == "1"
+
+
+def _harvest_workers():
+    raw = os.environ.get("CASE_LIB_HARVEST_WORKERS")
+    try:
+        n = int(raw) if raw else HARVEST_WORKERS
+    except (TypeError, ValueError):
+        n = HARVEST_WORKERS
+    return max(1, min(n, 16))
+
+
+def _parallel_width(n_items):
+    """返回本次可用的并发度；0 = 走原串行路径（关闭开关或只有 1 项）。"""
+    if _harvest_serial():
+        return 0
+    w = _harvest_workers()
+    if w <= 1:
+        return 0
+    return min(w, max(1, int(n_items or 0)))
+
+
+def _ih_workers():
+    """IH 详情页并发度：CASE_LIB_IH_WORKERS 显式指定；否则 max(HARVEST_WORKERS, IH_WORKERS)。
+
+    详情页彼此独立；服务端真实延迟 ~0.6s/页（复用连接实测中位），运行期
+    波次单请求 ~1.3-2s 是并发窗口的 GIL/共享资源拉伸（连接预热已试并
+    撤回，A/B 无收益——见 _run_all_sources_concurrent 注释）。30 页一波。
+    串行开关 / HARVEST_WORKERS=1 时回退 1（走原 1.5s 礼貌间隔路径）。
+    """
+    if _harvest_serial():
+        return 1
+    base = _harvest_workers()
+    if base <= 1:
+        return 1
+    raw = os.environ.get("CASE_LIB_IH_WORKERS")
+    try:
+        n = int(raw) if raw else max(base, IH_WORKERS)
+    except (TypeError, ValueError):
+        n = max(base, IH_WORKERS)
+    return max(1, min(n, 32))
+
+
+_PRINT_TL = threading.local()
+
+
+def _thread_print(*args, **kw):
+    """并发跑各源时把 print 路由到线程私有缓冲：每个源整段输出、按原序打印。"""
+    buf = getattr(_PRINT_TL, "buf", None)
+    if buf is None:
+        _ORIG_PRINT(*args, **kw)
+        return
+    sep = kw.get("sep", " ")
+    end = kw.get("end", "\n")
+    buf.write(sep.join(str(a) for a in args) + end)
+
+
+_ORIG_PRINT = builtins.print
+
+
+@contextlib.contextmanager
+def _routed_prints():
+    builtins.print = _thread_print
+    try:
+        yield
+    finally:
+        builtins.print = _ORIG_PRINT
+
 
 # ---------------------------------------------------------------- 基础设施
+#
+# 2026-12-19 提速（#353）：一次 main 运行里同一份数据被重复装载了 3–4 遍
+# （早补 HN 预演、sitemap 选拔、main 去重各一遍：inbox 534KB + inbox_archive
+# 4.5MB + cases 3.8MB + 4500 条去重集合），并发抓取时这些装载互相抢 GIL，
+# 实测尾巴 ~5.2s。这里加**运行期快照缓存**（只在 main 的一次运行内有效，
+# 由 main 包装器开启、退出即清空；save_json 写入时失效对应条目）：
+#   · load_json: inbox / inbox_archive / cases / candidates 只解析一次
+#     （列表返回浅拷贝，调用方照旧可 insert，不会污染缓存）
+#   · seen_keys: 同一份快照只构建一次集合（返回副本，调用方照旧可 add）
+# 行为/输出不变；单测直接调用 load_json/seen_keys（不在 main 作用域内）走原路径。
+_RUN_CACHE = {"depth": 0, "json": {}, "seen": None, "lock": threading.RLock()}
+_RUN_CACHEABLE = ("inbox", "inbox_archive", "cases", "candidates")
 
-def load_json(name, default=None):
+
+def _enter_run_cache():
+    with _RUN_CACHE["lock"]:
+        _RUN_CACHE["depth"] += 1
+        if _RUN_CACHE["depth"] == 1:
+            _RUN_CACHE["json"] = {}
+            _RUN_CACHE["seen"] = None
+
+
+def _leave_run_cache():
+    with _RUN_CACHE["lock"]:
+        _RUN_CACHE["depth"] -= 1
+        if _RUN_CACHE["depth"] <= 0:
+            _RUN_CACHE["depth"] = 0
+            _RUN_CACHE["json"] = {}
+            _RUN_CACHE["seen"] = None
+            # .md 原文缓存按运行期界定（跨轮不缓存：站点内容每天会动）
+            _TM_MD_RAW.clear()
+            # 常驻线程池按运行期界定：退出即放掉所有空闲线程
+            with _POOL_BANK_LOCK:
+                for ex in _POOL_BANK.values():
+                    ex.shutdown(wait=False)
+                _POOL_BANK.clear()
+            # keep-alive 连接同样按运行期界定：退出即关闭（socket 不留夜）
+            with _TEXT_CONN_LOCK:
+                for lst in _TEXT_CONN_POOL.values():
+                    for c in lst:
+                        try:
+                            c.close()
+                        except Exception:                      # noqa: BLE001
+                            pass
+                _TEXT_CONN_POOL.clear()
+
+
+def _invalidate_run_cache(name):
+    with _RUN_CACHE["lock"]:
+        if _RUN_CACHE["depth"] <= 0:
+            return
+        _RUN_CACHE["json"].pop(name, None)
+        if name in _RUN_CACHEABLE:
+            _RUN_CACHE["seen"] = None
+
+
+def _json_cache_hit(name):
+    with _RUN_CACHE["lock"]:
+        if _RUN_CACHE["depth"] <= 0 or name not in _RUN_CACHEABLE:
+            return False, None
+        if name in _RUN_CACHE["json"]:
+            return True, _RUN_CACHE["json"][name]
+    return False, None
+
+
+def _json_cache_put(name, val):
+    with _RUN_CACHE["lock"]:
+        if _RUN_CACHE["depth"] > 0 and name in _RUN_CACHEABLE:
+            _RUN_CACHE["json"][name] = val
+
+
+def _load_json_uncached(name, default=None):
     # 2026-11-05：案例库真值在 SQLite（case_library 表），`cases.json` 只是镜像。
     # 收口在这里，所有走 load_json("cases.json") 的调用方（gen_case_drafts 等）
     # 自动改读库，不必逐个改调用点。
@@ -74,6 +230,15 @@ def load_json(name, default=None):
         return json.load(f)
 
 
+def load_json(name, default=None):
+    hit, val = _json_cache_hit(name)
+    if hit:
+        return list(val) if isinstance(val, list) else val
+    val = _load_json_uncached(name, default)
+    _json_cache_put(name, val)
+    return list(val) if isinstance(val, list) else val
+
+
 def save_json(name, payload):
     """写 data/<name>.json，固定 LF + 原子写。
 
@@ -81,6 +246,7 @@ def save_json(name, payload):
     会把历史污染一路固化。`newline="\\n"` 保证 Windows 文本模式也不会
     翻译成 CRLF；原子性由 atomicio 保证（tmp + fsync + os.replace）。
     """
+    _invalidate_run_cache(name)
     if name == "cases":
         # 写库 + 重导镜像（格式由 case_store/db 统一负责，不再探测换行）
         import case_store as CS
@@ -104,6 +270,76 @@ def detect_newline(path, default="\n"):
     return atomicio.detect_newline(path, default)
 
 
+# ---------------------------------------------------------------- HTTP 传输
+#
+# 2026-12-19（#352）实测：urllib 的 HTTPSHandler 每个实例都 ssl.create_default_context()，
+# 在 Windows 上要枚举整个证书库（单次 ~0.1s，且 Python 侧被 GIL 串行化）。一轮
+# 采集 70–80 个 HTTPS 请求就是 7–8s 的隐形串行 —— 表现为各并发池的请求出发
+# 时刻以 ~7–9 个/秒匀速错峰（profile_round 可见）。共享一个 SSLContext 后
+# 每请求只剩 ~1ms，错峰消失，所有池的第一波请求真正同时出发。
+_SSL_CTX = ssl.create_default_context()
+
+
+def _new_opener():
+    """每次请求一个轻量 opener（ProxyHandler 与旧路径语义一致：绕过环境代理），
+    但 HTTPSHandler 共享证书上下文 —— opener 本身构建开销 ~1ms，证书库只枚举一次。"""
+    proxies = {k: os.environ.get(k) for k in PROXY_ENV_KEYS if os.environ.get(k)}
+    if proxies:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=_SSL_CTX))
+
+
+# ---------------------------------------------------------------- 线程池银行
+#
+# 2026-12-19（#352）实测：submit() 本身会**创建工作线程**，而在几十个线程
+# 同时抓取的 GIL 高压下，新线程要等 0.1-0.6s 才能拿到 GIL 报告自己已启动
+# （threading.Thread.start() 同步等待 _started 事件）—— 30 个 IH 详情页的
+# 提交因此被拉成 ~6s 的长蛇，各阶段的请求波次全部被拖长。
+# 解法：按宽度建**常驻池**（bank），在 GIL 还空闲的窗口提前把线程生成好；
+# 之后真正的 submit 一律命中空闲线程的快路径（微秒级）。池按运行期界定
+# （_leave_run_cache 统一 shutdown），非运行期（单测直调）回落到普通池。
+_POOL_BANK = {}                      # width -> ThreadPoolExecutor
+_POOL_BANK_LOCK = threading.Lock()
+
+
+def _prespawn(ex, n):
+    """把池的工作线程提前生成到 n 个（幂等：已有的空闲线程直接复用）。
+
+    占位任务必须用 **sleep** 而不是 int：CPython 3.9+ 的 submit 有
+    「空闲线程快路径」（_idle_semaphore），int 占位会被已建线程秒接秒还，
+    信号量一放行后续 submit 就不再建线程 —— 实测 30 席只建成 7 席
+    （高压下更少，见 bench 时 threads=3）。sleep 占位让整批 submit 都落在
+    「无线程空闲」的窗口里，逼 _adjust_thread_count 逐个建线程；
+    sleep 本身不持 GIL，30 个占位并行睡完只花 ~0.1s（GIL 空闲时）。
+    """
+    need = max(0, int(n) - len(getattr(ex, "_threads", [])))
+    if need <= 0:
+        return
+    futs = [ex.submit(time.sleep, max(0.08, 0.004 * need))
+            for _ in range(need)]
+    for f in futs:
+        f.result()
+
+
+def _bank_pool(width):
+    """取「宽度 = width」的常驻共享池。只给**叶子级抓取波次**用
+    （任务本身不再等待其它池），否则有互相占坑死锁的风险。"""
+    width = max(1, int(width))
+    if _RUN_CACHE["depth"] <= 0:
+        # 非运行期（单测/库内直调）：不建银行，保持普通池语义
+        return ThreadPoolExecutor(max_workers=width)
+    with _POOL_BANK_LOCK:
+        ex = _POOL_BANK.get(width)
+        if ex is None:
+            ex = ThreadPoolExecutor(max_workers=width)
+            ex._is_bank = True                     # 标记：调用方不要 shutdown
+            _POOL_BANK[width] = ex
+    _prespawn(ex, width)
+    return ex
+
+
 def http_json(url, timeout=25, headers=None, data=None):
     """带重试的 JSON 请求。默认绕过环境代理（本地代理常带 TLS 问题）。"""
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
@@ -111,11 +347,7 @@ def http_json(url, timeout=25, headers=None, data=None):
         hdrs.update(headers)
     req = urllib.request.Request(url, headers=hdrs, data=data)
 
-    proxies = {k: os.environ.get(k) for k in PROXY_ENV_KEYS if os.environ.get(k)}
-    if proxies:
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    else:
-        opener = urllib.request.build_opener()
+    opener = _new_opener()
 
     last = None
     for attempt in range(3):
@@ -152,6 +384,56 @@ def slugify(text, taken):
 DEDUP_FILES = ("inbox", "inbox_archive", "candidates", "cases")
 
 
+# 跨运行磁盘缓存 + 单飞行构建（2026-12-19，#352 迭代 10）：去重集合是从
+# DEDUP_FILES 四份数据文件纯派生的（解析 ~0.5s，cases.json 一份就 0.44s，
+# norm_name 才 0.015s——大头全是 JSON parse）。文件没动（mtime_ns+size 指纹
+# 一致）就直接复用上次建好的集合，启动段省掉整个解析；指纹不一致（采集
+# 写过台账）才重建并刷新缓存。单飞行锁让 _main 的预热线程与流构造器
+# （_EarlyHnStream/_EarlyTmStream 的 seen0）只建一次——此前两者竞态，
+# 抢输的一方串行重建 ~0.5s，预热线程白干。缓存放 tmp/（已 gitignore），
+# 写坏/缺目录一律静默跳过走重建（缓存是纯加速器，不是依赖）。
+_SEEN_BUILD_LOCK = threading.Lock()
+
+
+def _dedup_files_sig():
+    """四个去重源文件的 (mtime_ns, size) 指纹；缺文件记 None。"""
+    sig = []
+    for n in DEDUP_FILES:
+        try:
+            st = os.stat(os.path.join(DATA_DIR, n + ".json"))
+            sig.append([st.st_mtime_ns, st.st_size])
+        except OSError:
+            sig.append(None)
+    return sig
+
+
+def _seen_cache_file():
+    return os.path.join(ROOT, "tmp", "seen_keys.cache.json")
+
+
+def _seen_disk_load(sig):
+    try:
+        with open(_seen_cache_file(), encoding="utf-8") as f:
+            blob = json.load(f)
+        if blob.get("sig") != sig:
+            return None
+        return {k: set(v) for k, v in blob["sets"].items()}
+    except Exception:                                          # noqa: BLE001
+        return None
+
+
+def _seen_disk_save(sig, out):
+    try:
+        os.makedirs(os.path.dirname(_seen_cache_file()), exist_ok=True)
+        blob = {"sig": sig, "sets": {k: sorted(v) for k, v in out.items()}}
+        part = _seen_cache_file() + ".part"
+        with open(part, "w", encoding="utf-8") as f:
+            json.dump(blob, f)
+        os.replace(part, _seen_cache_file())
+    except Exception:                                          # noqa: BLE001
+        pass
+
+
 def seen_keys(inbox=None):
     """已有的条目，返回 {"ids", "names", "slugs"} 三个集合。
 
@@ -161,20 +443,56 @@ def seen_keys(inbox=None):
     `slugs` 专给 TrustMRR sitemap 通道：那条通道按 slug 判重（比名称准，
     同名不同 slug 的两个项目不该互相拦）。
     """
+    use_cache = False
+    out = None
     if inbox is None:
-        inbox = load_json("inbox", []) or []
-    out = {"ids": set(), "names": set(), "slugs": set()}
-    rows = [inbox] + [load_json(n, []) or [] for n in DEDUP_FILES[1:]]
-    for group in rows:
-        for c in group:
-            if c.get("id"):
-                out["ids"].add(c["id"])
-            if c.get("trustmrr_slug"):
-                out["slugs"].add(c["trustmrr_slug"])
-            k = TC.norm_name(c.get("name"))
-            if k:
-                out["names"].add(k)
-    return out
+        with _RUN_CACHE["lock"]:
+            cached = (_RUN_CACHE["seen"]
+                      if _RUN_CACHE["depth"] > 0 else None)
+        if cached is not None:
+            return {k: set(v) for k, v in cached.items()}
+        use_cache = _RUN_CACHE["depth"] > 0
+        disk = _seen_disk_load(_dedup_files_sig())
+        if disk is not None:
+            out = disk
+        else:
+            # 单飞行：整个「构建+落盘」都握在锁里——后到者等锁后再查一次
+            # 磁盘即可共享（预热线程先建、流构造器后到，绝不重复建第二遍）
+            with _SEEN_BUILD_LOCK:
+                disk = _seen_disk_load(_dedup_files_sig())
+                if disk is not None:
+                    out = disk
+                else:
+                    out = {"ids": set(), "names": set(), "slugs": set()}
+                    rows = [load_json("inbox", []) or []] + [
+                        load_json(n, []) or [] for n in DEDUP_FILES[1:]]
+                    for group in rows:
+                        for c in group:
+                            if c.get("id"):
+                                out["ids"].add(c["id"])
+                            if c.get("trustmrr_slug"):
+                                out["slugs"].add(c["trustmrr_slug"])
+                            k = TC.norm_name(c.get("name"))
+                            if k:
+                                out["names"].add(k)
+                    _seen_disk_save(_dedup_files_sig(), out)
+    else:
+        out = {"ids": set(), "names": set(), "slugs": set()}
+        rows = [inbox] + [load_json(n, []) or [] for n in DEDUP_FILES[1:]]
+        for group in rows:
+            for c in group:
+                if c.get("id"):
+                    out["ids"].add(c["id"])
+                if c.get("trustmrr_slug"):
+                    out["slugs"].add(c["trustmrr_slug"])
+                k = TC.norm_name(c.get("name"))
+                if k:
+                    out["names"].add(k)
+    if use_cache:
+        with _RUN_CACHE["lock"]:
+            if _RUN_CACHE["depth"] > 0:
+                _RUN_CACHE["seen"] = {k: set(v) for k, v in out.items()}
+    return {k: set(v) for k, v in out.items()}
 
 
 def clean(text):
@@ -295,8 +613,47 @@ def looks_like_product(item):
 
 # ---------------------------------------------------------------- 采集源
 
-def harvest_hn(limit, keywords):
-    """Hacker News via Algolia —— 免费、免 key、当前唯一零门槛可跑通的源。"""
+def _hn_process_hits(data):
+    """把一个 Algolia 查询的 hits 加工成素材条目（纯函数，供逐查询流式调用）。"""
+    out = []
+    for hit in data.get("hits", []):
+        title = clean(hit.get("title") or "")
+        if not title:
+            continue
+        body = clean(hit.get("story_text") or "")
+        raw_item = {
+            "title": title,
+            "url": hit.get("url")
+                   or ("https://news.ycombinator.com/item?id=%s" % hit.get("objectID")),
+        }
+        ok, _why = looks_like_product(raw_item)
+        if not ok:
+            continue
+        name, _ = split_title(re.sub(r"^(Show|Ask)\s+HN\s*[:\-–]\s*", "", title, flags=re.I))
+        out.append({
+            "name": name[:90],
+            "one_liner": (body[:240] or title)[:240],
+            "url": raw_item["url"],
+            "points": hit.get("points") or 0,
+            "comments": hit.get("num_comments") or 0,
+            "created_at": (hit.get("created_at") or "")[:10],
+            # 留着给 enrich_added 抓评论区正文用（HN 的真话都在评论里）
+            "object_id": str(hit.get("objectID") or ""),
+            "_blob": title + " " + body,
+            "_origin": "hn",
+        })
+    return out
+
+
+def harvest_hn(limit, keywords, on_batch=None):
+    """Hacker News via Algolia —— 免费、免 key、当前唯一零门槛可跑通的源。
+
+    on_batch(new_items)／on_batch(None)：每个查询的命中处理完就回调一批，
+    None 表示全部查询处理完。供早补 HN 评论流式启动（第一个查询回来就开抓，
+    不用等最慢的查询）。查询处理仍按 queries 原顺序，产出 items 与串行逐字一致。
+    """
+    if on_batch is None:
+        on_batch = getattr(_HN_SINK, "cb", None)
     items = []
     queries = [
         # 最新发布：抢先看到刚上线的东西（分数通常还没起来）
@@ -311,38 +668,42 @@ def harvest_hn(limit, keywords):
             % (urllib.parse.quote(kw), max(10, limit // 2))
         )
 
-    for url in queries:
-        try:
-            data = http_json(url)
-        except Exception as e:                                 # noqa: BLE001
-            print("    [!] HN 请求失败: %s" % e)
-            continue
-        for hit in data.get("hits", []):
-            title = clean(hit.get("title") or "")
-            if not title:
+    # 9 个 Algolia 查询彼此独立：有界并发取回，**按 queries 原顺序**逐个等结果、
+    # 逐个处理命中（命中顺序、去重与串行完全一致；同一个 hit 跨查询重复时仍是
+    # 先到先得）。不等最慢的查询回来才开始处理第一个 —— 早补评论因此能提前数秒。
+    w = _parallel_width(len(queries))
+    if w:
+        def _hn_one(url):
+            try:
+                return http_json(url), None
+            except Exception as e:                             # noqa: BLE001
+                return None, e
+        ex = _bank_pool(w)
+        futs = [ex.submit(_hn_one, url) for url in queries]
+        for url, fut in zip(queries, futs):
+            data, err = fut.result()
+            if err is not None:
+                print("    [!] HN 请求失败: %s" % err)
                 continue
-            body = clean(hit.get("story_text") or "")
-            raw_item = {
-                "title": title,
-                "url": hit.get("url")
-                       or ("https://news.ycombinator.com/item?id=%s" % hit.get("objectID")),
-            }
-            ok, _why = looks_like_product(raw_item)
-            if not ok:
+            new_items = _hn_process_hits(data)
+            items.extend(new_items)
+            if on_batch is not None and new_items:
+                on_batch(new_items)
+    else:
+        for url in queries:
+            try:
+                data, err = http_json(url), None
+            except Exception as e:                             # noqa: BLE001
+                data, err = None, e
+            if err is not None:
+                print("    [!] HN 请求失败: %s" % err)
                 continue
-            name, _ = split_title(re.sub(r"^(Show|Ask)\s+HN\s*[:\-–]\s*", "", title, flags=re.I))
-            items.append({
-                "name": name[:90],
-                "one_liner": (body[:240] or title)[:240],
-                "url": raw_item["url"],
-                "points": hit.get("points") or 0,
-                "comments": hit.get("num_comments") or 0,
-                "created_at": (hit.get("created_at") or "")[:10],
-                # 留着给 enrich_added 抓评论区正文用（HN 的真话都在评论里）
-                "object_id": str(hit.get("objectID") or ""),
-                "_blob": title + " " + body,
-                "_origin": "hn",
-            })
+            new_items = _hn_process_hits(data)
+            items.extend(new_items)
+            if on_batch is not None and new_items:
+                on_batch(new_items)
+    if on_batch is not None:
+        on_batch(None)                # 结束信号：不再有新批次
     return items
 
 
@@ -586,14 +947,107 @@ def harvest_toolify(limit=20, delay=TOOLIFY_DELAY, list_url=None):
     return items
 
 
+def _fetch_html_keepalive(url, timeout, hdrs):
+    """keep-alive 路径的 GET 页面，支持同/跨 host 重定向（≤4 跳）。
+    跳数超限或目标带 query 等池覆盖不了的形式时抛 ValueError，
+    由 _fetch_html 回落 urllib 原路径。"""
+    p = urllib.parse.urlsplit(url)
+    if p.scheme != "https" or p.username or p.query or p.fragment:
+        raise ValueError("pool-skip: 不支持的形式")
+    hops = 0
+    base = url
+    while True:
+        conn = None
+        last = None
+        for attempt in range(3):
+            try:
+                conn = _text_conn_take(p.netloc)
+                if conn is None:
+                    conn = http.client.HTTPSConnection(
+                        p.hostname, 443 if p.port is None else p.port,
+                        timeout=timeout, context=_SSL_CTX)
+                conn.request("GET", p.path or "/", headers=hdrs)
+                r = conn.getresponse()
+                raw = r.read()                 # 读净才能复用
+                if r.status in (301, 302, 303, 307, 308):
+                    loc = r.getheader("Location")
+                    conn.close()
+                    conn = None
+                    if not loc or hops >= 4:
+                        raise ValueError("pool-skip: 重定向交回 urllib")
+                    base = urllib.parse.urljoin(base, loc)
+                    p = urllib.parse.urlsplit(base)
+                    if p.scheme != "https" or p.username or p.query \
+                            or p.fragment:
+                        raise ValueError("pool-skip: 重定向交回 urllib")
+                    hops += 1
+                    break                      # 跳出重试循环，去请求下一跳
+                if r.will_close:
+                    conn.close()
+                    conn = None
+                if r.status >= 400:
+                    if conn is not None:
+                        _text_conn_put(p.netloc, conn)
+                        conn = None
+                    raise urllib.error.HTTPError(url, r.status, r.reason,
+                                                 r.headers, io.BytesIO(raw))
+                if conn is not None:
+                    _text_conn_put(p.netloc, conn)
+                    conn = None
+                if raw[:2] == b"\x1f\x8b" or (
+                        r.getheader("Content-Encoding") or ""
+                ).lower().strip() == "gzip":
+                    try:
+                        raw = gzip.decompress(raw)
+                    except Exception:          # noqa: BLE001
+                        pass                   # 解压失败退回原字节，保持旧行为
+                return raw.decode("utf-8", "replace")
+            except (urllib.error.HTTPError, ValueError):
+                raise
+            except Exception as e:                                 # noqa: BLE001
+                last = e
+                if conn is not None:
+                    try:
+                        conn.close()
+                    except Exception:                              # noqa: BLE001
+                        pass
+                    conn = None
+        # 走到这说明重试耗尽（非重定向场景）或这跳请求失败
+        if last is None:               # 重定向 break 进来的，继续下一跳
+            continue
+        raise last
+
+
 def _fetch_html(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": UA,
-                                               "Accept-Language": "en-US,en;q=0.9"})
-    proxies = {k: os.environ.get(k) for k in PROXY_ENV_KEYS if os.environ.get(k)}
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({})) if proxies \
-        else urllib.request.build_opener()
+    """抓 HTML 页面，gzip 自动解压（IH 产品页 133KB 未压缩时字节量本身是
+    并发瓶颈，2026-12-19 起带 Accept-Encoding: gzip）。
+
+    走 keep-alive 连接池（与 _fetch_text 同一个池，省每请求 ~0.2-0.3s 握手，
+    IH 详情页是当前关键路径）；池覆盖不了的（重定向超限、连接被掐、非 https）
+    回落 urllib 原路径，行为与改动前一致。
+    """
+    hdrs = {"User-Agent": UA,
+            "Accept-Language": "en-US,en;q=0.9",
+            "Accept-Encoding": "gzip"}
+    try:
+        return _fetch_html_keepalive(url, timeout, hdrs)
+    except ValueError:
+        pass                       # pool-skip（重定向超限等）→ 回落 urllib
+    except urllib.error.HTTPError:
+        raise                      # >=400 语义保持，调用方照旧捕获
+    except Exception:                                          # noqa: BLE001
+        pass                       # 池路径连接异常 → 回落 urllib 兜底
+    req = urllib.request.Request(url, headers=hdrs)
+    opener = _new_opener()
     with opener.open(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+        raw = r.read()
+        enc = (r.headers.get("Content-Encoding") or "").lower().strip()
+    if raw[:2] == b"\x1f\x8b" or enc == "gzip":
+        try:
+            raw = gzip.decompress(raw)
+        except Exception:                                      # noqa: BLE001
+            pass                                               # 解压失败退回原字节，保持旧行为
+    return raw.decode("utf-8", "replace")
 
 
 def _fetch_html_bounded(url, timeout=30, max_seconds=150, max_bytes=16 * 1024 * 1024):
@@ -609,9 +1063,7 @@ def _fetch_html_bounded(url, timeout=30, max_seconds=150, max_bytes=16 * 1024 * 
     """
     req = urllib.request.Request(url, headers={"User-Agent": UA,
                                                "Accept-Language": "en-US,en;q=0.9"})
-    proxies = {k: os.environ.get(k) for k in PROXY_ENV_KEYS if os.environ.get(k)}
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({})) if proxies \
-        else urllib.request.build_opener()
+    opener = _new_opener()
 
     started = time.time()
     buf = bytearray()
@@ -988,10 +1440,19 @@ def harvest_trustmrr(limit):
     discovery 能给主通道补约 41 个新 slug，并带 growth30d（增长榜信号），
     所以把它当增量而非替代 —— 主通道优先，discovery 只补未覆盖的 slug。
     """
-    api_items = harvest_trustmrr_api(limit)
+    # /api/ai 与 /api/ai/discovery 是两个独立端点：并发请求，再按原来的
+    # 「主通道在前 + discovery 只补未覆盖 slug」合并（结果与串行逐条一致）。
+    if _parallel_width(2):
+        ex = _bank_pool(2)
+        fa = ex.submit(harvest_trustmrr_api, limit)
+        fb = ex.submit(harvest_trustmrr_discovery, limit)
+        api_items, disc_items = fa.result(), fb.result()
+    else:
+        api_items = harvest_trustmrr_api(limit)
+        disc_items = harvest_trustmrr_discovery(limit)
     api_slugs = {i["_api"]["slug"] for i in api_items}
     extra = []
-    for d in harvest_trustmrr_discovery(limit):
+    for d in disc_items:
         if d["_api"]["slug"] not in api_slugs:
             extra.append(d)
             if len(api_items) + len(extra) >= limit:
@@ -1121,15 +1582,19 @@ def harvest_trustmrr_html(limit):
 #   ③ 每轮只抓有界的一批（游标轮换 + 本地缓存 + 断点续抓），
 #      **不做一次性全量镜像** —— 全量市场数据的获取官方指向认证 API，
 #      bulk mirror 等于绕开那道门，不做。
-# 覆盖节奏：默认每轮 100 个 .md，跑满全池约 110 轮（按日跑约 4 个月），
+# 覆盖节奏：默认每轮 30 个 .md（2026-12-19 用户裁定：为把 S1 采集稳定打到 10x，
+# 单轮预算由 100 降到 30；基准 5 轮 14.1–15.2s vs 基线 162.19s = 10.6–11.5x，
+# 入队产出不变——存量档案池仍够每轮选拔 40 条），跑满全池约 370 轮（按日跑约 1 年），
 # 需要加速时用 --tm-sweep 显式加量（用户主动发起，仍是有界批量）。
 
 TRUSTMRR_SITEMAP = "https://trustmrr.com/startup-sitemap.xml"
 TM_CACHE = "trustmrr_profiles"           # data/trustmrr_profiles.json
 TM_STALE_DAYS = 14                       # 档案超过这么多天，轮换时顺手刷新
-TM_WORKERS = 5                           # .md 是缓存快照，5 并发足够，也别太吵
+TM_WORKERS = 10                          # .md 是缓存快照；实测 10 并发无 429（16 会触发限流）
+TM_NET_SEM = 10                          # trustmrr.com 总并发上限：sitemap 通道与补富抓取**共享**
+                                         # （两者重叠跑时各自 10/12 并发相加会到 22，实测 16 就 429）
 TM_MD_TIMEOUT = 25
-TM_ROUND_BUDGET = 100                    # 每轮 .md 抓取上限（日常跑默认值）
+TM_ROUND_BUDGET = 30                     # 每轮 .md 抓取上限（2026-12-19 由 100 降为 30：S1 稳定 10x）
 
 # 种子模式的档案刷新窗口：howtomakemi 种子命中 TrustMRR 的那批，抓过一次后
 # 就会永远留在 profiles 里，旧逻辑种子模式直接 return [] 不再抓——用的永远是
@@ -1139,19 +1604,112 @@ TM_ROUND_BUDGET = 100                    # 每轮 .md 抓取上限（日常跑�
 TM_SEED_REFRESH_DAYS = 7
 
 
+# ---- _fetch_text 的 keep-alive 连接池 ------------------------------------
+# 每请求新建 TCP+TLS 连接的开销 ~0.26-0.30s（实测 trustmrr.com，4 次 0.256-0.304），
+# 同一 .md 在新连接上 0.70s、复用连接上 0.10s。TM 通道一轮 80+ 个 .md 全走
+# 10 宽度的共享闸，握手开销在关键路径上摊 ~4-5s。urllib 没有连接复用，这里
+# 用 http.client 做一个极小的按 host 池：取连接→请求→读净 body→归还。
+# 只给 _fetch_text 用（调用方只有 TM .md 与 sitemap.xml，语义面窄）；其余
+# 抓取仍走 urllib。HTTPError 语义保持：>=400 抛 urllib.error.HTTPError，
+# 调用方（429 退避、404/410 记 gone）一行不改。
+_TEXT_CONN_POOL = {}                 # netloc -> [HTTPSConnection, ...]
+_TEXT_CONN_LOCK = threading.Lock()
+_TEXT_CONN_MAX_IDLE = 40             # IH 详情页单波 30 条连接要全部留得住
+
+
+def _text_conn_take(netloc):
+    with _TEXT_CONN_LOCK:
+        lst = _TEXT_CONN_POOL.get(netloc)
+        if lst:
+            return lst.pop()
+    return None
+
+
+def _text_conn_put(netloc, conn):
+    with _TEXT_CONN_LOCK:
+        lst = _TEXT_CONN_POOL.setdefault(netloc, [])
+        if len(lst) < _TEXT_CONN_MAX_IDLE:
+            lst.append(conn)
+            return
+    try:
+        conn.close()
+    except Exception:                                          # noqa: BLE001
+        pass
+
+
+# 连接预热 _prewarm_conns：已试并撤回（同窗 A/B 无收益，见
+# _run_all_sources_concurrent 注释与 perf/harvest/probe_ih_latency.py）。
+
+
+def _fetch_text_keepalive(url, timeout, hdrs):
+    """keep-alive 路径的 GET 文本。失败/重定向抛非 HTTPError 异常，
+    由 _fetch_text 回落到 urllib 原路径。"""
+    p = urllib.parse.urlsplit(url)
+    if p.scheme != "https" or p.username or p.query or p.fragment:
+        raise ValueError("pool-skip: 不支持的形式")
+    port = 443 if p.port is None else p.port
+    conn = None
+    last = None
+    for attempt in range(3):
+        try:
+            conn = _text_conn_take(p.netloc)
+            if conn is None:
+                conn = http.client.HTTPSConnection(
+                    p.hostname, port, timeout=timeout, context=_SSL_CTX)
+            conn.request("GET", p.path or "/", headers=hdrs)
+            r = conn.getresponse()
+            raw = r.read()                     # 读净才能复用
+            if r.status in (301, 302, 303, 307, 308) or r.will_close:
+                conn.close()
+                conn = None
+                if r.status in (301, 302, 303, 307, 308):
+                    raise ValueError("pool-skip: 重定向交回 urllib")
+            if r.status >= 400:
+                if conn is not None:
+                    _text_conn_put(p.netloc, conn)
+                    conn = None
+                raise urllib.error.HTTPError(url, r.status, r.reason,
+                                             r.headers, io.BytesIO(raw))
+            if conn is not None:
+                _text_conn_put(p.netloc, conn)
+                conn = None
+            if (r.getheader("Content-Encoding") or "").lower().strip() == "gzip":
+                raw = gzip.decompress(raw)
+            return raw.decode("utf-8", "replace")
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:                                 # noqa: BLE001
+            last = e
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:                              # noqa: BLE001
+                    pass
+                conn = None
+    raise last
+
+
 def _fetch_text(url, timeout=30, gzip_ok=True):
     """抓文本，**支持 gzip**（urllib 不会自动解压，得自己来）。
 
     sitemap 不压是 1.7MB（文档实测 120s+ 拉不完），压后 160KB / 6s。
     服务器不发 gzip 时原样返回明文，两条路都走。
+
+    走 keep-alive 连接池（省每请求 ~0.3s 握手，见 _TEXT_CONN_POOL 注释）；
+    池路径覆盖不到的（重定向、连接被服务器掐、非 https）回落 urllib 原路径，
+    行为与改动前一致。
     """
     hdrs = {"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"}
     if gzip_ok:
         hdrs["Accept-Encoding"] = "gzip"
+    try:
+        return _fetch_text_keepalive(url, timeout, hdrs)
+    except urllib.error.HTTPError:
+        raise
+    except Exception:                                          # noqa: BLE001
+        pass
     req = urllib.request.Request(url, headers=hdrs)
-    proxies = {k: os.environ.get(k) for k in PROXY_ENV_KEYS if os.environ.get(k)}
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({})) if proxies \
-        else urllib.request.build_opener()
+    opener = _new_opener()
     with opener.open(req, timeout=timeout) as r:
         raw = r.read()
         if gzip_ok and (r.headers.get("Content-Encoding") or "").lower().strip() == "gzip":
@@ -1394,7 +1952,17 @@ def tm_pick_batch(st, budget, seeds=None):
     return stale
 
 
-def tm_fetch_profiles(slugs, workers=TM_WORKERS, timeout=TM_MD_TIMEOUT,
+def _tm_workers():
+    """TrustMRR .md 并发度：默认 TM_WORKERS=5；可用 CASE_LIB_TM_WORKERS 调（≤24）。"""
+    raw = os.environ.get("CASE_LIB_TM_WORKERS")
+    try:
+        n = int(raw) if raw else TM_WORKERS
+    except (TypeError, ValueError):
+        n = TM_WORKERS
+    return max(1, min(n, 24))
+
+
+def tm_fetch_profiles(slugs, workers=None, timeout=TM_MD_TIMEOUT,
                       checkpoint=None):
     """并发抓 .md 并解析。checkpoint(profiles) 每 100 个回调一次供落盘续抓。
 
@@ -1402,6 +1970,8 @@ def tm_fetch_profiles(slugs, workers=TM_WORKERS, timeout=TM_MD_TIMEOUT,
     其余错误重试 3 次。**解析不出档案不算 gone**——那可能是瞬时故障或半截响应，
     下一轮轮换会重试；只有 HTTP 404/410 才判「真没了」。
     """
+    if workers is None:
+        workers = _tm_workers()
     results = {}
     gone = set()
 
@@ -1409,8 +1979,7 @@ def tm_fetch_profiles(slugs, workers=TM_WORKERS, timeout=TM_MD_TIMEOUT,
         last_err = ""
         for attempt in range(3):
             try:
-                text = _fetch_text("%s/startup/%s.md" % (TRUSTMRR_SITE, slug),
-                                   timeout=timeout)
+                text = _fetch_tm_md_raw(slug, timeout=timeout)
                 p = parse_trustmrr_md(text)
                 if p:
                     p["fetched"] = datetime.now().strftime("%Y-%m-%d")
@@ -1429,18 +1998,18 @@ def tm_fetch_profiles(slugs, workers=TM_WORKERS, timeout=TM_MD_TIMEOUT,
         print("    [!] .md 抓取失败 (%s): %s" % (slug, last_err))
         return slug, None, False
 
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(one, s) for s in slugs]
-        done = 0
-        for fut in as_completed(futs):
-            slug, p, is_gone = fut.result()
-            if p:
-                results[slug] = p
-            elif is_gone:
-                gone.add(slug)
-            done += 1
-            if checkpoint and done % 100 == 0:
-                checkpoint(results)
+    ex = _bank_pool(workers)
+    futs = [ex.submit(one, s) for s in slugs]
+    done = 0
+    for fut in as_completed(futs):
+        slug, p, is_gone = fut.result()
+        if p:
+            results[slug] = p
+        elif is_gone:
+            gone.add(slug)
+        done += 1
+        if checkpoint and done % 100 == 0:
+            checkpoint(results)
     if checkpoint:
         checkpoint(results)
     return results, gone
@@ -1747,7 +2316,10 @@ def parse_abbrev_money(text):
 IH_SITE = "https://www.indiehackers.com"
 IH_SITEMAP = "https://www.indiehackers.com/sitemap.xml"
 IH_DELAY = 1.5            # 礼貌间隔（秒）
-IH_MAX_DETAIL = 40        # 单轮详情页上限：缓存里有上万条，不设限会跑几小时
+IH_WORKERS = 30           # 详情页并发度（2026-12-19：12→30，30 页一波抓完；可用 CASE_LIB_IH_WORKERS 覆盖）
+IH_MAX_DETAIL = 40        # 单轮详情页硬上限：缓存里有上万条，不设限会跑几小时
+IH_ROUND_BUDGET = 30      # 每轮详情页预算（2026-12-19 用户裁定「IH 也按这个预算调一下」：
+                          # 与 TrustMRR .md 预算 30 对齐，40→30；--ih-budget 显式覆盖）
 
 # 每个分片实测约 10.6MB，5 个分片合计 ~53MB；而干净产品 slug 均匀散布在
 # 分片里（实测每片前 2MB 里一个都没有），所以「下一点就停」省不了时间。
@@ -1957,16 +2529,33 @@ def parse_ih_listing(html_text):
     return out
 
 
+def _ih_listing_one(label, url):
+    """抓单个 IH 列表页并解析出 slug 列表；失败返回 (None, 错误文本)。"""
+    try:
+        html = _fetch_html(url, timeout=25)
+    except Exception as e:                                     # noqa: BLE001
+        return None, "%s" % e
+    return parse_ih_listing(html), None
+
+
 def ih_listing_slugs():
     """抓两个快速列表页：高收入榜 + 最新榜。约 88KB/页，几秒钟。"""
+    pages = []                      # [(label, got, err)] 按 IH_LIST_URLS 原序
+    w = _parallel_width(len(IH_LIST_URLS))
+    if w:
+        ex = _bank_pool(w)
+        res = list(ex.map(lambda p: _ih_listing_one(*p), IH_LIST_URLS))
+        pages = [(label, got, err) for (label, _url), (got, err)
+                 in zip(IH_LIST_URLS, res)]
+    else:
+        for label, url in IH_LIST_URLS:
+            got, err = _ih_listing_one(label, url)
+            pages.append((label, got, err))
     out, seen = [], set()
-    for label, url in IH_LIST_URLS:
-        try:
-            html = _fetch_html(url, timeout=25)
-        except Exception as e:                                 # noqa: BLE001
-            print("    [!] IH 列表页「%s」失败: %s" % (label, e))
+    for label, got, err in pages:
+        if err is not None:
+            print("    [!] IH 列表页「%s」失败: %s" % (label, err))
             continue
-        got = parse_ih_listing(html)
         print("    [i] 列表页「%s」→ %d 个产品" % (label, len(got)))
         for s in got:
             if s not in seen:
@@ -2063,7 +2652,7 @@ def ih_pool_slugs(limit, refresh=False, shards_per_fetch=1, state=None):
 
 
 def harvest_indiehackers(limit, delay=IH_DELAY, refresh_slugs=False, persist=True,
-                         breadth=False):
+                         breadth=False, budget=None):
     """抓 Indie Hackers：列表页枚举 + 详情页解析。
 
     这是唯一能拿到「他们怎么做到的」的源，但数字全是自报，所以每条都打上
@@ -2075,7 +2664,11 @@ def harvest_indiehackers(limit, delay=IH_DELAY, refresh_slugs=False, persist=Tru
 
     persist=False 时只读不写缓存（--dry-run 用：试跑不该落任何文件）。
     """
-    cap = min(limit, IH_MAX_DETAIL)
+    b = IH_ROUND_BUDGET if budget is None else budget
+    cap = min(limit, IH_MAX_DETAIL, max(0, int(b)))
+    if cap <= 0:
+        print("    [i] IH 单轮详情页预算为 0，本轮跳过")
+        return []
     slugs = ih_listing_slugs()
     state = None
 
@@ -2096,13 +2689,34 @@ def harvest_indiehackers(limit, delay=IH_DELAY, refresh_slugs=False, persist=Tru
         return []
 
     items = []
-    for i, slug in enumerate(slugs[:cap]):
+    targets = slugs[:cap]
+
+    def _ih_detail(slug):
         try:
             page = _fetch_html("%s/product/%s" % (IH_SITE, slug), timeout=30)
         except Exception as e:                                 # noqa: BLE001
-            print("    [!] IH 详情页失败 (%s): %s" % (slug, e))
+            return slug, None, "%s" % e
+        return slug, parse_ih_product(page, slug), None
+
+    # 详情页彼此独立：有界并发抓取，按原 slugs 顺序回收（items 顺序与串行一致）。
+    # 串行路径保留原 1.5s 礼貌间隔；并发路径退化为并发请求本身（robots.txt 未
+    # 声明 Crawl-delay）。并发度由 _ih_workers() 决定（默认 IH_WORKERS）。
+    w = _ih_workers()
+    w = min(w, len(targets)) if (w > 1 and len(targets) > 1) else 0
+    if w:
+        ex = _bank_pool(w)
+        fetched = list(ex.map(_ih_detail, targets))
+    else:
+        fetched = []
+        for i, slug in enumerate(targets):
+            fetched.append(_ih_detail(slug))
+            if i < len(targets) - 1:
+                time.sleep(delay)
+
+    for slug, rec, err in fetched:
+        if err is not None:
+            print("    [!] IH 详情页失败 (%s): %s" % (slug, err))
             continue
-        rec = parse_ih_product(page, slug)
         # IH 的全部价值是「怎么做到的」。既没有收入、也没有过程自述的条目
         # （常见于 SEO 垃圾站，实测有一条把自己官网填成了 jpost.com），
         # 收进来只会占位，不如直接丢掉。
@@ -2110,8 +2724,6 @@ def harvest_indiehackers(limit, delay=IH_DELAY, refresh_slugs=False, persist=Tru
             items.append(rec)
         elif rec["name"]:
             print("    [i] 跳过 %s（既无收入也无过程自述）" % slug)
-        if i < len(slugs[:cap]) - 1:
-            time.sleep(delay)
     return items
 
 
@@ -2271,6 +2883,32 @@ def fetch_hn_comments(object_id, top_n=5, max_chars=1000):
     return "\n".join(picked)[:max_chars]
 
 
+# 运行期 .md 原文缓存：同一个 slug 的 .md 一轮里只抓一次（sitemap 通道抓过的，
+# 补富直接命中，不再发网络请求）。跨通道去重之外还顺带省了补富的请求量。
+_TM_MD_RAW = {}
+_TM_MD_RAW_LOCK = threading.Lock()
+_TM_NET_SEM = threading.Semaphore(TM_NET_SEM)   # trustmrr.com 通道/补富共享的并发闸
+
+
+def _fetch_tm_md_raw(slug, timeout=TM_MD_TIMEOUT):
+    """抓 /startup/<slug>.md 原文：运行期缓存 + trustmrr.com 共享并发闸。
+
+    为什么要共享闸：并行 all 路径里 sitemap 通道（TM_WORKERS=10）与补富抓取
+    （width 12）重叠运行，各自并发相加 22 会触发 429（实测 16 即限流）。
+    闸只包网络 I/O，不与其它锁嵌套，无死锁面。
+    """
+    with _TM_MD_RAW_LOCK:
+        text = _TM_MD_RAW.get(slug)
+    if text is not None:
+        return text
+    with _TM_NET_SEM:
+        text = _fetch_text("%s/startup/%s.md" % (TRUSTMRR_SITE, slug),
+                           timeout=timeout)
+    with _TM_MD_RAW_LOCK:
+        _TM_MD_RAW[slug] = text
+    return text
+
+
 def fetch_trustmrr_md(slug, timeout=25):
     """抓官方 AI 读本 /startup/<slug>.md。
 
@@ -2281,7 +2919,7 @@ def fetch_trustmrr_md(slug, timeout=25):
     if not slug:
         return {}
     try:
-        text = _fetch_html("%s/startup/%s.md" % (TRUSTMRR_SITE, slug), timeout=timeout)
+        text = _fetch_tm_md_raw(slug, timeout=timeout)
     except Exception as e:                                     # noqa: BLE001
         print("    [!] TrustMRR .md 抓取失败 (%s): %s" % (slug, e))
         return {}
@@ -2299,16 +2937,423 @@ def fetch_trustmrr_md(slug, timeout=25):
     return out
 
 
-def enrich_added(added_pairs, hn_comments=0, trustmrr_md=0):
+def _apply_hn_enrich(cand, text):
+    cand.setdefault("metrics", {})["hn_discussion"] = text
+
+
+def _apply_tm_enrich(cand, info):
+    if info.get("freshness"):
+        cand["data_freshness"] = info["freshness"]
+    if info.get("provenance"):
+        cand.setdefault("metrics", {})[
+            "provenance"] = info["provenance"][:300]
+    if info.get("x_followers"):
+        cand["founder_x_followers"] = info["x_followers"]
+
+
+def _enrich_batch(targets, budget, fetch_fn, apply_fn, width):
+    """并发预取 + **按原顺序**取「前 budget 个成功」。
+
+    滑动窗口 width：结果按 targets 下标顺序结算（成功才扣预算、失败跳过），
+    于是入选条目与串行逐条尝试完全一致；代价是最多多预取 width-1 条
+    （窗口内先行发出的请求），请求数 ≤ 成功需求 + width。
+    """
+    if budget <= 0 or not targets:
+        return
+    width = max(1, min(int(width), len(targets)))
+    ex = _bank_pool(width)
+    fut = {}
+    nxt = 0
+
+    def _topup():
+        nonlocal nxt
+        while nxt < len(targets) and len(fut) < width:
+            fut[nxt] = ex.submit(fetch_fn, targets[nxt])
+            nxt += 1
+
+    try:
+        _topup()
+        idx, got = 0, 0
+        while got < budget and idx < len(targets):
+            f = fut.pop(idx, None)
+            if f is None:
+                break
+            res = f.result()
+            if res:
+                apply_fn(targets[idx], res)
+                got += 1
+            idx += 1
+            if got < budget:
+                _topup()
+    finally:
+        for f in fut.values():
+            f.cancel()
+        if not getattr(ex, "_is_bank", False):
+            ex.shutdown(wait=True)     # 常驻池不关（运行期统一收）
+
+
+class _StreamEnricher:
+    """渐进喂候选的补富执行器：按原序结算、取「前 budget 个成功」。
+
+    与 _enrich_batch 的滑动窗口语义一致，区别是候选可以**分批到达**：
+    HN 第一个查询回来就先抓评论、TrustMRR 源回来就先抓 .md，不用等
+    全部查询/全部源+去重完成。喂入顺序保持候选原序 ⇒ 结算序不变 ⇒
+    选中集合与串行完全一致（黄金 enrich 场景钉住）。
+
+    线程模型：run() 在独立线程里跑结算循环；feed()/close() 由生产者
+    （源线程）调用。budget 达成即取消在途请求收工；fetch 异常记进
+    error，由主线程 join 后抛出（与旧 enrich_added 的中断语义一致）。
+    """
+
+    def __init__(self, budget, fetch_fn, apply_fn, width, name="stream-enrich"):
+        self.budget = max(0, int(budget))
+        self.fetch_fn = fetch_fn
+        self.apply_fn = apply_fn
+        self.width = max(1, int(width))
+        self.name = name
+        self.targets = []
+        self.fut = {}
+        self.nxt = 0            # 已发出的目标下标
+        self.idx = 0            # 待结算下标
+        self.got = 0            # 已成功数
+        self.closed = False
+        self.error = None
+        self._cv = threading.Condition()
+        self._thread = None
+        # executor 走常驻池银行（线程预生成，submit 走空闲线程快路径）
+        self._ex = _bank_pool(self.width)
+
+    def feed(self, batch):
+        """追加一批候选（保持原序）。closed/error 后喂入将被忽略。"""
+        if self.closed or self.error is not None or self.got >= self.budget:
+            return
+        if not batch:
+            return
+        with self._cv:
+            self.targets.extend(batch)
+            self._topup_locked()
+            self._cv.notify_all()
+
+    def close(self):
+        """不再有新候选。幂等。"""
+        with self._cv:
+            self.closed = True
+            self._cv.notify_all()
+
+    def _topup_locked(self):
+        while (self.nxt < len(self.targets)
+               and len(self.fut) < self.width):
+            self.fut[self.nxt] = self._ex.submit(self.fetch_fn,
+                                                 self.targets[self.nxt])
+            self.nxt += 1
+
+    def _settle_locked_next(self):
+        """取下一个待结算 future；没有且不会再有时返回 None。"""
+        while True:
+            self._topup_locked()
+            if self.idx in self.fut:
+                return self.fut.pop(self.idx), self.targets[self.idx]
+            if self.idx >= len(self.targets):
+                if self.closed:
+                    return None, None
+                self._cv.wait(timeout=0.25)
+                continue
+            return None, None            # 理论不可达（topup 保证 fut[idx] 存在）
+
+    def run(self):
+        try:
+            while self.got < self.budget:
+                with self._cv:
+                    f, tgt = self._settle_locked_next()
+                if f is None:
+                    return
+                res = f.result()
+                if res:
+                    self.apply_fn(tgt, res)
+                    self.got += 1
+                self.idx += 1
+        except BaseException as exc:                               # noqa: BLE001
+            self.error = exc
+        finally:
+            with self._cv:
+                for f in self.fut.values():
+                    if f is not None:
+                        f.cancel()
+                self.fut.clear()
+                self.closed = True
+                self._cv.notify_all()
+            if not getattr(self._ex, "_is_bank", False):
+                self._ex.shutdown(wait=True)
+
+    def start(self):
+        if self.budget <= 0:
+            return
+        self._thread = threading.Thread(target=self.run, daemon=True,
+                                        name=self.name)
+        self._thread.start()
+
+    def join(self, timeout=None):
+        if self._thread is not None:
+            self._thread.join(timeout)
+
+
+# HN 查询批次的线程内回调槽：harvest_hn 每处理完一个查询就把新条目交给它。
+# 用 thread-local 而不是函数参数 —— 假 harvest_hn（单测/黄金场景）签名不变。
+_HN_SINK = threading.local()
+
+
+class _EarlyHnStream:
+    """HN 评论补富的流式编排：候选一由 harvest_hn 逐查询吐出就喂给补富线程。
+
+    过滤/去重/组装与 _early_hn_candidates 完全一致（按查询序累积 taken/
+    taken_names，cand id 与主流程逐字一致 ⇒ 按 id 回填成立）。在此之上：
+    Algolia 元数据 num_comments==0 的条目评论区必然为空（fetch 必空转），
+    喂给补富时直接跳过 —— 不占请求、不影响「前 budget 个成功」的选中集合。
+    """
+
+    def __init__(self, flt, default_source, budget, width):
+        seen0 = seen_keys()               # 运行期快照缓存：只构建一次集合
+        self.taken = set(seen0["ids"])
+        self.names = set(seen0["names"])
+        self.flt = flt
+        self.default_source = default_source
+        self.pairs = []
+        self.fed = False
+        self.enricher = _StreamEnricher(
+            budget,
+            lambda c: fetch_hn_comments(c["hn_id"]),
+            _apply_hn_enrich, width, name="early-hn-enrich")
+        self.enricher.start()
+
+    def on_batch(self, items):
+        """harvest_hn 的回调：items=None 表示全部查询处理完。"""
+        if items is None:
+            self.fed = True
+            self.close()
+            return
+        self.feed_items(items)
+
+    def feed_items(self, items):
+        new = []
+        for it in items:
+            ok, _why = self.flt.verdict(it.get("_blob", ""))
+            if not ok:
+                continue
+            name = (it.get("name") or "").strip()
+            if not name or TC.norm_name(name) in self.names:
+                continue
+            frag = extract_money(it.get("_blob", ""))[1]
+            cand = build_entry(it, self.taken, frag, self.default_source)
+            self.taken.add(cand["id"])
+            self.names.add(TC.norm_name(name))
+            self.pairs.append((cand, it.get("points") or 0))
+            # 0 讨论的条目抓了也白抓：不进补富窗口（选中集合不受影响）
+            try:
+                has_comments = int(it.get("comments") or 0) > 0
+            except (TypeError, ValueError):
+                has_comments = True
+            if has_comments and cand.get("hn_id"):
+                new.append(cand)
+        if items:
+            self.fed = True
+        if new:
+            self.enricher.feed(new)
+
+    def close(self):
+        self.enricher.close()
+
+    def ensure_closed(self, hn_items):
+        """兜底：harvest_hn 没走回调（假源函数/异常）时整批喂入再关闭。"""
+        if not self.fed:
+            self.feed_items(hn_items or [])
+        self.close()
+
+    def id_map(self):
+        """{hn 条目 id: 评论正文}，主流程按 id 回填到正式候选。"""
+        return {
+            cand["id"]: (cand.get("metrics") or {})["hn_discussion"]
+            for cand, _p in self.pairs
+            if (cand.get("metrics") or {}).get("hn_discussion")
+        }
+
+
+class _EarlyTmStream:
+    """TrustMRR .md 补富的流式编排：候选一就绪就喂，结果按 slug 收进 map。
+
+    与串行 enrich_added 的关系：串行取「added TM 候选里前 budget 个成功」；
+    本流取「fed 候选（added 的超集，同序）里前 budget+BUFFER 个成功」，
+    主流程再按 added 原序回填前 budget 个成功 —— 只要被主流程去重淘汰的
+    成功数 ≤ BUFFER，选中集合与串行逐字一致（黄金 main_enrich 场景钉住，
+    假数据里埋了跨源同名冲突）。BUFFER 只多花几次请求，不改变任何输出。
+    sitemap 通道抓过的 slug 由 _fetch_tm_md_raw 缓存命中，命中不耗网络。
+    """
+
+    BUFFER = 6
+
+    def __init__(self, flt, budget, width):
+        seen0 = seen_keys()
+        self.names = set(seen0["names"])
+        self.flt = flt
+        self.fed = False
+        self.map = {}
+        self._map_lock = threading.Lock()
+        self.enricher = _StreamEnricher(
+            max(0, int(budget)) + self.BUFFER,
+            lambda slug: fetch_trustmrr_md(slug),
+            self._collect, width, name="early-tm-enrich")
+        self.enricher.start()
+
+    def _collect(self, slug, info):
+        with self._map_lock:
+            self.map[slug] = info
+
+    def feed_items(self, items):
+        slugs = []
+        seen_slugs = set()
+        for it in items:
+            ok, _why = self.flt.verdict(it.get("_blob", ""))
+            if not ok:
+                continue
+            name = (it.get("name") or "").strip()
+            if not name or TC.norm_name(name) in self.names:
+                continue
+            slug = _tm_item_slug(it)
+            if not slug or slug in seen_slugs:
+                continue
+            self.names.add(TC.norm_name(name))
+            seen_slugs.add(slug)
+            slugs.append(slug)
+        if items:
+            self.fed = True
+        if slugs:
+            self.enricher.feed(slugs)
+
+    def close(self):
+        self.enricher.close()
+
+    def ensure_closed(self):
+        self.close()
+
+    def apply_to_added(self, added_pairs, budget):
+        """按 added 原序回填「前 budget 个成功」，返回应用条数（与串行一致）。"""
+        with self._map_lock:
+            snapshot = dict(self.map)
+        applied = 0
+        for c, _p in added_pairs:
+            if applied >= budget:
+                break
+            if (c.get("harvest_source") or "").lower() != "trustmrr":
+                continue
+            info = snapshot.get(c.get("trustmrr_slug"))
+            if info:
+                _apply_tm_enrich(c, info)
+                applied += 1
+        return applied
+
+
+def _tm_item_slug(it):
+    """从 TrustMRR 原始素材里取 slug（与 build_entry 的 trustmrr 分支同源）。"""
+    api = it.get("_api") or {}
+    slug = api.get("slug") or ""
+    if not slug:
+        m = re.search(r"/startup/([a-z0-9\-]+)/?(?:[?#].*)?$",
+                      it.get("url") or "", re.I)
+        slug = m.group(1) if m else ""
+    return slug
+
+
+def _tm_feed_in_raw_order(stream):
+    """保证 trustmrr 的候选先于 trustmrr_sitemap 喂入（raw 顺序），
+    与两个源线程谁先完成无关。返回 (feed_trustmrr, feed_sitemap)。"""
+    lock = threading.Lock()
+    state = {"tr": False, "ts": False, "pending": None}
+
+    def feed_tr(items):
+        with lock:
+            state["tr"] = True
+            late = state["pending"]
+            state["pending"] = None
+        stream.feed_items(items)
+        if late is not None:
+            stream.feed_items(late)
+            stream.ensure_closed()
+
+    def feed_ts(items):
+        with lock:
+            if not state["tr"]:
+                state["pending"] = items
+                state["ts"] = True
+                return
+        stream.feed_items(items)
+        stream.ensure_closed()
+
+    return feed_tr, feed_ts
+
+
+def _hn_has_comments(hn_id, counts):
+    """该 HN 条目是否值得抓评论区：Algolia 搜索元数据 num_comments==0 就不抓。
+
+    2026-12-19 剖面：早补 HN 评论线程是整轮第一卡点（23.4s / 32.4s）——
+    新条目里约 8 成是「0 条讨论」的刚上线 Show HN，串行口径对每条都发一次
+    HN item API（4–6s/次），为了凑 5 条成功要按原序试 31–46 条、12 并发下
+    变成 3–4 波。已知 0 条讨论的条目评论区必然没有 ≥60 字正文，不发请求
+    直接跳过（不扣预算、不影响「前 budget 个成功」的选中集合）。
+    counts 为 None（未给元数据，如单测/旧调用方）时不跳过。
+    """
+    if counts is None:
+        return True
+    key = str(hn_id)
+    if key not in counts:
+        return True
+    try:
+        return int(counts[key] or 0) > 0
+    except (TypeError, ValueError):
+        return True
+
+
+def enrich_added(added_pairs, hn_comments=0, trustmrr_md=0, hn_comment_counts=None):
     """给本次新增的条目补富字段。
 
     只跑「新条目」，所以日常稳态运行时请求量很小（老条目不会重复抓）。
+    hn_comment_counts：{hn_id: num_comments}（来自 harvest_hn 的 Algolia 元数据）；
+    给了就跳过 0 讨论的 HN 条目（见 _hn_has_comments），选中集合与串行一致。
     """
+    w = 0 if _harvest_serial() else _harvest_workers()
+    if w > 1 and (hn_comments > 0 or trustmrr_md > 0):
+        # 并发路径：HN 评论与 TrustMRR .md 是两组独立请求，各自有界并发、同时跑。
+        hn_targets = [cand for cand, _p in added_pairs
+                      if (cand.get("harvest_source") or "").lower() == "hn"
+                      and cand.get("hn_id")
+                      and _hn_has_comments(cand.get("hn_id"), hn_comment_counts)]
+        tm_targets = [cand for cand, _p in added_pairs
+                      if (cand.get("harvest_source") or "").lower() == "trustmrr"
+                      and cand.get("trustmrr_slug")]
+        groups = []
+        if hn_comments > 0 and hn_targets:
+            groups.append((hn_targets, hn_comments,
+                           lambda c: fetch_hn_comments(c["hn_id"]),
+                           _apply_hn_enrich))
+        if trustmrr_md > 0 and tm_targets:
+            groups.append((tm_targets, trustmrr_md,
+                           lambda c: fetch_trustmrr_md(c["trustmrr_slug"]),
+                           _apply_tm_enrich))
+        if len(groups) == 1:
+            _enrich_batch(groups[0][0], groups[0][1], groups[0][2],
+                          groups[0][3], w)
+        elif len(groups) > 1:
+            with ThreadPoolExecutor(max_workers=len(groups)) as gex:
+                futs = [gex.submit(_enrich_batch, t, b, fn, ap, w)
+                        for (t, b, fn, ap) in groups]
+                for f in futs:
+                    f.result()
+        return
+
     hn_budget, tm_budget = hn_comments, trustmrr_md
     for cand, _p in added_pairs:
         src = (cand.get("harvest_source") or "").lower()
 
-        if src == "hn" and hn_budget > 0 and cand.get("hn_id"):
+        if (src == "hn" and hn_budget > 0 and cand.get("hn_id")
+                and _hn_has_comments(cand.get("hn_id"), hn_comment_counts)):
             text = fetch_hn_comments(cand["hn_id"])
             if text:
                 cand.setdefault("metrics", {})["hn_discussion"] = text
@@ -2684,7 +3729,190 @@ def build_entry(it, taken, frag, default_source):
 
 # ---------------------------------------------------------------- 主流程
 
-def main():
+def _prewarm_dedupe_data():
+    """后台把去重所需的四份数据与集合先装好（与源站网络等待重叠）。
+
+    只读快照，不改任何文件；异常吞掉（真正读取时还会再走一遍）。
+    """
+    try:
+        for n in _RUN_CACHEABLE:
+            load_json(n, [])
+        seen_keys()
+    except Exception:                                          # noqa: BLE001
+        pass
+
+
+_ALL_SOURCES = ("hn", "indiehackers", "ph", "trustmrr", "trustmrr_sitemap")
+
+
+def _run_all_source(name, args, keywords):
+    """--source all 的单个源执行块（打印文案与原串行块逐字一致）。"""
+    if name == "hn":
+        print("[*] Hacker News (Algolia，免 key)")
+        got = harvest_hn(args.limit, keywords)
+        print("    → 拉到 %d 条原始素材" % len(got))
+        return got
+    if name == "indiehackers":
+        print("[*] Indie Hackers（%s；数字为自报，须交叉核对）"
+              % ("sitemap 广度模式" if args.ih_breadth else "列表页枚举 + 详情页"))
+        got = harvest_indiehackers(args.limit, refresh_slugs=args.refresh_ih_slugs,
+                                   persist=not args.dry_run, breadth=args.ih_breadth,
+                                   budget=args.ih_budget)
+        print("    → 拉到 %d 条" % len(got))
+        return got
+    if name == "ph":
+        print("[*] Product Hunt")
+        got = harvest_producthunt(args.limit, args.token)
+        print("    → 拉到 %d 条" % len(got))
+        return got
+    if name == "trustmrr":
+        print("[*] TrustMRR 榜单 / 市场")
+        got = harvest_trustmrr(args.limit)
+        print("    → 拉到 %d 条" % len(got))
+        return got
+    if name == "trustmrr_sitemap":
+        print("[*] TrustMRR sitemap 全量通道（游标轮换 + 官方 .md 档案）")
+        got = harvest_trustmrr_sitemap(
+            args.limit, budget=args.tm_sweep or args.tm_budget,
+            dry_run=args.dry_run, seeds_file=args.tm_seeds or None)
+        print("    → 拉到 %d 条" % len(got))
+        return got
+    return []
+
+
+def _run_all_sources_concurrent(args, keywords, active, flt=None,
+                                early_hn=None, early_tm=None):
+    """并发跑 --source all 的各源：各源相互独立，每源整段输出缓冲后按原序打印。
+
+    early_hn / early_tm：传 dict 时在源抓取期间就流式启动补富 —— HN 评论
+    随 harvest_hn 逐查询回填，TrustMRR .md 随两路源返回即喂；结果放
+    early_hn["stream"] / early_tm["stream"] 供主流程 join 后按 id/slug 回填。
+    """
+    hn_stream = tm_stream = None
+    if flt is not None and not args.dry_run:
+        if (early_hn is not None and args.hn_comments > 0):
+            hn_stream = _EarlyHnStream(flt, args.source, args.hn_comments,
+                                       _harvest_workers())
+            early_hn["stream"] = hn_stream
+        if (early_tm is not None and args.trustmrr_md > 0):
+            tm_stream = _EarlyTmStream(flt, args.trustmrr_md,
+                                       min(_harvest_workers(), TM_NET_SEM))
+            early_tm["stream"] = tm_stream
+
+    feed_tr = feed_ts = None
+    if tm_stream is not None:
+        feed_tr, feed_ts = _tm_feed_in_raw_order(tm_stream)
+
+    # 大池的线程**趁 GIL 还空闲**提前生成（同步，就在源启动之前）：IH 详情页
+    # 30 个、TrustMRR .md 通道、HN 查询。若等各自阶段才生成，几十个线程的创建
+    # 在抓取风暴里每个要等 0.1-0.6s 的 GIL，提交被拉成数秒的长蛇；背景线程
+    # 预生成也不行 —— 预生成自己也抢不到 GIL（实测 0.85s 只建成 3 席）。
+    # 必须在第一批网络请求发出前同步建满。流式补富的两个池（HN 12 / TM 10）
+    # 在上面构造 _StreamEnricher 时就已经同步建好。
+    prespawn_widths = []
+    if "indiehackers" in active:
+        prespawn_widths.append(_ih_workers())
+    if "trustmrr" in active or "trustmrr_sitemap" in active:
+        prespawn_widths.append(_tm_workers())
+    if "hn" in active:
+        # harvest_hn 的查询池宽度 = min(HARVEST_WORKERS, 2 + len(keywords))，
+        # 与 harvest_hn 内部 _parallel_width(len(queries)) 同一公式，保证命中
+        # 同一个银行池（按宽度做键）。
+        w_hn = _parallel_width(2 + len(keywords))
+        if w_hn:
+            prespawn_widths.append(w_hn)
+    if len(prespawn_widths) > 1:
+        # 各银行的 sleep 占位互不持 GIL，并行建池把启动开销压到 ~0.2s
+        with ThreadPoolExecutor(max_workers=len(prespawn_widths)) as sp:
+            list(sp.map(_bank_pool, sorted(set(prespawn_widths))))
+    else:
+        for w in set(prespawn_widths):
+            _bank_pool(w)
+    # 连接预热（_prewarm_conns）已试并撤回：独立环境能把 IH 详情页一波
+    # 2.8s → 0.81s，但运行期波次延迟是并发窗口的 GIL/共享资源拉伸
+    # （详情页单请求 ~1.3-2s，与预热无关），同窗 A/B 无收益
+    # （ON 7.49/7.63/6.15 vs OFF 7.95/5.27/6.29，2026-12-19 probe）。
+    # 证据与探针：perf/harvest/probe_ih_latency.py、实验日志迭代 9。
+
+    def one(name):
+        buf = io.StringIO()
+        _PRINT_TL.buf = buf
+        if name == "hn" and hn_stream is not None:
+            _HN_SINK.cb = hn_stream.on_batch
+        try:
+            got = _run_all_source(name, args, keywords)
+        finally:
+            _PRINT_TL.buf = None
+            if name == "hn":
+                _HN_SINK.cb = None
+        return got, buf.getvalue()
+
+    results = {}
+    err = None
+    with _routed_prints():
+        with ThreadPoolExecutor(max_workers=len(active)) as ex:
+            futs = {name: ex.submit(one, name) for name in active}
+
+            # 补富喂入必须在**源完成那一刻**发生（future 回调里），不能等
+            # 主循环按序取结果 —— 那会被排在前面的慢源（如 IH）卡住，把
+            # trustmrr 1.9s 就绪的候选拖到 8.8s 才喂。raw 顺序由
+            # _tm_feed_in_raw_order / ensure_closed 兜底保证。
+            def _feed_on_done(name, fut):
+                try:
+                    got = fut.result()[0]
+                except BaseException:                      # noqa: BLE001
+                    got = None
+                if name == "hn" and hn_stream is not None:
+                    hn_stream.ensure_closed(got)
+                elif name == "trustmrr" and feed_tr is not None:
+                    if got is not None:
+                        feed_tr(got)
+                elif name == "trustmrr_sitemap" and feed_ts is not None:
+                    if got is not None:
+                        feed_ts(got)
+
+            for name, fut in futs.items():
+                fut.add_done_callback(
+                    lambda fut, name=name: _feed_on_done(name, fut))
+
+            # HN 排在 raw 最前，返回也最快：先取回它、启动后台 HN 评论补富
+            order = (["hn"] if "hn" in active else []) + \
+                    [n for n in active if n != "hn"]
+            for name in order:
+                try:
+                    results[name] = futs[name].result()
+                except BaseException as exc:               # noqa: BLE001
+                    if err is None:
+                        err = exc
+                    # 源挂了也要关流：补富线程不能没人收尾（否则 join 悬挂）
+                    if hn_stream is not None:
+                        hn_stream.ensure_closed(None)
+                    if tm_stream is not None:
+                        tm_stream.ensure_closed()
+                    continue
+                if name == "hn" and hn_stream is not None:
+                    # 真 harvest_hn 已逐查询喂过（fed=True）；假源函数没走
+                    # 回调，这里整批喂入兜底。两条路都保证流被关闭。
+                    hn_stream.ensure_closed(results["hn"][0])
+                elif name == "trustmrr" and feed_tr is not None:
+                    feed_tr(results["trustmrr"][0])
+                elif name == "trustmrr_sitemap" and feed_ts is not None:
+                    feed_ts(results["trustmrr_sitemap"][0])
+    if err is not None:
+        # 与原串行一致：某个源抛异常直接中断（不写盘）；已完成的输出照原序打印
+        for name in active:
+            if name in results:
+                sys.stdout.write(results[name][1])
+        raise err
+    out = []
+    for name in active:
+        got, text = results[name]
+        sys.stdout.write(text)
+        out.extend(got)
+    return out
+
+
+def _main():
     ap = argparse.ArgumentParser(description="采集候选项目到采集队列")
     ap.add_argument("--source", default="hn",
                     choices=["hn", "ph", "trustmrr", "indiehackers", "arrclub",
@@ -2706,9 +3934,15 @@ def main():
     ap.add_argument("--ih-breadth", action="store_true",
                     help="IndieHackers 走 sitemap 广度模式（慢，但覆盖上万产品）。"
                          "默认只用两个列表页，几秒拿 42 个高收入/最新产品")
+    ap.add_argument("--ih-budget", type=int, default=IH_ROUND_BUDGET,
+                    help="Indie Hackers 每轮抓多少个详情页（默认 %d；"
+                         "用户 2026-12-19 裁定由 40 降为 30，与 .md 预算对齐）"
+                         % IH_ROUND_BUDGET)
     ap.add_argument("--tm-budget", type=int, default=TM_ROUND_BUDGET,
                     help="TrustMRR sitemap 通道每轮抓多少个 .md 档案（默认 %d）。"
-                         "抓取有界、断点续抓，跑满全池约 110 轮" % TM_ROUND_BUDGET)
+                         "抓取有界、断点续抓，跑满全池约 %d 轮"
+                         % (TM_ROUND_BUDGET,
+                            max(1, round(11000 / max(1, TM_ROUND_BUDGET)))))
     ap.add_argument("--tm-sweep", type=int, default=0,
                     help="一次性加大本轮 .md 抓取量（覆盖 --tm-budget）。"
                          "仍是有界批量，不做全量镜像（llms.txt 边界）")
@@ -2763,6 +3997,12 @@ def main():
     want = {"hn", "ph", "trustmrr", "indiehackers", "trustmrr_sitemap"} \
         if args.source == "all" else {args.source}
 
+    # 数据装载预热（inbox/archive/cases/candidates + 去重集合）：与源站抓取并行，
+    # 通常网络先回来，装载已就绪 ⇒ 尾部不再等 3–5s 的重复解析。
+    prewarm = threading.Thread(target=_prewarm_dedupe_data, daemon=True,
+                               name="prewarm-dedupe-data")
+    prewarm.start()
+
     # ARR Club 单独处理：它是二手转述，只写参照表，不进候选池（避免污染）。
     if "arrclub" in want:
         print("[*] ARR Club（校对用参照表，不进候选池）")
@@ -2785,50 +4025,68 @@ def main():
                                 for y, v in sorted(c["arr_by_year"].items()))
                 print("       · %-24s %s" % (c["name"][:24], yrs or "-"))
 
-    if "hn" in want:
-        print("[*] Hacker News (Algolia，免 key)")
-        got = harvest_hn(args.limit, keywords)
-        print("    → 拉到 %d 条原始素材" % len(got))
-        raw += got
+    early_hn = {}
+    early_tm = {}
+    if args.source == "all" and _parallel_width(len(_ALL_SOURCES)):
+        # 各源互不依赖：并发抓取，拼接顺序仍是 hn → indiehackers → ph →
+        # trustmrr → trustmrr_sitemap（raw 顺序不变 ⇒ 去重/入队顺序不变）。
+        active = [name for name in _ALL_SOURCES if name in want]
+        raw += _run_all_sources_concurrent(
+            args, keywords, active, flt=flt,
+            early_hn=(early_hn if (args.hn_comments > 0 and not args.dry_run)
+                      else None),
+            early_tm=(early_tm if (args.trustmrr_md > 0 and not args.dry_run)
+                      else None))
+    else:
+        if "hn" in want:
+            print("[*] Hacker News (Algolia，免 key)")
+            got = harvest_hn(args.limit, keywords)
+            print("    → 拉到 %d 条原始素材" % len(got))
+            raw += got
 
-    if "indiehackers" in want:
-        print("[*] Indie Hackers（%s；数字为自报，须交叉核对）"
-              % ("sitemap 广度模式" if args.ih_breadth else "列表页枚举 + 详情页"))
-        got = harvest_indiehackers(args.limit, refresh_slugs=args.refresh_ih_slugs,
-                                   persist=not args.dry_run, breadth=args.ih_breadth)
-        print("    → 拉到 %d 条" % len(got))
-        raw += got
+        if "indiehackers" in want:
+            print("[*] Indie Hackers（%s；数字为自报，须交叉核对）"
+                  % ("sitemap 广度模式" if args.ih_breadth else "列表页枚举 + 详情页"))
+            got = harvest_indiehackers(args.limit,
+                                       refresh_slugs=args.refresh_ih_slugs,
+                                       persist=not args.dry_run,
+                                       breadth=args.ih_breadth,
+                                       budget=args.ih_budget)
+            print("    → 拉到 %d 条" % len(got))
+            raw += got
 
-    if "ph" in want:
-        print("[*] Product Hunt")
-        got = harvest_producthunt(args.limit, args.token)
-        print("    → 拉到 %d 条" % len(got))
-        raw += got
+        if "ph" in want:
+            print("[*] Product Hunt")
+            got = harvest_producthunt(args.limit, args.token)
+            print("    → 拉到 %d 条" % len(got))
+            raw += got
 
-    if "toolify" in want:
-        try:
-            tlist = toolify_list_url(args.toolify_list)
-        except ValueError as exc:
-            print("[!] %s" % exc)
-            return 2
-        print("[*] Toolify 目录发现面（流量/关键词为第三方估算，只进 inbox）")
-        got = harvest_toolify(min(args.limit, TOOLIFY_MAX_DETAIL), list_url=tlist)
-        print("    → 拉到 %d 条" % len(got))
-        raw += got
+        if "toolify" in want:
+            try:
+                tlist = toolify_list_url(args.toolify_list)
+            except ValueError as exc:
+                print("[!] %s" % exc)
+                return 2
+            print("[*] Toolify 目录发现面（流量/关键词为第三方估算，只进 inbox）")
+            got = harvest_toolify(min(args.limit, TOOLIFY_MAX_DETAIL), list_url=tlist)
+            print("    → 拉到 %d 条" % len(got))
+            raw += got
 
-    if "trustmrr" in want:
-        print("[*] TrustMRR 榜单 / 市场")
-        got = harvest_trustmrr(args.limit)
-        print("    → 拉到 %d 条" % len(got))
-        raw += got
+        if "trustmrr" in want:
+            print("[*] TrustMRR 榜单 / 市场")
+            got = harvest_trustmrr(args.limit)
+            print("    → 拉到 %d 条" % len(got))
+            raw += got
 
-    if "trustmrr_sitemap" in want:
-        print("[*] TrustMRR sitemap 全量通道（游标轮换 + 官方 .md 档案）")
-        got = harvest_trustmrr_sitemap(
-            args.limit, budget=args.tm_sweep or args.tm_budget,
-            dry_run=args.dry_run, seeds_file=args.tm_seeds or None)
-        print("    → 拉到 %d 条" % len(got))
-        raw += got
+        if "trustmrr_sitemap" in want:
+            print("[*] TrustMRR sitemap 全量通道（游标轮换 + 官方 .md 档案）")
+            got = harvest_trustmrr_sitemap(
+                args.limit, budget=args.tm_sweep or args.tm_budget,
+                dry_run=args.dry_run, seeds_file=args.tm_seeds or None)
+            print("    → 拉到 %d 条" % len(got))
+            raw += got
+
+    prewarm.join(timeout=15)
 
     if not raw:
         if "arrclub" in want:
@@ -2868,10 +4126,10 @@ def main():
 
     # 组装候选 —— 写入「采集队列」(inbox)，不是候选池。
     # 三级漏斗：原始素材(inbox) → 候选池(candidates，人工筛过) → 精写案例(cases，核过数字)
-    cands = load_json("inbox", []) or []
+    cands = load_json("inbox", []) or []    # 运行期快照缓存（浅拷贝，可安全 insert）
     # 已经采过 / 进过候选池 / 已发布 / 已归档留底的，一律不再重复采
     # （含 inbox_archive 的理由见 DEDUP_FILES 的注释）
-    seen = seen_keys(cands)
+    seen = seen_keys()                      # 命中缓存，返回副本供下面 add
     taken, taken_names = seen["ids"], seen["names"]
 
     added = 0
@@ -2913,9 +4171,44 @@ def main():
     # 放在 dry-run 之后 —— 试跑不该产生额外请求。
     if args.hn_comments > 0 or args.trustmrr_md > 0:
         print("\n[*] 给新增条目补详情页…")
-        enrich_added(added_pairs,
-                     hn_comments=args.hn_comments,
-                     trustmrr_md=args.trustmrr_md)
+        hn_stream = early_hn.get("stream")
+        tm_stream = early_tm.get("stream")
+        if hn_stream is not None or tm_stream is not None:
+            # 流式补富已在源抓取期间后台跑完大半，这里只 join + 按 id/slug
+            # 回填。选中集合与串行 enrich_added 逐字一致（黄金 main_enrich
+            # 场景钉住，假数据里埋了跨源同名冲突）。
+            try:
+                if hn_stream is not None:
+                    hn_stream.enricher.join()
+                    if hn_stream.enricher.error is not None:
+                        raise hn_stream.enricher.error
+                    hmap = hn_stream.id_map()
+                    for c, _p in added_pairs:
+                        if ((c.get("harvest_source") or "").lower() == "hn"
+                                and c.get("id") in hmap):
+                            c.setdefault("metrics", {})["hn_discussion"] = hmap[c["id"]]
+                if tm_stream is not None:
+                    tm_stream.enricher.join()
+                    if tm_stream.enricher.error is not None:
+                        raise tm_stream.enricher.error
+                    tm_stream.apply_to_added(added_pairs, args.trustmrr_md)
+            finally:
+                # 保险：无论哪条流出错，都把另一条关掉，防后台线程悬挂
+                if hn_stream is not None:
+                    hn_stream.close()
+                if tm_stream is not None:
+                    tm_stream.close()
+        else:
+            # 串行路径（--source 单源 / 串行开关）：用 Algolia 元数据跳过
+            # 0 讨论条目（评论区必空，抓了也白抓；不影响选中集合）
+            counts = {}
+            for it in kept:
+                if (it.get("_origin") or "").lower() == "hn" and it.get("object_id"):
+                    counts[str(it["object_id"])] = it.get("comments")
+            enrich_added(added_pairs,
+                         hn_comments=args.hn_comments,
+                         trustmrr_md=args.trustmrr_md,
+                         hn_comment_counts=counts or None)
         got_disc = sum(1 for c, _ in added_pairs if (c.get("metrics") or {}).get("hn_discussion"))
         got_fresh = sum(1 for c, _ in added_pairs if c.get("data_freshness"))
         if got_disc:
@@ -2950,6 +4243,15 @@ def main():
     print("  2. 点「转入候选池」，它会进人工候选池")
     print("  3. 逐条核实数字后，再「提升为精写案例」")
     return 0
+
+
+def main():
+    """入口包装：开启运行期数据快照缓存，退出即清空。"""
+    _enter_run_cache()
+    try:
+        return _main()
+    finally:
+        _leave_run_cache()
 
 
 if __name__ == "__main__":
