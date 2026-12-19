@@ -1,0 +1,372 @@
+{
+  "rounds": [
+    {
+      "wall": 24.3,
+      "inner_wall": 24.1,
+      "rows": [
+        {
+          "platform": "aliyun",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili",
+          "rc": 0,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili2",
+          "rc": 0,
+          "seconds": 0.6
+        },
+        {
+          "platform": "cnblogs",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "csdn",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "tencentcloud",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "toutiao",
+          "rc": 4,
+          "seconds": 0.6
+        },
+        {
+          "platform": "wechat",
+          "rc": 0,
+          "seconds": 19.2
+        },
+        {
+          "platform": "xhs",
+          "rc": 0,
+          "seconds": 0.4
+        },
+        {
+          "platform": "zhihu",
+          "rc": 1,
+          "seconds": 0.6
+        }
+      ],
+      "rc": 5,
+      "round": 1,
+      "mode": "serial"
+    },
+    {
+      "wall": 21.1,
+      "inner_wall": 20.8,
+      "rows": [
+        {
+          "platform": "aliyun",
+          "rc": 4,
+          "seconds": 0.6
+        },
+        {
+          "platform": "bilibili",
+          "rc": 0,
+          "seconds": 0.6
+        },
+        {
+          "platform": "bilibili2",
+          "rc": 0,
+          "seconds": 1.2
+        },
+        {
+          "platform": "cnblogs",
+          "rc": 4,
+          "seconds": 1.3
+        },
+        {
+          "platform": "csdn",
+          "rc": 4,
+          "seconds": 0.9
+        },
+        {
+          "platform": "tencentcloud",
+          "rc": 4,
+          "seconds": 1.1
+        },
+        {
+          "platform": "toutiao",
+          "rc": 4,
+          "seconds": 1.2
+        },
+        {
+          "platform": "wechat",
+          "rc": 0,
+          "seconds": 20.1
+        },
+        {
+          "platform": "xhs",
+          "rc": 0,
+          "seconds": 0.8
+        },
+        {
+          "platform": "zhihu",
+          "rc": 1,
+          "seconds": 0.9
+        }
+      ],
+      "rc": 5,
+      "round": 1,
+      "mode": "parallel"
+    },
+    {
+      "wall": 24.0,
+      "inner_wall": 23.7,
+      "rows": [
+        {
+          "platform": "aliyun",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili",
+          "rc": 0,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili2",
+          "rc": 0,
+          "seconds": 0.6
+        },
+        {
+          "platform": "cnblogs",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "csdn",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "tencentcloud",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "toutiao",
+          "rc": 4,
+          "seconds": 0.6
+        },
+        {
+          "platform": "wechat",
+          "rc": 0,
+          "seconds": 18.7
+        },
+        {
+          "platform": "xhs",
+          "rc": 0,
+          "seconds": 0.5
+        },
+        {
+          "platform": "zhihu",
+          "rc": 1,
+          "seconds": 0.6
+        }
+      ],
+      "rc": 5,
+      "round": 2,
+      "mode": "serial"
+    },
+    {
+      "wall": 21.0,
+      "inner_wall": 20.6,
+      "rows": [
+        {
+          "platform": "aliyun",
+          "rc": 4,
+          "seconds": 0.6
+        },
+        {
+          "platform": "bilibili",
+          "rc": 0,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili2",
+          "rc": 0,
+          "seconds": 1.2
+        },
+        {
+          "platform": "cnblogs",
+          "rc": 4,
+          "seconds": 1.2
+        },
+        {
+          "platform": "csdn",
+          "rc": 4,
+          "seconds": 1.2
+        },
+        {
+          "platform": "tencentcloud",
+          "rc": 4,
+          "seconds": 1.5
+        },
+        {
+          "platform": "toutiao",
+          "rc": 4,
+          "seconds": 1.2
+        },
+        {
+          "platform": "wechat",
+          "rc": 0,
+          "seconds": 19.9
+        },
+        {
+          "platform": "xhs",
+          "rc": 0,
+          "seconds": 1.1
+        },
+        {
+          "platform": "zhihu",
+          "rc": 1,
+          "seconds": 1.3
+        }
+      ],
+      "rc": 5,
+      "round": 2,
+      "mode": "parallel"
+    },
+    {
+      "wall": 24.5,
+      "inner_wall": 24.2,
+      "rows": [
+        {
+          "platform": "aliyun",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili",
+          "rc": 0,
+          "seconds": 0.5
+        },
+        {
+          "platform": "bilibili2",
+          "rc": 0,
+          "seconds": 0.6
+        },
+        {
+          "platform": "cnblogs",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "csdn",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "tencentcloud",
+          "rc": 4,
+          "seconds": 0.5
+        },
+        {
+          "platform": "toutiao",
+          "rc": 4,
+          "seconds": 0.6
+        },
+        {
+          "platform": "wechat",
+          "rc": 0,
+          "seconds": 19.1
+        },
+        {
+          "platform": "xhs",
+          "rc": 0,
+          "seconds": 0.4
+        },
+        {
+          "platform": "zhihu",
+          "rc": 1,
+          "seconds": 0.7
+        }
+      ],
+      "rc": 5,
+      "round": 3,
+      "mode": "serial"
+    },
+    {
+      "wall": 20.5,
+      "inner_wall": 20.1,
+      "rows": [
+        {
+          "platform": "aliyun",
+          "rc": 4,
+          "seconds": 0.6
+        },
+        {
+          "platform": "bilibili",
+          "rc": 0,
+          "seconds": 0.6
+        },
+        {
+          "platform": "bilibili2",
+          "rc": 0,
+          "seconds": 1.2
+        },
+        {
+          "platform": "cnblogs",
+          "rc": 4,
+          "seconds": 1.3
+        },
+        {
+          "platform": "csdn",
+          "rc": 4,
+          "seconds": 0.9
+        },
+        {
+          "platform": "tencentcloud",
+          "rc": 4,
+          "seconds": 1.2
+        },
+        {
+          "platform": "toutiao",
+          "rc": 4,
+          "seconds": 1.2
+        },
+        {
+          "platform": "wechat",
+          "rc": 0,
+          "seconds": 19.4
+        },
+        {
+          "platform": "xhs",
+          "rc": 0,
+          "seconds": 0.7
+        },
+        {
+          "platform": "zhihu",
+          "rc": 1,
+          "seconds": 1.0
+        }
+      ],
+      "rc": 5,
+      "round": 3,
+      "mode": "parallel"
+    }
+  ],
+  "serial": {
+    "p50": 24.3,
+    "p75": 24.5,
+    "min": 24.0,
+    "max": 24.5
+  },
+  "parallel": {
+    "p50": 21.0,
+    "p75": 21.1,
+    "min": 20.5,
+    "max": 21.1
+  },
+  "speedup_p75": 1.1611374407582937,
+  "speedup_p50": 1.1571428571428573
+}

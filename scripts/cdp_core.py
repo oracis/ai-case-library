@@ -225,6 +225,9 @@ class CDP:
                 if t.get("id") == target_id and t.get("webSocketDebuggerUrl"):
                     self.ws = WS(t["webSocketDebuggerUrl"])
                     self.tid = target_id
+                    # 换 target ⇒ 旧 contextId 一定作废，先清掉再抓（否则
+                    # 「宽限早退」会把上一个 tab 的 context 当成本 tab 的）。
+                    self._main_context = None
                     self._main_context = self._enable_and_grab_context()
                     return True
             time.sleep(0.5)
@@ -237,18 +240,82 @@ class CDP:
         except Exception:
             return False
 
-    def _enable_and_grab_context(self, timeout=6):
-        """发 Runtime.enable 并抓主帧默认执行上下文 id（SPA 导航会换上下文）。"""
+    # 已有 context 时，等「新上下文事件」的宽限秒数。实测 `send()` 的读循环
+    # 会把事件帧吃掉，`Runtime.enable` 之后往往一个事件都收不到 ⇒ 旧实现每次
+    # `refresh_context=True` 都白等满 6s（公众号分页 12 次 = 73.3s）。
+    CTX_GRACE = 0.6
+
+    def _ctx_grace(self):
+        """宽限秒数；`CASE_LIB_CTX_GRACE=0` 关闭早退（退回旧行为，用于 A/B）。"""
+        v = (os.environ.get("CASE_LIB_CTX_GRACE") or "").strip()
+        if not v:
+            return self.CTX_GRACE
         try:
-            self.send("Runtime.enable")
+            return max(0.0, float(v))
+        except ValueError:
+            return self.CTX_GRACE
+
+    def _main_frame_id(self):
+        """主帧 frameId（`Page.getFrameTree`）。拿不到返回 None。"""
+        try:
+            r = self.send("Page.getFrameTree")
+            tree = (r.get("result") or {}).get("frameTree") or {}
+            return (tree.get("frame") or {}).get("id")
+        except Exception:                                    # noqa: BLE001
+            return None
+
+    def _enable_and_grab_context(self, timeout=6, full=False):
+        """发 Runtime.enable 并抓**主帧**默认执行上下文 id（SPA 导航会换上下文）。
+
+        🚨 2026-12-19（发布提速）三处修正，都是实测出来的：
+
+        ① **事件参数读错了层级**。`Runtime.executionContextCreated` 的形状是
+           `params.context.{id,auxData}`，旧代码读 `params.id` / `params.auxData`
+           ⇒ 恒为 None ⇒ `_main_context` 永远是 None ⇒ **每次 eval 都重抓一次**，
+           而每次重抓都等满 6s 超时（实测公众号只读对账 12 次分页 = 73.3s 纯空等）。
+           现在读 `params.context`，并兼容旧形状。
+
+        ② **用 `_fire` 只写不读**。`send()` 的读循环会把响应之前推出来的事件帧
+           一并吞掉（`collect_contexts` 的注释早就写明这个坑）。
+
+        ③ **只认主帧**。`auxData.isDefault` 对**每个 frame**（含 iframe）都为
+           true，旧代码「见到就覆盖」可能把 iframe 的 context 当主帧用。这里用
+           `Page.getFrameTree` 取主帧 frameId 精确匹配；拿不到主帧 id 时**不返回
+           任何 context**（退回「不带 contextId evaluate」= 旧行为，语义等价于
+           主帧默认上下文），绝不猜。
+
+        宽限早退：已有 context 时只等 `CTX_GRACE` 秒的新上下文事件；没有新事件
+        就沿用旧 contextId 返回。安全性：
+        · 收到 `executionContextsCleared` ⇒ 旧 context 已死，必须等新的（不早退）；
+        · context 真被销毁时 `Runtime.evaluate` 返回 `-32000`，`eval()` 的重试
+          路径用 `full=True` 重新等满 timeout；
+        · 首次抓取（还没有 context）仍等满 timeout，行为不变；
+        · 逃生开关 `CASE_LIB_CTX_GRACE=0` ⇒ 一律等满（等价旧实现）。
+        """
+        main_id = self._main_frame_id()
+        known = getattr(self, "_main_context", None)
+        try:
+            if full or known is None:
+                # 需要**重新枚举**上下文：Runtime 已处于 enabled 时再 enable
+                # 不会重发 executionContextCreated（实测：后续窗口只收到 ack），
+                # 必须先 disable 再 enable（与 `collect_contexts` 同一手法）。
+                self._fire("Runtime.disable")
+            self._fire("Runtime.enable")
         except Exception:
             pass
-        end = time.time() + timeout
+        grace = self._ctx_grace()
+        early = (known is not None and grace > 0 and not full)
+        end = time.time() + (min(timeout, grace) if early else timeout)
         best = None
+        cleared = False
         while time.time() < end:
             if not self._ws_readable(0.3):
                 if best is not None:
                     break
+                if cleared and early:
+                    # 上下文被清过 ⇒ 不能拿旧的接着用，恢复等满
+                    end = time.time() + timeout
+                    early = False
                 continue
             try:
                 raw = self.ws.recv_text()
@@ -259,11 +326,21 @@ class CDP:
             except Exception:
                 continue
             if ev.get("method") == "Runtime.executionContextCreated":
-                p = ev.get("params", {})
-                if p.get("auxData", {}).get("isDefault"):
-                    best = p.get("id")
+                p = ev.get("params", {}) or {}
+                ctx = p.get("context") or p          # 新形状 / 旧形状
+                aux = ctx.get("auxData") or {}
+                if not aux.get("isDefault") or ctx.get("id") is None:
+                    continue
+                if main_id is None:
+                    continue                          # 不知道主帧是谁 ⇒ 不猜
+                if aux.get("frameId") and aux.get("frameId") != main_id:
+                    continue                          # iframe 的默认上下文
+                best = ctx.get("id")
             elif ev.get("method") == "Runtime.executionContextsCleared":
                 best = None
+                cleared = True
+        if best is None and early and not cleared:
+            return known
         return best
 
     def close_target(self, target_id):
@@ -395,11 +472,17 @@ class CDP:
             if debug:
                 print("[debug eval] 原始响应=%s" % json.dumps(r, ensure_ascii=False)[:1000])
             if "error" in r:
-                # 执行上下文被销毁/SPA 导航导致，刷新上下文后重试一次
+                # 执行上下文被销毁/SPA 导航导致，刷新上下文后重试一次。
+                # 🚨 2026-12-19：这里必须 `full=True` —— 走到这条路说明旧
+                # context 确实死了，宽限早退会把死 context 再拿回来。
                 if r["error"].get("code") == -32000 and _ < 3:
-                    self._main_context = self._enable_and_grab_context()
+                    self._main_context = self._enable_and_grab_context(full=True)
                     if self._main_context is not None:
                         params["contextId"] = self._main_context
+                    else:
+                        # 重新枚举也没抓到主帧 context ⇒ 退回「不带 contextId」
+                        # （CDP 默认就在主帧默认上下文里求值），别拿死 id 反复撞。
+                        params.pop("contextId", None)
                     time.sleep(1)
                     continue
                 raise RuntimeError("CDP 协议错误: %s" % r["error"])
