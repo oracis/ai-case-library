@@ -76,6 +76,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from html.parser import HTMLParser
 
@@ -1335,6 +1336,8 @@ TRUSTMRR_SITEMAP = TRUSTMRR_SITE + "/startup-sitemap.xml"
 _DISCOVERY_CACHE = {"data": None}
 _INDEX_CACHE = {"data": None}
 _SITEMAP_CACHE = {"data": None}
+# 并发预核时多条线程会同时首次填充这三个缓存：加锁避免并发重复拉取/互相覆盖
+_CACHE_LOCK = threading.RLock()   # 可重入：trustmrr_index 持锁内还会调 trustmrr_discovery
 
 
 def trustmrr_discovery(force=False):
@@ -1352,22 +1355,24 @@ def trustmrr_discovery(force=False):
     """
     if _DISCOVERY_CACHE["data"] is not None and not force:
         return _DISCOVERY_CACHE["data"]
+    with _CACHE_LOCK:
+        if _DISCOVERY_CACHE["data"] is not None and not force:
+            return _DISCOVERY_CACHE["data"]
+        out = {}
+        try:
+            raw = http_get(TRUSTMRR_DISCOVERY_API, timeout=20, max_bytes=400000)
+            data = json.loads(raw)
+        except Exception:
+            _DISCOVERY_CACHE["data"] = out
+            return out
 
-    out = {}
-    try:
-        raw = http_get(TRUSTMRR_DISCOVERY_API, timeout=20, max_bytes=400000)
-        data = json.loads(raw)
-    except Exception:
+        for group in ("recentlyAddedStartups", "fastestGrowingStartups"):
+            for it in (data.get(group) or []):
+                slug = (it.get("slug") or "").strip()
+                if slug:
+                    out[slug] = it
         _DISCOVERY_CACHE["data"] = out
         return out
-
-    for group in ("recentlyAddedStartups", "fastestGrowingStartups"):
-        for it in (data.get(group) or []):
-            slug = (it.get("slug") or "").strip()
-            if slug:
-                out[slug] = it
-    _DISCOVERY_CACHE["data"] = out
-    return out
 
 
 # ---------------------------------------------------------------- slug 反查
@@ -1392,27 +1397,29 @@ def trustmrr_sitemap_slugs(force=False):
     """
     if _SITEMAP_CACHE["data"] is not None and not force:
         return _SITEMAP_CACHE["data"]
-
-    slugs = set()
-    try:
-        req = urllib.request.Request(TRUSTMRR_SITEMAP, headers={
-            "User-Agent": UA,
-            "Accept": "application/xml,text/xml,*/*;q=0.8",
-            "Accept-Encoding": "gzip",
-        })
-        with urllib.request.urlopen(req, timeout=60) as r:
-            raw = r.read(4 * 1024 * 1024)
-        if raw[:2] == b"\x1f\x8b":                       # gzip 魔数
-            raw = gzip.decompress(raw)
-        text = raw.decode("utf-8", "replace")
-        for loc in re.findall(r"<loc>([^<]+)</loc>", text):
-            m = re.search(r"/startup/([^/<]+)", loc)
-            if m:
-                slugs.add(m.group(1).strip().lower())
-    except Exception:
+    with _CACHE_LOCK:
+        if _SITEMAP_CACHE["data"] is not None and not force:
+            return _SITEMAP_CACHE["data"]
         slugs = set()
-    _SITEMAP_CACHE["data"] = slugs
-    return slugs
+        try:
+            req = urllib.request.Request(TRUSTMRR_SITEMAP, headers={
+                "User-Agent": UA,
+                "Accept": "application/xml,text/xml,*/*;q=0.8",
+                "Accept-Encoding": "gzip",
+            })
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read(4 * 1024 * 1024)
+            if raw[:2] == b"\x1f\x8b":                   # gzip 魔数
+                raw = gzip.decompress(raw)
+            text = raw.decode("utf-8", "replace")
+            for loc in re.findall(r"<loc>([^<]+)</loc>", text):
+                m = re.search(r"/startup/([^/<]+)", loc)
+                if m:
+                    slugs.add(m.group(1).strip().lower())
+        except Exception:
+            slugs = set()
+        _SITEMAP_CACHE["data"] = slugs
+        return slugs
 
 
 def trustmrr_index(force=False):
@@ -1425,19 +1432,21 @@ def trustmrr_index(force=False):
     """
     if _INDEX_CACHE["data"] is not None and not force:
         return _INDEX_CACHE["data"]
-
-    out = dict(trustmrr_discovery(force=force))
-    try:
-        data = json.loads(http_get(TRUSTMRR_API, timeout=30, max_bytes=400000))
-        for key in ("recentlyListedStartups", "bestDeals"):
-            for it in (data.get(key) or []):
-                slug = (it.get("slug") or "").strip()
-                if slug:
-                    out.setdefault(slug, it)
-    except Exception:
-        pass
-    _INDEX_CACHE["data"] = out
-    return out
+    with _CACHE_LOCK:
+        if _INDEX_CACHE["data"] is not None and not force:
+            return _INDEX_CACHE["data"]
+        out = dict(trustmrr_discovery(force=force))
+        try:
+            data = json.loads(http_get(TRUSTMRR_API, timeout=30, max_bytes=400000))
+            for key in ("recentlyListedStartups", "bestDeals"):
+                for it in (data.get(key) or []):
+                    slug = (it.get("slug") or "").strip()
+                    if slug:
+                        out.setdefault(slug, it)
+        except Exception:
+            pass
+        _INDEX_CACHE["data"] = out
+        return out
 
 
 def _norm_key(s):
@@ -1669,6 +1678,86 @@ def known_urls(cand):
     return merged
 
 
+def _fetch_workers():
+    """抓取并发度（CASE_LIB_FETCH_WORKERS；1 = 逐页串行旧行为）。"""
+    try:
+        n = int(os.environ.get("CASE_LIB_FETCH_WORKERS") or 5)
+    except (TypeError, ValueError):
+        n = 5
+    return max(1, min(n, 12))
+
+
+def _map_ordered(fn, items, workers):
+    """保序并发 map；workers<=1 或单条时走原串行路径（异常向外抛，同串行）。"""
+    items = list(items)
+    if workers <= 1 or len(items) <= 1:
+        return [fn(x) for x in items]
+    with ThreadPoolExecutor(max_workers=min(workers, len(items))) as ex:
+        return list(ex.map(fn, items))
+
+
+def _render_hedge_sec():
+    """慢抓取时提前并行起渲染的延迟秒数（0=关闭对冲，退回先抓取后渲染）。"""
+    try:
+        return max(0.0, float(os.environ.get("CASE_LIB_RENDER_HEDGE_SEC") or 4.0))
+    except (TypeError, ValueError):
+        return 4.0
+
+
+def _fetch_known_one(u):
+    """抓一个已知地址：常规抓不到/正文过短 → 无头渲染兜底。
+
+    返回 (text_or_None, 是否靠渲染拿到)。
+
+    2026-12-19 提速（#351）：慢网下 `fetch_text` 常等 15–25s 才失败，之后才轮到
+    无头渲染（又 20–40s）—— 实测 5 条预核里渲染占 216–276s。这里对渲染做**对冲**：
+    抓取超过 `CASE_LIB_RENDER_HEDGE_SEC`（默认 4s）仍未返回就先并行起渲染；
+    - 抓取最终成功且正文够长 → 丢弃渲染结果（与原判定一致）；
+    - 抓取失败/过短 → 直接采用已在跑的渲染结果（省掉串行叠加）。
+    结果判据与原逻辑完全一致（同一 `fetch_text` / `render_page` 返回）。
+    """
+    hedge = _render_hedge_sec()
+    if hedge <= 0:
+        text = fetch_text(u)
+        used_render = False
+        if text is None or len(text) < MIN_TEXT:
+            text = render_page(u)
+            if text:
+                used_render = True
+        return text, used_render
+
+    box = {}
+    done = threading.Event()
+    fired = {"v": False}
+
+    def _bg():
+        fired["v"] = True
+        try:
+            box["text"] = render_page(u)
+        except Exception:                                  # noqa: BLE001
+            box["text"] = None
+        finally:
+            done.set()
+
+    timer = threading.Timer(hedge, _bg)
+    timer.daemon = True
+    timer.start()
+    try:
+        text = fetch_text(u)
+    finally:
+        timer.cancel()
+    if text is not None and len(text) >= MIN_TEXT:
+        return text, False
+    # 常规抓取拿不到东西（Cloudflare 403 / 纯 SPA）→ 无头 Chrome 兜底。
+    # 对冲已起跑就等它；否则就地跑一次。
+    if fired["v"]:
+        done.wait()
+        rtext = box.get("text")
+    else:
+        rtext = render_page(u)
+    return rtext, bool(rtext)
+
+
 def collect_pages(cand, max_pages=5, log=None):
     """抓原文：**先抓候选自带的已知地址，不够再用搜索补**。
 
@@ -1679,49 +1768,117 @@ def collect_pages(cand, max_pages=5, log=None):
     黑名单以前只在 map_ai_to_draft 阶段生效，那时名额早被垃圾占了
     （实测 stan 那轮 5 个名额里 4 个给了音乐站与 baidu 问答）。
     候选自带的已知地址不过滤 —— 那是录入时的选择，有问题该暴露而不是静默丢弃。
+
+    2026-12-19 提速（#351）：页与查询改为**保序分批并发**（`CASE_LIB_FETCH_WORKERS`
+    默认 5，=1 原串行）。批大小 ≤ 剩余名额 ⇒ 抓取次数与串行一致；结果按原顺序
+    追加 ⇒ pages / used_urls 与串行逐字相同（黄金对拍 `perf/ingest/guard_ingest.py`）。
     """
     def say(msg):
         (log or (lambda _m: None))(msg)
 
     pages, used_urls = [], []
     skipped = 0
-
     rendered = 0
-    for u in known_urls(cand):
-        if len(used_urls) >= max_pages:
-            break
-        # 官方 .md 已经抓到了，就别再去抓它的 HTML 孪生页 —— 内容重复、
-        # 白占一个名额（13KB Markdown 本来就是那页 HTML 的干净版）。
-        if u + ".md" in used_urls:
-            continue
-        text = fetch_text(u)
-        if text is None or len(text) < MIN_TEXT:
-            # 常规抓取拿不到东西（Cloudflare 403 / 纯 SPA）→ 无头 Chrome 再试一次。
-            # 只在这里兜底：TrustMRR 侧有官方 .md，不会走到这步。
-            text = render_page(u)
-            if text:
+    workers = _fetch_workers()
+
+    # ---- 1) 已知地址：保序并发（官方 .md 与官网并行抓；孪生 HTML 仍等 .md 结果）----
+    known = list(known_urls(cand))
+    kset = set(known)
+    outcomes = {}
+    i = 0
+    while i < len(known) and len(used_urls) < max_pages:
+        slots = max_pages - len(used_urls)
+        if workers > 1:
+            window, j = [], i
+            while j < len(known) and len(window) < slots:
+                u = known[j]
+                is_twin = (u + ".md") in kset
+                if is_twin:
+                    md = u + ".md"
+                    # 官方 .md 已经抓到了就不抓孪生 HTML；md 结果还没出则等它先
+                    if md not in used_urls and md in outcomes and u not in outcomes:
+                        window.append(u)
+                elif u not in outcomes and u not in window:
+                    window.append(u)
+                j += 1
+            if window:
+                res = _map_ordered(_fetch_known_one, window, workers)
+                for u, r in zip(window, res):
+                    outcomes[u] = r
+        progressed = False
+        while i < len(known) and len(used_urls) < max_pages:
+            u = known[i]
+            is_twin = (u + ".md") in kset
+            if is_twin and (u + ".md") in used_urls:
+                i += 1
+                progressed = True
+                continue
+            res = outcomes.get(u)
+            if res is None:
+                if workers > 1 and not is_twin:
+                    break                      # 等下一轮窗口预取
+                res = _fetch_known_one(u)      # 孪生 HTML（md 未成）→ 同步补抓
+                outcomes[u] = res
+            text, used_render = res
+            if used_render:
                 rendered += 1
-        if text:
-            used_urls.append(u)
-            pages.append("----- 来源URL: %s -----\n%s" % (u, text))
+            if text:
+                used_urls.append(u)
+                pages.append("----- 来源URL: %s -----\n%s" % (u, text))
+            i += 1
+            progressed = True
+        if not progressed:
+            i += 1
 
     if pages:
         say("   已知地址：抓到 %d 页%s"
             % (len(pages), "（其中 %d 页靠无头浏览器渲染）" % rendered if rendered else ""))
 
-    for q in build_queries(cand):
-        if len(used_urls) >= max_pages:
-            break
-        for u in search(q):
-            if u in used_urls or len(used_urls) >= max_pages:
+    # ---- 2) 搜索补料 ----
+    queries = build_queries(cand)
+    q_results = None
+    if queries and len(used_urls) < max_pages and workers > 1 and len(queries) > 1:
+        # 并行把各查询都搜一遍（按 queries 原顺序消费结果；名额满后的结果丢弃）。
+        # 抓页集合/顺序不变；只在首查询已填满名额时会多出并行搜索调用。
+        q_results = _map_ordered(search, queries, workers)
+
+    def _take_search_urls(urls):
+        nonlocal skipped
+        pend = list(urls)
+        while pend and len(used_urls) < max_pages:
+            slots = max_pages - len(used_urls)
+            limit = min(workers, slots) if workers > 1 else 1
+            batch, pend = pend[:limit], pend[limit:]
+            run = []
+            for u in batch:
+                if u in used_urls or len(used_urls) + len(run) >= max_pages:
+                    continue
+                if is_irrelevant_source(u):
+                    skipped += 1
+                    continue
+                run.append(u)
+            if not run:
                 continue
-            if is_irrelevant_source(u):
-                skipped += 1
-                continue
-            text = fetch_text(u)
-            if text:
-                used_urls.append(u)
-                pages.append("----- 来源URL: %s -----\n%s" % (u, text))
+            results = _map_ordered(fetch_text, run, workers)
+            for u, text in zip(run, results):
+                if len(used_urls) >= max_pages:
+                    break
+                if u in used_urls:
+                    continue
+                if text:
+                    used_urls.append(u)
+                    pages.append("----- 来源URL: %s -----\n%s" % (u, text))
+
+    if q_results is not None:
+        for urls in q_results:
+            if len(used_urls) >= max_pages:
+                break
+            _take_search_urls(urls)
+    else:
+        for q in queries:
+            if len(used_urls) >= max_pages:
+                break
+            _take_search_urls(search(q))
     if skipped:
         say("   搜索跳过 %d 个无关域名（词典/音乐/电商等，不占名额）" % skipped)
     return pages, used_urls
@@ -1770,9 +1927,10 @@ def verify_one(cand, admin, publish=False, min_score=0, log=None):
 
     # 3) 映射成草稿并存回后台
     say("   检索：抓到 %d 页原文" % len(pages))
+    _ep = last_endpoint()
     draft = map_ai_to_draft(cand, ai, publish,
-                            model_name=LAST_ENDPOINT.get("model") or AI_MODEL,
-                            ep_tag=LAST_ENDPOINT.get("tag") or "主")
+                            model_name=_ep.get("model") or AI_MODEL,
+                            ep_tag=_ep.get("tag") or "主")
     result = admin.put_draft(cid, draft)
     say("   AI：口径=%s 等级=%s 来源=%d 置信度=%.0f%%" % (
         draft["caliber"] or "-", draft["verification"] or "-",
@@ -1827,6 +1985,60 @@ def verify_one(cand, admin, publish=False, min_score=0, log=None):
             say("   → 发布被拒：%s" % out["publish_error"])
     elif not publish and out["remain"]:
         say("   还差：%s（人工在工作台确认后点发布）" % "；".join(out["remain"]))
+    return out
+
+
+def _ingest_workers():
+    """整批并发度（CASE_LIB_INGEST_WORKERS；1 = 串行旧行为）。"""
+    try:
+        n = int(os.environ.get("CASE_LIB_INGEST_WORKERS") or 5)
+    except (TypeError, ValueError):
+        n = 5
+    return max(1, min(n, 12))
+
+
+def verify_many(cands, admin, publish=False, min_score=0, workers=1, emit=None):
+    """并发跑多条 `verify_one`（workers=1 时与原串行循环同输出同顺序）。
+
+    每条日志先收进自己的缓冲，完成后由调用线程一次写出（不交错）；
+    单条异常只记进结果、不中断其它条（与 verify_cookie 原 try/except 一致）。
+    返回与 `cands` 同序：`[{"cand": c, "result": out|None, "error": exc|None}]`。
+    """
+    emit = emit or print
+    cands = list(cands)
+    if workers <= 1 or len(cands) <= 1:
+        results = []
+        for c in cands:
+            try:
+                r = verify_one(c, admin, publish=publish, min_score=min_score,
+                               log=emit)
+                results.append({"cand": c, "result": r, "error": None})
+            except Exception as e:                            # noqa: BLE001
+                emit("== %s  [失败] %s" % (c.get("id"), e))
+                results.append({"cand": c, "result": None, "error": e})
+            emit("")
+        return results
+
+    def _one(c):
+        buf = []
+        try:
+            r = verify_one(c, admin, publish=publish, min_score=min_score,
+                           log=buf.append)
+            return c, r, None, buf
+        except Exception as e:                                # noqa: BLE001
+            buf.append("== %s  [失败] %s" % (c.get("id"), e))
+            return c, None, e, buf
+
+    out = [None] * len(cands)
+    with ThreadPoolExecutor(max_workers=min(workers, len(cands))) as ex:
+        fut_idx = {ex.submit(_one, c): i for i, c in enumerate(cands)}
+        for fut in as_completed(fut_idx):
+            i = fut_idx[fut]
+            c, r, err, buf = fut.result()
+            for line in buf:
+                emit(line)
+            emit("")
+            out[i] = {"cand": c, "result": r, "error": err}
     return out
 
 
