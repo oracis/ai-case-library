@@ -2053,3 +2053,71 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **改动②（用户级·降概率·不在 git）**：`~/.ssh/config` 的 github.com 走 `ssh.github.com:443` + 保活；写 known_hosts 前逐一比对 443 与 22 的 host key 指纹（RSA/ECDSA/ED25519 三项一致=官方同组 key）再幂等写入。备份 `~/.ssh/config.bak-fetch443-20261217`、`known_hosts.bak-fetch443-20261217`。
 - **验证**：`ssh -G` 确认 443 + 正确 key；`ssh -T` 认证成功；`--check` rc=0 三处 SHA 一致；故意 `GIT_SSH_COMMAND=false` 触发 fetch 失败 → rc=0、stderr 全空、stdout 一行提示；恢复后仍绿；py_compile 过。
 - **范围**：仅 `scripts/git_sync_auto.py` 入库（SSH 配置在用户家目录、不属本仓）。用户中途要求「加个兜底」后改口「这个兜底不要做了」，已把额外加的 `git()` 全局超时/`_git_env` 精确回退，diff 保持 32+/6- 即本条所述范围。
+
+## #344 /api/data 缓存 25.7x + 发布固定空等改条件轮询
+
+- **背景**：用户两轮要求性能提速——「让 ai-case-library 这个系统速度提高 10 倍」「现在发布耗时太多了，把发布速度提高 10 倍」（12-18）。沿用 huashu-flash：先测基线 → 找确定性热点 → 最小改动 → 建护栏 → 配对回读 → 留逃生开关。本轮**只动机器空等与纯读缓存**，不碰人工门禁、发布成功判据与内容闸门。
+- **① `/api/data` 双层缓存（25.7x）**：新增 `scripts/payload_cache.py`——缓存「装配好 payload dict」+「预序列化 JSON 字节模板」两层，按依赖文件 `(mtime_ns, size)` 签名失效（`cases.json` + `ledger.db`(+`-wal`/`-shm`) + candidates/inbox/sources/graveyard/anti_cases/site/verifications/admin）；`generated_at` 用 sentinel 占位、发送时替换当前秒保持实时；返回隔离副本（`build_static` 改 `payload["inbox"]=[]` 不污染缓存）；`CASE_LIB_NO_CACHE=1` 回滚原路径。`server.py` 拆出 `_assemble_payload`，新增 `build_payload` / `build_payload_bytes`，`/api/data` 走字节快路径。实装同进程 A/B 交替 12 次：p75 **399.1ms → 15.5ms（25.7x）**、p50 333.3→12.5ms；响应体逐字节一致（4,003,218 B）；golden public/private 逐字段一致（`perf/bench/`）；棘轮 `api_data::p75_ms = 15.51`；`selftest.py` 写后读等 `/api/data` 项全过（1 失败为 AI 异步核实 150s 真联网任务，与本改动无关）；`test_build_static` + `test_auto_deploy` 25 项 OK。
+- **② 发布等待改条件轮询**：新增 `scripts/ui_wait.py`（`wait_until`/`wait_js`/`wait_value`/`wait_card`，默认 0.3s 一拍、eval 抛错当未就绪、`dwell`/`min_wait` 可调；`CASE_LIB_FAST_WAIT=0` 退回固定 sleep）；铁律 = 超时上限取原固定秒数、最坏等待不增加、只认可观测就绪条件（DOM 出现/URL 跳转/值回填/卡片渲染），不猜、不缩超时。替换 5 个脚本：`yun_finalize.py`（固定 sleep 41 处/204.7s → 15 处/32.9s）、`tc_manage.py`（17.3s → 0）、`csdn_publish.py`（10.0 → 5.0s）、`csdn_set_cover.py`（59.0 → 12.4s）、`bilibili_publish.py`（134.9 → 113.5s，只改发布相关轮询；批间定速 4s/3s 与 `settle_published` 平台生效等待保留）；`_wait_captcha` 人工滑块、公众号扫码、发布成功判据、幂等/内容禁区闸门均原样保留。
+- **线上只读 A/B（CDP 9228，未发任何稿，红线 #14）**：`tc_manage.py status --json` 3 轮交替中位 **23.80s → 5.81s（4.10x）**、每轮 5 行 id 一致；`verify_cover_online` 对已发布 2812508 **10.23s → 1.21s（8.45x）**、同一封面 URL；新 `_tc_existing_article` 5.15s 命中。证据落 `perf/publish/*.json`、两份 `报告.md`/`实验日志.md`，`wait_budget.py` 可复跑统计。
+- **验证**：`test_yun_finalize + test_bilibili_publish + test_wechat_publish + test_xhs_publish + test_csdn_publish + test_toutiao_publish + test_publish_one + test_ui_wait` **524 项 OK**（新增 `test_ui_wait.py` 14 项：早退/超时上限/异常容错/dwell/min_wait/开关退回/`wait_value`/`wait_card`）。⚠ 未跑端到端真实发表（需人工滑块/扫码与发布确认），已发数据零改动。
+- **范围**：本条含两轮性能改动（`server.py`、`scripts/payload_cache.py`、`scripts/ui_wait.py`、`scripts/test_ui_wait.py`、5 个发布脚本、`perf/**`）。**未纳入**发布流程遗留变动：`data/*.json` 12 个、`drafts/newbatch/` 3 改 + 6 新增、`out/articles/cooldock.html`（两份与 HEAD 相同的临时 A/B 旧版副本已删）。用户确认提交，随 post-commit 自动推 origin/main。
+
+## #345 发布流程遗留 drafts 草稿入库（3 改 + 6 新增）
+
+- **背景**：用户确认「drafts 那 3 个修改和 6 个新增文件也一起提交」；这批是 12-18 发布流程里改写/新生成的平台草稿（`drafts/` 自 #20 起纳入版本控制，属不可从 cases 原样重算的成稿资产）。
+- **3 个改写**：`drafts/newbatch/aliyun/tool-site-teardown.md`（「支付网关直读」→「公开记录」/「流水」2 处）、`drafts/newbatch/csdn/3dplotter.md`（删去「近 30 天流水…不是现值」快照元叙述 1 句）、`drafts/newbatch/zhihu/tool-site-teardown.md`（删「数据时点：2026-11-23 抓取」引用块 + 「支付网关直读」→「公开记录」）。
+- **6 个新增**：`drafts/newbatch/aliyun/{100percentmarket,20-0,7running}.md`、`drafts/newbatch/cnblogs/3dplotter.md`、`drafts/newbatch/csdn/{100percentmarket,meerkats-ai}.md`（首行均为对应平台调性体检 HTML 注释，其后为标题与正文）。
+- **范围/验证**：只提交上述 9 个草稿文件（内容原样未改，行尾统一 LF，七闸全过）；发布流程遗留的 `data/*.json` 12 个与 `out/articles/` 2 个仍未提交。随 post-commit 自动推 origin/main。
+
+## #346 写稿按节并行 10x 提速（huashu-flash，2026-12-18）
+
+- **背景**：用户「现在给各个平台写稿太慢了，把速度提高 10 倍」+「尝试使用 huashu-flash」。只围绕仓库已有的免费 LLM 降级链（Sage-A1.5 主 → Agents-A1 → glm-4-flash 备），不换供应商；按 huashu-flash 跑完简报 → 基线 → 护栏 → 改动 → 复测 → 报告。
+- **改动①（`scripts/gen_thick.py`·核心）**：新增「按节并行」默认路径——每平台 4 节各发 1 次短调用（`SECTION_SYSTEM`、`_parse_section` 宽松兼容 body/content/bodies/markdown/坏 JSON、`_gen_one_section`、`_expand_sections`），单节 `max_tokens=1500`；某节编数字/过短/命中套话只重试该节（`SECTION_MAX_ATTEMPTS=2`），不整篇重来；`tone_report` 与双处体检注释照旧。`CASE_LIB_GEN_FAST=0` 回退旧整篇扩写 + 去 AI 味二次调用链路（`de_ai` 保留）。
+- **改动②（`scripts/gen_platform_md.py`）**：平台间并行（`ThreadPoolExecutor`，默认 `CASE_LIB_GEN_WORKERS=5`，可调），与节并行叠成最多 20 路；结果各自落盘、失败仍汇总 rc 非零；`--no-llm` 纯离线路径不变。
+- **改动③（`scripts/ai_verify.py`）**：① `LAST_ENDPOINT` 改线程隔离（`threading.local` + `last_endpoint()`），并发时端点记录不串；② 修复空白洪泛退化——`_llm_once` 在 `finish_reason=length` 且正文空白占比 ≥ `LLM_DEGENERATE_WS_RATIO=0.5` 时抛带 `degenerate=True` 的 `_Truncated`，`llm()` 对退化保持原预算立即重试（不再 3000→7000 白烧），正常截断仍按 `LLM_TRUNCATE_STEP=4000` 加预算；错误文案不再误报「模型思考太长」。
+- **基线/实测（picoo × 五平台 zhihu/cnblogs/csdn/aliyun/tencentcloud，`perf/gen/`）**：基线串行 248.93s（12 次 LLM、rc=1，aliyun 厚稿失败被闸拦）；同代码旧链路 A/B 239.8s 仅 1/5 成稿；新链路 4 轮 **25.41 / 30.80 / 70.06 / 80.08s，全部 5/5 rc=0**、2150~2924 字、红线 0、调性 0、注释各 2 处；棘轮 p75 248.93 → 72.57s。
+- **长尾根因与复测（方向 1+2）**：查实 `fast_2` 549 字卡 79s 不是网络/并发，而是 Sage 输出退化成数千空白字符吃到 `max_tokens` → `_Truncated` → 自动加预算重试（探测 3/130 次、占 2.3%，退化单次 45~52s）。修复后 3 轮 **18.64 / 34.73 / 27.50s**，5/5 rc=0、红线 0、调性 0、注释各 2 处，撞退化也只耗 22~29s + 同预算重试约 5~6s；棘轮 p75 收紧至 **34.73s**。如实记：未稳定达 10x（最佳 25.41s≈9.8x，退化长尾下 p75 34.73s≈7.2x）。
+- **护栏/证据**：新增 `scripts/test_gen_sections.py`（7 项：按节并行/单节编数字只重试该节/单节过短/持续过短干净失败/多形状解析/端点隔离/单节预算 1500）；`test_ai_verify.LlmTruncateBudgetTest` 新增 2 项（退化同预算重试、假端点空白洪泛）；`perf/gen/guard_gen.py` PASS（render 黄金哈希 25/25，写稿相关单测 82 项全过）；`perf/gen/{BRIEF.md,基线.md,报告.md,ceilings.json,golden_render.json,bench_gen.py,guard_gen.py}` 与各轮 JSON（baseline_single_case/exp1-6/exp_run/fast_2-4/pair_old_1/retest_after_fix）入库。
+- **范围**：只提交 `scripts/{ai_verify,gen_platform_md,gen_thick,test_ai_verify,test_gen_sections}.py`、`perf/gen/**`、本条 CHANGELOG。**未纳入**遗留无关变动：`data/*.json` 14 个、`out/articles/{cooldock,viktor}.html`、未跟踪 `drafts/newbatch/tencentcloud/sandra-ai.md`。用户确认提交，随 post-commit 自动推 origin/main。
+
+## #347 未跟踪 tencentcloud 草稿入库（sandra-ai.md）
+
+- **背景**：用户「未跟踪的 draft 文件也提交进去」；#346 后工作区仅余 1 个未跟踪文件 `drafts/newbatch/tencentcloud/sandra-ai.md`。
+- **文件**：腾讯云平台 Sandra AI 成稿（8963 字节，22 行，LF 且末尾换行）；标题 `# Sandra AI：给车行做AI语音前台的工程拆解`；首行与文末各有 1 份 `<!-- 调性体检：通过（tencentcloud，硬禁忌 0 项） -->`（双处注释格式）；正文为 4 节工程拆解稿。
+- **范围/验证**：只提交该草稿 + 本条 CHANGELOG；遗留 `data/*.json` 14 个与 `out/articles/{cooldock,viktor}.html` 仍未提交。行尾与七道闸通过，随 post-commit 自动推 origin/main。
+
+## #348 12-18 发布流程遗留 14 个 JSON 台账入库
+
+- **背景**：用户「那 14 个 json 也一起提交进去」；这批是 12-18 发布/回读/封面核验流程留下的数据台账更新（+154/-1，14 文件）。
+- **逐文件**：`bili_drafts.json`（补登 viktor aid=350233）、`bili_published.json`（viktok 备注 + lichess id=54443973）、`cnblogs_drafts.json`（3dplotter id=24012421 已发）、`csdn_drafts.json`（meerkats-ai id=172688187）、`zhihu_drafts.json`（tool-site-teardown id=2117253736053710849 已发）、`cover_readback.json`（7running/aliyun 与 sandra-ai/tencentcloud 封面回读）、`publish_manifest.json`（bilibili lichess published）、`publish_kind_log.json`（stealth-rdp send-draft FIFO）、`xhs_published.json`（stealth-rdp）、`toutiao_published.json`（aeo-engine gid=7720646578012160531）、`wechat_published.json` + `wechat_standalone.json`（medvi publish 发表，appmsgid 100001580 / 已发表 2247485229）、`yun_finalize.json`（7running 社区稿 auditing article=1801662 与 sandra-ai 腾讯云草稿/文章 id）、`longtail_sync.json`（7running 长尾同步失败记录：阿里云编辑器未出现）。
+- **范围/验证**：只提交上述 14 个 `data/*.json` + 本条 CHANGELOG；`out/articles/{cooldock,viktor}.html` 仍未提交。行尾闸与七道闸通过，随 post-commit 自动推 origin/main。
+
+## #349 out/articles 两篇成稿产物更新入库（cooldock / viktor）
+
+- **背景**：用户「cooldock.html 和 viktor.html 也一起提交」；这是工作区最后两个未提交文件。
+- **out/articles/cooldock.html**：仅 1 行措辞修订——「来源与边界」段把「TrustMRR 收录的支付网关直读快照」改为「TrustMRR 收录的公开记录快照」，消除支付网关直读表述；其余内容不变（LF + 末尾换行）。
+- **out/articles/viktor.html**：替换为 bilibili 平台成稿产物——首行与文末各 1 份 `<!-- 调性体检：通过（bilibili，硬禁忌 0 项） -->`，标题「Viktor：住进 Slack 的 AI 同事，跨系统把活干完」，4 节正文（9688 字节、13 行、LF + 末尾换行）；原文章 HTML 被整篇替换。
+- **范围/验证**：只提交上述 2 个 HTML + 本条 CHANGELOG；行尾闸与七道闸通过，提交后工作区干净，随 post-commit 自动推 origin/main。
+
+## #350 发布等待第二轮条件轮询 + 腾讯云真发实测两处修复（upload_remote --file / verify_cover_after_submit）
+
+- **背景**：① 12-18 第二轮发布提速（huashu-flash「发布速度提高 10 倍」续作）：#344 已改 5 个脚本，本轮继续压余下大户 `xhs_publish.py` / `wechat_publish.py` / `toutiao_publish.py` 的固定空等。② 12-19 用户要求「先拿个 CDP 浏览器登录态跑一次 publish_one」：用 9228 常驻 `chrome-yun-profile` 登录态真发腾讯云 `tool-site-teardown`，暴露并修掉两个真实问题。
+- **改动①（三脚本等待改条件轮询，固定 `time.sleep` 预算 HEAD → 当前）**：`xhs_publish.py` 37 处/58.2s → 24 处/16.2s（3.6x）；`wechat_publish.py` 79 处/113.7s → 67 处/100.1s（-13.6s）；`toutiao_publish.py` 62 处/142.6s → 54 处/121.4s（-21.2s）；三脚本合计 314.5s → 237.7s（-76.8s），超时上限不增。小红书：新开页/navigate 后 4s、6s、切 tab 2s×6、草稿抽屉、编辑器就绪、发布就绪、笔记管理页回读、两处发布成功跳转；公众号：封面 href、渲染/字体等待、图片进 mmbiz 图床、jsapi 设封面、正文注入长度、appmsgid、编辑器 #title、原创弹窗、赞赏弹窗与最近账户候选（人工扫码保留）；头条：`_open`、`open_api_session`、`grab_anti_token`、两处已发表列表读取（4s + 3.5s/页）、正文注入后 1.5s、`_wait_autosave` 2s 粒度。`ui_wait.wait_value` 在 `CASE_LIB_FAST_WAIT=0` 时改为「睡满 timeout 再读一次最终值」（与 `wait_until` 的固定 sleep 回退一致）。
+- **改动②（`publish_one.upload_remote` 补 `--file pack`·建稿与过闸同源）**：真实 bug —— `sync_longtail.py` 不带 `--file` 时默认读 `drafts/wechat/<case>.md`（11-23 老母版），而闸校验/发表读 `drafts/newbatch/<platform>/<case>.md`；首跑建出的腾讯云草稿 365865 标题/正文都不是过闸那篇（已用 `tc_draft_purge.py 365865 --yes` 删除、草稿箱回读确认、还原台账 db 行并备份 `tmp/ledger.db.bak-20261219-before-tool-site-teardown-cleanup`）。修法：`upload_remote(platform, case, dry=False, pack=None)` 有 pack 即传 `--file`，`run()` 传当前过闸 pack；重传得到正确草稿 **draftId=365866（20s，标题 28 字正文一致）**。新增 `UploadRemote.test_upload_passes_pack_file`。
+- **改动③（`yun_finalize.verify_cover_after_submit`·199s 根因修复）**：真发 `--tc-draft 365866` rc=0 实际总耗时 **200s**（`yun_finalize` 199s），articleId=**2815352**（台账 `auditing`，匿名页 404 不记 published）。根因：新文章提交后长期「审核中」，`_card_of` 返回 `('', '审核中')` 而 `verify_cover_online` 只在 `state=='已发布'` 才认封面 ⇒ 必等满 180s 超时再落抽屉兜底（抽屉读到封面即成功）。新顺序：卡片快读（≤5s）→ 未到已发布立刻抽屉判据（预算 min(40s, 剩余)）→ 剩余预算走 `verify_cover_online` 兜底；`publish_tencent` 改调它。预计下次新发 ~20–40s（已如实标注待下次真发复测）。新增 `VerifyCoverAfterSubmit` 3 项（审核中立刻走抽屉不再等卡片 / 已发布带封面直接返回 / 抽屉未过再用卡片轮询兜底）。真发台账入库：`data/yun_finalize.json`（tc_draft 365866 / tc_article 2815352）、`data/longtail_sync.json`（tool-site-teardown-2026-12-19-1 草稿 365866）、`data/cover_readback.json`（线上文章 2815352 封面回读 ok）。
+- **证据/护栏**：`perf/publish/wait_budget.py` 扩为 8 文件可复跑，`wait_budget.json` 更新、上一轮快照另存 `wait_budget_r1.json`（未跟踪新文件，一并入库）；`perf/publish/实验日志.md`、`报告.md` 已补第二轮与真发实测结论。真发日志 `perf/publish/live_tc_*.log` 被 `.gitignore` 的 `*.log` 忽略，未入库。
+- **验证**：`test_ui_wait + test_xhs_publish + test_wechat_publish + test_toutiao_publish + test_yun_finalize + test_publish_one` **381 项 OK**（新增 ui_wait 1 项、test_publish_one 1 项、test_yun_finalize 3 项）。
+- **范围**：只提交上述 17 个文件（9 个脚本 + data 3 个 JSON + perf/publish 5 个：wait_budget.py / wait_budget.json / wait_budget_r1.json / 实验日志.md / 报告.md）+ 本条 CHANGELOG 共 18 个；工作区无留下批。用户「提交吧，这次改了 verify_cover_after_submit」确认，随 post-commit 自动推 origin/main。
+## #351 入库链路提速 10 倍（huashu-flash：S3 预核条级/页级并发 + 渲染对冲，S4 起草条级并发）
+
+- **背景**：用户「使用 huashu-flash skill 把入库速度提高 10 倍」；按闪电.skill 口径先定「打开到能用」（S3 AI 预核 `verify_one` + S4 正文起草 `draft_one`），固定 5 条 fixture 真网络真 LLM 测基线，再逐步优化并上棘轮。
+- **基线**（`perf/ingest/baseline_verify.json` / `baseline_draft.json`，5 条：vsub / wireflow-ai / bankconv / sceneai / ai-keyboard-orki）：S3 预核 **728.19s**（串行：render 276s + search 184s + fetch 181s 为主要组成）；S4 起草 **58.08s**；合计 786.27s。
+- **改动① `scripts/ai_verify.py`**：新增 `verify_many(cands, admin, publish=False, min_score=0, workers=…)` 条级并发（每条日志整段缓冲不交错、单条异常隔离，`workers=1` 回退原串行）；`collect_pages()` 已知地址/搜索/孪生 HTML 保序并发（批 ≤ 剩余名额，抓取次数不增，页面列表/顺序与串行逐字一致，官方 `.md` 已命中则跳过孪生 HTML）；`_fetch_known_one()` 渲染对冲（`fetch_text` 超过 `CASE_LIB_RENDER_HEDGE_SEC`（默认 4s）未回即并行起 `render_page`，抓取成功且够长则丢弃渲染结果，判据不变）；`trustmrr_discovery/index/sitemap` 三缓存加可重入 `RLock`（并发首次填充不重复拉取/互相覆盖）；`LAST_ENDPOINT` 改线程局部 `last_endpoint()` 读端点谱系。
+- **改动② `scripts/verify_cookie.py`**：批预核改调 `verify_many()`；新增 `--workers`（默认读 `CASE_LIB_INGEST_WORKERS`=5，1=原串行）。
+- **改动③ `scripts/draft_case_text.py`**：抽出 `draft_targets()` 条级并发（每条成功即 `save` 落盘、失败条计入 fail 不落盘、守卫/重试树原样；`workers=1` 回退原串行循环），新增 `--workers`。
+- **改动④ `scripts/test_ingest_fast.py`（新，9 项）**：并发与串行结果逐字一致且更快、官方 `.md` 命中跳过孪生 HTML、搜索补料保序不多抓、env 解析与上限、`verify_many` 保序/异常隔离/`workers=1` 回退、`draft_targets` 全部入 stage 每条落盘/失败计数。试过的负收益已回退：S4 拆两路字段并行（单条 24.77→10.95s）在 5 条并发下 10 路 LLM 反而 33.42s，未保留。
+- **结果（固定 5 条，`perf/ingest/报告.md`）**：S3 after3 **69.25s（10.51x vs 基线）/ after4 71.68s（10.16x）**；同代码串行开关对照 507.39s → 71.68s = **7.08x**。S4 最好轮 **14.18s（4.10x）**、配对 48.74s → 21.77s = **2.24x**（常态 21.77–25.32s，2.24–2.65x）。S3+S4 合计 786.27s → 93.58s（**8.40x**，最佳组合 83.43s = 9.42x）；同段配对 556.13s → 93.45s = 5.95x。**整链 10x 未稳定达成，如实记**：S3 相对基线已 10.2–10.5x、同段配对 7.1–7.3x；S4 受单条 LLM 8–22s 与守卫打回重试限制。剩余卡点：慢站 15–27s fetch 叠加 40s 渲染超时（下调会丢慢成功页，未擅改）、单条 LLM 延迟。
+- **护栏/证据**：`perf/ingest/`（`BRIEF.md / 基线.md / 实验日志.md / 报告.md`、`bench_ingest.py`、`guard_ingest.py`、`golden_ingest.json`、`ceilings.json`、`last_bench.json` 及各轮 JSON）。`guard_ingest.py` 全绿：`collect` 2 场景 + `draft_guard` 4 项黄金一致；`test_ai_verify/test_draft_case_text/test_verify_rules/test_fetch_tm_md/test_ingest_fast` **256 项 OK**；棘轮 `verify 71.68s ≤ 85s` / `draft 21.90s ≤ 26s` OK。已知存量红（非本轮引入、未纳入）：`test_triage.RealData.test_判归档的都没数字`（现实数据 autoreels 有数字却判归档）。`perf/ingest/*.log` 被 `.gitignore` 的 `*.log` 忽略未入库。
+- **逃生开关（一键回改动前）**：`CASE_LIB_INGEST_WORKERS=1`（条级串行）、`CASE_LIB_FETCH_WORKERS=1`（页级串行）、`CASE_LIB_RENDER_HEDGE_SEC=0`（关渲染对冲）；三者同设即原行为。
+- **范围**：`.gitignore`（补 `perf/publish/live_tc_*.log` 规则，上轮遗留一并入库）+ `scripts/{ai_verify,draft_case_text,verify_cookie}.py` + 新 `scripts/test_ingest_fast.py` + `perf/ingest/` 19 个文件（不含被忽略的 6 个 `.log`）+ 本条 CHANGELOG 共 25 个文件；无留下批。提交后随 post-commit 自动推 origin/main。

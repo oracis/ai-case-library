@@ -1,0 +1,43 @@
+{
+ "ids": [
+  "picoo",
+  "advanced-gsc-mcp",
+  "sotie-ai-best-friend",
+  "citron-app",
+  "changelogfy"
+ ],
+ "plats": [
+  "aliyun",
+  "cnblogs",
+  "csdn",
+  "tencentcloud",
+  "zhihu"
+ ],
+ "sha256": {
+  "aliyun/picoo": "1144f2ba3ab42befdeea306266c3d396d7eb4298ab390c83790a1ce3227587f5",
+  "cnblogs/picoo": "ec4fc6a493c47485e244196c6552874987fb73167407f117e091474858c078eb",
+  "csdn/picoo": "08188b4fbfb5b1ad2c4fe4f44ca1e43f03ec7e30821f2feccc7ecc2b4ad6ff93",
+  "tencentcloud/picoo": "ddfe79d7ee0fa52515b48d26eda96e052e49f04afbc6839c46be2a6520ea4385",
+  "zhihu/picoo": "8b422b3684d797e6820df300abae4e0020dcea1eaf4c4d5861169258aaa12c60",
+  "aliyun/advanced-gsc-mcp": "b8c788f46e06db815525a339e104a305900287570e3bbd580e40ecfe711b9919",
+  "cnblogs/advanced-gsc-mcp": "bf4e793cf2cb3b18d1d46463e96298a747bd5a069cdf2abc39dc372669df88f1",
+  "csdn/advanced-gsc-mcp": "086a7608e05a252ca1850b6935f7ea9611748a1792a7e981aab832a0e10e13f5",
+  "tencentcloud/advanced-gsc-mcp": "9c605b716665d541ef0eb119affad119fd9f62da26c57613b4d9b638c0ac9924",
+  "zhihu/advanced-gsc-mcp": "6a9b427b8ae3894f7aff9a086bfa1befb7c174d36e712c382243c4614eecf8bd",
+  "aliyun/sotie-ai-best-friend": "6e3d15ab41c743976ab9e920dfb0daafebffb5775892e823311d4cd95e2266d3",
+  "cnblogs/sotie-ai-best-friend": "c21a76e07c4d746c56a0b8e5f21d8e112acd3d9c2f6f4f427480c70801e355b9",
+  "csdn/sotie-ai-best-friend": "19f34042b5dc8622f6323c1ad3de5bf44e793ab6cee3b3cd58d3da8b891f18a7",
+  "tencentcloud/sotie-ai-best-friend": "7e9512ed5e725dff17d30496f4fbbdb28f7f7d4b48e3e2fe3f2e9e7820ca0b0d",
+  "zhihu/sotie-ai-best-friend": "bd8d051ebe0dc31cf857ca87942a6c584b0514e72366d88235476b7ea373193b",
+  "aliyun/citron-app": "e28f99059dce02cc6b8136ad8d7e53756809023d04b7525f0fb1cdfd3fc00f34",
+  "cnblogs/citron-app": "03648c482110aa0ddcad7d60d1cfd40c04023fa8ce4d11c478f3e8291569e4bf",
+  "csdn/citron-app": "44bb0f08981c6e1420d51f6d04d4244fa9c6e6e30d7c0330da5979b59555b06c",
+  "tencentcloud/citron-app": "ed379d7327b91634396cf483f8e15eb17e576f13833fa384ffcfcc996ed0bedb",
+  "zhihu/citron-app": "290f027e3c2a0ffb07584d3b25b60a94f6cc778dc11c0bfd70bb450c6d728952",
+  "aliyun/changelogfy": "bca0c23ff93b8e4a2a3ae0d088ff5778013a8ba16ca81732bf83945dc1ac6c1e",
+  "cnblogs/changelogfy": "1e2e9a35303d2b07cb7570a85f7b6db3d3f23d7f7323a2d7e4b274d314bd882b",
+  "csdn/changelogfy": "391de7e7c2238169344d7026a1c8c550293a6e8a1ce3e99a7eddc8a9cef0fc26",
+  "tencentcloud/changelogfy": "27db5de15d0f0e7c9a7a4e71322fc8934fdc28ab0e2a0dbeda67aa124b58f3e4",
+  "zhihu/changelogfy": "a6006a68f61cc90d49edaac64b2cab40fe143d527030f9ff535a12bc5b1c4f62"
+ }
+}

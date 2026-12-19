@@ -13,6 +13,7 @@
 """
 import os
 import sys
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -187,6 +188,69 @@ class TencentNoDuplicateSubmit(unittest.TestCase):
         self.assertIn("禁止重跑", fn, "封面复核失败没标「禁止重跑」")
         self.assertIn("会产生第二篇", fn, "静默失败没警示会重复提交")
         self.assertIn("幂等闸", fn, "幂等命中日志缺标记")
+
+
+class VerifyCoverAfterSubmit(unittest.TestCase):
+    """2026-12-19 真发 `tool-site-teardown`（199s）实测：
+    新文提交后卡片恒为「审核中」无缩略图 ⇒ `verify_cover_online` 必等满 180s；
+    新顺序「卡片快读 → 审核中立刻抽屉判据 → 卡片轮询兜底」把这段空等去掉。
+    """
+
+    def setUp(self):
+        self._orig = (F._card_of, F.verify_cover_in_drawer,
+                      F.verify_cover_online)
+        self.cdp = type("Cdp", (), {"open": lambda s, url: None})()
+
+    def tearDown(self):
+        (F._card_of, F.verify_cover_in_drawer,
+         F.verify_cover_online) = self._orig
+
+    def test_审核中立刻走抽屉不再等卡片(self):
+        F._card_of = lambda cdp, aid: ("", "审核中")
+        seen = {}
+
+        def fake_drawer(cdp, aid, timeout=90):
+            seen["t"] = timeout
+            return True, "抽屉封面：https://x/cover.jpeg"
+
+        def boom(*a, **kw):
+            raise AssertionError("抽屉命中后不该再走 180s 卡片轮询")
+        F.verify_cover_in_drawer = fake_drawer
+        F.verify_cover_online = boom
+        t0 = time.time()
+        ok, info = F.verify_cover_after_submit(self.cdp, "2815352",
+                                               timeout=180)
+        self.assertTrue(ok)
+        self.assertIn("抽屉封面", info)
+        self.assertLessEqual(seen["t"], 40.0, "抽屉预算应封顶 40s")
+        self.assertLess(time.time() - t0, 2.0)
+
+    def test_已发布带封面直接返回(self):
+        F._card_of = lambda cdp, aid: ("https://cdn/cover.jpg", "已发布")
+
+        def boom(*a, **kw):
+            raise AssertionError("卡片已给出已发布+封面，不该再走抽屉/轮询")
+        F.verify_cover_in_drawer = boom
+        F.verify_cover_online = boom
+        ok, info = F.verify_cover_after_submit(self.cdp, "1", timeout=180)
+        self.assertTrue(ok)
+        self.assertEqual(info, "https://cdn/cover.jpg")
+
+    def test_抽屉未过再用卡片轮询兜底(self):
+        F._card_of = lambda cdp, aid: ("", "审核中")
+        F.verify_cover_in_drawer = lambda cdp, aid, timeout=90: (False, "无")
+        seen = {}
+
+        def fake_online(cdp, aid, timeout=360, **kw):
+            seen["t"] = timeout
+            return False, "封面仍是改前那张"
+        F.verify_cover_online = fake_online
+        ok, info = F.verify_cover_after_submit(self.cdp, "1", timeout=180)
+        self.assertFalse(ok)
+        self.assertIn("封面仍是改前那张", info)
+        self.assertGreater(seen.get("t", 0), 1.0)
+        self.assertLessEqual(seen.get("t", 0), 180.0)
+
 
 
 if __name__ == "__main__":

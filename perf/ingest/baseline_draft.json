@@ -1,0 +1,59 @@
+{
+ "ts": "2026-12-19 00:58:18",
+ "results": {
+  "draft": {
+   "stage": "draft",
+   "total_s": 58.08,
+   "items": [
+    {
+     "id": "vsub",
+     "slug": "vsub",
+     "sec": 7.11,
+     "ok": true,
+     "needs_human": false,
+     "problems": [],
+     "err": null
+    },
+    {
+     "id": "wireflow-ai",
+     "slug": "wireflow-ai",
+     "sec": 10.85,
+     "ok": true,
+     "needs_human": false,
+     "problems": [],
+     "err": null
+    },
+    {
+     "id": "bankconv",
+     "slug": "bankconv",
+     "sec": 11.15,
+     "ok": true,
+     "needs_human": false,
+     "problems": [],
+     "err": null
+    },
+    {
+     "id": "ai-keyboard-orki",
+     "slug": "ai-keyboard-orki",
+     "sec": 20.6,
+     "ok": true,
+     "needs_human": false,
+     "problems": [],
+     "err": null
+    },
+    {
+     "id": "playr-ai-soccer-coach",
+     "slug": "playr-ai-soccer-coach",
+     "sec": 8.37,
+     "ok": true,
+     "needs_human": false,
+     "problems": [],
+     "err": null
+    }
+   ],
+   "workers": {
+    "ingest": ""
+   }
+  }
+ }
+}

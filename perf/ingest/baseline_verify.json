@@ -1,0 +1,281 @@
+{
+ "ts": "2026-12-19 00:59:18",
+ "results": {
+  "verify": {
+   "stage": "verify",
+   "total_s": 728.19,
+   "items": [
+    {
+     "id": "vsub",
+     "sec": 204.33,
+     "ok": true,
+     "verdict": "可发布 · 精品（质量分 35，2 项待人工复核）",
+     "score": 35,
+     "pages": 1,
+     "err": null
+    },
+    {
+     "id": "wireflow-ai",
+     "sec": 114.07,
+     "ok": true,
+     "verdict": "可发布 · 精品（质量分 15，4 项待人工复核）",
+     "score": 15,
+     "pages": 1,
+     "err": null
+    },
+    {
+     "id": "bankconv",
+     "sec": 188.36,
+     "ok": true,
+     "verdict": "可发布 · 精品（质量分 50，2 项待人工复核）",
+     "score": 50,
+     "pages": 1,
+     "err": null
+    },
+    {
+     "id": "sceneai",
+     "sec": 110.91,
+     "ok": true,
+     "verdict": "可发布 · 精品（质量分 50，4 项待人工复核）",
+     "score": 50,
+     "pages": 1,
+     "err": null
+    },
+    {
+     "id": "ai-keyboard-orki",
+     "sec": 110.51,
+     "ok": true,
+     "verdict": "可发布 · 精品（质量分 60，1 项待人工复核）",
+     "score": 60,
+     "pages": 2,
+     "err": null
+    }
+   ],
+   "counts": {
+    "fetch": 12,
+    "search": 15,
+    "render": 8,
+    "llm": 5
+   },
+   "timings": {
+    "llm": [
+     {
+      "start": 196.64,
+      "sec": 7.69,
+      "ok": true,
+      "len": 1247
+     },
+     {
+      "start": 304.9,
+      "sec": 13.5,
+      "ok": true,
+      "len": 1536
+     },
+     {
+      "start": 496.79,
+      "sec": 9.97,
+      "ok": true,
+      "len": 1394
+     },
+     {
+      "start": 609.29,
+      "sec": 8.39,
+      "ok": true,
+      "len": 1423
+     },
+     {
+      "start": 717.67,
+      "sec": 10.53,
+      "ok": true,
+      "len": 1576
+     }
+    ],
+    "fetch": [
+     {
+      "start": 37.05,
+      "sec": 23.91,
+      "url": "https://trustmrr.com/startup/vsub.md"
+     },
+     {
+      "start": 96.45,
+      "sec": 28.19,
+      "url": "https://trustmrr.com/startup/vsub"
+     },
+     {
+      "start": 164.75,
+      "sec": 3.3,
+      "url": "https://vsub.lemonsqueezy.com"
+     },
+     {
+      "start": 204.33,
+      "sec": 7.77,
+      "url": "https://trustmrr.com/startup/wireflow-ai.md"
+     },
+     {
+      "start": 212.1,
+      "sec": 18.3,
+      "url": "https://wireflow.ai"
+     },
+     {
+      "start": 318.4,
+      "sec": 7.78,
+      "url": "https://trustmrr.com/startup/bankconv.md"
+     },
+     {
+      "start": 346.45,
+      "sec": 19.66,
+      "url": "https://trustmrr.com/startup/bankconv"
+     },
+     {
+      "start": 406.3,
+      "sec": 21.34,
+      "url": "https://bankconv.com"
+     },
+     {
+      "start": 506.77,
+      "sec": 11.69,
+      "url": "https://trustmrr.com/startup/orixadesign-llc.md"
+     },
+     {
+      "start": 518.46,
+      "sec": 16.43,
+      "url": "https://sceneai.art"
+     },
+     {
+      "start": 617.68,
+      "sec": 20.29,
+      "url": "https://trustmrr.com/startup/ai-keyboard-orki.md"
+     },
+     {
+      "start": 670.05,
+      "sec": 2.05,
+      "url": "https://apps.apple.com/app/id6469163944"
+     }
+    ],
+    "search": [
+     {
+      "start": 168.05,
+      "sec": 11.41,
+      "q": "vsub official site pricing"
+     },
+     {
+      "start": 179.46,
+      "sec": 17.18,
+      "q": "\"vsub\" MRR ARR revenue founder"
+     },
+     {
+      "start": 270.63,
+      "sec": 11.68,
+      "q": "Wireflow AI official site pricing"
+     },
+     {
+      "start": 282.31,
+      "sec": 11.47,
+      "q": "\"Wireflow AI\" MRR ARR revenue founder"
+     },
+     {
+      "start": 293.78,
+      "sec": 11.12,
+      "q": "\"Wireflow AI\" Wireflow is the best AI workflow canvas "
+     },
+     {
+      "start": 455.37,
+      "sec": 11.75,
+      "q": "BankConv official site pricing"
+     },
+     {
+      "start": 467.12,
+      "sec": 16.72,
+      "q": "\"BankConv\" MRR ARR revenue founder"
+     },
+     {
+      "start": 483.84,
+      "sec": 12.95,
+      "q": "\"BankConv\" Converts PDF bank and credit card statem"
+     },
+     {
+      "start": 575.02,
+      "sec": 11.4,
+      "q": "Sceneai official site pricing"
+     },
+     {
+      "start": 586.42,
+      "sec": 11.55,
+      "q": "\"Sceneai\" MRR ARR revenue founder"
+     },
+     {
+      "start": 597.97,
+      "sec": 11.32,
+      "q": "\"Sceneai\" Beautiful AI Prompt Library, Made for Cr"
+     },
+     {
+      "start": 672.1,
+      "sec": 11.89,
+      "q": "AI Keyboard - Orki official site pricing"
+     },
+     {
+      "start": 683.99,
+      "sec": 11.13,
+      "q": "\"AI Keyboard - Orki\" MRR ARR revenue founder"
+     },
+     {
+      "start": 695.11,
+      "sec": 11.45,
+      "q": "TrustMRR AI Keyboard - Orki"
+     },
+     {
+      "start": 706.56,
+      "sec": 11.1,
+      "q": "\"AI Keyboard - Orki\" Orki is an AI keyboard for iPhone and iP"
+     }
+    ],
+    "render": [
+     {
+      "start": 60.96,
+      "sec": 35.49,
+      "url": "https://trustmrr.com/startup/vsub.md"
+     },
+     {
+      "start": 124.63,
+      "sec": 40.12,
+      "url": "https://trustmrr.com/startup/vsub"
+     },
+     {
+      "start": 230.4,
+      "sec": 40.23,
+      "url": "https://wireflow.ai"
+     },
+     {
+      "start": 326.19,
+      "sec": 20.27,
+      "url": "https://trustmrr.com/startup/bankconv.md"
+     },
+     {
+      "start": 366.11,
+      "sec": 40.19,
+      "url": "https://trustmrr.com/startup/bankconv"
+     },
+     {
+      "start": 427.64,
+      "sec": 27.73,
+      "url": "https://bankconv.com"
+     },
+     {
+      "start": 534.89,
+      "sec": 40.13,
+      "url": "https://sceneai.art"
+     },
+     {
+      "start": 637.97,
+      "sec": 32.08,
+      "url": "https://trustmrr.com/startup/ai-keyboard-orki.md"
+     }
+    ]
+   },
+   "workers": {
+    "ingest": "",
+    "fetch": ""
+   }
+  }
+ }
+}

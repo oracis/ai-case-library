@@ -1727,5 +1727,58 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-17 13:32:47"
+ },
+ "7running-2026-12-18-1": {
+  "case": "7running",
+  "title": "为跑者定制和自适应的训练计划：负载形状怎么反过来约束架构（7Running）",
+  "platforms": {
+   "aliyun": {
+    "ok": false,
+    "err": "等不到阿里云编辑器（#title 不出现）"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-18 21:13:46"
+ },
+ "7running-2026-12-18-2": {
+  "case": "7running",
+  "title": "为跑者定制和自适应的训练计划：负载形状怎么反过来约束架构（7Running）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1767611",
+    "url": "https://developer.aliyun.com/article/new?edit=1767611#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-18 21:26:29"
+ },
+ "sandra-ai-2026-12-18-1": {
+  "case": "sandra-ai",
+  "title": "Sandra AI：给车行做AI语音前台的工程拆解",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "365844",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=365844"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-18 22:45:48"
+ },
+ "tool-site-teardown-2026-12-19-1": {
+  "case": "tool-site-teardown",
+  "title": "采集器设计笔记：有界抓取、正则静默失败与跨源求交的假阳性",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "365866",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=365866"
+   }
+  },
+  "category": "人工智能",
+  "cover": "",
+  "via": "cdp-9228",
+  "ts": "2026-12-19 00:37:22"
  }
 }

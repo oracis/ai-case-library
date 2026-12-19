@@ -563,6 +563,12 @@
     "kind": "ai",
     "at": "2026-12-16 12:49",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "stealth-rdp",
+    "kind": "ai",
+    "at": "2026-12-18 14:26",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "aliyun": [

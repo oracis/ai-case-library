@@ -1,0 +1,118 @@
+{
+ "task": "gen_platform_md main bench",
+ "env": {
+  "CASE_LIB_GEN_WORKERS": "1",
+  "CASE_LIB_GEN_FAST": "0"
+ },
+ "ids": "picoo",
+ "platforms": "zhihu,cnblogs,csdn,aliyun,tencentcloud",
+ "wall_sec": 239.8,
+ "rc": 1,
+ "error": null,
+ "llm_calls": 10,
+ "llm_sum_sec": 239.38,
+ "calls": [
+  {
+   "start": 0.34,
+   "sec": 12.05,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1254
+  },
+  {
+   "start": 12.4,
+   "sec": 13.34,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1636
+  },
+  {
+   "start": 25.75,
+   "sec": 20.49,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1755
+  },
+  {
+   "start": 46.25,
+   "sec": 17.75,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1697
+  },
+  {
+   "start": 64.0,
+   "sec": 17.27,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1473
+  },
+  {
+   "start": 81.28,
+   "sec": 27.68,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2937
+  },
+  {
+   "start": 108.96,
+   "sec": 25.41,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 2892
+  },
+  {
+   "start": 134.39,
+   "sec": 43.09,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4772
+  },
+  {
+   "start": 177.49,
+   "sec": 19.08,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 1438
+  },
+  {
+   "start": 196.57,
+   "sec": 43.22,
+   "model": "Sage-A1.5",
+   "tag": "主",
+   "max_tokens": 9000,
+   "content_len": 4162
+  }
+ ],
+ "outputs": {
+  "zhihu/picoo": {
+   "exists": false
+  },
+  "cnblogs/picoo": {
+   "exists": false
+  },
+  "csdn/picoo": {
+   "exists": true,
+   "chars": 2844,
+   "red_hits": 0,
+   "tone_comments": 2,
+   "tone_hits": []
+  },
+  "aliyun/picoo": {
+   "exists": false
+  },
+  "tencentcloud/picoo": {
+   "exists": false
+  }
+ },
+ "ts": "2026-12-18 23:27:36"
+}

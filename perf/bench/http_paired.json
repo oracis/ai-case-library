@@ -1,0 +1,26 @@
+{
+ "runs": 12,
+ "A_baseline": {
+  "summary": {
+   "p50": 333.26,
+   "p75": 399.08,
+   "p95": 458.21,
+   "min": 302.16,
+   "max": 460.95
+  },
+  "bytes": 4003218
+ },
+ "B_cached": {
+  "summary": {
+   "p50": 12.52,
+   "p75": 15.51,
+   "p95": 28.75,
+   "min": 10.55,
+   "max": 33.94
+  },
+  "bytes": 4003218
+ },
+ "p75_reduction": 0.9611,
+ "speedup_x": 25.73,
+ "bytes_identical": true
+}

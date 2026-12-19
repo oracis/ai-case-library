@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-18 06:08:02",
-  "added": 57,
+  "ran_at": "2026-12-19 05:54:30",
+  "added": 59,
   "by_source": {
-    "hn": 45,
-    "trustmrr": 12
+    "hn": 46,
+    "trustmrr": 13
   },
   "inbox_total": 400,
-  "archived_this_run": 57,
-  "archive_total": 3907,
+  "archived_this_run": 59,
+  "archive_total": 3966,
   "top": [
     {
-      "name": "ScanStay.io",
-      "headline": "MRR $102，TrustMRR 第 5334 名",
+      "name": "Maybole.ai",
+      "headline": "MRR $816，TrustMRR 第 4422 名",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/revender"
+      "url": "https://trustmrr.com/startup/maybole-ai"
     },
     {
-      "name": "Helm",
-      "headline": "累计收入 $2（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "电商",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/helm-1"
-    },
-    {
-      "name": "Built with Muse",
-      "headline": "累计收入 $200（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "营销工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/built-with-muse"
-    },
-    {
-      "name": "LayerSplit",
-      "headline": "近 30 天收入 $180",
+      "name": "AskStanley AI",
+      "headline": "近 30 天收入 $7,066",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/layersplit"
+      "url": "https://trustmrr.com/startup/askstanley-llc"
     },
     {
-      "name": "Nvidia Proposes New Revenue-Sharing Terms to Cloud Providers",
-      "headline": "未获取",
-      "heat": 3,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-17/nvidia-proposes-new-revenue-sharing-terms-to-cloud-providers"
+      "name": "Glance",
+      "headline": "MRR $103，TrustMRR 第 5957 名",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/glance"
     },
     {
-      "name": "Rough Estimate",
-      "headline": "TrustMRR 收录（收入未公开）",
+      "name": "Formato",
+      "headline": "近 30 天收入 $550",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/formato"
+    },
+    {
+      "name": "SaasUnlock",
+      "headline": "近 30 天收入 $1,241",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/silent-tone-enterprises"
+      "url": "https://trustmrr.com/startup/saasunlock"
     },
     {
-      "name": "Microlens",
-      "headline": "TrustMRR 收录（收入未公开）",
+      "name": "taletok",
+      "headline": "近 30 天收入 $3,588",
       "heat": 0,
-      "category": "Analytics",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/microlens"
+      "url": "https://trustmrr.com/startup/taletok"
     },
     {
-      "name": "Kitten Red",
-      "headline": "未获取",
-      "heat": 65,
+      "name": "Distribution Factory",
+      "headline": "疑似金额 $1000",
+      "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/FedNazar/KittenRed"
+      "url": "https://telosplatforms.com/products/distribution-factory"
+    },
+    {
+      "name": "Niblings",
+      "headline": "未获取",
+      "heat": 1,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://bloodynora.ai/"
     }
   ]
 }

@@ -40,6 +40,7 @@ os.environ.setdefault("NO_PROXY", "*")
 import chrome_cdp_launch as L          # noqa: E402
 import csdn_publish as C               # noqa: E402
 import wechat_publish as wp            # noqa: E402
+import ui_wait as W                    # noqa: E402
 
 PORT = 9224
 
@@ -182,7 +183,11 @@ def _open_drawer_real_click(cdp, log=print, wait_total=24):
         }
         return 1;
     })()""")
-    time.sleep(2)
+    # 等编辑器骨架 ready（原固定 sleep(2)；空白编辑器也要先能渲染出占位）
+    W.wait_js(cdp, "(function(){return document.readyState === 'complete' && "
+                   "!!(document.querySelector('input.article-bar__title') "
+                   "|| document.querySelector('button.btn-publish'));})()",
+              2.0, gap=0.2)
     import json as _json
     box = cdp.eval(r"""(function(){
         // 优先 btn-publish（实测唯一可靠锚点）；按文字兜底时必须过滤不可见按钮，
@@ -207,17 +212,13 @@ def _open_drawer_real_click(cdp, log=print, wait_total=24):
         cdp.send("Input.dispatchMouseEvent",
                  {"type": typ, "x": b["x"], "y": b["y"],
                   "button": "left", "clickCount": 1})
-    # 轮询抽屉里的 file input（渲染有延迟）
-    for _ in range(max(1, wait_total // 3)):
-        time.sleep(3)
-        hit = cdp.eval(
-            "!!(document.querySelector('.el-upload__input')"
-            " || document.querySelector('input.cfw-file-input')"
-            " || document.querySelector('.container-coverimage-box input[type=file]')"
-            " || document.querySelector('.cover-upload-box input[type=file]'))")
-        if hit:
-            return "ok"
-    return "INPUT_TIMEOUT"
+    # 轮询抽屉里的 file input（原 3s×8=24s；0.3s 粒度，上限仍 wait_total）
+    hit_js = ("!!(document.querySelector('.el-upload__input')"
+              " || document.querySelector('input.cfw-file-input')"
+              " || document.querySelector('.container-coverimage-box input[type=file]')"
+              " || document.querySelector('.cover-upload-box input[type=file]'))")
+    ok, _ = W.wait_js(cdp, hit_js, float(wait_total), gap=0.3)
+    return "ok" if ok else "INPUT_TIMEOUT"
 
 JS_CONFIRM_CROP = r"""(function () {
   var w = document.querySelector('.vue-image-crop-upload');
@@ -307,22 +308,27 @@ def _feed_and_confirm(cdp, cover, log=print):
     if not node:
         return "", "找不到封面上传的 file input（抽屉没开？）"
     cdp.send("DOM.setFileInputFiles", {"nodeId": node, "files": [os.path.abspath(cover)]})
-    time.sleep(4)
+    # 等裁剪弹窗出现（原固定 sleep(4)）；小图秒出秒确认
+    W.wait_js(cdp, "!!document.querySelector('.vue-image-crop-upload')",
+              4.0, gap=0.2)
     log("  确认裁剪：%s" % cdp.eval(JS_CONFIRM_CROP))
-    # 大图（5MB+）上传 + 服务端处理后回图要十几秒，轮询别死等
+    # 原 10×sleep(4)=40s 等回图：改为 0.4s 粒度轮询到 URL 出现即返回，
+    # 总上限仍 40s（大图慢传也给足时间）；每 4s 打一行等待进度。
     url = ""
-    for i in range(10):
-        time.sleep(4)
+    t0 = time.time()
+    deadline = t0 + 40.0
+    last_log = 0.0
+    pat = re.compile(r"https?://i-blog\.csdnimg\.cn/[^\s'\"]*")
+    while time.time() < deadline:
         url = str(cdp.eval(JS_PREVIEW)).strip()
-        # 2026-12-06：两处真问题一起修。
-        #  ① 预览兜底分支带尺寸前缀（`SMALL:700:https://i-blog.csdnimg.cn/...`），
-        #    旧判据 startswith("http") 把已上传成功的图判成失败，白等 40s。
-        #  ② 只认 `i-blog.csdnimg.cn`（上传产物）；`profile-avatar.csdnimg.cn`
-        #    是页面常驻头像，拿它当封面会写进一张默认头像。
-        m = re.search(r"https?://i-blog\.csdnimg\.cn/[^\s'\"]*", url)
+        m = pat.search(url)
         if m:
             return m.group(0).split("?")[0], ""
-        log("    等待封面回图…(%ds)" % ((i + 1) * 4))
+        el = time.time() - t0
+        if el - last_log >= 4.0:
+            last_log = el
+            log("    等待封面回图…(%ds)" % int(el))
+        time.sleep(0.4)
     return "", "封面预览没拿到 csdnimg 地址（拿到 %r）" % url[:60]
 
 
@@ -331,7 +337,11 @@ def upload_cover_url(cdp, cover, log=print):
     cover = ensure_cover(cover, log)          # 先缩图，别开抽屉白等
     tid = cdp.new_target("https://editor.csdn.net/md/")["id"]
     cdp.connect_target(tid)
-    time.sleep(16)
+    # 等编辑器渲染出标题框/发布按钮（原固定 sleep(16)）
+    W.wait_js(cdp, "(function(){return document.readyState === 'complete' && "
+                   "!!(document.querySelector('input.article-bar__title') "
+                   "|| document.querySelector('button.btn-publish'));})()",
+              16.0, gap=0.3)
     st = _open_drawer_real_click(cdp, log)    # 2026-11-05：合成 click 不可靠，改真实坐标点击+轮询
     log("  点「发布文章」开抽屉：%s" % st)
     if st not in ("ok",):
@@ -345,7 +355,11 @@ def set_cover(cdp, article_id, cover, publish=False, log=print):
     url = "https://editor.csdn.net/md/?articleId=%s" % article_id
     tid = cdp.new_target(url)["id"]
     cdp.connect_target(tid)
-    time.sleep(18)
+    # 等编辑器就绪且 articleId 还在 URL 上（原固定 sleep(18)）
+    W.wait_js(cdp, "(function(){return document.readyState === 'complete' && "
+                   "!!(document.querySelector('input.article-bar__title') "
+                   "|| document.querySelector('button.btn-publish'));})()",
+              18.0, gap=0.3)
     here = str(cdp.eval("location.href"))
     if "articleId=" not in here:
         return "", "编辑器把 articleId 吞了（当前 %s）——这篇在审核中/回收站，先恢复成草稿" % here[:60]

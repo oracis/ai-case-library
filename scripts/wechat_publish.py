@@ -56,6 +56,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from text_clean import clean_placeholders, strip_placeholders  # noqa: E402
 import db  # noqa: E402  SQLite 统一台账：wechat 发布记录写 platform_posts (platform='wechat')
+import ui_wait as W  # noqa: E402  条件等待：页面/接口就绪即继续（原固定 sleep(1) 轮询）
 from cdp_core import WS, CDP  # noqa: E402  re-export: 调用方经 wechat_publish 用基座
 import wechat_text as _wt  # noqa: E402  纯函数层（P1-3），下方显式 re-export
 from wechat_text import (  # noqa: E402  re-export: 调用方经 wechat_publish 用纯函数层
@@ -304,16 +305,16 @@ def _gen_cover(cdp, c, no, out_path):
         # 光看尺寸/文件大小发现不了；后果是封面里「拆解海外 · 第 X 篇」
         # 被切在画面外（用户反馈「封面变小、tag 丢了」）。
         # 双保险：① href 必须是 data:；② 页面里必须有我们自己的 #t-name 节点。
-        href = ""
-        for _ in range(12):
-            time.sleep(0.5)
+        # 原固定 sleep(0.5)×12 轮询：等 cover 页 href 变成 data:（上限 6s 不变）
+        def _data_href():
             try:
-                href = str(cover_cdp.eval("location.href",
-                                          refresh_context=True) or "")
-            except Exception:                                 # noqa: BLE001
-                href = ""
-            if href.startswith("data:"):
-                break
+                h = str(cover_cdp.eval("location.href",
+                                       refresh_context=True) or "")
+            except Exception:                             # noqa: BLE001
+                h = ""
+            return h if h.startswith("data:") else ""
+        href, _w = W.wait_value(_data_href, 6.0, gap=0.2)
+        href = href or ""
         if not href.startswith("data:"):
             return "WRONG_TARGET:%s" % href[:70]
         if str(cover_cdp.eval("!!document.getElementById('t-name')",
@@ -336,7 +337,12 @@ def _gen_cover(cdp, c, no, out_path):
         except Exception as e:                                 # noqa: BLE001
             print("      [warn] 设置封面视口失败：%s" % str(e)[:60])
         # 等页面渲染（含字体）
-        time.sleep(1.2)
+        # 原固定 sleep(1.2)：等页面渲染（含字体）—— 字体加载完 + 节点在即继续
+        W.wait_js(cover_cdp,
+                  "(document.readyState==='complete' && "
+                  "!!document.getElementById('t-name') && "
+                  "(document.fonts ? document.fonts.status==='loaded' : true))",
+                  1.2, gap=0.1)
         # 文字自适应：估算公式只是起手式（对「拉丁+CJK 混排 + 粗体」会偏窄 5%），
         # 真正以页面实测为准 —— 溢出就把该行字号缩 7% 再来一轮，最多 10 轮。
         # 这样任何长度的名字都不会出现省略号（截断比小字号难看得多）。
@@ -433,27 +439,32 @@ def _upload_cover(cdp, path):
         if "error" in r:
             return "SET_ERR:%s" % r["error"]
         # 等图真的上传到微信图床（src 变成 mmbiz.qpic.cn）
-        for _ in range(25):
-            time.sleep(1)
-            got = cdp.eval(
-                "(function(){"
-                "var eds=[].slice.call(document.querySelectorAll("
-                "'.ProseMirror[contenteditable=\"true\"]'))"
-                ".filter(function(e){return (''+e.className).indexOf('js_reprint')<0});"
-                "eds.sort(function(a,b){return a.getBoundingClientRect().top"
-                "-b.getBoundingClientRect().top});"
-                "var el=eds[1];if(!el)return 'NO_EDITOR';"
-                "var im=el.querySelectorAll('img');"
-                "for(var i=0;i<im.length;i++){"
-                "var src=im[i].getAttribute('src')||'';"
-                "if(src.indexOf('mmbiz')>=0)return 'IMG:'+src.slice(0,50);}"
-                "return 'NO_IMG';})()")
-            if isinstance(got, str) and got.startswith("IMG:"):
-                # 这里只管「图进没进图床」，不再顺带判断封面有没有设上 ——
-                # 旧代码用 .js_cover_preview_new img 轮询封面，那个节点在没设
-                # 封面时是 display:none 且里面没有 <img>（是 background-image），
-                # 所以轮询永远拿不到 COVER_OK，等于白等 10 秒。
-                return "OK:%s" % got[4:]
+        # 原固定 sleep(1)×25：改条件轮询（最坏上限仍 25s，图进图床即返回）
+        def _mmbiz_src():
+            try:
+                v = cdp.eval(
+                    "(function(){"
+                    "var eds=[].slice.call(document.querySelectorAll("
+                    "'.ProseMirror[contenteditable=\"true\"]'))"
+                    ".filter(function(e){return (''+e.className).indexOf('js_reprint')<0});"
+                    "eds.sort(function(a,b){return a.getBoundingClientRect().top"
+                    "-b.getBoundingClientRect().top});"
+                    "var el=eds[1];if(!el)return 'NO_EDITOR';"
+                    "var im=el.querySelectorAll('img');"
+                    "for(var i=0;i<im.length;i++){"
+                    "var src=im[i].getAttribute('src')||'';"
+                    "if(src.indexOf('mmbiz')>=0)return 'IMG:'+src.slice(0,50);}"
+                    "return 'NO_IMG';})()")
+            except Exception:                             # noqa: BLE001
+                v = ""
+            return v if isinstance(v, str) and v.startswith("IMG:") else ""
+        got, _w = W.wait_value(_mmbiz_src, 25.0, gap=0.3)
+        if got:
+            # 这里只管「图进没进图床」，不再顺带判断封面有没有设上 ——
+            # 旧代码用 .js_cover_preview_new img 轮询封面，那个节点在没设
+            # 封面时是 display:none 且里面没有 <img>（是 background-image），
+            # 所以轮询永远拿不到 COVER_OK，等于白等 10 秒。
+            return "OK:%s" % got[4:]
         return "SET_BUT_NO_IMG"
     except Exception as e:
         return "ERR:%s" % e
@@ -532,12 +543,15 @@ def _set_cover_via_jsapi(cdp, ori_img_url, timeout=25):
         "})(%s)" % json.dumps(url)
     )
     cdp.eval(expr)
-    for _ in range(timeout):
-        time.sleep(1)
-        st = cdp.eval("window.__cc")
-        if st and not str(st).startswith("PENDING"):
-            return str(st)
-    return "TIMEOUT"
+    # 原固定 sleep(1)×timeout：改条件轮询（最坏上限仍 timeout 秒，接口回包即返回）
+    def _cc():
+        try:
+            v = cdp.eval("String(window.__cc||'')")
+        except Exception:                                 # noqa: BLE001
+            v = ""
+        return str(v) if v and not str(v).startswith("PENDING") else ""
+    st, _w = W.wait_value(_cc, float(timeout), gap=0.2)
+    return st or "TIMEOUT"
 
 
 def _mouse_click(cdp, x, y):
@@ -1336,17 +1350,12 @@ def _open_editor(cdp, debug=False):
     # 导航后旧 contextId 失效，且编辑器是重型页面（ProseMirror 等），必须等 #title
     # 真正出现再返回——否则 publish_one 复用过期上下文去查 #title 会 NO_EL。
     # 轮询期间 refresh_context=True 持续刷新执行上下文到编辑器页的 default。
-    ready = False
-    for _ in range(20):
-        try:
-            ready = cdp.eval(
-                "(function(){return !!document.querySelector('#title');})()",
-                refresh_context=True)
-        except Exception:
-            ready = False
-        if ready:
-            break
-        time.sleep(1)
+    # 原固定 sleep(1)×20：改条件轮询（#title 出现即返回，最坏上限仍 20s）
+    def _title_ready():
+        return bool(cdp.eval(
+            "(function(){return !!document.querySelector('#title');})()",
+            refresh_context=True))
+    ready, _w = W.wait_until(_title_ready, 20.0, gap=0.25)
     if not ready:
         try:
             href = cdp.eval("(function(){return location.href;})()",
@@ -1581,8 +1590,14 @@ def _set_body(cdp, html, min_len=50):
         return "POLLUTED:%s" % ev
     api = _set_body_via_api(cdp, html)
     if isinstance(api, str) and api.startswith("API_TRIGGERED"):
-        time.sleep(1.5)
-        n = _body_len(cdp)
+        # 原固定 sleep(1.5)：改轮询正文长度（到手即继续，最坏仍 1.5s）
+        _bn = {"n": -1}
+
+        def _len_ready():
+            _bn["n"] = _body_len(cdp)
+            return _bn["n"] >= min_len
+        W.wait_until(_len_ready, 1.5, gap=0.1)
+        n = _bn["n"]
         if n >= min_len:
             return "API_OK:%d" % n
         # API 触发了但内容没进去，退回 execCommand
@@ -1771,7 +1786,9 @@ def _declare_original(cdp, author="万物解释者"):
         r = cdp.eval(JS_OPEN_ORIG)
         if r != "OK":
             return "FAIL:找不到未声明入口(%s)" % r
-        time.sleep(1.5)
+        # 原固定 sleep(1.5)：等作者框渲染进可见弹窗即继续（最坏仍 1.5s）
+        W.wait_until(
+            lambda: str(cdp.eval(JS_AUTHOR)).startswith("{"), 1.5, gap=0.15)
         # 2) 作者：真实鼠标点击聚焦 + 逐键输入（唯一能进框架状态的方式）
         info = cdp.eval(JS_AUTHOR)
         if info == "NO" or not info.startswith("{"):
@@ -1781,7 +1798,9 @@ def _declare_original(cdp, author="万物解释者"):
             _close_dialog(cdp)
             time.sleep(1.0)
             if cdp.eval(JS_OPEN_ORIG) == "OK":
-                time.sleep(1.5)
+                W.wait_until(
+                    lambda: str(cdp.eval(JS_AUTHOR)).startswith("{"),
+                    1.5, gap=0.15)
                 info = cdp.eval(JS_AUTHOR)
         if info == "NO" or not info.startswith("{"):
             return "FAIL:作者框没找到(%s)" % info
@@ -1837,22 +1856,29 @@ def _declare_original(cdp, author="万物解释者"):
             return "FAIL:确定点不了(%s)" % r
         # 5) 校验：结果导向 —— 轮询「弹窗关闭」或「编辑声明标记出现」（排除弹窗内
         #    文本），最多等 10 秒。早先只等 3 秒看弹窗，微信弹窗会挂一会 → 误报失败。
-        for _ in range(10):
-            time.sleep(1)
-            st = cdp.eval(
-                "(function(){"
-                "var ds=document.querySelectorAll('.weui-desktop-dialog');"
-                "var open=false;"
-                "for(var i=0;i<ds.length;i++){var r=ds[i].getBoundingClientRect();"
-                "if(r.width>300&&r.height>100)open=true;}"
-                "var all=document.querySelectorAll('*');var marked=false;"
-                "for(var j=0;j<all.length;j++){var e=all[j];"
-                "if(e.closest('.weui-desktop-dialog'))continue;"
-                "var t=(e.textContent||'').trim();"
-                "if(t==='编辑声明'){marked=true;break;}}"
-                "return (marked?'MARKED':'')+(open?'|OPEN':'|CLOSED');})()")
-            if "MARKED" in st or st.endswith("|CLOSED"):
-                return "OK"
+        #    原固定 sleep(1)×10：改条件轮询（关/标记出现即返回，最坏上限仍 10s）
+        _MARK_JS = (
+            "(function(){"
+            "var ds=document.querySelectorAll('.weui-desktop-dialog');"
+            "var open=false;"
+            "for(var i=0;i<ds.length;i++){var r=ds[i].getBoundingClientRect();"
+            "if(r.width>300&&r.height>100)open=true;}"
+            "var all=document.querySelectorAll('*');var marked=false;"
+            "for(var j=0;j<all.length;j++){var e=all[j];"
+            "if(e.closest('.weui-desktop-dialog'))continue;"
+            "var t=(e.textContent||'').trim();"
+            "if(t==='编辑声明'){marked=true;break;}}"
+            "return (marked?'MARKED':'')+(open?'|OPEN':'|CLOSED');})()")
+
+        def _marked_or_closed():
+            try:
+                st = str(cdp.eval(_MARK_JS) or "")
+            except Exception:                             # noqa: BLE001
+                return ""
+            return st if ("MARKED" in st or st.endswith("|CLOSED")) else ""
+        st, _w = W.wait_value(_marked_or_closed, 10.0, gap=0.2)
+        if st:
+            return "OK"
         # 10 秒还开着 → 真被拒（常见原因：正文不足 300 字）
         _close_dialog(cdp)
         return "FAIL:提交被拒弹窗未关（常见原因：正文不足300字）"
@@ -2107,7 +2133,11 @@ def _enable_reward(cdp, name="万物解释者"):
             "best.click();return 'OK';})()")
         if r != "OK":
             return "FAIL:赞赏行没找到(%s)" % r
-        time.sleep(1.2)
+        # 原固定 sleep(1.2)：等赞赏弹窗真的可见即继续（最坏仍 1.2s）
+        W.wait_until(
+            lambda: cdp.eval(
+                "(function(){" + JS_VIS_DLG + "return !!dlg;})()"),
+            1.2, gap=0.1)
         # 1.5) 「赞赏自动回复」开关（实测 2026-09-21）：
         #   页面文案里**没有**「去添加」这种链接，它就是一个标准 switch
         #   （`.reward-reply-switch__wrp .weui-desktop-switch`）。回复**素材**是
@@ -2182,32 +2212,41 @@ def _enable_reward(cdp, name="万物解释者"):
         def _acct_pick_recent():
             """点「最近使用/最近绑定」里的账户候选（真实鼠标）。"""
             r2 = "NO_RECENT"
+            JS_RECENT = (
+                "(function(){" + JS_VIS_DLG +
+                "if(!dlg)return 'NO_DLG';"
+                "var all=dlg.querySelectorAll('*');"
+                "var holder=null;"
+                "for(var i=0;i<all.length;i++){"
+                "var t=(all[i].textContent||'').replace(/\\s+/g,'');"
+                "if((t.indexOf('最近绑定')>=0||t.indexOf('最近使用')>=0)"
+                "&&t.length<30){holder=all[i];break;}}"
+                "if(!holder)return 'NO_RECENT';"
+                "var nm=(holder.textContent||'').replace(/\\s+/g,'')"
+                ".replace('最近绑定','').replace('最近使用','').trim();"
+                "var best=null,bestArea=1e9;"
+                "for(var j=0;j<all.length;j++){var e=all[j];"
+                "if((e.textContent||'').replace(/\\s+/g,'')!==nm)continue;"
+                "var rr=e.getBoundingClientRect();"
+                "if(rr.height<=0||rr.height>60)continue;"
+                "var area=rr.width*rr.height;"
+                "if(area<bestArea){bestArea=area;best=e;}}"
+                "if(!best)return 'NO_CAND';"
+                "var r3=best.getBoundingClientRect();"
+                "return JSON.stringify({nm:nm,"
+                "x:Math.round(r3.x+r3.width/2),"
+                "y:Math.round(r3.y+r3.height/2)});})()")
+
+            def _cand():
+                try:
+                    v = str(cdp.eval(JS_RECENT) or "")
+                except Exception:                         # noqa: BLE001
+                    return ""
+                return v if v.startswith("{") else ""
             for _ in range(3):
-                time.sleep(1.2)
-                info = cdp.eval(
-                    "(function(){" + JS_VIS_DLG +
-                    "if(!dlg)return 'NO_DLG';"
-                    "var all=dlg.querySelectorAll('*');"
-                    "var holder=null;"
-                    "for(var i=0;i<all.length;i++){"
-                    "var t=(all[i].textContent||'').replace(/\\s+/g,'');"
-                    "if((t.indexOf('最近绑定')>=0||t.indexOf('最近使用')>=0)"
-                    "&&t.length<30){holder=all[i];break;}}"
-                    "if(!holder)return 'NO_RECENT';"
-                    "var nm=(holder.textContent||'').replace(/\\s+/g,'')"
-                    ".replace('最近绑定','').replace('最近使用','').trim();"
-                    "var best=null,bestArea=1e9;"
-                    "for(var j=0;j<all.length;j++){var e=all[j];"
-                    "if((e.textContent||'').replace(/\\s+/g,'')!==nm)continue;"
-                    "var rr=e.getBoundingClientRect();"
-                    "if(rr.height<=0||rr.height>60)continue;"
-                    "var area=rr.width*rr.height;"
-                    "if(area<bestArea){bestArea=area;best=e;}}"
-                    "if(!best)return 'NO_CAND';"
-                    "var r3=best.getBoundingClientRect();"
-                    "return JSON.stringify({nm:nm,"
-                    "x:Math.round(r3.x+r3.width/2),"
-                    "y:Math.round(r3.y+r3.height/2)});})()")
+                # 原固定 sleep(1.2)：候选出现即返回（最坏仍 1.2s/轮）
+                info, _w = W.wait_value(_cand, 1.2, gap=0.15)
+                info = info or ""
                 if info.startswith("{"):
                     d = json.loads(info)
                     _mouse_click(d["x"], d["y"])
@@ -2467,15 +2506,19 @@ def publish_one(cdp, c, art, dry=False, no=0, summary_override=None):
     print("  已点「保存为草稿」(%s)" % r)
     # 等保存请求落库：成功后 tab URL 会带上草稿 id（appmsgid=）。
     # 用 Target 列表读 URL（不经页面上下文，保存导航时也能读到）。
+    # 原固定 sleep(1)×10：改条件轮询（appmsgid 出现即返回，最坏上限仍 10s）
     appmsgid = None
     url = ""
-    for _ in range(10):
-        time.sleep(1)
-        url = _tab_url(cdp, tid)
+
+    def _saved_id():
+        nonlocal url
+        try:
+            url = _tab_url(cdp, tid) or ""
+        except Exception:                                 # noqa: BLE001
+            url = ""
         m = re.search(r"appmsgid=(\d+)", url or "")
-        if m and m.group(1) != "0":
-            appmsgid = m.group(1)
-            break
+        return m.group(1) if (m and m.group(1) != "0") else ""
+    appmsgid = W.wait_value(_saved_id, 10.0, gap=0.25)[0] or None
     print("  [保存后] URL=%s" % (url or "?"))
     if appmsgid:
         print("  ✓ 已存草稿 appmsgid=%s" % appmsgid)

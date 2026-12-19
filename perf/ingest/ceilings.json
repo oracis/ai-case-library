@@ -1,0 +1,7 @@
+{
+ "note": "入库链路棘轮：total_s 为 bench_ingest 固定 5 条 fixture 的墙钟上限（网络/LLM 抖动留 ~20% 余量）；基线 verify=728.19s / draft=58.08s",
+ "total_s": {
+  "verify": 85.0,
+  "draft": 26.0
+ }
+}

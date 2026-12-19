@@ -66,6 +66,251 @@ bodies 数组长度、顺序必须与【各节标题】一一对应；每个字�
 重复写小标题）。每个字符串至少 550 个汉字，写得具体、有判断、有机制解释，不要靠重复凑字。
 """
 
+# 🚨 2026-12-18 写稿提速（huashu-flash）：单次扩写直接写成定稿，把「去 AI 味」
+#    约束合并进第一次调用。旧链路每平台固定 2 次串行 LLM（扩写 + de_ai 去味），
+#    实测 249s/5 平台；合并后每平台 1 次调用（仅当确定性套话扫描命中时才补调
+#    de_ai 兜底），配合平台并行目标 10 倍。SYSTEM（旧）保持原样供
+#    CASE_LIB_GEN_FAST=0 回退；SYSTEM_FAST 的尺寸/去味规则与 de_ai 单一源一致。
+SYSTEM_FAST = """你是中文商业案例专栏作者。根据【素材】写成 4 节长文，每节 700-800 个汉字，内容具体、有事实有判断。
+只用【素材】里的事实与数字，素材没提的写「未公开」；不写数据来源、快照或时点说明，不写套话空话。
+只输出一个 JSON 对象：{"bodies":["第1节正文","第2节正文","第3节正文","第4节正文"]}，不要解释、不要代码块、不要先列提纲。"""
+
+
+def fast_mode():
+    """写稿单次调用模式开关：默认开；`CASE_LIB_GEN_FAST=0` 回退旧两次调用链路。"""
+    return os.environ.get("CASE_LIB_GEN_FAST", "1").strip() != "0"
+
+
+# 按节并行模式（默认 fast 路径，2026-12-18 huashu-flash 提速）：
+# 实测整篇 4 节一次调用输出长度不稳（1100~4700 字，单次 10~94s），
+# 改成每节 1 次短调用、20 路并发：总墙钟 25s 左右、5 平台全过、字数 2400~3000。
+SECTION_SYSTEM = (
+    "你是中文商业案例专栏作者。根据素材写文章的指定一节，每节 600-700 个汉字，"
+    "内容具体、有事实有判断。只用素材里的事实与数字，素材没提的写「未公开」；"
+    "不写数据来源、快照或时点说明。不写套话空话（前景广阔、增长迅猛、赋能、一站式、"
+    "颠覆、有机增长、底层逻辑、值得注意的是、总的来说、综上所述、由此可见）。"
+    "只输出一个 JSON 对象：{\"body\":\"这一节的正文\"}，不要解释、不要代码块。"
+)
+MIN_SECTION = 150           # 单节低于此字数视为废节重试；末次≥80 先收下交总闸兜底
+SECTION_MAX_ATTEMPTS = 2    # 单节最多试 2 次（只重试坏节，不整篇重来）
+SECTION_WORKERS = 4         # 单平台内并行节数
+# 单节 600~700 字正常只耗 350~560 completion tokens（实测 1007 字=556 token）。
+# 2026-12-18 实测 Sage-A1.5 偶发空白洪泛退化，原 3000 上限会让一次空转烧 45~52s；
+# 降到 1500 仍留 2 倍余量，退化时白烧时间减半（配合 ai_verify 退化不加预算重试）。
+SECTION_MAX_TOKENS = 1500
+
+
+def _clean_section(text):
+    t = (text or "").strip()
+    t = re.sub(r"^```(?:json|markdown|md)?\s*", "", t)
+    t = re.sub(r"\s*```$", "", t).strip()
+    if not t:
+        return ""
+    if t[0] in "{[":
+        return ""                        # 疑似坏 JSON，别把结构塞进正文
+    lines = t.splitlines()
+    while lines and re.match(r"^\s*#{1,6}\s*", lines[0]):
+        lines.pop(0)
+    return "\n".join(lines).strip()
+
+
+def _parse_section(raw):
+    """解析单节返回：兼容 {"body"} / {"content"} / {"bodies":[..]} / 裸 markdown。"""
+    obj = _json_obj(raw)
+    if isinstance(obj, dict):
+        for k in ("body", "content", "text", "正文", "section"):
+            v = obj.get(k)
+            if isinstance(v, str) and v.strip():
+                return _clean_section(v)
+        b = obj.get("bodies")
+        if isinstance(b, list):
+            for x in b:
+                if str(x or "").strip():
+                    return _clean_section(str(x))
+        s = obj.get("sections")
+        if isinstance(s, list) and s:
+            x = s[0]
+            if isinstance(x, dict):
+                x = x.get("content") or x.get("body") or x.get("text") or ""
+            return _clean_section(str(x or ""))
+    elif isinstance(obj, str) and obj.strip():
+        return _clean_section(obj)
+    if isinstance(raw, str) and raw.strip():
+        return _clean_section(raw)
+    return ""
+
+
+def section_prompt(platform, case, headings, idx, attempt=1, prev_n=0,
+                   bad_nums=None, bad_words=None):
+    heads = "\n".join("%d. %s" % (i + 1, h) for i, h in enumerate(headings))
+    p = ("【素材】\n%s\n\n【全文四节标题】\n%s\n\n现在只写第 %d 节：%s\n"
+         "要求：600-700 个汉字，4-5 个自然段；直接写正文，不要重复小标题。"
+         % (source_text(case), heads, idx + 1, headings[idx]))
+    if attempt > 1 and bad_nums:
+        p += ("\n⚠ 上一节出现了素材里没有的数字：%s。这次删掉这些数字，只用【素材】里"
+              "原样出现的数字字符串，不做除法、换算、估算。"
+              % ", ".join("%g" % g for g in bad_nums[:6]))
+    elif attempt > 1 and bad_words:
+        p += ("\n⚠ 上一节出现了禁用词：%s。这次不要用这些词，直接陈述事实。"
+              % "、".join(bad_words[:4]))
+    elif attempt > 1:
+        p += ("\n⚠ 上一节只有 %d 字，太短。这次写满 650 个汉字以上（4-5 段），"
+              "用具体事实和机制解释展开，不要重复。" % prev_n)
+    return p
+
+
+def _gen_one_section(platform, case, headings, idx, fn, force_short=0):
+    """生成单节：解析→scrub→硬红线→数字守卫→字数下限→套话检查，坏则只重试本节。"""
+    import gen_platform_md as GM
+    import meta_scrub as MS
+    calls = 0
+    prev_n = force_short or 0
+    bad_nums = None
+    bad_words = None
+    last_err = "格式不符"
+    for attempt in range(1, SECTION_MAX_ATTEMPTS + 1):
+        pa = attempt + 1 if (force_short and attempt == 1) else attempt
+        prompt = section_prompt(platform, case, headings, idx, pa, prev_n,
+                                bad_nums, bad_words)
+        try:
+            calls += 1
+            raw = fn([{"role": "system", "content": SECTION_SYSTEM},
+                      {"role": "user", "content": prompt}],
+                     temperature=0.4, max_tokens=SECTION_MAX_TOKENS)
+        except Exception as e:
+            return None, {"error": "LLM 调用失败：%s" % e, "calls": calls}
+        body = _parse_section(raw)
+        if not body:
+            last_err = "格式不符"
+            prev_n, bad_nums, bad_words = 0, None, None
+            continue
+        body = _scrub(body)
+        body, _h = MS.scrub(body)
+        ghosts = check_numbers(body, case)
+        if ghosts:
+            last_err = "出现素材里没有的数字"
+            prev_n = GM.body_char_count("## h\n" + body)
+            bad_nums, bad_words = ghosts, None
+            continue
+        n = GM.body_char_count("## h\n" + body)
+        if n < MIN_SECTION:
+            if attempt < SECTION_MAX_ATTEMPTS or n < 80:
+                last_err = "仅 %d 字" % n
+                prev_n, bad_nums, bad_words = n, None, None
+                continue
+            # 末次仍偏短但 >=80 字：先收下，整篇厚度闸与补写轮兜底
+        words = needs_deai(body)
+        if words and attempt < SECTION_MAX_ATTEMPTS:
+            last_err = "套话"
+            prev_n, bad_nums, bad_words = n, None, words
+            continue
+        return body, {"calls": calls, "words": words}
+    return None, {"error": last_err, "calls": calls}
+
+
+def _expand_sections(platform, case, headings, fn):
+    """按节并行扩写（fast 默认路径）。返回 (md, info)。"""
+    import gen_platform_md as GM
+    import meta_scrub as MS
+    from concurrent.futures import ThreadPoolExecutor
+    n_sec = len(headings)
+    bodies = [None] * n_sec
+    infos = [None] * n_sec
+    total_calls = 0
+
+    def run_round(targets, force=False):
+        nonlocal total_calls
+        def job(i):
+            fs = (GM.body_char_count("## h\n" + bodies[i])
+                  if (force and bodies[i]) else 0)
+            return _gen_one_section(platform, case, headings, i, fn, force_short=fs)
+        with ThreadPoolExecutor(max_workers=min(SECTION_WORKERS, len(targets))) as ex:
+            futs = {i: ex.submit(job, i) for i in targets}
+            for i, fu in futs.items():
+                b, inf = fu.result()
+                total_calls += (inf or {}).get("calls", 0)
+                if b is not None:
+                    bodies[i] = b
+                infos[i] = inf
+        return targets
+
+    def failed():
+        for i in range(n_sec):
+            if bodies[i] is None:
+                inf = infos[i] or {}
+                return i, inf.get("error", "失败")
+        return None
+
+    run_round(list(range(n_sec)))
+    bad = failed()
+    if bad:
+        i, err = bad
+        return None, {"error": "第 %d 节扩写失败：%s" % (i + 1, err), "calls": total_calls}
+    md = assemble(platform, case, bodies)
+    md, scrub_hits = MS.scrub(md)
+    n = GM.body_char_count(md)
+    if n < GM.MIN_THICK_CHARS:
+        # 挑出偏短的节，只重写这些节一次（仍并行），凑不够就如实失败
+        short = [i for i in range(n_sec)
+                 if GM.body_char_count("## h\n" + bodies[i]) < 480]
+        if short:
+            run_round(short, force=True)
+            bad = failed()
+            if bad:
+                i, err = bad
+                return None, {"error": "第 %d 节补写失败：%s" % (i + 1, err),
+                              "calls": total_calls}
+            md = assemble(platform, case, bodies)
+            md, h2 = MS.scrub(md)
+            scrub_hits += h2
+            n = GM.body_char_count(md)
+    if n < GM.MIN_THICK_CHARS:
+        return None, {"error": "扩写后正文仅 %d 字 < %d" % (n, GM.MIN_THICK_CHARS),
+                      "attempt": 1, "chars": n, "calls": total_calls}
+    # 去 AI 味：按节扩写已带禁用词约束；个别节仍残留时整体走 de_ai 兜底（罕见）。
+    joined = "\n".join(bodies)
+    words = needs_deai(joined)
+    deai_info = {"deai": "skip", "reason": "按节扩写已含去AI味约束，无套话命中"}
+    if words:
+        try:
+            import de_ai as DA
+            total_calls += 1
+            new_bodies, deai_info = DA.de_ai(platform, case, bodies, llm=fn,
+                                             min_chars=GM.MIN_THICK_CHARS)
+            if new_bodies:
+                md_c = assemble(platform, case, new_bodies)
+                if GM.body_char_count(md_c) >= GM.MIN_THICK_CHARS:
+                    bodies = new_bodies
+                    md = md_c
+                    md, h2 = MS.scrub(md)
+                    scrub_hits += h2
+                    n = GM.body_char_count(md)
+        except Exception as e:
+            deai_info = {"deai": "skip", "reason": "模块异常：%s" % e}
+    issues, _cmt = tone_report(platform, case, md)
+    md = GM.ensure_tone_comments(platform, case, md)
+    ep = A.last_endpoint() if hasattr(A, "last_endpoint") else dict(A.LAST_ENDPOINT)
+    return md, {"ok": True, "chars": n, "attempt": 1, "scrubbed": scrub_hits,
+                "deai": deai_info.get("deai", "skip"),
+                "deai_reason": deai_info.get("reason", ""),
+                "tone_issues": issues, "calls": total_calls, "fast": True,
+                "endpoint": ep}
+
+
+# fast 模式是否需要补调 de_ai 的触发词：只用明确套话/营销词，剔除
+# 「这就是」「换句话说」这类正常中文连接表达（否则每篇都会命中、又变回两次调用）。
+# 与 de_ai.AI_PHRASES 同源（复用 DCT.BAN_PHRASES），仅收窄触发面。
+_DEAI_TRIGGERS = tuple(DCT.BAN_PHRASES) + (
+    "值得注意的是", "显而易见", "总的来说", "综上所述", "总而言之",
+    "不难看出", "由此可见", "这告诉我们", "深度拆解", "保姆级",
+    "抓手", "闭环思维", "底层逻辑",
+)
+
+
+def needs_deai(text):
+    """fast 模式：正文是否命中需要二次去AI味的套话（确定性）。"""
+    return [p for p in _DEAI_TRIGGERS if p in (text or "")]
+
 
 def source_text(case):
     """把 case 的真实字段摊成一张素材卡——只给事实，不给来源断言。
@@ -103,33 +348,134 @@ def allowed_numbers(case):
     return DCT.extract_numbers(json.dumps(case, ensure_ascii=False, default=str))
 
 
-def user_prompt(platform, case, headings, thin_body, attempt, prev_n):
+def user_prompt(platform, case, headings, thin_body, attempt, prev_n, fast=False,
+                bad_nums=None):
     pr = TONE.profile(platform)
     secs = "\n".join("%d. %s" % (i + 1, h) for i, h in enumerate(headings))
     extra = ""
-    if attempt > 1:
-        extra = ("\n⚠ 上一次扩写正文只有 %d 字，不够厚。这次每个 section 写满 "
-                 "600 字以上，用更多具体事实和机制解释，不要重复同一句话。" % prev_n)
+    if attempt > 1 and bad_nums:
+        extra = ("\n⚠ 上一次扩写出现了素材里没有的数字：%s。这次一律删掉这些数字，"
+                 "只能用【素材】里原样出现的数字字符串；不做除法、换算、估算、"
+                 "倍数或比例，不确定就写「未公开」。" % ", ".join("%g" % g for g in bad_nums[:8]))
+    elif attempt > 1:
+        if fast:
+            extra = ("\n⚠ 上一次扩写不合格（正文字数不足或格式不对）。这次每节写 "
+                     "650-760 个汉字（四节合计 2600-3000 字），写具体事实和机制解释，"
+                     "不要先列提纲，严格只输出一个合法 JSON 对象（bodies 数组恰好 4 项）。")
+        else:
+            extra = ("\n⚠ 上一次扩写正文只有 %d 字，不够厚。这次每个 section 写满 "
+                     "600 字以上，用更多具体事实和机制解释，不要重复同一句话。" % prev_n)
+    if fast:
+        # 精简指令：实测长规则清单/平台文风/骨架会把输出压到每节 250-350 字；
+        # 极简提示词单次可出 2400-3300 字。调性由 assemble 的平台模板承担。
+        return (
+            "【素材】\n%s\n\n【各节标题】\n%s\n\n"
+            "四个小标题依次为：%s。直接写正文，每节 700-800 个汉字，"
+            "四节合计不少于 2800 字。%s"
+            % (source_text(case), secs, "、".join(headings), extra)
+        )
+    fast_rule = ""
     return (
         "【平台】%s（%s）\n"
         "【文风】%s\n"
         "【素材】\n%s\n\n"
-        "【各节标题（bodies 必须按此顺序、此长度）】\n%s\n\n"
+        "【各节标题（bodies 必须按此顺序、此长度）】\n%s\n%s\n"
         "【纯数据骨架（仅作结构参考，不要照抄它，要写厚）】\n%s\n%s"
         % (platform, pr.get("label", platform), pr.get("voice", ""),
-           source_text(case), secs, thin_body[:800], extra)
+           source_text(case), secs, fast_rule, thin_body[:800], extra)
     )
 
 
-def _parse_bodies(raw, n_sections):
-    obj = A.extract_json(raw)
-    bodies = obj.get("bodies") if isinstance(obj, dict) else None
-    if not isinstance(bodies, list):
-        return None
-    bodies = [str(x or "").strip() for x in bodies]
-    if len(bodies) != n_sections or any(not b for b in bodies):
+def _json_obj(raw):
+    try:
+        return A.extract_json(raw)
+    except Exception:
+        pass
+    txt = re.sub(r"```(?:json)?", "", raw or "")
+    s, e = txt.find("{"), txt.rfind("}")
+    if s >= 0 and e > s:
+        try:
+            return json.loads(txt[s:e + 1], strict=False)
+        except Exception:
+            return None
+    return None
+
+
+def _flatten_text(raw):
+    """把模型返回的任何外壳（JSON / arguments.content / sections）摊成纯文本。"""
+    parts = [raw or ""]
+    obj = _json_obj(raw)
+    if obj is not None:
+        stack = [obj]
+        while stack:
+            o = stack.pop()
+            if isinstance(o, str):
+                parts.append(o)
+            elif isinstance(o, dict):
+                stack.extend(o.values())
+            elif isinstance(o, list):
+                stack.extend(o)
+    return "\n".join(p for p in parts if p)
+
+
+def _split_markdown(text, headings):
+    """按给定的各节标题把 markdown/纯文本切成 n 节正文；缺节返回 None。"""
+    lines = (text or "").splitlines()
+    hs = [re.sub(r"^\s*#+\s*", "", h).strip() for h in headings]
+    hits = []
+    for i, ln in enumerate(lines):
+        s = re.sub(r"^\s*#+\s*", "", ln).strip().strip("*").strip().strip('"').strip(",")
+        for j, h in enumerate(hs):
+            if h and (s == h or (s.endswith(h) and len(s) <= len(h) + 8)):
+                hits.append((i, j))
+                break
+    seen = {}
+    for k, (i, j) in enumerate(hits):
+        end = hits[k + 1][0] if k + 1 < len(hits) else len(lines)
+        body = "\n".join(lines[i + 1:end]).strip()
+        if j not in seen or len(body) > len(seen[j]):
+            seen[j] = body
+    bodies = [seen.get(j, "").strip() for j in range(len(headings))]
+    if any(not b for b in bodies):
         return None
     return bodies
+
+
+def _parse_bodies(raw, n_sections, headings=None):
+    """解析各节正文。模型实测会漂格式，按「越结构化越先试」容错：
+    1) {"bodies":[...]}（契约格式，单测/主路径）
+    2) {"sections":[{"heading":..,"content":..}, ...]} / 列表 / 多一层 arguments.content
+    3) markdown：正文里带 `## 标题`（或纯文本标题行）按标题切
+    只有缺节/空节才返回 None（交给上层重试）。
+    """
+    obj = _json_obj(raw)
+    cand = None
+    if isinstance(obj, dict):
+        if isinstance(obj.get("bodies"), list):
+            cand = obj["bodies"]
+        elif isinstance(obj.get("sections"), list):
+            cand = obj["sections"]
+    elif isinstance(obj, list):
+        cand = obj
+    if isinstance(cand, list):
+        bodies = []
+        for x in cand:
+            if isinstance(x, dict):
+                x = (x.get("content") or x.get("body") or x.get("text")
+                     or x.get("正文") or "")
+                if isinstance(x, list):
+                    x = "\n\n".join(str(p) for p in x)
+            bodies.append(str(x or "").strip())
+        # 模型偶尔把最后一节拆成「正文 + 一小段尾巴」多出 1-2 个短元素，合回末节
+        if (len(bodies) > n_sections
+                and all(len(b) < 300 for b in bodies[n_sections:])):
+            bodies = bodies[:n_sections - 1] + [
+                "\n\n".join(x for x in bodies[n_sections - 1:] if x)]
+        if len(bodies) == n_sections and not any(not b for b in bodies):
+            return bodies
+    if headings:
+        return _split_markdown(_flatten_text(raw), headings)
+    return None
 
 
 def _scrub(text):
@@ -213,25 +559,41 @@ def expand_with_llm(platform, case, thin_md, llm=None):
     """把薄稿按平台调性扩写成厚稿。返回 (thick_md, info)；失败 thick_md=None。
 
     `llm` 可注入（单测用）；默认用 ai_verify.llm（延迟绑定，便于 mock）。
+    默认 fast_mode()：单次扩写已含去 AI 味约束，仅当确定性套话扫描命中时才补调
+    de_ai；`CASE_LIB_GEN_FAST=0` 走旧的固定两次调用链路（A/B 与回滚用）。
     """
     import gen_platform_md as GM
     fn = llm or A.llm
     pr = TONE.profile(platform)
     headings = [re.sub(r"\{.*?\}", "", h).strip() for h, _ in pr["sections"]]
     thin_body = re.sub(r"^\s*#{1,6}\s+.*$", "", thin_md or "", flags=re.M)
+    if llm is None and fast_mode():
+        # 默认生产路径：按节并行（20 路短调用）。注入 llm 的单测走下方整篇路径。
+        return _expand_sections(platform, case, headings, fn)
     prev_n = 0
+    prev_ghosts = []
+    fast = fast_mode()
+    sys_prompt = SYSTEM_FAST if fast else SYSTEM
+    calls = 0
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        prompt = user_prompt(platform, case, headings, thin_body, attempt, prev_n)
+        prompt = user_prompt(platform, case, headings, thin_body, attempt, prev_n,
+                             fast=fast, bad_nums=prev_ghosts if fast else None)
         try:
-            raw = fn([{"role": "system", "content": SYSTEM},
+            calls += 1
+            raw = fn([{"role": "system", "content": sys_prompt},
                       {"role": "user", "content": prompt}],
-                     temperature=0.35, max_tokens=9000)
+                     temperature=0.3 if fast else 0.35, max_tokens=9000)
         except Exception as e:
-            return None, {"error": "LLM 调用失败：%s" % e, "attempt": attempt}
-        bodies = _parse_bodies(raw, len(headings))
+            return None, {"error": "LLM 调用失败：%s" % e, "attempt": attempt,
+                          "calls": calls}
+        bodies = _parse_bodies(raw, len(headings), headings)
         if bodies is None:
+            if fast and attempt < MAX_ATTEMPTS:
+                prev_n = 0
+                prev_ghosts = []
+                continue
             return None, {"error": "LLM 输出格式不符（bodies 数量/内容不对）",
-                          "attempt": attempt}
+                          "attempt": attempt, "calls": calls}
         # ① 措辞 scrub（确定性，draft_case_text.SCRUB_RULES）
         bodies = [_scrub(b) for b in bodies]
         # ② 用户硬红线：碰见就改掉（单一源 meta_scrub.scrub），不是废稿重试。
@@ -251,8 +613,9 @@ def expand_with_llm(platform, case, thin_md, llm=None):
             if attempt == MAX_ATTEMPTS:
                 return None, {"error": "扩写正文出现素材里没有的数字：%s"
                               % ", ".join("%g" % g for g in ghosts[:6]),
-                              "attempt": attempt}
+                              "attempt": attempt, "calls": calls}
             prev_n = GM.body_char_count(joined)
+            prev_ghosts = ghosts
             continue
         # ④ 先验扩写字数（不够就重试，别浪费去AI味那次调用）
         md0 = assemble(platform, case, bodies)
@@ -261,23 +624,36 @@ def expand_with_llm(platform, case, thin_md, llm=None):
             prev_n = n0
             if attempt == MAX_ATTEMPTS:
                 return None, {"error": "扩写后正文仅 %d 字 < %d" % (n0, GM.MIN_THICK_CHARS),
-                              "attempt": attempt, "chars": n0}
+                              "attempt": attempt, "chars": n0, "calls": calls}
             continue
-        # ⑤ 去 AI 味（第二次 LLM 调用，文风润色；守卫失败自动回退原文）。
-        #    这是增强步骤——不能把已合格的厚稿搞没，所以 de_ai 返回 None 时用原 bodies。
+        # ⑤ 去 AI 味：fast 模式已合并进第一次 SYSTEM；只有确定性套话扫描
+        #    （de_ai.ai_smell 单一源）真的命中时才补调第二次 LLM 兜底。
         deai_info = {}
-        try:
-            import de_ai as DA
-            new_bodies, deai_info = DA.de_ai(platform, case, bodies, llm=fn,
-                                             min_chars=GM.MIN_THICK_CHARS)
-            if new_bodies:
-                md_candidate = assemble(platform, case, new_bodies)
-                if GM.body_char_count(md_candidate) >= GM.MIN_THICK_CHARS:
-                    bodies = new_bodies                 # 去AI味后仍够厚 → 采用
-                else:
-                    deai_info = {"deai": "skip", "reason": "去AI味后变薄，回退原文"}
-        except Exception as e:                       # 去AI味模块异常也不阻断
-            deai_info = {"deai": "skip", "reason": "模块异常：%s" % e}
+        need_deai = True
+        if fast:
+            try:
+                smell = needs_deai(joined)
+            except Exception:
+                smell = []
+            need_deai = bool(smell)
+            if not need_deai:
+                deai_info = {"deai": "skip",
+                             "reason": "单次扩写已含去AI味约束，无套话命中"}
+        if need_deai:
+            #    这是增强步骤——不能把已合格的厚稿搞没，所以 de_ai 返回 None 时用原 bodies。
+            try:
+                import de_ai as DA
+                calls += 1
+                new_bodies, deai_info = DA.de_ai(platform, case, bodies, llm=fn,
+                                                 min_chars=GM.MIN_THICK_CHARS)
+                if new_bodies:
+                    md_candidate = assemble(platform, case, new_bodies)
+                    if GM.body_char_count(md_candidate) >= GM.MIN_THICK_CHARS:
+                        bodies = new_bodies                 # 去AI味后仍够厚 → 采用
+                    else:
+                        deai_info = {"deai": "skip", "reason": "去AI味后变薄，回退原文"}
+            except Exception as e:                       # 去AI味模块异常也不阻断
+                deai_info = {"deai": "skip", "reason": "模块异常：%s" % e}
         md = assemble(platform, case, bodies)
         # ⑥ 成稿全文兜底：模板 opening/closing 万一有红线词，统一走 meta_scrub 改掉
         md, h2 = MS.scrub(md)
@@ -287,18 +663,20 @@ def expand_with_llm(platform, case, thin_md, llm=None):
             prev_n = n
             if attempt == MAX_ATTEMPTS:
                 return None, {"error": "清洗后正文仅 %d 字 < %d" % (n, GM.MIN_THICK_CHARS),
-                              "attempt": attempt, "chars": n}
+                              "attempt": attempt, "chars": n, "calls": calls}
             continue
         # ⑦ 调性体检结果写进成稿：标题旁 + 文末各附一份 HTML 注释
         #    （走 GM.ensure_tone_comments 单一源，幂等复位，不重复）。
         #    仅写稿人可见，不污染正文、不影响字数/红线闸。
         issues, _cmt = tone_report(platform, case, md)
         md = GM.ensure_tone_comments(platform, case, md)
+        ep = A.last_endpoint() if hasattr(A, "last_endpoint") else dict(A.LAST_ENDPOINT)
         return md, {"ok": True, "chars": n, "attempt": attempt,
                     "scrubbed": scrub_hits, "deai": deai_info.get("deai", "skip"),
-                    "tone_issues": issues,
-                    "endpoint": dict(A.LAST_ENDPOINT)}
-    return None, {"error": "扩写未收敛", "attempt": MAX_ATTEMPTS}
+                    "deai_reason": deai_info.get("reason", ""),
+                    "tone_issues": issues, "calls": calls, "fast": fast,
+                    "endpoint": ep}
+    return None, {"error": "扩写未收敛", "attempt": MAX_ATTEMPTS, "calls": calls}
 
 
 if __name__ == "__main__":
