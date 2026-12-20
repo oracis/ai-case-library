@@ -2302,7 +2302,16 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 ## #366 主端点切 Sage-A1.5-1124：ai_verify 默认模型/备注更新 + 单测断言 + _ab2/_ab3 归档后 import 路径修正（并发 A/B 任务收尾）
 
-- **背景**：12-20 并发 A/B 任务（原 `tmp/`、现归档 `scripts/_oneoff/_ab*_1220.py`）对比端砚新旧快照后的结论——`Sage-A1.5-1124` 同价 512K、同样需关思考，但按节扩写 6/6 节均 ≥520 字、核验能正确区分「累计收入」与「近 30 天」（旧主 Sage-A1.5 两次把累计误判成 last_30d）。该任务改动在工作区未暂存，#364/#365 均按用户「ai_verify.py不要提交，有其他任务在处理」避开；本轮用户「把要暂存的 4 个文件也提交了吧」⇒ 收尾提交。
+- **背景（切换依据）**：12-20 并发 A/B 任务（原 `tmp/`、现归档 `scripts/_oneoff/_ab*_1220.py`）对比端砚新旧快照后的结论——`Sage-A1.5-1124` 同价 512K、同样需关思考，但按节扩写 6/6 节均 ≥520 字、核验能正确区分「累计收入」与「近 30 天」（旧主 Sage-A1.5 两次把累计误判成 last_30d）。该任务改动在工作区未暂存，#364/#365 均按用户「ai_verify.py不要提交，有其他任务在处理」避开；本轮用户「把要暂存的 4 个文件也提交了吧」⇒ 收尾提交。
+- **验收数据（与上方依据并排）**：生产同款提示词、非玩具题；样本 = 615 case 中字段齐全者（zescale / yogurt / wispr-flow 等）+ 本地缓存网页原文（`tmp/_ab_pages_1220.json`，bepublish / chargeflow-pro 两条候选；现场抓 trustmrr 返回空故用缓存）。原始留档 `tmp/_ab_results_1220.json`、`_ab2_results_1220.json`、`_ab3_verify_1220.json`。
+
+  | 链路 | 旧主 Sage-A1.5 | 新主 Sage-A1.5-1124 | 其他候选 |
+  |---|---|---|---|
+  | 按节扩写（6 任务） | 6/6 解析成功、均 565 字，仅 3/6 达 520+，0 幽灵数字，6.0s | **6/6 达 520+、均 817 字，5.6s**，1 处幽灵数字 | Sage-S2.1-Flash 均 758 字/15s 且正文自算「68×57.1=3883」违反「不让模型做除法」；deepseek-v4.1-flash-1017 均 799 字/0 幽灵/4.1s 但截图未露价格；qwen3.8-27b 均 838 字/3.8s 但置信度 0.95 偏高 |
+  | 去 AI 味 | 18s | 11.2s | deepseek 5.1s / qwen 7.8s / Sage-S2.1-Flash 26.7s |
+  | 核验（2 候选，累计 vs 当期） | **2/2 都把「累计收入」误判为 `last_30d`**，9.2s | **1/2 → 复测 2/2**，5.2~8.2s，价格同旧主 4/16 | Sage-S2.1-Flash 2/2、16s、8/28；deepseek 2/2、2.8s；qwen 2/2 |
+  - 不可用/不兼容：`Sage-A1.5-Taiyi`（拒 `response_format` 和关思考参数）、`kimi-k3.1-pro`（拒 `temperature=0.4`）、`glm-5.3`（持续 429）、`Agents-A1`/`intern-s2`（deprecated、12-29 下线）；`Atria-Dawn` 可用但 80/280 星点最贵、单节 31.8s/去 AI 味 67s/核验 59s，且出过 91 字短节，不进自动链。
+  - 切换后验收：`python -X utf8 scripts/ai_verify.py --ping` **0.6s 通**；`python -X utf8 -m unittest scripts.test_ai_verify` **84 项 OK**；`python -X utf8 scripts/gen_thick.py zescale cnblogs` 实写 **3214 字 / 5 次调用**，端点记录为 `Sage-A1.5-1124`。
 - **`scripts/ai_verify.py`**：
   - 默认模型 `Sage-A1.5` → **`Sage-A1.5-1124`**（`AI_MODEL` 三参默认值 `_cfg("CASE_LIB_AI_MODEL","ai_model","Sage-A1.5-1124")`）。
   - 自动降级链注释更新：主 = 端砚 Sage-A1.5-1124；备 1 = 端砚 Sage-A1.5（旧主，仍有效）；备 2 = 智谱 glm-4-flash（额度独立兜底）。**Agents-A1 标 deprecated、2026-12-29 下线，不再进链**（原备 1）。
@@ -2310,5 +2319,5 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - 工作区外的配套（不入库、已就位）：`data/secrets.json` 已设 `ai_model=Sage-A1.5-1124`、`ai_extra` 含 `Sage-A1.5-1124 / Sage-A1.5 / Agents-A1` 三键（gitignore 排除）。
 - **`scripts/test_ai_verify.py`**：`ConfigChainTest.test_默认端点是端砚Sage` 钉死新切换——源码默认模型正则改为 `Sage-A1.5-1124`，docstring 写明切换依据（6 任务扩写 / 去 AI 味 / 核验 2 候选的 A/B 结果）。
 - **`scripts/_oneoff/_ab2_1220.py` / `_ab3_verify_1220.py`**：#364 把 `_ab_models_1220.py` 等归档进 `scripts/_oneoff/` 后，两脚本的 `sys.path.insert(0, ROOT/tmp)` 找不到 `_ab_models_1220` ⇒ 改为 `os.path.dirname(os.path.abspath(__file__))`（同目录 import）。
-- **提交范围**：4 文件（+26/−22）+ 本 CHANGELOG；走七道提交闸，post-commit 自动推 origin/main。用户「把要暂存的 4 个文件也提交了吧」为提交确认。
+- **提交范围**：4 文件（+26/−22）+ 本 CHANGELOG + 追加的验收数据小节（不占新号）；走七道提交闸，post-commit 自动推 origin/main。用户「把要暂存的 4 个文件也提交了吧」为提交确认。
 
