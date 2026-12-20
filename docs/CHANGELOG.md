@@ -2221,3 +2221,13 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **台账**：`data/cover_readback.json` → `20-0.aliyun` 经 `cover_verify.record()` 写入：`state=ok`、`remote_id=1802095`、`source=aliyun_cover_probe`、`at=2026-12-20 13:08:38`，evidence 换为卡片 DOM 位置 + 尺寸/字节一致核验（通过 `image_path` 图判据，未降级 unknown）；`cover_verify.py --case 20-0 --platform aliyun` 复核「状态 ok」。
 - **范围/未做**：仅提交 `data/cover_readback.json`（+4/−4）+ 本条 CHANGELOG；`tmp/ali_card_cover_1802095.png` 按 gitignore 不入库；无脚本改动。用户「可以，按流程写进 CHANGELOG 并提交」确认，随 post-commit 自动推 origin/main。
 
+## #360 CSDN 3dplotter 172746981 原地更新：带壳稿换回纯工程稿（saveArticle 带回原封面 + getArticle 双回读）
+
+- **背景**：#357 已修脚本并剥壳本地稿 `drafts/newbatch/csdn/3dplotter.md`（2485 字），但线上 172746981 仍是 12-19 发布的带壳稿（`markdowncontent` 3349 字，`{"thought":…,"content":…}`，字面量 `\n\n`）。用户「先处理 ①，登录后接着做」。
+- **登录/通道**：`python scripts/csdn_publish.py login --wait 600`（独立 profile `chrome-csdn-profile`、9226）10 秒即「会话有效」（profile 内 cookie 仍在），cookie 落盘 `data/csdn_cookie.json`；saveArticle 直连恒 401，用 `_launch_cdp.py --port 9226 --name csdn --hold 3600` 起同 profile 常驻无头浏览器走 `via="browser"`。
+- **线上原值回读**：登录态编辑器页 `editor.csdn.net/md/?articleId=172746981` 抓 `GET bizapi.csdn.net/blog-console-api/v3/editor/getArticle?id=172746981`（200/7782 B）→ 标题「把 3D 打印机改造成绘图仪：软件实现与兼容性工程拆解」、tags=`人工智能`、cover_type=`1`、cover_images=`["https://i-blog.csdnimg.cn/direct/687f85d0dae244dba269da05b7fd6595.png"]`、status=1、markdowncontent 3349 字且检出 `"thought"` / `"content":` / 字面 `\n\n`；壳内正文与本地新版仅差开头一行纯文本标题（新版已去）。
+- **更新**：新增 `scripts/_oneoff/update_csdn_3dplotter_20261220.py`（默认 dry-run，`--go` 真写）：读本地稿 → `csdn_rules.clean/scan`（block=0 warn=0）→ 抓线上 getArticle 取原 `cover_images/cover_type/tags` → `save_article(id=172746981, via="browser", 带回原封面)` → 等 20s 再开编辑器抓 getArticle 回读。
+- **回读核对（全过）**：`markdowncontent == 本地正文`（2485 字）、`content` HTML 2701 字、`<p>` 正常、`"thought"`/`"content":`/字面 `\n\n` 在 md 与 HTML 中均为 0、`cover_images` 未变（仍是 `687f85d0…png`）、status=1、tags=`人工智能`；`csdn_publish.py list --query "3D 打印机"` 仍命中 172746981 且 postTime 保持 `2026-12-19 20:36:51`。公开页（WebFetch 绕过无头遇到的 403 WAF）：显示「已于 2026-12-20 13:16:32 修改」、原发布时间 20:36:51 不变、标题命中、首段即「在开源硬件社区中…」纯工程稿、六节结构正常，无任何 JSON 外壳。
+- **台账**：`ledger.db platform_posts`（不进库）`3dplotter·csdn` 追加 note（正文 3349→2485、saveArticle 参数、双回读证据），`published_at` 保持 `2026-12-19 20:36:51`、`updated_at=2026-12-20 13:17:29`。
+- **范围/未做**：提交 `scripts/_oneoff/update_csdn_3dplotter_20261220.py`（新增）+ 本条 CHANGELOG；`tmp/csdn_editor_net_172746981.json`、`tmp/csdn_article_172746981_remote.json` 按 gitignore 不入库；9226 常驻浏览器 `--hold 3600` 到期（约 14:15）自动退出。用户「写 #360 并提交」确认，随 post-commit 自动推 origin/main。
+
