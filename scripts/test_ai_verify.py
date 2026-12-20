@@ -1175,11 +1175,12 @@ class ConfigChainTest(unittest.TestCase):
                 os.environ["CASE_LIB_AI_BASE"] = old_env
 
     def test_默认端点是端砚Sage(self):
-        """钉死 2026-11-03 的切换：**源码内置默认** = 书生·端砚 Sage-A1.5。
+        """钉死 2026-12-20 的切换：**源码内置默认** = 书生·端砚 Sage-A1.5-1124。
 
-        背景：浦语 intern-s2 单条 150~300s、真实核验里超时过；端砚三款
-        （Sage-A1.5 / Atria-Dawn / Agents-A1）免费、512K，同批 4 条候选
-        Sage 与智谱口径 **4/4 一致**，关思考后 4.8~9.5s/条 ⇒ 改为主端点。
+        背景：同批真实任务 A/B（按节扩写 6 任务 / 去 AI 味 / 核验 2 候选）里，
+        A1.5-1124 与旧主同价、同样关思考，但扩写 6/6 节 ≥520 字、核验能正确
+        区分「累计收入」与「近 30 天」，旧主两次都把累计误判成 last_30d。
+        2026-11-03 那次切换是 Sage-A1.5（替代 intern-s2）；本次是其新快照。
 
         🚨 base 是 `discovery-api.intern-ai.org.cn/v1` —— **不是**浦语的
         `chat.intern-ai.org.cn/api/v1`，也不是门户 `internlm.intern-ai.org.cn`。
@@ -1198,8 +1199,8 @@ class ConfigChainTest(unittest.TestCase):
             "源码默认端点漂了：应为端砚 https://discovery-api.intern-ai.org.cn/v1")
         self.assertTrue(
             re.search(r'_cfg\(\s*"CASE_LIB_AI_MODEL",\s*"ai_model",\s*'
-                      r'"Sage-A1\.5"', src),
-            "源码默认模型漂了：应为 Sage-A1.5")
+                      r'"Sage-A1\.5-1124"', src),
+            "源码默认模型漂了：应为 Sage-A1.5-1124")
 
 
 class LlmTruncateBudgetTest(unittest.TestCase):
