@@ -2244,3 +2244,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **踩坑/口径**：① 扫码等待反复超时（`--timeout 1800` 两轮未扫），每轮超时后先只读回读确认未误发，再刷新二维码重起；② `wechat_publish send` 在 9222 不在线时会 **autostart 无头 Chrome**（本次 `--dry` 核对触发过一次，未造成发布，端口也未留监听）——只读核对台账优先直接读 `load_published()` / `wechat_fifo.py --list`；③ `data/wechat_published.json` 重写后键顺序变化（+70/−44），内容即上述 4 条补账与审计字段更新。
 - **范围/未做**：提交 `data/wechat_published.json` + 本条 CHANGELOG；`data/ledger.db`、`data/wechat_published.json.bak`、`tmp/wechat_sync_ro_1220.txt`、`.cache/wechat_drafts.json` 按 gitignore 不入库；无脚本改动。遗留：`verse` / `quran-unlock` 仍在台账 draft（后者否决不发）；远端孤儿草稿 Cooldock、游戏厅 6 篇未处理；小红书 9223 待用户起浏览器。用户「写进 CHANGELOG 并提交」确认，随 post-commit 自动推 origin/main。
 
+## #362 小红书 9223 收尾：草稿箱 FIFO `send-draft` 真发 Augora AI（note_id `6b277b29…`；已发表列表回读命中；落账 db + JSON）
+
+- **背景**：承接 #361，用户「继续，小红书 9223」。`_launch_cdp.py --port 9223 --name debug --hold 5400` 起 ChromeForTesting（profile `chrome-debug-profile`，与头条/B站共用，登录态在），无需重扫登录。
+- **选稿（草稿箱 FIFO，最久未发）**：`xhs_publish.py send-draft` 取草稿箱存入最久一条。**干跑 `--dry` 并非零副作用**：打开草稿编辑器触发自动保存，把队头 Sierra 的「保存于」刷成 `2026-12-20 14:51:48`（正文未改、`xhs_published.json` 也无变化），队头顺延 ⇒ 真发选中原本次久的 `augora-ai`（草稿存入 `2026-12-09 13:19:37`）。图片体检 5 图正常；内容闸 block 0 / warn 2（缺时点 / 薄稿）。
+- **真发**：`2026-12-20 14:52` 发布成功，note_id `6b277b2900000000140201e2`，标题「Augora AI：追踪广告效果自动化」，公开页 https://www.xiaohongshu.com/explore/6b277b2900000000140201e2 。
+- **回读**：公开页被登录弹窗挡住，改用创作平台「已发布」列表独立回读（`xhs_sync_ledger.py --pages 1 --json`）：note_id、标题、时点（14:52）唯一命中。
+- **落账**：`ledger.db platform_posts`（`augora-ai` / `xhs`，先备份 `tmp/ledger_backup_20261220_1455.db`）写 `state=published`、`remote_id`、`url`、`title`、`published_at=2026-12-20 14:52`、note（`updated_at` 14:55）；`data/xhs_published.json` 追加 1 条（`id/at/note_id/title/url/evidence=online_readback_20261220/note`），共 71 条。复核 `publish_guard.check_dupe('xhs','augora-ai')` 去重闸命中拦截；`publish_slot.py`：今日公众号 2/1、小红书 1/1，均已满额不再发。
+- **范围/未做**：提交 `data/xhs_published.json`（+9 行，文件末尾无换行原样保留）+ 本条 CHANGELOG；`data/ledger.db`、`tmp/ledger_backup_20261220_1455.db` 按 gitignore 不入库；无脚本改动。9223 浏览器已关闭（端口释放）。用户「可以，写进 CHANGELOG 并提交」确认，随 post-commit 自动推 origin/main。
+
