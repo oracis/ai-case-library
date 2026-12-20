@@ -2321,3 +2321,15 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **`scripts/_oneoff/_ab2_1220.py` / `_ab3_verify_1220.py`**：#364 把 `_ab_models_1220.py` 等归档进 `scripts/_oneoff/` 后，两脚本的 `sys.path.insert(0, ROOT/tmp)` 找不到 `_ab_models_1220` ⇒ 改为 `os.path.dirname(os.path.abspath(__file__))`（同目录 import）。
 - **提交范围**：4 文件（+26/−22）+ 本 CHANGELOG + 追加的验收数据小节（不占新号）；走七道提交闸，post-commit 自动推 origin/main。用户「把要暂存的 4 个文件也提交了吧」为提交确认。
 
+## #367 data/ledger.db 入库 + selftest 还原保原字节（避免跟踪库后每轮多一条二进制 diff / CI「data 未被污染」变红）
+
+- **背景**：用户「data/ledger.db 也提交了吧」。实测发现直接 `git add -f` 会让 CI 的「断言数据未被自测污染」（`git status --porcelain data/`，`.github/workflows/ci.yml`）每轮报红：`selftest.py` 用 SQLite backup API 还原 `ledger.db`，写出的字节与备份前不同（sha `a6492185…` 还原后 `ac331429…`，同逻辑不同字节）。给用户说明后确认走「先修 selftest 再入库」。
+- **`selftest.py`**（+~95 行）：
+  - 新增旁路文件 `BACKUP/ledger.db.orig-bytes`（`DB_RAW_NAME`）：`make_backup` 先对 live 库 `PRAGMA wal_checkpoint(TRUNCATE)`（确保原字节 = 完整逻辑状态，WAL 已提交事务不丢），读出主库原字节存内存 `DB_ORIG_BYTES` 并写旁路；备份目录原有 backup API 快照（供 `restore_db`/`DB_BASELINE`）不变。
+  - 新增 `write_raw_db`（清 `-wal/-shm` 后 `atomicio.write_bytes` 重试）与 `finish_db_restore(dst, base)`：`restore_db` 之后**仅当 `db_stats(dst)` 与基线一致**（固件清零、总条数一致）才写回原字节；逻辑没回到基线就保留 API 还原结果（宁可留 diff 不掩盖污染）。
+  - `finally` 还原循环与 `rollback_stale_backup`（崩溃回滚，基线取备份快照 `db_stats`）都跳过 `DB_RAW_NAME`，不会把它当数据还原进 `data/`；`make_backup` 清理旧文件后重写旁路。
+- **`.gitignore`**：删 `data/ledger.db` 忽略行，更新注释（12-20 起入库；`-wal/-shm` 仍忽略；提交前确保无未合并 WAL；备份仍走 `scripts/backup_ledger.py` 落 `_backups/`）。**`.gitattributes`**：二进制段加 `*.db binary`。
+- **入库内容**：`data/ledger.db` 6,832,128 字节（WAL 模式、`integrity_check=ok`，checkpoint 后无 `-wal`）：`case_library` 615 / `cases` 545 / `platform_posts` 682 / `verifications` 187。
+- **验收**：跑完整 `python -X utf8 selftest.py` 2m58s → 还原后 `sha256(data/ledger.db)` 与跑前**逐字节一致**（`a6492185ec8e…`），`git status` 无 `data/` 脏 diff，`.selftest_backup/ledger.db.orig-bytes` 已生成、`data/secrets.json` 完好（`ai_model=Sage-A1.5-1124`、真 key 在）。selftest 结果 121 通过 / 1 失败——失败项为 [10] 假 key 任务等 150s 仍 `state=running`（联网异步任务等待超时，与本次改动无关；还原步骤本身已成功）。
+- **范围/注意**：本次提交 `data/ledger.db`、`selftest.py`、`.gitignore`、`.gitattributes`、`docs/CHANGELOG.md`。后续每次提交 `ledger.db` 前须确认无未合并 `-wal`（或有写库后先 `wal_checkpoint(TRUNCATE)` 再提）；并发会话此前补的 #366 验收数据小节（提交 `8168516`）已在远端，不受影响。用户「data/ledger.db 也提交了吧」+ 选择「先修 selftest 再入库」为确认。
+
