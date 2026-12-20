@@ -1,0 +1,33 @@
+{
+  "cmd": [
+    "scripts/bilibili_publish.py",
+    "status"
+  ],
+  "rows": [
+    {
+      "wall": 0.5,
+      "rc": 2,
+      "tail": "",
+      "err": "usage: bilibili_publish.py [-h]\n                           {build,probe,publish,cover,cover-status,dedup,settle,send-draft,draft,publish-ai} ...\nbilibili_publish.py: error: argument cmd: invalid choice: 'status' (choose from 'build', 'probe', 'publish', 'cover', 'cover-status', 'dedup', 'settle', 'send-draft', 'draft', 'publish-ai')\n",
+      "round": 1,
+      "mode": "old"
+    },
+    {
+      "wall": 0.6,
+      "rc": 2,
+      "tail": "",
+      "err": "usage: bilibili_publish.py [-h]\n                           {build,probe,publish,cover,cover-status,dedup,settle,send-draft,draft,publish-ai} ...\nbilibili_publish.py: error: argument cmd: invalid choice: 'status' (choose from 'build', 'probe', 'publish', 'cover', 'cover-status', 'dedup', 'settle', 'send-draft', 'draft', 'publish-ai')\n",
+      "round": 1,
+      "mode": "new"
+    }
+  ],
+  "old": {
+    "p50": 0.5,
+    "p75": 0.5
+  },
+  "new": {
+    "p50": 0.6,
+    "p75": 0.6
+  },
+  "speedup_p75": 0.8333333333333334
+}

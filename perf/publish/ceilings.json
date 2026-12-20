@@ -1,0 +1,7 @@
+{
+  "_说明": "发布链棘轮上限（2026-12-19 第二轮）。只许降不许升；超出即回退该次改动。每次复测后跑 perf/publish/ratchet.py 校验。",
+  "wechat_readonly_p75": {"ceiling": 25.0, "measured": 18.6, "source": "ab_wechat_fetch.json"},
+  "xhs_drafts_p75": {"ceiling": 22.0, "measured": 15.8, "source": "ab_cmd.json"},
+  "toutiao_drafts_p75": {"ceiling": 12.0, "measured": 8.3, "source": "ab_cmd_toutiao.json"},
+  "round_dry_parallel_p75": {"ceiling": 28.0, "measured": 21.1, "source": "ab_round_dry.json"}
+}

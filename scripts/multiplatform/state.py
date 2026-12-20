@@ -79,14 +79,27 @@ def dump_manifest_text(obj):
 
 
 def save_manifest_obj(obj, path=MANIFEST):
-    """原子写 manifest：临时文件 + `os.replace`，格式走 `dump_manifest_text`。"""
+    """原子写 manifest：临时文件 + `os.replace`，格式走 `dump_manifest_text`。
+
+    🚨 2026-12-19（并行发布）：临时文件名带 pid。原来固定写 `path + ".tmp"`，
+    两个进程同时发布时各自往**同一个** tmp 写、再各自 `os.replace` ⇒ 可能把
+    半截内容换上台账。带 pid 后互不干扰，`os.replace` 仍是原子的。
+    """
     d = os.path.dirname(path)
     if d:
         os.makedirs(d, exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        f.write(dump_manifest_text(obj))
-    os.replace(tmp, path)
+    tmp = "%s.tmp.%d" % (path, os.getpid())
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            f.write(dump_manifest_text(obj))
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        raise
 
 
 def load_manifest_json(path=MANIFEST):
@@ -107,16 +120,23 @@ def patch_manifest_one(cid, plat, fields, path=MANIFEST):
     dump 的写法，会把该平台所有历史漂移一起写回（2026-11-30 事故）。
 
     `fields` 里值为 `None` 表示删除该键。
+
+    🚨 2026-12-19（并行发布）：整个「读-改-写」现在持有跨进程文件锁
+    （`atomicio.file_lock`）。并行跑多个平台时，两个进程同时 patch 会各自
+    读到自己那份快照再整本写回 —— 后写者静默吃掉先写者那条（红线 #22/#24
+    的并发版）。锁粒度 = 整个 manifest，patch 都是毫秒级，串行化代价可忽略。
     """
-    disk = load_manifest_json(path)
-    node = dict((disk.get(cid) or {}).get(plat) or {})
-    for k, v in (fields or {}).items():
-        if v is None:
-            node.pop(k, None)
-        else:
-            node[k] = v
-    disk.setdefault(cid, {})[plat] = node
-    save_manifest_obj(disk, path)
+    import atomicio
+    with atomicio.file_lock(path + ".lock"):
+        disk = load_manifest_json(path)
+        node = dict((disk.get(cid) or {}).get(plat) or {})
+        for k, v in (fields or {}).items():
+            if v is None:
+                node.pop(k, None)
+            else:
+                node[k] = v
+        disk.setdefault(cid, {})[plat] = node
+        save_manifest_obj(disk, path)
     return node
 
 
@@ -260,30 +280,36 @@ class Manifest:
         内容），只应用本进程 `set`/`remove` 过的记录，其余一个字节都不动。
         db 与 JSON 的漂移要同步时，走 `pub_reconcile` / `import_to_db` 这类
         有明确审计意图的入口，不靠某次顺手的 `set()` 夹带。
+
+        🚨 2026-12-19（并行发布）：「读磁盘 → 应用 dirty → 写回」整段持有跨进程
+        文件锁。与 `patch_manifest_one` 同一把锁（`path + ".lock"`），并行发布时
+        两个进程不会互相吃掉对方刚写的那条。
         """
         if not self._dirty:
             return
-        disk = self._load_json()
-        for key in self._dirty:
-            if key[0] == "*":                       # 整条 case 被 remove
-                cid = key[1]
-                if cid in self.data:
-                    disk[cid] = self.data[cid]
+        import atomicio
+        with atomicio.file_lock(self.path + ".lock"):
+            disk = self._load_json()
+            for key in self._dirty:
+                if key[0] == "*":                       # 整条 case 被 remove
+                    cid = key[1]
+                    if cid in self.data:
+                        disk[cid] = self.data[cid]
+                    else:
+                        disk.pop(cid, None)
+                    continue
+                cid, plat = key
+                rec = (self.data.get(cid) or {}).get(plat)
+                if rec is None:                         # 单平台被 remove
+                    node = disk.get(cid) or {}
+                    node.pop(plat, None)
+                    if node:
+                        disk[cid] = node
+                    else:
+                        disk.pop(cid, None)
                 else:
-                    disk.pop(cid, None)
-                continue
-            cid, plat = key
-            rec = (self.data.get(cid) or {}).get(plat)
-            if rec is None:                         # 单平台被 remove
-                node = disk.get(cid) or {}
-                node.pop(plat, None)
-                if node:
-                    disk[cid] = node
-                else:
-                    disk.pop(cid, None)
-            else:
-                disk.setdefault(cid, {})[plat] = dict(rec)
-        save_manifest_obj(disk, self.path)
+                    disk.setdefault(cid, {})[plat] = dict(rec)
+            save_manifest_obj(disk, self.path)
         self._dirty.clear()
 
     # ---- SQLite 单条落盘（真值） -------------------------------------------

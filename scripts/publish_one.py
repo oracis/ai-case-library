@@ -1433,6 +1433,11 @@ def main(argv=None):
                     help="要跑的平台（可多次；缺省只出计划）")
     ap.add_argument("--case", help="指定案例 id（缺省取今日档期候选的第一篇）")
     ap.add_argument("--all", action="store_true", help="今天该发的平台全跑（串行）")
+    ap.add_argument("--parallel", type=int, default=0, metavar="N",
+                    help="与 --all 同用：按浏览器分组并行（lane 内串行 / lane 间"
+                         "并行），N=并发 lane 上限（缺省=lane 数）。人工门禁平台"
+                         "（公众号扫码/阿里云滑块）额外抢全局人工道，同一时刻只放"
+                         "一个。逃生开关 CASE_LIB_PUBLISH_PARALLEL=0 退回串行")
     ap.add_argument("--yes", action="store_true", help="真发（缺省干跑）")
     ap.add_argument("--json", action="store_true", help="计划表机器可读")
     ap.add_argument("--day", help="预演某天（YYYY-MM-DD）")
@@ -1475,9 +1480,32 @@ def main(argv=None):
 
     if a.all and a.platform:
         ap.error("--all 与 --platform 只能二选一")
+    if a.parallel and not a.all:
+        ap.error("--parallel 只能与 --all 同用（单平台没有并行可言）")
     if a.all:
         todo = [k for k, _ in SLOT.PLATFORMS
                 if SLOT.decide(k, a.day, allow_same_kind=a.allow_same_kind).get("kind") and (a.yes or True)]
+        if a.parallel:
+            # 2026-12-19 发布提速第二轮：按浏览器分组并行。每个平台仍是一个
+            # 独立的 `publish_one --platform X` 子进程（选稿→闸→发布→回读→台账
+            # 一条不少），本层只改调度。缺省干跑 = 各平台只跑选稿+闸，不发布。
+            import publish_parallel as PP
+            extra = []
+            if a.day:
+                extra += ["--day", a.day]
+            if a.upload:
+                extra.append("--upload")
+            if a.gen:
+                extra.append("--gen")
+            if a.new:
+                extra.append("--new")
+            if a.force:
+                extra.append("--force")
+            if a.allow_same_kind:
+                extra.append("--allow-same-kind")
+            rc, _ = PP.run(todo, yes=a.yes, workers=a.parallel or None,
+                           extra=extra, timeout=a.timeout)
+            return rc
         if not a.yes:
             return plan(a.day, todo, a.json, allow_same_kind=a.allow_same_kind)
         rc = 0

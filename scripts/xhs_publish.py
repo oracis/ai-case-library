@@ -970,6 +970,9 @@ def render_case_pngs(port, c, out_dir, cards=5):
         html.encode("utf-8")).decode("ascii")
     tid = None
     sub = None
+    browser = None          # 🚨 必须先初始化：wp.CDP(port) 抛异常时 finally
+                            #    里 `browser is not None` 会 UnboundLocalError，
+                            #    把真正的连接错误吞掉（2026-12-19 实测）
     done = []
     try:
         browser = wp.CDP(port)

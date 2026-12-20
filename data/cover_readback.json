@@ -15,6 +15,15 @@
    "state": "ok"
   }
  },
+ "20-0": {
+  "aliyun": {
+   "at": "2026-12-20 13:08:38",
+   "evidence": "阿里云个人主页 /profile/32o2bc7dqh5k6 文章卡片 div.dynamic-image img src=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_7285a42239194eaf9d3a74432784ab3c.png （匿名下载 HTTP 200、109343B、3840x2160，与本地 out/articles/20-0-cover.png 字节一致，目视=新版 16:9 封面「20-0 / 为足球迷提供免费梦幻球队构建游戏」，无公众号「拆解海外·第1篇」文案）",
+   "remote_id": "1802095",
+   "source": "aliyun_cover_probe",
+   "state": "ok"
+  }
+ },
  "3ak-track-field": {
   "tencentcloud": {
    "at": "2026-11-30 10:30:14",
@@ -664,10 +673,10 @@
  },
  "genius-ai": {
   "tencentcloud": {
-   "at": "2026-12-06 21:30:09",
-   "evidence": "线上文章 2803555 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261206-7c1e1068.jpeg?x-cos-security-token=PBiUGZXf5pXAcuw375zTc2g8N3LXkgza296842a1e43fd742b79c6a80e7b4152eUjhaibm1iUZWKf0AJqwJrXL8N1G_bIERU1Bx17e135zQ7GtqqR4fsiiZmNZ8II",
-   "remote_id": "2803555",
-   "source": "yun_finalize",
+   "at": "2026-12-20 12:24:17",
+   "evidence": "线上文章 2815819 pic=https://developer.qcloudimg.com/http-save/yehe-12743977/d16b3a41cd38da916d04d110bf831dc7.jpg（匿名下载 3840x2285 目视核验为新封面「门店一体化后台 / 预约状态机 · 支付幂等 · 多租户」）",
+   "remote_id": "2815819",
+   "source": "resubmit_tc_20261220",
    "state": "ok"
   }
  },
@@ -847,10 +856,10 @@
  },
  "sandra-ai": {
   "tencentcloud": {
-   "at": "2026-12-18 22:51:50",
-   "evidence": "线上文章 2815326 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261218-bcf41dc1.jpeg?x-cos-security-token=dWirqRfuc7r3lrSzXRDz8zdBkhtgAJBaebb2dcb65dbbe2f38b58d905aa64a6d6cDybPkNOeJTBob3TTpiqF4X5GLMZBRl0syxFipH7W9s72xxCsC0TCF_p0340cf",
+   "at": "2026-12-20 12:24:17",
+   "evidence": "线上文章 2815326 pic=https://developer.qcloudimg.com/http-save/yehe-12743977/8d352d1b8a237463f7866aa7f7bc7aa1.jpg（匿名下载 3840x2285 目视核验为新封面「车行 AI 语音前台 / 实时链路 · DMS 适配 · 状态一致性」）",
    "remote_id": "2815326",
-   "source": "yun_finalize",
+   "source": "resubmit_tc_20261220",
    "state": "ok"
   }
  },
