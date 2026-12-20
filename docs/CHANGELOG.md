@@ -2212,3 +2212,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **脚本/证据入库**：`scripts/_oneoff/resubmit_tc_rejected_20261219.py`（大改，上述①②③④）+ `scripts/_oneoff/regen_cover_tc_20261220.py`（新）；4 个探针由第 1 道闸 `check_tmp_leaks.py --archive` 归档进 `scripts/_oneoff/`（`probe_tc_20261220_draft.py`、`probe_tc_20261220_edit2815819.py`、`probe_cm_metrics.py`、`probe_tc_20261220_status2.py`，ROOT 由硬编码 `D:\ai-case-library` 改为 `__file__` 三层上跳）。
 - **范围/未做**：提交 `data/cover_readback.json`、`data/yun_finalize.json`、`scripts/_oneoff/` 6 个脚本（2 改 4 新）+ 本条 CHANGELOG；`data/ledger.db`、`tmp/tc_cover_old_20261220/`、`tmp/tc_cover_online_*.bin/.jpg`、`tmp/tc_rejected_backup_20261219/` 按 gitignore 不入库。遗留：CSDN 172746981 仍是带壳稿（#357 遗留，待 9224 登录恢复后原地更新）；阿里云 20-0 主页卡片封面未独立回读；公众号 9222 / 小红书 9333 CDP down。用户选择「写 #358 并提交」确认，随 post-commit 自动推 origin/main。
 
+## #359 阿里云 20-0 个人主页卡片封面独立回读 → 新模板封面已落库（aliyun_cover_probe）
+
+- **背景**：#356 修复 1802095 坏图过审后，`data/cover_readback.json` 中 `20-0.aliyun` 仍是 `yun_finalize` 写的上传态记录（`firstImg=…573b7671…png`、`remote_id=""`），个人主页卡片封面未独立证实。用户「阿里云 20-0 主页卡片封面也回读一下」。
+- **回读方式**：复用既有 `scripts/aliyun_cover_probe.py --aid 1802095 --json`（不新增脚本）→ `found:true, has_image_node:true, state:"ok"`（退出码 0）。文章 1802095（草稿 1768806）。
+- **落库证据**：个人主页 `/profile/32o2bc7dqh5k6` 文章卡片 `div.dynamic-image img src=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_7285a42239194eaf9d3a74432784ab3c.png`；卡片标题「为足球迷提供免费梦幻球队构建游：负载形状怎么反过来约束架构（20-0）」。旧记录里的 `firstImg=…573b7671…png` 是页面上传态地址，非最终落库地址，两者为不同对象。
+- **图片核对**：匿名下载线上卡片封面 HTTP 200 / 109343 B / 3840x2160 PNG，与本地 `out/articles/20-0-cover.png` **字节完全一致**（sha256 前缀 `b4a2f1a193f2ca46`）；目视=新版 16:9 封面「20-0 / 为足球迷提供免费梦幻球队构建游戏」，无旧公众号模板「CASE STUDY / 拆解海外 · 第 1 篇」文案。
+- **台账**：`data/cover_readback.json` → `20-0.aliyun` 经 `cover_verify.record()` 写入：`state=ok`、`remote_id=1802095`、`source=aliyun_cover_probe`、`at=2026-12-20 13:08:38`，evidence 换为卡片 DOM 位置 + 尺寸/字节一致核验（通过 `image_path` 图判据，未降级 unknown）；`cover_verify.py --case 20-0 --platform aliyun` 复核「状态 ok」。
+- **范围/未做**：仅提交 `data/cover_readback.json`（+4/−4）+ 本条 CHANGELOG；`tmp/ali_card_cover_1802095.png` 按 gitignore 不入库；无脚本改动。用户「可以，按流程写进 CHANGELOG 并提交」确认，随 post-commit 自动推 origin/main。
+

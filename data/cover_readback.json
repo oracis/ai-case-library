@@ -17,10 +17,10 @@
  },
  "20-0": {
   "aliyun": {
-   "at": "2026-12-19 21:00:31",
-   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_573b76712b22450298ed73f27fd287fa.png",
-   "remote_id": "",
-   "source": "yun_finalize",
+   "at": "2026-12-20 13:08:38",
+   "evidence": "阿里云个人主页 /profile/32o2bc7dqh5k6 文章卡片 div.dynamic-image img src=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_7285a42239194eaf9d3a74432784ab3c.png （匿名下载 HTTP 200、109343B、3840x2160，与本地 out/articles/20-0-cover.png 字节一致，目视=新版 16:9 封面「20-0 / 为足球迷提供免费梦幻球队构建游戏」，无公众号「拆解海外·第1篇」文案）",
+   "remote_id": "1802095",
+   "source": "aliyun_cover_probe",
    "state": "ok"
   }
  },
