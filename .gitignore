@@ -231,12 +231,13 @@ data/wechat_published.json.tmp
 data/*.bak-*
 
 # SQLite 统一台账的真值文件（2026-11-03 起 scripts/db.py）。
-# ⚠️ 不入库：① 二进制，每次发布都会重写（WAL），提交进来是不可读的噪音 diff；
-# ② 可从 JSON 随时重建（python scripts/import_to_db.py），入库的快照是 JSON；
-# ③ CI 的「data/ 未被测试污染」断言按 git diff 判 —— 追踪它会让每个跑测试的
-#    runner 自带脏 diff（CI 不设 LEDGER_DB 时测试会写真库）。本地每日备份
-#    由 scripts/backup_ledger.py 落在 _backups/（已忽略）。
-data/ledger.db
+# 2026-12-20 起 **入库**（用户「data/ledger.db 也提交了吧」）：它是台账真值，
+# 跨机器/回滚需要能拿回完整快照；只入库 checkpoint 后的主库文件，-wal/-shm
+# 仍忽略（提交前确保无未合并 WAL，否则提交的是旧页）。
+# ⚠ 配套：WAL 模式下 selftest 还原用 SQLite backup API 写出的字节与备份前不同，
+#   会让「已跟踪文件」多一条无意义二进制 diff（CI 的 data/ 未被污染断言会红）——
+#   selftest.py 已改为逻辑回到基线后用备份前原字节写回（finish_db_restore）。
+# 本地每日备份仍由 scripts/backup_ledger.py 落在 _backups/。
 data/ledger.db-wal
 data/ledger.db-shm
 
