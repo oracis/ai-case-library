@@ -1,4 +1,8 @@
 {
+ "betting-tips": {
+  "summary": "一款覆盖足球、篮球、网球、美式足球、棒球的每日投注建议 App：8 户订阅、月费 34.99 美元，按天的内容流水线加上推送与订阅状态机。",
+  "title": "Betting Tips：每日赛事建议 App 的订阅账"
+ },
  "ext-ep-001-super-mario-bros": {
   "summary": "1985 年任天堂 FC 的横版平台游戏，这个项目用 JavaScript 重写了一遍：踩敌人、顶砖块、吃蘑菇变大，代码可读可改。",
   "title": "马力欧兄弟，被 JS 重写的 1985 经典"
@@ -63,12 +67,16 @@
   "summary": "基于 Watabou 的《Pixel Dungeon》源码持续开发的 Java 开源传统 Roguelike 地牢爬行游戏：随机地牢、回合制网格、多种职业与永久死亡，三端共用一套核心代码，GPL-3.0 授权，仓库只给工程源码需自行构建。",
   "title": "Shattered Pixel Dungeon，开源像素地牢"
  },
+ "ext-ep-018-the-powder-toy": {
+  "summary": "用 C++ 与 SDL 写的开源落沙物理沙盒：模拟空气压力、流速、热量与上百种元素间的反应，内置 Lua 脚本接口，GPL-3.0 授权，仓库只给工程源码需自行构建。",
+  "title": "The Powder Toy，开源落沙物理沙盒"
+ },
  "mausbot": {
   "summary": "开源桌面 AI 代理：替你开浏览器、填表、写帖、按点跑例行任务，机器人之间能互相传活，危险操作前先问你。",
   "title": "MausBot：把电脑上的重复操作交给一群 AI 机器人"
  },
- "ext-ep-018-the-powder-toy": {
-  "summary": "用 C++ 与 SDL 写的开源落沙物理沙盒：模拟空气压力、流速、热量与上百种元素间的反应，内置 Lua 脚本接口，GPL-3.0 授权，仓库只给工程源码需自行构建。",
-  "title": "The Powder Toy，开源落沙物理沙盒"
+ "upvoty": {
+  "summary": "一块用户反馈投票板，做到第六年：落地页先攒 200 个注册再写码，靠「Alternatives to」内容接住竞品用户，三档订阅 15/25/49 美元，团队不到十人。",
+  "title": "Upvoty：用户反馈投票板怎么把意见排成优先级"
  }
 }
