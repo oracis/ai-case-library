@@ -304,6 +304,11 @@ def seed_fixtures():
         "origin": "",
         "source_kind": "selftest",
         "source_url": "",
+        # 2026-12-20：固件直接登记 slug，让 resolve_trustmrr_slug() 走「已登记」
+        # 短路返回。否则 [10] 的核实任务要逐层反查（discovery 20s + /api/ai 30s
+        # + sitemap 60s + .md 确认 20s×），trustmrr.com 不通时会把这些超时全部
+        # 叠满（实测冷进程 ~190s），拖过 [10] 的等待上限而假失败。
+        "trustmrr_slug": "selftest-fixture",
         "metrics": {},
         "models": [],
         "note": "selftest fixture",
@@ -1062,8 +1067,8 @@ def main():
               and json.loads(body).get("state") == "running", "实际 %d" % st)
         st, body = areq("POST", "/api/ai/run", {"limit": 3})
         check("任务运行中重复 run -> 409", st == 409, "实际 %d" % st)
-        # 等任务自然结束（假 key 下检索可能真联网，最多等 150 秒）
-        deadline = time.time() + 150
+        # 等任务自然结束（假 key 下检索可能真联网，最多等 240 秒）
+        deadline = time.time() + 240
         final = {}
         while time.time() < deadline:
             st, body = areq("GET", "/api/ai/status")
@@ -1071,10 +1076,12 @@ def main():
             if final.get("job", {}).get("state") != "running":
                 break
             time.sleep(1)
+        job = final.get("job", {}) or {}
+        log_tail = " | ".join(str(x) for x in (job.get("log") or [])[-4:])
         check("任务最终结束（done/error，日志非空）",
-              final.get("job", {}).get("state") in ("done", "error")
-              and len(final.get("job", {}).get("log") or []) > 0,
-              "实际 state=%s" % final.get("job", {}).get("state"))
+              job.get("state") in ("done", "error")
+              and len(job.get("log") or []) > 0,
+              "实际 state=%s log尾=%s" % (job.get("state"), log_tail[:240]))
 
         st, body = areq("POST", "/api/ai/settings", {"api_key": ""})
         check("清空 key -> has_key=False", st == 200

@@ -2333,3 +2333,17 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **验收**：跑完整 `python -X utf8 selftest.py` 2m58s → 还原后 `sha256(data/ledger.db)` 与跑前**逐字节一致**（`a6492185ec8e…`），`git status` 无 `data/` 脏 diff，`.selftest_backup/ledger.db.orig-bytes` 已生成、`data/secrets.json` 完好（`ai_model=Sage-A1.5-1124`、真 key 在）。selftest 结果 121 通过 / 1 失败——失败项为 [10] 假 key 任务等 150s 仍 `state=running`（联网异步任务等待超时，与本次改动无关；还原步骤本身已成功）。
 - **范围/注意**：本次提交 `data/ledger.db`、`selftest.py`、`.gitignore`、`.gitattributes`、`docs/CHANGELOG.md`。后续每次提交 `ledger.db` 前须确认无未合并 `-wal`（或有写库后先 `wal_checkpoint(TRUNCATE)` 再提）；并发会话此前补的 #366 验收数据小节（提交 `8168516`）已在远端，不受影响。用户「data/ledger.db 也提交了吧」+ 选择「先修 selftest 再入库」为确认。
 
+## #368 selftest [10] 假失败修复：固件登记 trustmrr_slug 短路反查 + 等待上限 150→240s 并在失败信息附日志尾 + #367 变更说明文档入库
+
+- **背景**：用户「121 过 1 败那个任务，帮我查查原因」→ 定位结论：不是逻辑回归，也不是 #366/#367 引入；`[10]` 用假 key 跑的核实任务会真联网，`trustmrr.com` 本机当前不通，任务在「抓原文」阶段被多层超时叠满拖过 150s 等待上限，测试轮询到点只见 `state=running`。
+- **诊断证据**（实测）：
+  - 假 key LLM 调用本身很快：`test-model` + `sk-selftest-xxx` → **0.3s HTTP 401**（`invalid API key`），排除卡在模型调用。
+  - 耗时全在 `verify_one()` 第一步 `collect_pages()`：固件候选无 `source_url`/`website`，走 TrustMRR 反查链——`trustmrr_discovery()`（timeout=20）**21.2s** 超时、`trustmrr_sitemap_slugs()`（timeout=60）**61.7s** 超时、`resolve_trustmrr_slug(..., confirm=True)` **41.7s**、`collect_pages` 本身 **64.4s**（最终 `pages=0`）；冷进程全链路 **~190s+** > `selftest.py` 的 `deadline=150`。
+  - 网络侧：`curl` 直连与走本机代理访问 `trustmrr.com`（home / discovery）均 8s 超时 000；`example.com` 走代理 1.6s 200 ⇒ 本机当前到 trustmrr.com 不通，非代码回归。
+- **修复（`selftest.py`，两处）**：
+  - `seed_fixtures()` 固件候选模板新增 `"trustmrr_slug": "selftest-fixture"`（附注释）：`resolve_trustmrr_slug()` 直接命中「已登记」返回，跳过 discovery 20s + `/api/ai` 30s + sitemap 60s + `.md` 确认 20s× 的反查链。
+  - `[10]` 等待上限 **150s → 240s**；失败信息改为附 `job.log` 最后 4 行（截 240 字符），以后一眼能看出卡在哪一步。
+- **验收**：完整跑 `python -X utf8 selftest.py` → **122 项全部通过**（EXIT=0），整轮 **1m47s**（改前 2m58s）；`[10]` 任务 `state=done`，日志尾显示处理 `_selftest_promote_fixture`、约 81s 后「没抓到任何原文，无法负责任地填草稿 —— 跳过」正常收尾，未触及等待上限；还原后 `sha256(data/ledger.db)` 仍为 `a6492185ec8e…`（与跑前逐字节一致），`data/candidates.json` 已无固件、`data/secrets.json` 完好（`ai_model=Sage-A1.5-1124`、key 在），运行日志已清理。
+- **附带入库**：`docs/CHANGE-NOTE-2026-12-20-ledger-db.md`（上轮按用户「把这次改动整理成一份变更说明」产出的 #367 变更说明，未入号、仅文档）。
+- **提交范围**：`selftest.py`、`docs/CHANGE-NOTE-2026-12-20-ledger-db.md`、`docs/CHANGELOG.md`；走七道提交闸，post-commit 自动推 `origin/main`。用户「可以，把这两项一起提交并推上去」为提交确认。
+
