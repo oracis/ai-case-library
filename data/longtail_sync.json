@@ -1810,5 +1810,35 @@
   "cover": "https://case.ydtgo.top/covers/20-0.png",
   "via": "cdp-9228",
   "ts": "2026-12-19 20:56:47"
+ },
+ "ext-ep-018-the-powder-toy-2026-12-20-1": {
+  "case": "ext-ep-018-the-powder-toy",
+  "title": "The Powder Toy：开源落沙物理沙盒",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "366371",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=366371"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-ep-018-the-powder-toy.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-20 15:28:58"
+ },
+ "ext-ep-018-the-powder-toy-2026-12-20-2": {
+  "case": "ext-ep-018-the-powder-toy",
+  "title": "The Powder Toy：开源落沙物理沙盒",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1769405",
+    "url": "https://developer.aliyun.com/article/new?edit=1769405#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-ep-018-the-powder-toy.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-20 15:29:24"
  }
 }

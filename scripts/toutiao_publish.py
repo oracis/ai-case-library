@@ -924,17 +924,45 @@ def _check_login(cdp):
 
 
 def _focus_and_type(cdp, sel, text):
-    """点中元素 → insertText（Vue/React 受控输入框也认这种真输入）。"""
+    """点中元素 → insertText，**回读 `el.value` 确认真的写进去了**。
+
+    🚨 2026-12-20 修（ep-018 头条「[无标题]」草稿事故）：旧实现只要「元素
+    存在、发过 insertText」就 `return True`，从不回读输入框。那次标题实际
+    没落进去（页面一直提示「还需输入 2 个字」），点「预览并发布」被校验
+    拦下、稿子没发出去；头条的自动保存把正文存成一条 `[无标题]` 草稿，而
+    `_settle_ui_publish` 双读都没命中，台账还记成了 `auditing` —— 全程零报错。
+
+    现在分三手，每手之后都回读 `value`，一致才算成功：
+      ① 真实鼠标点中 + insertText（原路径；多数情况一手就成）
+      ② JS `el.focus()`/`el.select()` 后 insertText（点击被引导浮层/未挂载
+         组件吃掉时，焦点其实没进输入框）
+      ③ 原生 value setter + `input`/`change` 事件（Vue/React 受控组件兜底）
+    三手都不成 → 返回 False；`publish_one` 见到 False **不再点发布**。
+    """
+    sel_js = json.dumps(sel)
+    val_js = ("(function(){var el=document.querySelector(%s);"
+              "return el?String(el.value==null?'':el.value):'';})()" % sel_js)
     r = cdp.eval("""(function(){
       var el = document.querySelector(%s);
       if (!el) return 'notfound';
       el.scrollIntoView({block:'center'});
       var b = el.getBoundingClientRect();
       return JSON.stringify({x: b.x + b.width/2, y: b.y + b.height/2});
-    })()""" % json.dumps(sel))
+    })()""" % sel_js)
     if not r or r == "notfound":
         return False
+
+    def _val():
+        try:
+            return str(cdp.eval(val_js) or "")
+        except Exception:                             # noqa: BLE001
+            return ""
+
+    def _landed():
+        return _val().strip() == text.strip()
+
     pos = json.loads(r)
+    # ① 真鼠标点击 + insertText
     cdp.send("Input.dispatchMouseEvent",
              {"type": "mousePressed", "x": pos["x"], "y": pos["y"],
               "button": "left", "clickCount": 1})
@@ -944,7 +972,41 @@ def _focus_and_type(cdp, sel, text):
     time.sleep(0.5)
     cdp.send("Input.insertText", {"text": text})
     time.sleep(0.8)
-    return True
+    if _landed():
+        return True
+    got1 = _val()
+    # ② JS 夺焦点 + 全选覆盖重打（防点偏/写了一半）
+    try:
+        cdp.eval("(function(){var el=document.querySelector(%s);"
+                 "el.focus(); if (el.select) el.select();})()" % sel_js)
+        time.sleep(0.3)
+        cdp.send("Input.insertText", {"text": text})
+        time.sleep(0.8)
+    except Exception:                                 # noqa: BLE001
+        pass
+    if _landed():
+        print("    [warn] 标题框第①手没写进去（回读=%r），第②手 JS 聚焦重打已补上"
+              % (got1[:20],))
+        return True
+    # ③ 原生 setter + input/change 事件
+    try:
+        cdp.eval("""(function(){
+          var el = document.querySelector(%s);
+          var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype
+                                                : HTMLInputElement.prototype;
+          var d = Object.getOwnPropertyDescriptor(proto, 'value');
+          el.focus();
+          d.set.call(el, %s);
+          el.dispatchEvent(new Event('input', {bubbles: true}));
+          el.dispatchEvent(new Event('change', {bubbles: true}));
+        })()""" % (sel_js, json.dumps(text, ensure_ascii=False)))
+        time.sleep(0.5)
+    except Exception:                                 # noqa: BLE001
+        pass
+    ok = _landed()
+    print("    [warn] 标题框第①②手都没写进去（回读=%r）→ 第③手原生 setter %s"
+          % (got1[:20], "已补上" if ok else "仍未生效，放弃"))
+    return ok
 
 
 _NUM_BUDGET = 12   # 封面大数字最大长度（字符数），超了逐段丢弃
@@ -1566,7 +1628,16 @@ def publish_one(c, dry=False, yes=False, cover=True):
             return bool(has_t and has_b)
         ok_t = _focus_and_type(cdp, SEL["title"], meta["title"])
         print("    标题框：%s（《%s》%d 字）"
-              % ("已填" if ok_t else "没找到", meta["title"], len(meta["title"])))
+              % ("已填（已回读 value 核对）" if ok_t else "没找到 / 没写进去",
+                 meta["title"], len(meta["title"])))
+        if not ok_t:
+            # 🚨 2026-12-20 修（ep-018「[无标题]」草稿事故）：标题没进输入框就
+            #   **绝不能**再点「预览并发布」——平台会按「还需输入 2 个字」把发布
+            #   拦下，而自动保存已把正文存成一条 `[无标题]` 草稿（`_settle_ui_publish`
+            #   还双读未命中记成 auditing，看着像在审核）。宁可不发，也不留这种稿。
+            print("    ✗ 标题没写进输入框 ⇒ 放弃（不点发布、不等自动保存，"
+                  "免得又留一条「[无标题]」草稿）")
+            return False
         body_sel = SEL["body"]
         got = cdp.eval("""(function(){
           var el = document.querySelector(%s);
