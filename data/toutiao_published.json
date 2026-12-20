@@ -431,5 +431,19 @@
     "at": "2026-12-20 15:57",
     "evidence": "send_existing_draft:已发表列表按标题命中MausBot",
     "verified_at": "2026-12-20 15:57"
+  },
+  {
+    "id": "upvoty",
+    "at": "2026-12-20 16:20",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-20 16:20",
+    "gid": "7721298078892655147"
+  },
+  {
+    "id": "betting-tips",
+    "at": "2026-12-20 16:25",
+    "evidence": "send_existing_draft:草稿箱旧稿 gid=7700268447338447410 原地更新标题+正文+封面后发表; 已发表列表按新标题命中",
+    "verified_at": "2026-12-20 16:25",
+    "gid": "7700268447338447410"
   }
 ]
