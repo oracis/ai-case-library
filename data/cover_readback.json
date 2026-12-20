@@ -584,11 +584,11 @@
    "state": "ok"
   },
   "csdn": {
-   "at": "2026-12-20 15:36:16",
-   "evidence": "CSDN 列表读取异常：CDP 协议错误: {'code': -32000, 'message': 'Cannot find context with specified id'}",
-   "remote_id": "",
+   "at": "2026-12-20 16:47:21",
+   "evidence": "publish 列表找到《The Powder Toy：开源落沙物理沙盒》(id=172791082) coverImage=https://i-blog.csdnimg.cn/direct/23ba6d07af8448008c78d31308c56360.png",
+   "remote_id": "172791082",
    "source": "live",
-   "state": "unknown"
+   "state": "ok"
   },
   "tencentcloud": {
    "at": "2026-12-20 15:30:13",
@@ -929,11 +929,11 @@
  },
  "stat-ai": {
   "csdn": {
-   "at": "2026-12-20 16:00:44",
-   "evidence": "CSDN 列表读取异常：CDP 协议错误: {'code': -32000, 'message': 'Cannot find context with specified id'}",
-   "remote_id": "",
+   "at": "2026-12-20 16:47:21",
+   "evidence": "publish 列表找到《体育赛事分析 App 的工程拆解：多源赛前数据、结论生成与周期授权》(id=172791373) coverImage=https://i-blog.csdnimg.cn/direct/9306d8a1312d455b89b5daaa4f5d1975.png",
+   "remote_id": "172791373",
    "source": "live",
-   "state": "unknown"
+   "state": "ok"
   },
   "tencentcloud": {
    "at": "2026-12-03 12:54:33",

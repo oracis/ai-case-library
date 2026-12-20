@@ -56,6 +56,10 @@ HOOK = r"""(function(){
 
 TAB_NAMES = {"draft": "草稿箱", "all_v3": "全部", "deleted": "回收站",
              "publish": "已发布", "audit": "审核中"}
+# 各 tab 实际发出的列表接口 status 查询值（2026-12-20 实测：已发布 tab 发的是
+# `all_v2` 而不是 `publish`，旧 PICK_JS 按 status=<tab key> 匹配会静默读成 0 条）。
+Q_STATUS = {"draft": "draft", "all_v3": "all_v3", "deleted": "deleted",
+            "publish": "all_v2", "audit": "audit"}
 
 RECT_JS = r"""(function(want){
   var els = document.querySelectorAll('div,span,li,a,button');
@@ -103,7 +107,10 @@ def list_status(status="draft", timeout=45):
         cdp.connect_target(tid)
         cdp.send("Page.enable", {})
         cdp.send("Page.addScriptToEvaluateOnNewDocument", {"source": HOOK})
-        cdp.eval("location.reload()")
+        # 用 Page.reload 而不是 eval("location.reload()")：后者让导航先销毁执行上下文，
+        # Runtime.evaluate 回 -32000（Cannot find context），eval 重试会把同一页反复
+        # 刷新 4 次后仍报错 —— 2026-12-20 复核 CSDN 封面时踩到。
+        cdp.send("Page.reload", {"ignoreCache": False})
         time.sleep(22)
         r = str(cdp.eval("(%s)(%s)" % (RECT_JS, json.dumps(TAB_NAMES.get(status, "草稿箱")))))
         if r == "NOT_FOUND":
@@ -113,7 +120,8 @@ def list_status(status="draft", timeout=45):
             cdp.send("Input.dispatchMouseEvent", {"type": t, "x": p["x"], "y": p["y"],
                                                   "button": "left", "clickCount": 1})
         time.sleep(9)
-        return json.loads(str(cdp.eval("(%s)(%s)" % (PICK_JS, json.dumps(status)))))
+        return json.loads(str(cdp.eval("(%s)(%s)" % (PICK_JS, json.dumps(
+            Q_STATUS.get(status, status))))))
     finally:
         proc.terminate()
 
