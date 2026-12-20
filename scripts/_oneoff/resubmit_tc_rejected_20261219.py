@@ -11,19 +11,31 @@
   · write-new/<articleId> 对驳回稿同样回填旧标题 + 旧正文（.cm-content 2624 字），
     按钮是「去发布」「存草稿」⇒ 原地改稿重提，不必新建草稿再删旧稿。
 
+2026-12-20 修（用户「先别删稿，换封面重试」）：
+  · 裸 `write-new/2815819` **不回填**（页面不打 editArticleDraft，标题空/正文空）——
+    它的草稿 366149 还在（getUserArticleDrafts 里 articleId=2815819），
+    必须带 `?draftId=366149` 打开才回填（2815326 同法 ?draftId=365844）。所以入口改成
+    `EDITOR%article + ?draftId=<job.draft>`，并轮询等回填（最长 45s）再防呆。
+  · 带 draftId 回填出来的标题是**改稿后的新标题**（草稿里已是新版），
+    防呆 old_titles 因此同时接受 旧营销标题 与 新标题（titles_ok）。
+  · 封面从「空才注」改成**强制替换**：旧图已在抽屉里是 set 态（12-19 踢回来的旧图），
+    必须无条件 inject_cover 新图并要求 landed|staged，否则停（不提交）。
+  · 回读 articleList 增加 `pic`（平台文章图 URL），--watch N 轮询看 hs/pic 是否变化。
+
 流程（一次会话内完成，抽屉是临时表单不能中途 reload）：
-  1) 打开 EDITOR%article，回读旧标题/旧正文 → 备份 tmp/tc_rejected_backup_20261219/
-  2) 防呆：旧标题必须等于 --expect-old-title 之一（防开错文章）
+  1) 打开 EDITOR%article?draftId=<draft>，轮询回填旧标题/旧正文 → 备份 tmp/tc_rejected_backup_20261219/
+  2) 防呆：回填标题必须等于 titles_ok 之一（防开错文章）
   3) .cm-content 全选 + insertText(`<!--markdown-->\n` + 新正文)，长度校验（不许追加/截断）
   4) 标题不同才改（原生 setter + input）
   5) 「去发布」→ 抽屉四要素：原创 / 标签（已有则不动，没有才真实键盘点候选）
-     / 摘要（新正文首段覆盖旧营销摘要）/ 封面（空才 inject_cover，须 landed|staged）
+     / 摘要（新正文首段覆盖旧营销摘要）/ 封面（**强制替换**：无条件 inject_cover，须 landed|staged）
   6) --confirm 才点「确认发布」；提交后读 articleList 状态 + 匿名公开页
 
 用法：
   python -X utf8 scripts/_oneoff/resubmit_tc_rejected_20261219.py --case genius-ai          # dry（只看旧稿）
   python -X utf8 scripts/_oneoff/resubmit_tc_rejected_20261219.py --case genius-ai --go     # 改稿不提交
   python -X utf8 scripts/_oneoff/resubmit_tc_rejected_20261219.py --case genius-ai --go --confirm
+  python -X utf8 scripts/_oneoff/resubmit_tc_rejected_20261219.py --case genius-ai --go --confirm --watch 180
 """
 import argparse
 import json
@@ -50,15 +62,19 @@ SEL_TITLE = "textarea.cdc-article-editor__title-input"
 JOBS = {
     "genius-ai": {
         "article": "2815819",
+        "draft": "366149",
         "file": "drafts/newbatch/tencentcloud/genius-ai.md",
         "cover": "out/toutiao/genius-ai/cover.png",
         "old_titles": ["给美发店做一体化后台：预约排班、支付通道与短信触达的工程拆解"],
+        "new_title": "门店一体化后台的工程拆解：预约状态机、支付幂等与多租户",
     },
     "sandra-ai": {
         "article": "2815326",
+        "draft": "365844",
         "file": "drafts/newbatch/tencentcloud/sandra-ai.md",
         "cover": "out/toutiao/sandra-ai/cover.png",
         "old_titles": ["Sandra AI：给车行做AI语音前台的工程拆解"],
+        "new_title": "车行 AI 语音前台的工程拆解：实时链路、DMS 适配与状态一致性",
     },
 }
 
@@ -71,7 +87,7 @@ LIST_JS = """(async function(){
   if(!it) return JSON.stringify({found:false});
   return JSON.stringify({found:true,id:it.articleId,hs:it.hostStatus,st:it.status,
     title:it.title,reason:((it.rejectInfo||{}).reason||''),
-    summary:(it.summary||'').slice(0,60)});
+    pic:(it.pic||''),summary:(it.summary||'').slice(0,60)});
 })()"""
 
 
@@ -107,6 +123,8 @@ def main():
     ap.add_argument("--go", action="store_true", help="真的把正文/标题写进编辑器")
     ap.add_argument("--confirm", action="store_true", help="点「确认发布」提交重审")
     ap.add_argument("--article", default="", help="覆盖默认 articleId（调试用）")
+    ap.add_argument("--watch", type=int, default=0,
+                    help="提交后轮询 articleList 的秒数（看 hs/pic 是否变化，缺省只看一次）")
     a = ap.parse_args()
     job = JOBS[a.case]
     article = a.article or job["article"]
@@ -117,28 +135,40 @@ def main():
     if not title or not body.strip():
         raise SystemExit("✗ 稿件标题或正文为空：%s" % fpath)
     body_wire = "<!--markdown-->\n" + body
-    log("== %s | article=%s | 新标题=%s（%d 字）| 新正文 %d 字 / wire %d"
-        % (a.case, article, title, len(title), len(body), len(body_wire)))
+    log("== %s | article=%s draft=%s | 新标题=%s（%d 字）| 新正文 %d 字 / wire %d"
+        % (a.case, article, job.get("draft", ""), title, len(title),
+           len(body), len(body_wire)))
     log("   封面: %s 存在=%s" % (job["cover"], os.path.isfile(cover)))
+    titles_ok = [t.strip() for t in (list(job["old_titles"]) + [job.get("new_title") or ""]) if t]
 
     proc, cdp = Y._connect()
     log("9228:", "复用常驻" if proc is None else "本次新起")
-    cdp.open(EDITOR % article)
+    # 2026-12-20：裸 write-new/<articleId> 对 2815819 不回填；带 ?draftId=<draft> 才回填。
+    # 2815326 裸路径会自己跳到 ?draftId=365844；统一带 draftId 进。
+    entry = (EDITOR % article) + ("?draftId=%s" % job["draft"] if job.get("draft") else "")
+    log("入口:", entry)
+    cdp.open(entry)
     time.sleep(9)
     Y._wait_for(cdp, "!!document.querySelector(%s)" % json.dumps(SEL_TITLE),
                 timeout=60)
 
-    url_now = cdp.eval("location.href") or ""
-    old_title = cdp.eval(
-        "(function(){var e=document.querySelector(%s);return e?e.value:'';})()"
-        % json.dumps(SEL_TITLE)) or ""
-    old_body = cdp.eval(
-        "(document.querySelector('.cm-content')||{innerText:''}).innerText") or ""
+    # 轮询等回填（CodeMirror 虚拟滚动 + 草稿拉取有延迟；最长 45s 再断言）
+    old_title = old_body = ""
+    for i in range(15):
+        url_now = cdp.eval("location.href") or ""
+        old_title = cdp.eval(
+            "(function(){var e=document.querySelector(%s);return e?e.value:'';})()"
+            % json.dumps(SEL_TITLE)) or ""
+        old_body = cdp.eval(
+            "(document.querySelector('.cm-content')||{innerText:''}).innerText") or ""
+        if old_title.strip() and len(old_body) >= 50:
+            break
+        time.sleep(3)
     log("编辑页 URL:", url_now[:110])
     log("旧标题: %r | 旧正文长度: %d" % (old_title[:50], len(old_body)))
-    if not old_title or len(old_body) < 50:
+    if not old_title.strip() or len(old_body) < 50:
         raise SystemExit("✗ 编辑页没回填旧内容（进错入口，别在这里写正文）")
-    if job["old_titles"] and old_title.strip() not in job["old_titles"]:
+    if titles_ok and old_title.strip() not in titles_ok:
         raise SystemExit("✗ 旧标题与预期不符，停止（防开错文章）：%r" % old_title[:60])
 
     bdir = os.path.join(ROOT, "tmp", "tc_rejected_backup_20261219")
@@ -155,6 +185,14 @@ def main():
         return 0
 
     # ---- 1) 换正文 ----
+    # 2026-12-20 实测：CodeMirror 是**虚拟滚动**（headless 视口 .cm-scroller clientH=147px），
+    # `.cm-content` innerText 只有可视区 ~700 字，全文 2241 字读不全 ⇒ 旧判据
+    # 「同帧 innerText 长度 ≈ 新稿长度」会把正常替换误判成截断。
+    # 改判：① `.cm-scroller.scrollHeight`（CM 按全文映射的高度）替换前后应接近
+    #（追加会≈翻倍）② 滚到顶读 head 命中新稿首行 ③ 滚到底读 tail 命中新稿结尾。
+    sh_before = cdp.eval(
+        "(function(){var s=document.querySelector('.cm-scroller');"
+        "return s?s.scrollHeight:0;})()") or 0
     r = cdp.eval("""
 (function(){
   var e = document.querySelector('.cm-content');
@@ -162,22 +200,39 @@ def main():
   e.focus();
   document.execCommand('selectAll', false, null);
   document.execCommand('insertText', false, %s);
-  var t = e.innerText || '';
-  return JSON.stringify({len:t.length, head:t.slice(0,80), tail:t.slice(-80)});
+  var s = document.querySelector('.cm-scroller');
+  return JSON.stringify({scrollH: s?s.scrollHeight:0});
 })()""" % json.dumps(body_wire))
     got = json.loads(r) if isinstance(r, str) and r.startswith("{") else {}
-    log("正文替换: len=%s head=%r" % (got.get("len"), (got.get("head") or "")[:50]))
+    if got.get("err"):
+        raise SystemExit("✗ 正文替换失败：%s" % got.get("err"))
+    time.sleep(1.0)
+    sh_after = cdp.eval(
+        "(function(){var s=document.querySelector('.cm-scroller');"
+        "return s?s.scrollHeight:0;})()") or 0
+    # 顶部文本
+    cdp.eval("(function(){var s=document.querySelector('.cm-scroller');"
+             "if(s){s.scrollTop=0;} return 1;})()")
+    time.sleep(0.8)
+    top_txt = cdp.eval("(document.querySelector('.cm-content')||{innerText:''}).innerText") or ""
+    # 底部文本
+    cdp.eval("(function(){var s=document.querySelector('.cm-scroller');"
+             "if(s){s.scrollTop=s.scrollHeight;} return 1;})()")
+    time.sleep(0.8)
+    bot_txt = cdp.eval("(document.querySelector('.cm-content')||{innerText:''}).innerText") or ""
     head12 = body.strip().split("\n")[0][:12]
-    if head12 not in (got.get("head") or ""):
-        raise SystemExit("✗ 编辑器正文没换成新稿，停止（未提交）")
-    if body.strip()[-40:] not in ((got.get("tail") or "") + (got.get("head") or "")):
-        raise SystemExit("✗ 正文结尾不是新稿（疑似只插入一部分），停止")
-    nlen = got.get("len") or 0
-    base = max(len(body), len(body_wire))
-    if nlen > base * 1.15 or nlen < base * 0.85:
-        raise SystemExit("✗ 编辑器长度 %d 与预期 %d 不符（疑似追加/截断），停止"
-                         % (nlen, base))
-    log("长度校验: 编辑器 %d ≈ 预期 %d（旧稿 %d，未被追加）" % (nlen, base, len(old_body)))
+    log("正文替换: scrollH %s → %s | top_len=%d head=%r | bot_len=%d tail=%r"
+        % (sh_before, sh_after, len(top_txt), top_txt[:36], len(bot_txt), bot_txt[-36:]))
+    if head12 not in top_txt:
+        raise SystemExit("✗ 编辑器正文(顶部)没换成新稿（%r 不在 top）停止（未提交）" % head12)
+    if body.strip()[-40:] not in bot_txt:
+        raise SystemExit("✗ 正文(底部)结尾不是新稿（疑似只插入一部分），停止")
+    # 高度判据：替换 ≈ 不变；追加 ≈ 翻倍；截断 ≈ 变小很多
+    if sh_before > 0 and not (sh_before * 0.65 <= sh_after <= sh_before * 1.35):
+        raise SystemExit("✗ 编辑器高度 %s → %s（疑似追加/截断），停止（未提交）"
+                         % (sh_before, sh_after))
+    log("高度校验通过：替换后高度 %s 与替换前 %s 同量级（旧稿/新稿同为 %d 字正文，未被追加）"
+        % (sh_after, sh_before, len(body)))
 
     # ---- 2) 换标题 ----
     if old_title.strip() != title.strip():
@@ -263,18 +318,25 @@ def main():
     else:
         log("摘要已是新首段，不动:", old_abs_head[:30])
 
-    # 封面：空才注
-    cover_state = st.get("cover")
-    if cover_state != "set":
-        if not os.path.isfile(cover):
-            raise SystemExit("✗ 封面文件不存在：%s" % cover)
-        cst, cinfo = F.inject_cover(cdp, cover)
-        cover_state = str(cst)
-        log("封面注入:", cst, "|", str(cinfo)[:100])
-        time.sleep(3)
+    # 封面：2026-12-20 起**强制替换**（原「空才注」）。抽屉里旧封面已是 set 态，
+    # 12-19 驳回稿踢回来的就是这张旧图；换封面重试必须无条件 inject 新图。
+    if not os.path.isfile(cover):
+        raise SystemExit("✗ 封面文件不存在：%s" % cover)
+    old_cover_src = F._cover_src(cdp) or ""
+    log("封面(替换前): svg=%s | src=%s" % (st.get("cover"), old_cover_src[:90]))
+    cst, cinfo = F.inject_cover(cdp, cover)
+    cover_state = str(cst)
+    log("封面注入:", cover_state, "|", str(cinfo)[:100])
+    time.sleep(3)
+    new_cover_src = F._cover_src(cdp) or ""
+    if cover_state in ("landed", "staged") and new_cover_src == old_cover_src:
+        cover_state = "failed"
+        log("✗ 封面 src 注入后没变（替换未生效）:", new_cover_src[:90])
+    log("封面(替换后): src=%s | 已换=%s"
+        % (new_cover_src[:90], new_cover_src != old_cover_src))
 
     ok_fields = (st.get("origin") is True and bool(st.get("tags"))
-                 and cover_state in ("set", "landed", "staged"))
+                 and cover_state in ("landed", "staged"))
     log("抽屉四要素:", "齐全" if ok_fields else "不全",
         "| 原创=%s 标签=%s 封面=%s 摘要=%s字"
         % (st.get("origin"), st.get("tags"), cover_state, len(abstract)))
@@ -284,6 +346,10 @@ def main():
     if not a.confirm:
         log("\n（未提交）抽屉已备好；加 --confirm 才点「确认发布」。")
         return 0
+
+    # 提交前基线（pic / hs），提交后用来判「封面图是否换了、状态是否离开驳回」
+    before_state = api_state(cdp, article)
+    log("提交前 articleList:", json.dumps(before_state, ensure_ascii=False))
 
     # ---- 4) 确认发布 ----
     F._hook_publish(cdp)
@@ -297,11 +363,29 @@ def main():
     time.sleep(12)
     log("提交后 URL:", (cdp.eval("location.href") or "")[:130])
 
-    # ---- 5) 回读 ----
+    # ---- 5) 回读：articleList 状态 + pic（封面）是否变化；--watch 轮询 ----
     time.sleep(3)
-    log("articleList 状态:", json.dumps(api_state(cdp, article), ensure_ascii=False))
+    after = api_state(cdp, article)
+    log("articleList 状态:", json.dumps(after, ensure_ascii=False))
+    pic_old = str(before_state.get("pic") or "")
+    pic_new = str(after.get("pic") or "")
+    log("封面 pic: %s → %s | 已换=%s"
+        % (pic_old[-40:], pic_new[-40:], bool(pic_new) and pic_new != pic_old))
     log("匿名公开页:", json.dumps(public_state(article), ensure_ascii=False))
-    log("新正文首句已写入比例 judge:", "人工看 summary 是否为新首段")
+    if a.watch > 0:
+        deadline = time.time() + a.watch
+        last = json.dumps(after, ensure_ascii=False, sort_keys=True)
+        while time.time() < deadline:
+            time.sleep(15)
+            cur = api_state(cdp, article)
+            sig = json.dumps(cur, ensure_ascii=False, sort_keys=True)
+            if sig != last:
+                log("  [%s] 状态变化: %s" % (time.strftime("%H:%M:%S"), sig))
+                last = sig
+            pic_now = str(cur.get("pic") or "")
+            if pic_now and pic_now != pic_old and cur.get("hs") != 3:
+                log("  ✓ 离开驳回且 pic 已换新：%s" % pic_now[-50:])
+                break
     return 0
 
 

@@ -646,10 +646,14 @@
   "genius-ai": {
     "title": "门店一体化后台的工程拆解：预约状态机、支付幂等与多租户",
     "tc_draft": "366149",
-    "tc_state": "rejected",
-    "tc_state_at": "2026-12-19 21:45",
-    "updated": "2026-12-19 21:45:29",
-    "tc_article": "2815819"
+    "tc_state": "published",
+    "tc_state_at": "2026-12-20 12:24",
+    "updated": "2026-12-20 12:24:17",
+    "tc_article": "2815819",
+    "tc_url": "https://cloud.tencent.com/developer/article/2815819",
+    "tc_published_at": "2026-12-20 12:24",
+    "tc_cover_at": "2026-12-20 12:24",
+    "tc_cover_url": "https://developer.qcloudimg.com/http-save/yehe-12743977/d16b3a41cd38da916d04d110bf831dc7.jpg"
   },
   "__community__1750416": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_6e27bebee2a44f70b69ec2bd383c3bd7.png",
@@ -812,10 +816,14 @@
   "sandra-ai": {
     "tc_draft": "365844",
     "tc_article": "2815326",
-    "updated": "2026-12-19 21:45:29",
-    "tc_state": "rejected",
-    "tc_state_at": "2026-12-19 21:45",
-    "title": "车行 AI 语音前台的工程拆解：实时链路、DMS 适配与状态一致性"
+    "updated": "2026-12-20 12:24:17",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-20 12:24",
+    "title": "车行 AI 语音前台的工程拆解：实时链路、DMS 适配与状态一致性",
+    "tc_url": "https://cloud.tencent.com/developer/article/2815326",
+    "tc_published_at": "2026-12-20 12:24",
+    "tc_cover_at": "2026-12-20 12:24",
+    "tc_cover_url": "https://developer.qcloudimg.com/http-save/yehe-12743977/8d352d1b8a237463f7866aa7f7bc7aa1.jpg"
   },
   "tool-site-teardown": {
     "title": "采集器设计笔记：有界抓取、正则静默失败与跨源求交的假阳性",
