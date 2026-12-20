@@ -4,7 +4,7 @@ import json, os, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "tmp"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _ab_models_1220 as AB                 # noqa: E402
 
 OUT = os.path.join(ROOT, "tmp", "_ab2_results_1220.json")

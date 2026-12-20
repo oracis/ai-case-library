@@ -2300,3 +2300,15 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **mausbot 本地标题对齐**：`data/toutiao_titles.json` 的 mausbot.title 由「MausBot：把电脑上的重复操作交给一群 AI 机器人」改为线上实发标题「MausBot：把电脑上的重复操作交给机器人」（与 ledger title 一致）。
 - **范围/未做**：提交 `data/cover_readback.json`、`data/toutiao_drafts.json`、`data/toutiao_titles.json`、`scripts/csdn_list_drafts.py`、`docs/CHANGELOG.md`。**未动**并发任务的 `scripts/ai_verify.py` / `scripts/test_ai_verify.py` / `scripts/_oneoff/_ab{2,3}_1220.py`（工作区未暂存改动留原样）。`ai-voice-calls` 未发（未点名）；`verse` / `quran-unlock` 公众号草稿不动（前者用户定今天公众号不再发，后者宗教禁区永不发）。`data/ledger.db` 按 gitignore 不入库。用户「提交并推远端」确认，随 post-commit 自动推 origin/main。
 
+## #366 主端点切 Sage-A1.5-1124：ai_verify 默认模型/备注更新 + 单测断言 + _ab2/_ab3 归档后 import 路径修正（并发 A/B 任务收尾）
+
+- **背景**：12-20 并发 A/B 任务（原 `tmp/`、现归档 `scripts/_oneoff/_ab*_1220.py`）对比端砚新旧快照后的结论——`Sage-A1.5-1124` 同价 512K、同样需关思考，但按节扩写 6/6 节均 ≥520 字、核验能正确区分「累计收入」与「近 30 天」（旧主 Sage-A1.5 两次把累计误判成 last_30d）。该任务改动在工作区未暂存，#364/#365 均按用户「ai_verify.py不要提交，有其他任务在处理」避开；本轮用户「把要暂存的 4 个文件也提交了吧」⇒ 收尾提交。
+- **`scripts/ai_verify.py`**：
+  - 默认模型 `Sage-A1.5` → **`Sage-A1.5-1124`**（`AI_MODEL` 三参默认值 `_cfg("CASE_LIB_AI_MODEL","ai_model","Sage-A1.5-1124")`）。
+  - 自动降级链注释更新：主 = 端砚 Sage-A1.5-1124；备 1 = 端砚 Sage-A1.5（旧主，仍有效）；备 2 = 智谱 glm-4-flash（额度独立兜底）。**Agents-A1 标 deprecated、2026-12-29 下线，不再进链**（原备 1）。
+  - docstring / 注释 / `_parse_extra_map` 示例同步为 `Sage-A1.5-1124`（关思考 `chat_template_kwargs.enable_thinking=false` 仍是必须）。
+  - 工作区外的配套（不入库、已就位）：`data/secrets.json` 已设 `ai_model=Sage-A1.5-1124`、`ai_extra` 含 `Sage-A1.5-1124 / Sage-A1.5 / Agents-A1` 三键（gitignore 排除）。
+- **`scripts/test_ai_verify.py`**：`ConfigChainTest.test_默认端点是端砚Sage` 钉死新切换——源码默认模型正则改为 `Sage-A1.5-1124`，docstring 写明切换依据（6 任务扩写 / 去 AI 味 / 核验 2 候选的 A/B 结果）。
+- **`scripts/_oneoff/_ab2_1220.py` / `_ab3_verify_1220.py`**：#364 把 `_ab_models_1220.py` 等归档进 `scripts/_oneoff/` 后，两脚本的 `sys.path.insert(0, ROOT/tmp)` 找不到 `_ab_models_1220` ⇒ 改为 `os.path.dirname(os.path.abspath(__file__))`（同目录 import）。
+- **提交范围**：4 文件（+26/−22）+ 本 CHANGELOG；走七道提交闸，post-commit 自动推 origin/main。用户「把要暂存的 4 个文件也提交了吧」为提交确认。
+
