@@ -844,5 +844,31 @@
   "__community__1768806": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_573b76712b22450298ed73f27fd287fa.png",
     "updated": "2026-12-19 20:59:51"
+  },
+  "ext-ep-018-the-powder-toy": {
+    "title": "The Powder Toy：开源落沙物理沙盒",
+    "tc_draft": "366371",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-20 16:01",
+    "updated": "2026-12-20 16:01:58",
+    "al_draft": "1769405",
+    "al_state": "published",
+    "al_state_at": "2026-12-20 16:01",
+    "tc_article": "2816188",
+    "al_article": "1802396",
+    "tc_url": "https://cloud.tencent.com/developer/article/2816188",
+    "tc_published_at": "2026-12-20 16:01",
+    "tc_note": "[2026-12-20 16:01] 公开页复核：HTTP 200 + 标题命中 + 无审核横幅",
+    "al_url": "https://developer.aliyun.com/article/1802396",
+    "al_published_at": "2026-12-20 16:01",
+    "al_note": "[2026-12-20 16:01] 公开页复核：HTTP 200 + 标题命中 + 无审核横幅"
+  },
+  "__community__1769405": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_315ee7be22b4464d93d8b82af6e82c1b.png",
+    "updated": "2026-12-20 16:01:58",
+    "state": "published",
+    "article": "1802396",
+    "published": "1802396",
+    "published_at": "2026-12-20 16:01"
   }
 }

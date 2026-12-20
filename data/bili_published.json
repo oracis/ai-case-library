@@ -556,5 +556,13 @@
     "title": "游戏厅：Cataclysm: Dark Days Ahead",
     "verified_at": "2026-12-19 20:07",
     "evidence": "editor-ui-publish"
+  },
+  {
+    "id": "ext-ep-011-minetest",
+    "at": "2026-12-20 15:03",
+    "article_id": "54471674",
+    "title": "游戏厅：Minetest",
+    "verified_at": "2026-12-20 15:03",
+    "evidence": "editor-ui-publish"
   }
 ]
