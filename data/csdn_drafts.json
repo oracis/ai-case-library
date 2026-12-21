@@ -332,5 +332,11 @@
     "url": "https://blog.csdn.net/sinat_32396037/article/details/172791373",
     "ts": "2026-12-20 15:59:19",
     "note": "2026-12-20 15:59 list 回读命中：id=172791373 postTime=15:59:18（脚本自报 article_id=None 为已知假信号）"
+  },
+  "ext-top-puzzle-43": {
+    "article_id": null,
+    "title": "开源游戏引擎的负载形状：资源、状态与成本的工程取舍",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/172823084",
+    "ts": "2026-12-21 08:04:45"
   }
 }

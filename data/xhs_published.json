@@ -678,5 +678,9 @@
     "url": "https://www.xiaohongshu.com/explore/6b277b2900000000140201e2",
     "evidence": "online_readback_20261220",
     "note": "12-20 FIFO send-draft 真发；线上已发布列表唯一命中（标题/时点一致，14:52）；db 已写 remote_id/url/title"
+  },
+  {
+    "id": "sierra",
+    "at": "2026-12-21 08:13"
   }
 ]

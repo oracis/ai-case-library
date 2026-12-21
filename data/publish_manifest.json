@@ -269,6 +269,15 @@
       "title": "卖 39 美元一次性的游戏开发工具包"
     }
   },
+  "ai-baby-generator": {
+    "bilibili2": {
+      "at": "2026-12-21 08:03 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-21 08:03",
+      "remote_id": "54479063",
+      "state": "published",
+      "title": "AI Baby Generator：把父母对未来宝宝的想象做成付费图像生成"
+    }
+  },
   "ai-math-solver": {
     "bilibili": {
       "at": "2026-10-25 02:04",
@@ -3868,6 +3877,13 @@
     }
   },
   "picoo": {
+    "bilibili": {
+      "at": "2026-12-21 08:08 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-21 08:08",
+      "remote_id": "54479098",
+      "state": "published",
+      "title": "Picoo：Roblox Studio 里的 AI 协作者"
+    },
     "bilibili2": {
       "at": "2026-12-03 12:49 草稿箱→发布（send-draft）",
       "published_at": "2026-12-03 12:49",
