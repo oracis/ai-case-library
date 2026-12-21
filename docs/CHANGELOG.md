@@ -2449,3 +2449,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **manifest 不动**：8 条在 manifest 里本就无行（auditing 稿的镜像子集状态），按红线22 db真值不补建——前两轮废弃也是同口径。db 字段级对比备份仅动这 8 行×4 字段（state/published_at/note/url，url 由 record_publish 回填）、行数 689 不变；manifest 零 diff。
 - **留着等 4 条**：aliyun blawgy-com/berace/7running/100percentmarket（提交 0-5 天，正常审核期），未动。
 - **验收**：test_audit_pending_recheck 20 项 + test_publish_slot 22 项全绿。
+
+## #381 3dplotter 头条薄稿补厚（12-21，用户「走重新发布流程，先补稿再发表」→ 先补稿产物）
+
+- **背景**：A 层三条走重新发布；3dplotter/toutiao 原内容包正文仅 1151 字薄稿，且带「中国移植分 71.3/100」「个人可做性 77.2/100」「结论：可以开干（综合 72.5 分）」打分表＝头条合规硬 block（`tt_compliance` 5 BLOCK），另有内部黑话「入库时」1 条、preflight 薄稿闸红。
+- **补稿**：不灌水、不另起新稿——复用已有 `drafts/deep/3dplotter.md`（2840 字干净工程拆解，无打分表），`meta_scrub.scrub()` 洗掉 1 处来源元叙述（「支付网关 API 直读」）+ 删「核对用来源」注释行 → 覆盖头条 build 源 `out/articles/3dplotter.md`（3104 字）→ `toutiao_publish.py build --case 3dplotter` 重建内容包（3029 字）。备份 `tmp/3dplotter.md.bak_pre_repub` + `tmp/3dplotter_article.html.bak_pre_repub`。
+- **验闸**：重建后 `publish_one --platform toutiao --case 3dplotter` 干跑全绿（dedupe/draft/link/tt/title/template/preflight/cover 全过，preflight 仅样式丢失 warn 1 条）；meta_scrub scan 归零、行尾 LF 无 BOM 尾换行。
+- **范围**：本次只提交补稿产物 `out/articles/3dplotter.md`（唯一入库文件；`out/toutiao/3dplotter/` 内容包不入 git）。台账清空（viktor 失效指针）与 bili json 同步改动属另两笔，不并入本提交。
