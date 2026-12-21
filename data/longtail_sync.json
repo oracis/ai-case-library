@@ -1840,5 +1840,30 @@
   "cover": "https://case.ydtgo.top/covers/ext-ep-018-the-powder-toy.png",
   "via": "cdp-9228",
   "ts": "2026-12-20 15:29:24"
+ },
+ "100percentmarket-2026-12-21-1": {
+  "case": "100percentmarket",
+  "title": "100PercentMarket 是面向按需印刷的原：负载形状怎么反过来约束架构（100PercentMarket）",
+  "platforms": {
+   "aliyun": {
+    "ok": false,
+    "err": "查重失败(LOGIN_REQUIRED)⇒拒绝新建"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-21 08:25:03"
+ },
+ "advanced-gsc-mcp-2026-12-21-1": {
+  "case": "advanced-gsc-mcp",
+  "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "366530",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=366530"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-21 08:26:27"
  }
 }
