@@ -2351,7 +2351,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - **发布结果（远端按标题命中 + 公开页回读为准）**：知乎 ext-ep-017-shattered-pixel-dungeon（2118252975940432033，登录态列表命中）；B站二号 ai-baby-generator（54479063，aid 重分配后按标题命中）；B站一号 picoo（54479098，build 补产物 + send-draft --case 发表）；博客园 ext-top-engine-tools-67（24031168，公开页 4042 字 4 关键词全中）；CSDN ext-top-puzzle-43（172823084，封面随请求一次提交）；小红书 sierra（FIFO 发箱里最久草稿，列表命中+URL 变化）。共 **6 家 published**。
 - **头条 ext-top-engine-tools-67**：正文两次灌入失败（首次 7 字＝article.html 被压到 75 字节），从 TOPENGINE 母版重建 2110 字后 --force 重发，正文 2864 字提交成功但列表/草稿两侧均未命中 ⇒ 记 auditing（进审核队列，不算已发、不重发）；过审后 tt_probe_published 复核补账。
-- **补稿通道**：新增 scripts/_oneoff/build_drafts_20261221.py（复用 12-14 的 gen_thick 两条通道：AI case 走 cases 素材 LLM 扩写、游戏稿走游戏仓薄稿扩写或 TOPENGINE 母版派生；html_pack 先剥调性体检注释防 12-14 老坑）。7 篇全部 >=2000 字过闸。给 ai-baby-generator 摆封面（生图端点 10060 不通，复用已有封面）。
+- **补稿通道**：新增 scripts/_oneoff/build_drafts.py（复用 12-14 的 gen_thick 两条通道：AI case 走 cases 素材 LLM 扩写、游戏稿走游戏仓薄稿扩写或 TOPENGINE 母版派生；html_pack 先剥调性体检注释防 12-14 老坑）。7 篇全部 >=2000 字过闸。给 ai-baby-generator 摆封面（生图端点 10060 不通，复用已有封面）。
 - **人工环节阻塞**：公众号 FIFO 发《Verse》(appmsgid=100001090) 弹出微信验证二维码，300s 无人扫码 ⇒ 未发、未记 published（重跑可再试）；腾讯云/阿里云 9228 登录态掉（阿里云编辑器 #title 不出现），建草稿/滑块发表需用户扫码重登，本轮未发。
 - **文不对题修正**：CSDN ext-top-puzzle-43 正文用 TOPENGINE 母版、标题原写「43款解谜游戏」不符，改为「开源游戏引擎的负载形状：资源、状态与成本的工程取舍」；ext-top-engine-tools-67 登记进 data/toutiao_titles.json 并补游戏仓 platform/xhs.md 供 load_game_case 认亲。
 - **回归**：cd scripts && python -m unittest test_publish_one test_publish_guard test_publish_slot test_publish_preflight -q → OK。本轮未改生产闸，仅一次性补稿脚本 + 台账 + 产物。
@@ -2368,15 +2368,23 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - **结果**：草稿 `advanced-gsc-mcp` / draftId=366530《把 Search Console 接进对话：一个 MCP 服务的接口设计账》，你在有头窗口手动点「确认发布」后成功提交，URL 从 write-new?draftId=366530 跳回 write-new，抓到 articleId=2816417；`tc_manage.py status` 列表按标题命中（reviewing）。按匿名公开页裁定（404）落 `auditing`、published_at 空、remote_id=2816417，过审后 `yun_state.py 2816417 '<标题>' --platform tencentcloud` 复核补账。
 - **为什么手动点能成**：前 4 次脚本自动点「确认发布」都静默失败（URL 停留 draftId），本次改为脚本只填表、人手动点确认即成功——平台侧对自动化点击有校验，人工点击放行。
-- **新增一次性脚本** `scripts/_oneoff/tc_fill_and_wait_1221.py`：连当前已打开的发布抽屉（不重新 cdp.open，避免状态丢失）→ 真实鼠标点原创/标签候选 → 摘要 value setter → inject_cover(staged) → 不点确认，轮询 URL 变化/ articleId → 落账。关键适配：新版编辑器标题是 `textarea.cdc-article-editor__title-input`（旧 `#title` 选择器已失效，是 #370 后脚本「标题空」的根因）；`_open_publish_drawer` 的 eval click 在个人资料弹窗下失效，改用真实鼠标点「去发布」坐标。
+- **新增一次性脚本** `scripts/_oneoff/tc_fill_and_wait.py`：连当前已打开的发布抽屉（不重新 cdp.open，避免状态丢失）→ 真实鼠标点原创/标签候选 → 摘要 value setter → inject_cover(staged) → 不点确认，轮询 URL 变化/ articleId → 落账。关键适配：新版编辑器标题是 `textarea.cdc-article-editor__title-input`（旧 `#title` 选择器已失效，是 #370 后脚本「标题空」的根因）；`_open_publish_drawer` 的 eval click 在个人资料弹窗下失效，改用真实鼠标点「去发布」坐标。
 - **已知小瑕疵**：落账前封面复核用 `Y.verify_cover_after_submit` 需要连接对象有 `bws` 属性，本脚本用裸 `_CDP` 直连只有 `ws` ⇒ 复核抛 AttributeError 中断（发表本身已成立，手工补落账）。下次保留 `proc, cdp = Y._connect(headed=True)` 返回的完整对象即可。
 - **个人资料错误弹窗**：有头 Chrome 启 `chrome-yun-profile` 时弹「发生个人资料错误」，会挡住页面加载，需人工点「确定」关掉。
 
 ## #372 阿里云扫码重登+手动确认发表成功（12-21，第 8 家出题）
 
-- **背景**：上轮阿里云 9228 登录态掉（跳登录页、建草稿查重失败）。本轮用户要求「打开阿里云我来登录」——起有头窗口（`scripts/_oneoff/open_aliyun_login_1221.py`，复用 `yun_finalize._connect(headed=True)` 关无头/清代理/清锁）打开 `developer.aliyun.com/article/new`，用户扫码登录成功（页面跳回编辑器、`#title` 就绪）。
+- **背景**：上轮阿里云 9228 登录态掉（跳登录页、建草稿查重失败）。本轮用户要求「打开阿里云我来登录」——起有头窗口（`scripts/_oneoff/open_aliyun_login.py`，复用 `yun_finalize._connect(headed=True)` 关无头/清代理/清锁）打开 `developer.aliyun.com/article/new`，用户扫码登录成功（页面跳回编辑器、`#title` 就绪）。
 - **建稿前查重**：草稿箱 10 条无 `100percentmarket`（上次 `longtail_sync` 的建稿批次 `...-1` 是登录态掉导致的残留，未真建成）⇒ 安全新建。摆封面 `out/articles/100percentmarket-cover.png`（复用已有封面，生图端点不通）。
-- **发表**：`yun_draft_cdp` 建稿 aid=1769637（正文 2429 字）→ `yun_finalize` finalize 补摘要 80 字+社区「云原生」（coverUrl API 直写为 null，走发表时 UI 传图）→ `--publish --al-draft` 脚本自动点确认后 40s 未见跳转（和腾讯云同类：脚本点确认静默失败）。**用户手动点「确认」+拖滑块后成功跳文章页**（`scripts/_oneoff/aliyun_wait_publish_1221.py` 只读轮询检测到 articleId=1802648）。
+- **发表**：`yun_draft_cdp` 建稿 aid=1769637（正文 2429 字）→ `yun_finalize` finalize 补摘要 80 字+社区「云原生」（coverUrl API 直写为 null，走发表时 UI 传图）→ `--publish --al-draft` 脚本自动点确认后 40s 未见跳转（和腾讯云同类：脚本点确认静默失败）。**用户手动点「确认」+拖滑块后成功跳文章页**（`scripts/_oneoff/aliyun_wait_publish.py` 只读轮询检测到 articleId=1802648）。
 - **落账**：匿名页 404 → `yun_state` 裁定 auditing（审核中），手工补 `_record_publish_state` + `_record_cover`（脚本崩在落账前）。台账 state=auditing、remote_id=1802648、published_at 空。过审后跑 `yun_state.py 1802648 '<标题>' --platform aliyun` 复核补账。
 - **遗留**：草稿箱残留一条重复草稿 aid=1770408（内容 2429 字与已发稿完全一致，finalize 过程中重复建），未擅自删除（外部平台删除需用户确认）。
 - **今日累计**：7 published（知乎/B站一号/B站二号/博客园/CSDN/小红书/公众号）+ 3 auditing（阿里云 1802648、腾讯云 2816417、头条 ext-top-engine-tools-67；另头条 3dplotter 是历史 auditing 残留）。
+
+## #373 清理带日期文件 + 一次性脚本改稳定名（12-21，用户「不要那么多包含日期文件」）
+
+- **扫描**：全仓带日期文件 631 个，`scripts/_oneoff/` 占 250（全部入库、183 个被引用当账本证据、67 个纯一次性探针未被引用）；`.workbuddy/memory/` 60 个日志/PLAYBOOK、`_backups/` 113、`data/` 31、`tmp/` 150 等性质不同，不一刀切。
+- **清理**：`tmp/` 全清 150 个（其中 backup/rejected 5 个目录先转存 `_backups/tmp_cleanup_20261221/`）；`git rm` 67 个未引用的一次性探针（del_step*/probe*/verify*/rewrite* 等，删前只读清单确认未被引用、删后 git 可追踪恢复）；183 个被引用脚本、备份、台账、日志一律不动。
+- **治本**：今天 4 个新脚本 `git mv` 去日期改稳定名（`aliyun_wait_publish_1221`→`aliyun_wait_publish`、`build_drafts_20261221`→`build_drafts`、`open_aliyun_login_1221`→`open_aliyun_login`、`tc_fill_and_wait_1221`→`tc_fill_and_wait`），同步修正 CHANGELOG #369-372 与工作日志里的 4 处引用。加红线第 36 条：一次性脚本一律稳定语义名、覆盖式复用，留痕靠 git/CHANGELOG，不进文件名。
+- **查 tmp 有无需转正式**：无。清掉的 150 个全是并行发布中间产物/计划表/CDP 日志/CHANGELOG 临时脚本；转存的 backup 是被驳回稿与旧封面（防回滚，非转正式）。
+- **验收**：回归测试 OK（EXIT=0）；本提交 67 删 + 4 改名 + CHANGELOG 引用修正。
