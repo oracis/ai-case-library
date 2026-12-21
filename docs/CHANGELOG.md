@@ -2470,3 +2470,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **新增 `docs/REPUBLISH_FLOW.md`**（稳定命名、不带日期，与 `AUDIT_RECHECK.md` 同级）：把 A 层三条重发实操沉淀成可复用 SOP，8 节——① 三种口径区分（推进 published / 重发 / 维持废弃，无证据不凭空改 state）② 只读核验 ③ 补稿（先厚后薄、优先复用 deep 稿、薄稿两类硬伤、3dplotter 标准动作）④ 发表（各平台通道表、浏览器与发表同命令、B站额度 1/天、`send-draft --case` 认亲 bug）⑤ 回读落账（成功判据、删旧死稿双回读、清失效指针单条 UPDATE）⑥ 本轮三条处置记录 ⑦ 红线速查 ⑧ 相关文件。
 - **分工**：`AUDIT_RECHECK.md` 管 `auditing → published` 复核判据；本文管 `rejected → 重发` 全流程，两文互不重复。
 - **纯文档**：无代码/台账改动；行尾 LF 无 BOM 尾换行。
+
+## #384 清理通用封面图与失效证据引用（12-21，用户「那 5 份复用封面也一起清掉」→「data 里那段引用先改掉，别影响功能」→「3 处一起提交推远端」）
+
+- **背景**：上轮已删 `out/articles/100percentmarket-cover.png`（遗留摆位、无引用）；本轮扫 sha256 前缀 `b4a2f1a193f2ca46` 找到 5 份同字节封面（109343B 通用图）。**关键澄清**：这 5 份不是同一文件的副本，而是 3 个 case 各自的在用封面（字节相同=复用同一张通用图）——2 份入库（`out/articles/20-0-cover.png`、`out/articles/ai-baby-generator-cover.png`）+ 3 份未入库（`out/toutiao/{100percentmarket,20-0,ai-baby-generator}/cover.png`，其中 100percentmarket 仍在 auditing）。已粗体警告副作用后用户仍选「全删 5 份」。
+- **删除**：5 份全删；双回读——5 份均不存在、全库同字节封面残留 0 份。git 状态剩 2 个 D（入库文件），3 份未入库删除不显示。
+- **证据引用修正**：`data/cover_readback.json` 的 `20-0.aliyun.evidence` 里「与本地 out/articles/20-0-cover.png 字节一致」→「与当时本地封面字节一致」，纯文本定点替换（未 json.dumps 重刷），git diff 仅 1 行。evidence 是纯描述文本（只用于展示，单测用临时台账），无代码拿它做逻辑判断；改后 JSON 可解析、顶层 67 键不变、state/remote_id/source 未动，行尾格式不变，test_cover_verify + test_yun_finalize 52 项全绿。
+- **范围**：3 处 git 改动（2 个入库封面 D + cover_readback 1 行）+ 本 CHANGELOG。`.selftest_backup/cover_readback.json` 同名引用保留（备份快照，不动）。
