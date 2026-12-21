@@ -2439,3 +2439,13 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **落点口径**（同 #378）：db 单行 UPDATE（备份 `tmp/ledger_backup_*_reject_b3.db`）；manifest 只有 `pdfai/tencentcloud` 有行（且该行 state 原为 `draft_saved`、与 db 的 `auditing` 历史不一致，按红线22 db真值对齐改成 `rejected`），另两条 aliyun 行 manifest 本就无、不补建。manifest 用**纯文本定点替换**（备份 `tmp/manifest_backup_*_reject_b3.json`），diff 仅 2 行(error+state)、格式逐字保持 LF/2空格/尾换行。
 - **双回读**：db 字段级对比备份仅 6 处差异（3 state + 3 note 追加）、行数 689 不变；manifest diff 2 行；auditing 15→12，剩余 12 条 = 8 条假审核态 + 4 条 C 层近期在审，B 层已清。
 - **验收**：test_audit_pending_recheck 20 项全绿。
+
+## #380 8 条假审核态稿推进 published（12-21，用户「① 现在推进 published，② 留着等」）
+
+- **背景**：12 条剩余 auditing 实时复核，①8 条匿名页 200+标题命中+无横幅（假审核态，其实已公开）、②4 条仍 404（真在审）。用户拍板①推进、②留着等。
+- **执行**：`audit_pending_recheck.py --platform aliyun --platform tencentcloud --apply`——只跑两朵云，绕开头条 9223 CDP 未开导致的报错（run_once 支持 platforms 过滤，headline/bili 分支不触发）；cloud 路径走 `Y.record_publish(now=提交时点, verdict=published)`，8 条 auditing→published。改前备份 `tmp/ledger_backup_*_promote8.db`。
+- **8 条**：aliyun easymix/ext-ep-015-openrct2/ext-ep-016-supertuxkart/ext-top-arcade-78/wpconvert-ai-convert-ai-sites-to-wordpress；tencentcloud advanced-gsc-mcp/anyapi/tool-site-teardown。
+- **红线核验**：① `published_at` 全部沿用各自 updated_at（提交时点），无一写成今天——advanced-gsc-mcp 是 12-21 因它本就今天提交；今天两朵云 published 仅 1 条（就是它自己），**没吃当日档期**；② note 只追加；③ 脚本内 verify 回读 0 漂移、退出码 0。
+- **manifest 不动**：8 条在 manifest 里本就无行（auditing 稿的镜像子集状态），按红线22 db真值不补建——前两轮废弃也是同口径。db 字段级对比备份仅动这 8 行×4 字段（state/published_at/note/url，url 由 record_publish 回填）、行数 689 不变；manifest 零 diff。
+- **留着等 4 条**：aliyun blawgy-com/berace/7running/100percentmarket（提交 0-5 天，正常审核期），未动。
+- **验收**：test_audit_pending_recheck 20 项 + test_publish_slot 22 项全绿。
