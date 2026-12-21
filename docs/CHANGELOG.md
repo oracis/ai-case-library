@@ -2477,3 +2477,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **删除**：5 份全删；双回读——5 份均不存在、全库同字节封面残留 0 份。git 状态剩 2 个 D（入库文件），3 份未入库删除不显示。
 - **证据引用修正**：`data/cover_readback.json` 的 `20-0.aliyun.evidence` 里「与本地 out/articles/20-0-cover.png 字节一致」→「与当时本地封面字节一致」，纯文本定点替换（未 json.dumps 重刷），git diff 仅 1 行。evidence 是纯描述文本（只用于展示，单测用临时台账），无代码拿它做逻辑判断；改后 JSON 可解析、顶层 67 键不变、state/remote_id/source 未动，行尾格式不变，test_cover_verify + test_yun_finalize 52 项全绿。
 - **范围**：3 处 git 改动（2 个入库封面 D + cover_readback 1 行）+ 本 CHANGELOG。`.selftest_backup/cover_readback.json` 同名引用保留（备份快照，不动）。
+
+## #385 排查结论文档配图：4 图导自包含 SVG 嵌入（12-21，用户「导成 SVG 嵌进 BILI_CASE_MATCH_DIAGNOSIS.md」→「写 CHANGELOG 提交推远端」）
+
+- **背景**：`BILI_CASE_MATCH_DIAGNOSIS.md`（#384 后新增的稳定命名文档，6 节）此前为纯文字。本轮把此前对话里画的四张排查图（6 步排查法 / 真实排查轨迹 / 决策流程图 / 证据收敛图）+ 一张四图总览，导成 SVG 嵌进文档对应章节。
+- **关键处理**：widget 版 SVG 依赖宿主注入的 CSS 变量（`--node-bg` / `--foreground` 等）与预置类（`c-blue` / `box` / `th`），独立 SVG 文件里不生效会丢样式。用 `scripts/_oneoff/gen_bili_svg.py`（首次写在 tmp，被 pre-commit 闸①/③拦下后按托底方案归档进仓库、ROOT 自动 +1 层级，可重跑）生成**自包含**版本——内联 `<style>` 固定浅色配色（蓝 `#ddf4ff/#0969da`、绿 `#dafbe1/#1a7f37`、文字 `#1f2328`、箭头 `#8c959f`），任意 Markdown 查看器可读。
+- **文件**：`docs/diagrams/` 下 5 个 SVG——`bili-case-match-{overview,trace,evidence,method,decision}.svg`（总览 / 真实轨迹 / 证据收敛 / 6步法 / 决策）。文档嵌 5 处相对路径引用：总览→开头、trace→§2、evidence→§3 结论后、method+decision→§4。
+- **验收**：5 文件 XML 可解析、viewBox 正确、全 LF 无 BOM 尾换行；5 处引用路径全存在；文档行尾未被洗（LF 124 行无 BOM）。截图工具连续超时（工具问题非文件），以 XML 解析 + 确定配色兜底。
+- **范围**：`docs/BILI_CASE_MATCH_DIAGNOSIS.md`（文档，此前未提交）+ `docs/diagrams/` 5 个 SVG + 本 CHANGELOG。预览面板生成的 `.miora` 伴随文件（`bili-case-match-overview.miora`、`全平台发布-1.miora`，`wb-media:` 标记）**不提交**。

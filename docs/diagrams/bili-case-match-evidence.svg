@@ -1,0 +1,24 @@
+<svg width="100%" viewBox="0 0 680 366" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>排查结论证据收敛图</title><desc>四路证据汇聚成“不是 bug”的判定，再落到“保持现状”的处置。</desc>
+<style>
+svg{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.th{font-size:14px;font-weight:500;fill:#1f2328}
+.ts{font-size:12px;font-weight:400;fill:#57606a}
+.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:.5}
+.blue rect{fill:#ddf4ff;stroke:#0969da;stroke-width:.7}
+.blue .th{fill:#0550ae}
+.blue .ts{fill:#0a5aab}
+.green rect{fill:#dafbe1;stroke:#1a7f37;stroke-width:.7}
+.green .th{fill:#116329}
+.green .ts{fill:#1a7f37}
+.arr{stroke:#8c959f;stroke-width:1.2;fill:none;marker-end:url(#arrowhead)}
+</style>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<line class="arr" x1="107.5" y1="96" x2="340" y2="170"/><line class="arr" x1="262.5" y1="96" x2="340" y2="170"/><line class="arr" x1="417.5" y1="96" x2="340" y2="170"/><line class="arr" x1="572.5" y1="96" x2="340" y2="170"/><line class="arr" x1="340" y1="226" x2="340" y2="290"/>
+<g class="blue"><rect x="40" y="40" width="135" height="56" rx="8"/><text class="th" x="107.5" y="59" text-anchor="middle" dominant-baseline="central">认亲函数正常</text><text class="ts" x="107.5" y="77" text-anchor="middle" dominant-baseline="central">两级匹配都命中</text></g>
+<g class="blue"><rect x="195" y="40" width="135" height="56" rx="8"/><text class="th" x="262.5" y="59" text-anchor="middle" dominant-baseline="central">剔重链剔除</text><text class="ts" x="262.5" y="77" text-anchor="middle" dominant-baseline="central">350472 出 pool</text></g>
+<g class="blue"><rect x="350" y="40" width="135" height="56" rx="8"/><text class="th" x="417.5" y="59" text-anchor="middle" dominant-baseline="central">账号归属清</text><text class="ts" x="417.5" y="77" text-anchor="middle" dominant-baseline="central">一号发·二号无稿</text></g>
+<g class="blue"><rect x="505" y="40" width="135" height="56" rx="8"/><text class="th" x="572.5" y="59" text-anchor="middle" dominant-baseline="central">公开页已发</text><text class="ts" x="572.5" y="77" text-anchor="middle" dominant-baseline="central">cv53298456 200</text></g>
+<g class="green"><rect x="210" y="170" width="260" height="56" rx="8"/><text class="th" x="340" y="189" text-anchor="middle" dominant-baseline="central">结论：不是 bug</text><text class="ts" x="340" y="207" text-anchor="middle" dominant-baseline="central">剔重保护 + 前提误判</text></g>
+<g class="green"><rect x="190" y="290" width="300" height="56" rx="8"/><text class="th" x="340" y="309" text-anchor="middle" dominant-baseline="central">处置：保持现状</text><text class="ts" x="340" y="327" text-anchor="middle" dominant-baseline="central">不动代码 · 不动台账 · 不发稿</text></g>
+</svg>

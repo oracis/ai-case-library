@@ -1,0 +1,28 @@
+<svg width="100%" viewBox="0 0 680 442" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>6 步排查法</title><desc>认亲失败时的通用排查顺序：前五步查清事实，最后一步再动手。</desc>
+<style>
+svg{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.th{font-size:14px;font-weight:500;fill:#1f2328}
+.ts{font-size:12px;font-weight:400;fill:#57606a}
+.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:.5}
+.blue rect{fill:#ddf4ff;stroke:#0969da;stroke-width:.7}
+.blue .th{fill:#0550ae}
+.blue .ts{fill:#0a5aab}
+.green rect{fill:#dafbe1;stroke:#1a7f37;stroke-width:.7}
+.green .th{fill:#116329}
+.green .ts{fill:#1a7f37}
+.arr{stroke:#8c959f;stroke-width:1.2;fill:none;marker-end:url(#arrowhead)}
+</style>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="blue"><rect x="180" y="40" width="320" height="52" rx="8"/><text class="th" x="340.0" y="59" text-anchor="middle" dominant-baseline="central">验证认亲函数</text><text class="ts" x="340.0" y="77" text-anchor="middle" dominant-baseline="central">两级匹配都命中</text></g>
+<line class="arr" x1="340" y1="92" x2="340" y2="106"/>
+<g class="blue"><rect x="180" y="106" width="320" height="52" rx="8"/><text class="th" x="340.0" y="125" text-anchor="middle" dominant-baseline="central">查剔重链</text><text class="ts" x="340.0" y="143" text-anchor="middle" dominant-baseline="central">pool 里 350472 消失</text></g>
+<line class="arr" x1="340" y1="158" x2="340" y2="172"/>
+<g class="blue"><rect x="180" y="172" width="320" height="52" rx="8"/><text class="th" x="340.0" y="191" text-anchor="middle" dominant-baseline="central">确认账号归属</text><text class="ts" x="340.0" y="209" text-anchor="middle" dominant-baseline="central">一号 9223 vs 二号 9224</text></g>
+<line class="arr" x1="340" y1="224" x2="340" y2="238"/>
+<g class="blue"><rect x="180" y="238" width="320" height="52" rx="8"/><text class="th" x="340.0" y="257" text-anchor="middle" dominant-baseline="central">确认 aid 性质</text><text class="ts" x="340.0" y="275" text-anchor="middle" dominant-baseline="central">草稿 aid 会被消费重分配</text></g>
+<line class="arr" x1="340" y1="290" x2="340" y2="304"/>
+<g class="blue"><rect x="180" y="304" width="320" height="52" rx="8"/><text class="th" x="340.0" y="323" text-anchor="middle" dominant-baseline="central">核验公开页</text><text class="ts" x="340.0" y="341" text-anchor="middle" dominant-baseline="central">cv 页 200 + API 含标题</text></g>
+<line class="arr" x1="340" y1="356" x2="340" y2="370"/>
+<g class="green"><rect x="180" y="370" width="320" height="52" rx="8"/><text class="th" x="340.0" y="389" text-anchor="middle" dominant-baseline="central">只读核验再动手</text><text class="ts" x="340.0" y="407" text-anchor="middle" dominant-baseline="central">厘清事实再改代码</text></g>
+</svg>

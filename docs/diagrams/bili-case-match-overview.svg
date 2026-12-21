@@ -1,0 +1,49 @@
+<svg width="100%" viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>排查四图总览</title><desc>四栏并排：6 步排查法、真实排查轨迹、决策流程图、证据收敛图；前三栏为过程视角，第四栏为结论视角。</desc>
+<style>
+svg{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.th{font-size:14px;font-weight:500;fill:#1f2328}
+.ts{font-size:12px;font-weight:400;fill:#57606a}
+.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:.5}
+.blue rect{fill:#ddf4ff;stroke:#0969da;stroke-width:.7}
+.blue .th{fill:#0550ae}
+.blue .ts{fill:#0a5aab}
+.green rect{fill:#dafbe1;stroke:#1a7f37;stroke-width:.7}
+.green .th{fill:#116329}
+.green .ts{fill:#1a7f37}
+.arr{stroke:#8c959f;stroke-width:1.2;fill:none;marker-end:url(#arrowhead)}
+</style>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="112.5" y="52" text-anchor="middle" fill="#1f2328">① 6 步排查法</text><text class="th" x="269.5" y="52" text-anchor="middle" fill="#1f2328">② 真实排查轨迹</text><text class="th" x="426.5" y="52" text-anchor="middle" fill="#1f2328">③ 决策流程图</text><text class="th" x="583.5" y="52" text-anchor="middle" fill="#1f2328">④ 证据收敛图</text>
+<line class="arr" x1="112.5" y1="108" x2="112.5" y2="118"/><line class="arr" x1="112.5" y1="150" x2="112.5" y2="160"/><line class="arr" x1="112.5" y1="192" x2="112.5" y2="202"/><line class="arr" x1="112.5" y1="234" x2="112.5" y2="244"/><line class="arr" x1="112.5" y1="276" x2="112.5" y2="286"/>
+<line class="arr" x1="269.5" y1="108" x2="269.5" y2="118"/><line class="arr" x1="269.5" y1="150" x2="269.5" y2="160"/><line class="arr" x1="269.5" y1="192" x2="269.5" y2="202"/><line class="arr" x1="269.5" y1="234" x2="269.5" y2="244"/><line class="arr" x1="269.5" y1="276" x2="269.5" y2="286"/><line class="arr" x1="269.5" y1="318" x2="269.5" y2="328"/>
+<g class="blue"><rect x="40" y="76" width="145" height="32" rx="6"/><text class="th" x="112.5" y="93" text-anchor="middle" dominant-baseline="central">验认亲函数</text></g>
+<g class="blue"><rect x="40" y="118" width="145" height="32" rx="6"/><text class="th" x="112.5" y="135" text-anchor="middle" dominant-baseline="central">查剔重链</text></g>
+<g class="blue"><rect x="40" y="160" width="145" height="32" rx="6"/><text class="th" x="112.5" y="177" text-anchor="middle" dominant-baseline="central">查账号归属</text></g>
+<g class="blue"><rect x="40" y="202" width="145" height="32" rx="6"/><text class="th" x="112.5" y="219" text-anchor="middle" dominant-baseline="central">查草稿来源</text></g>
+<g class="blue"><rect x="40" y="244" width="145" height="32" rx="6"/><text class="th" x="112.5" y="261" text-anchor="middle" dominant-baseline="central">验公开页</text></g>
+<g class="blue"><rect x="40" y="286" width="145" height="32" rx="6"/><text class="th" x="112.5" y="303" text-anchor="middle" dominant-baseline="central">只读再动手</text></g>
+<g class="blue"><rect x="197" y="76" width="145" height="32" rx="6"/><text class="th" x="269.5" y="93" text-anchor="middle" dominant-baseline="central">报错</text></g>
+<g class="blue"><rect x="197" y="118" width="145" height="32" rx="6"/><text class="th" x="269.5" y="135" text-anchor="middle" dominant-baseline="central">两级都命中</text></g>
+<g class="blue"><rect x="197" y="160" width="145" height="32" rx="6"/><text class="th" x="269.5" y="177" text-anchor="middle" dominant-baseline="central">剔重掉 350472</text></g>
+<g class="blue"><rect x="197" y="202" width="145" height="32" rx="6"/><text class="th" x="269.5" y="219" text-anchor="middle" dominant-baseline="central">一号/二号</text></g>
+<g class="blue"><rect x="197" y="244" width="145" height="32" rx="6"/><text class="th" x="269.5" y="261" text-anchor="middle" dominant-baseline="central">旧 aid 10-05</text></g>
+<g class="blue"><rect x="197" y="286" width="145" height="32" rx="6"/><text class="th" x="269.5" y="303" text-anchor="middle" dominant-baseline="central">公开页 200</text></g>
+<g class="blue"><rect x="197" y="328" width="145" height="32" rx="6"/><text class="th" x="269.5" y="345" text-anchor="middle" dominant-baseline="central">不是 bug</text></g>
+<g class="blue"><rect x="354" y="76" width="145" height="32" rx="6"/><text class="th" x="426.5" y="93" text-anchor="middle" dominant-baseline="central">两级匹配？</text></g>
+<text class="ts" x="426.5" y="118" text-anchor="middle">否→修函数</text>
+<g class="blue"><rect x="354" y="130" width="145" height="32" rx="6"/><text class="th" x="426.5" y="147" text-anchor="middle" dominant-baseline="central">剔重后 pool？</text></g>
+<text class="ts" x="426.5" y="172" text-anchor="middle">否→不动</text>
+<g class="blue"><rect x="354" y="184" width="145" height="32" rx="6"/><text class="th" x="426.5" y="201" text-anchor="middle" dominant-baseline="central">当前账号？</text></g>
+<text class="ts" x="426.5" y="226" text-anchor="middle">否→切账号</text>
+<g class="blue"><rect x="354" y="238" width="145" height="32" rx="6"/><text class="th" x="426.5" y="255" text-anchor="middle" dominant-baseline="central">公开页已发？</text></g>
+<text class="ts" x="426.5" y="280" text-anchor="middle">是→重复登记不动</text>
+<g class="green"><rect x="511" y="76" width="145" height="28" rx="6"/><text class="ts" x="583.5" y="91" text-anchor="middle" dominant-baseline="central">函数正常</text></g>
+<g class="green"><rect x="511" y="110" width="145" height="28" rx="6"/><text class="ts" x="583.5" y="125" text-anchor="middle" dominant-baseline="central">剔重剔除</text></g>
+<g class="green"><rect x="511" y="144" width="145" height="28" rx="6"/><text class="ts" x="583.5" y="159" text-anchor="middle" dominant-baseline="central">账号归属清</text></g>
+<g class="green"><rect x="511" y="178" width="145" height="28" rx="6"/><text class="ts" x="583.5" y="193" text-anchor="middle" dominant-baseline="central">公开页已发</text></g>
+<line class="arr" x1="583.5" y1="206" x2="583.5" y2="230"/>
+<g class="green"><rect x="511" y="230" width="145" height="36" rx="6"/><text class="th" x="583.5" y="249" text-anchor="middle" dominant-baseline="central">结论：不是 bug</text></g>
+<line class="arr" x1="583.5" y1="266" x2="583.5" y2="282"/>
+<g class="green"><rect x="511" y="282" width="145" height="36" rx="6"/><text class="th" x="583.5" y="301" text-anchor="middle" dominant-baseline="central">处置：保持现状</text></g>
+</svg>
