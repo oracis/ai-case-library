@@ -3822,9 +3822,9 @@
       "at": "2026-11-09 21:31:47",
       "attempt": 0,
       "draft_id": "338081",
-      "error": "| longtail_key=pdfai-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338081'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
+      "error": "| longtail_key=pdfai-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338081'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过） ‖ [2026-12-21] B层长期404裁定:废弃(用户定)，提交超14天匿名页仍404判未过审;state auditing→rejected",
       "remote_id": "2795333",
-      "state": "draft_saved",
+      "state": "rejected",
       "title": "把 PDF 变成可问答的知识库：切分、溯源与一次退款操作的风险",
       "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338081"
     },
