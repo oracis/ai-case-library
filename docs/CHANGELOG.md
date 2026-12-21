@@ -2422,3 +2422,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **B站 aid 替换专项（双向验证）**：正向——草稿 aid 350233 → 公开列表标题命中真 id 53920577 → 落库=53920577，确认替换真发生；反向——故意把线上行改回 350233，`verify()` 正确报 `remote_id 漂移`（got=350233 want=53920577），证明第 3 道回读判据能抓「aid 没换」，验证后恢复。表格 remote_id 列改为「写前→写后」。
 - **踩坑**：db.get_conn 首次已自动建表（别再 executescript）；表有 case_id→cases 外键（临时行 PRAGMA foreign_keys=OFF）；ledger._db_sync 末尾 close_conn()（读表前重开连接）。
 - **纯新增诊断脚本**：不改判据引擎/台账真值；行尾 LF 干净无 BOM。
+
+## #378 A 层三条「没发出去」稿按用户裁定标废弃（12-21，用户「先把 A 层三条按废弃/重发标上」→ 三条全废弃 + 改 state 生效）
+
+- **背景**：排查台账 18 条 auditing，分出 A(确定没发出去3条)/B(长期404 3条)/C(近期在审 4条)/假审核态(已公开8条)。用户对 A 层拍板「三条全废弃」+「改 state 让决定生效」。
+- **三条处置**：viktor(bilibili2, aid=350233, 公开列表无此文且用户此前明确不重发)、3dplotter(toutiao, 双读未命中)、ext-top-engine-tools-67(toutiao, 双读未命中 + 异常 published_at=2026-12-21 08:14) —— 全部 `state auditing→rejected`，note 只追加一句裁定说明（红线26：不写长审计）。ext-top 那条异常 published_at 一并清 NULL。
+- **落点口径**：① db 单行 UPDATE（备份 `tmp/ledger_backup_*_reject3.db`）；② manifest 只改 `3dplotter/toutiao` 一行（viktor/bilibili2、ext-top/toutiao 在 manifest 本就无对应行，不补建，遵红线22 db真值/manifest镜像）；③ **manifest 用纯文本定点替换**（备份 `tmp/manifest_backup_*_reject3.json`），diff 仅 2 行、格式逐字保持 LF/2空格/尾换行——首次用 json.dumps 重写导致整本 CRLF 重排，已还原重做（红线24 禁止整本重刷）。
+- **双回读**：db 字段级对比备份仅 7 处差异（3 state + 3 note 追加 + 1 published_at 清零），行数 689 不变、其他行零波及；manifest 文本 diff 仅 2 行；bilibili2/toutiao 已无 auditing 行。
+- **验收**：test_audit_pending_recheck 20 项 + test_publish_both 16 项全绿。
+- **未动**：B 层 3 条长期404(疑似被拒)、C 层 4 条近期在审、8 条假审核态均未改；用户口头否决稿仍走 content_ban.VETOED_CASES（viktor 只废弃 bilibili2 单条，不进全平台禁发名单，避免误伤其他平台已发行）。

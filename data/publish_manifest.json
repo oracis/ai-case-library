@@ -139,9 +139,9 @@
     "toutiao": {
       "at": "2026-12-16 12:30",
       "attempt": 0,
-      "error": "ui_publish_unverified:已发表列表/草稿箱双读均未命中",
+      "error": "[2026-12-21] 三选一裁定:废弃(用户定)，双读未命中;state auditing→rejected",
       "remote_id": "",
-      "state": "auditing"
+      "state": "rejected"
     }
   },
   "advanced-gsc-mcp": {
