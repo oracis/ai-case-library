@@ -1426,6 +1426,23 @@ def _q(s):
 
 # ---------------------------------------------------------------- CLI
 
+_AUDIT_SENTINEL = "CASE_LIB_AUDIT_RECHECK_DONE"
+
+
+def _recheck_auditing(apply=False):
+    """发布前复核审核态稿件。env 哨兵保证一次发布只跑一次（并发子进程跳过）。"""
+    if os.environ.get(_AUDIT_SENTINEL) == "1":
+        return
+    os.environ[_AUDIT_SENTINEL] = "1"     # 先占坑，失败也不让子进程重复跑
+    print("\n── 审核态复核（发布前）%s ──" % ("[写盘]" if apply else "[只读]"))
+    try:
+        import audit_pending_recheck as AR
+        AR.run_once(apply=apply)
+    except Exception as e:                                      # noqa: BLE001
+        print("  ⚠ 审核态复核失败（不影响本次发布）：%s: %s"
+              % (type(e).__name__, str(e)[:200]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="一条命令走完发布：选平台→选稿→过闸→发布→回读→台账")
@@ -1460,6 +1477,8 @@ def main(argv=None):
                     help="腾讯云：显式指定要发布的草稿 draftId（同上）")
     ap.add_argument("--captcha-wait", type=int, default=0, metavar="SEC",
                     help="阿里云滑块人工等待秒数（缺省 0 = 用 yun_finalize 的 300s）")
+    ap.add_argument("--no-recheck-audit", action="store_true",
+                    help="跳过发布前的审核态复核（默认每次真发前复核并推进过审稿）")
     a = ap.parse_args(argv)
 
     # 两朵云「发已有草稿」：显式 id 才放行 dedupe 的草稿分支（PRD #113）。
@@ -1482,6 +1501,15 @@ def main(argv=None):
         ap.error("--all 与 --platform 只能二选一")
     if a.parallel and not a.all:
         ap.error("--parallel 只能与 --all 同用（单平台没有并行可言）")
+
+    # 审核态复核（2026-12-21 用户定「新发布时复核」）：每次真发前把台账里
+    # 所有 auditing 行过一遍判据，过审的推进 published。**一次发布只跑一次**
+    # —— `--parallel` 的子进程也是 publish_one，靠 env 哨兵跳过，避免 N 个
+    # 进程并发写同一本台账。干跑 / --day 预演只报告不写盘。
+    # 复核失败只告警，不挡本次发布（它是台账卫生，不是本次发布的闸）。
+    if not a.no_recheck_audit:
+        _recheck_auditing(apply=bool(a.yes and not a.day))
+
     if a.all:
         todo = [k for k, _ in SLOT.PLATFORMS
                 if SLOT.decide(k, a.day, allow_same_kind=a.allow_same_kind).get("kind") and (a.yes or True)]
