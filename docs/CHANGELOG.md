@@ -2464,3 +2464,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **双回读**：① 单行回读 remote_id/draft_id=None；② 字段级 diff 对备份——行数 689 不变、仅 1 行 2 字段变（'350233'→None）、零波及。
 - **B站草稿账**：`bili_drafts.json` 的 viktor article_id 350233→350472、note 追加「更新草稿 aid=350472」；`bili_published.json` 同源 note 追加（同一 `publish-ai` 动作的两本账，一并提交避免拆开后不同步）。
 - **验收**：test_audit_pending_recheck + test_publish_both 36 项全绿。未提交项：工作区遗留 `out/articles/100percentmarket-cover.png`（上轮产物，非本笔）。
+
+## #383 废弃稿重发流程成文（12-21，用户「把 A 层稿重发流程整理成一份文档」）
+
+- **新增 `docs/REPUBLISH_FLOW.md`**（稳定命名、不带日期，与 `AUDIT_RECHECK.md` 同级）：把 A 层三条重发实操沉淀成可复用 SOP，8 节——① 三种口径区分（推进 published / 重发 / 维持废弃，无证据不凭空改 state）② 只读核验 ③ 补稿（先厚后薄、优先复用 deep 稿、薄稿两类硬伤、3dplotter 标准动作）④ 发表（各平台通道表、浏览器与发表同命令、B站额度 1/天、`send-draft --case` 认亲 bug）⑤ 回读落账（成功判据、删旧死稿双回读、清失效指针单条 UPDATE）⑥ 本轮三条处置记录 ⑦ 红线速查 ⑧ 相关文件。
+- **分工**：`AUDIT_RECHECK.md` 管 `auditing → published` 复核判据；本文管 `rejected → 重发` 全流程，两文互不重复。
+- **纯文档**：无代码/台账改动；行尾 LF 无 BOM 尾换行。
