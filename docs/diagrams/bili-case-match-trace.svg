@@ -1,0 +1,30 @@
+<svg width="100%" viewBox="0 0 680 508" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>viktor 真实排查轨迹</title><desc>本次排查的七步实测路径，每步带实测数据，最终落在“不是 bug”。</desc>
+<style>
+svg{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.th{font-size:14px;font-weight:500;fill:#1f2328}
+.ts{font-size:12px;font-weight:400;fill:#57606a}
+.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:.5}
+.blue rect{fill:#ddf4ff;stroke:#0969da;stroke-width:.7}
+.blue .th{fill:#0550ae}
+.blue .ts{fill:#0a5aab}
+.green rect{fill:#dafbe1;stroke:#1a7f37;stroke-width:.7}
+.green .th{fill:#116329}
+.green .ts{fill:#1a7f37}
+.arr{stroke:#8c959f;stroke-width:1.2;fill:none;marker-end:url(#arrowhead)}
+</style>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="blue"><rect x="150" y="40" width="380" height="52" rx="8"/><text class="th" x="340.0" y="59" text-anchor="middle" dominant-baseline="central">报错：认亲失败</text><text class="ts" x="340.0" y="77" text-anchor="middle" dominant-baseline="central">草稿箱里没有属于 viktor 的草稿</text></g>
+<line class="arr" x1="340" y1="92" x2="340" y2="106"/>
+<g class="blue"><rect x="150" y="106" width="380" height="52" rx="8"/><text class="th" x="340.0" y="125" text-anchor="middle" dominant-baseline="central">验证认亲函数</text><text class="ts" x="340.0" y="143" text-anchor="middle" dominant-baseline="central">两级匹配都命中——排除 bug</text></g>
+<line class="arr" x1="340" y1="158" x2="340" y2="172"/>
+<g class="blue"><rect x="150" y="172" width="380" height="52" rx="8"/><text class="th" x="340.0" y="191" text-anchor="middle" dominant-baseline="central">查剔重链</text><text class="ts" x="340.0" y="209" text-anchor="middle" dominant-baseline="central">350472 从 26 → 24 消失</text></g>
+<line class="arr" x1="340" y1="224" x2="340" y2="238"/>
+<g class="blue"><rect x="150" y="238" width="380" height="52" rx="8"/><text class="th" x="340.0" y="257" text-anchor="middle" dominant-baseline="central">查账号</text><text class="ts" x="340.0" y="275" text-anchor="middle" dominant-baseline="central">一号有稿被剔 / 二号无此稿</text></g>
+<line class="arr" x1="340" y1="290" x2="340" y2="304"/>
+<g class="blue"><rect x="150" y="304" width="380" height="52" rx="8"/><text class="th" x="340.0" y="323" text-anchor="middle" dominant-baseline="central">查草稿来源</text><text class="ts" x="340.0" y="341" text-anchor="middle" dominant-baseline="central">350472 是 10-05 旧 aid</text></g>
+<line class="arr" x1="340" y1="356" x2="340" y2="370"/>
+<g class="blue"><rect x="150" y="370" width="380" height="52" rx="8"/><text class="th" x="340.0" y="389" text-anchor="middle" dominant-baseline="central">核验公开页</text><text class="ts" x="340.0" y="407" text-anchor="middle" dominant-baseline="central">cv53298456 HTTP 200 + 标题命中</text></g>
+<line class="arr" x1="340" y1="422" x2="340" y2="436"/>
+<g class="green"><rect x="150" y="436" width="380" height="52" rx="8"/><text class="th" x="340.0" y="455" text-anchor="middle" dominant-baseline="central">结论：不是 bug</text><text class="ts" x="340.0" y="473" text-anchor="middle" dominant-baseline="central">viktor 10-05 已发，什么都不做</text></g>
+</svg>
