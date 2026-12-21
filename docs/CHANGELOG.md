@@ -2456,3 +2456,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **补稿**：不灌水、不另起新稿——复用已有 `drafts/deep/3dplotter.md`（2840 字干净工程拆解，无打分表），`meta_scrub.scrub()` 洗掉 1 处来源元叙述（「支付网关 API 直读」）+ 删「核对用来源」注释行 → 覆盖头条 build 源 `out/articles/3dplotter.md`（3104 字）→ `toutiao_publish.py build --case 3dplotter` 重建内容包（3029 字）。备份 `tmp/3dplotter.md.bak_pre_repub` + `tmp/3dplotter_article.html.bak_pre_repub`。
 - **验闸**：重建后 `publish_one --platform toutiao --case 3dplotter` 干跑全绿（dedupe/draft/link/tt/title/template/preflight/cover 全过，preflight 仅样式丢失 warn 1 条）；meta_scrub scan 归零、行尾 LF 无 BOM 尾换行。
 - **范围**：本次只提交补稿产物 `out/articles/3dplotter.md`（唯一入库文件；`out/toutiao/3dplotter/` 内容包不入 git）。台账清空（viktor 失效指针）与 bili json 同步改动属另两笔，不并入本提交。
+
+## #382 viktor 失效指针清空 + B站草稿账同步（12-21，用户「清空吧，remote_id 和 draft_id 都改成 NULL」→「先提交 ledger.db 和 bili_drafts.json 同步」）
+
+- **背景**：删掉失效旧草稿 350233 后，台账 remote_id/draft_id 仍指向已删稿；B站草稿账 article_id 已随新稿 350472 更新。两处需各自对齐真实状态。
+- **db 清空**：备份 `tmp/ledger_backup_20261221_165645_viktor_clear.db`；manifest 的 viktor 节点只有 bilibili/toutiao/wechat/xhs、**无 bilibili2 行**（不补建，红线22）⇒ 只清 db。**一条 UPDATE**（红线23 清空不靠 upsert）：`update platform_posts set remote_id=NULL,draft_id=NULL where case_id='viktor' and platform='bilibili2' and state='rejected'`，rowcount=1。state 仍 rejected，title/published_at/updated_at 未动。
+- **双回读**：① 单行回读 remote_id/draft_id=None；② 字段级 diff 对备份——行数 689 不变、仅 1 行 2 字段变（'350233'→None）、零波及。
+- **B站草稿账**：`bili_drafts.json` 的 viktor article_id 350233→350472、note 追加「更新草稿 aid=350472」；`bili_published.json` 同源 note 追加（同一 `publish-ai` 动作的两本账，一并提交避免拆开后不同步）。
+- **验收**：test_audit_pending_recheck + test_publish_both 36 项全绿。未提交项：工作区遗留 `out/articles/100percentmarket-cover.png`（上轮产物，非本笔）。
