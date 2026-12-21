@@ -665,11 +665,11 @@
   },
   "advanced-gsc-mcp": {
     "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
-    "tc_draft": "359429",
+    "tc_draft": "366530",
     "tc_state": "draft",
     "tc_state_at": "2026-12-07 23:25",
-    "updated": "2026-12-07 23:29:49",
-    "tc_article": "2804655"
+    "updated": "2026-12-21 08:42:15",
+    "tc_article": "2816417"
   },
   "wpconvert-ai-convert-ai-sites-to-wordpress": {
     "title": "把 AI 生成的站点迁到 WordPress：一个转换服务的负载与成本账",
@@ -844,5 +844,44 @@
   "__community__1768806": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_573b76712b22450298ed73f27fd287fa.png",
     "updated": "2026-12-19 20:59:51"
+  },
+  "ext-ep-018-the-powder-toy": {
+    "title": "The Powder Toy：开源落沙物理沙盒",
+    "tc_draft": "366371",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-20 16:01",
+    "updated": "2026-12-20 16:01:58",
+    "al_draft": "1769405",
+    "al_state": "published",
+    "al_state_at": "2026-12-20 16:01",
+    "tc_article": "2816188",
+    "al_article": "1802396",
+    "tc_url": "https://cloud.tencent.com/developer/article/2816188",
+    "tc_published_at": "2026-12-20 16:01",
+    "tc_note": "[2026-12-20 16:01] 公开页复核：HTTP 200 + 标题命中 + 无审核横幅",
+    "al_url": "https://developer.aliyun.com/article/1802396",
+    "al_published_at": "2026-12-20 16:01",
+    "al_note": "[2026-12-20 16:01] 公开页复核：HTTP 200 + 标题命中 + 无审核横幅"
+  },
+  "__community__1769405": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_315ee7be22b4464d93d8b82af6e82c1b.png",
+    "updated": "2026-12-20 16:01:58",
+    "state": "published",
+    "article": "1802396",
+    "published": "1802396",
+    "published_at": "2026-12-20 16:01"
+  },
+  "__community__1769637": {
+    "community": "云原生",
+    "updated": "2026-12-21 08:47:56",
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_fddbd250494f4e5691302a97d456fb7c.png"
+  },
+  "100percentmarket": {
+    "al_draft": "1769637",
+    "cover_url": "",
+    "abstract": "换个角度，从资源与弹性的账本看这个形态：100PercentMarket 于 2025 年 9 月 5 日上线，官网定位是提供面向按需印刷（print-on-d",
+    "community": "云原生",
+    "updated": "2026-12-21 08:49:43",
+    "al_article": "1802648"
   }
 }

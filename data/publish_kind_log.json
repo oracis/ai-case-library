@@ -289,6 +289,12 @@
     "kind": "ai",
     "at": "2026-12-15 09:45",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "verse",
+    "kind": "ai",
+    "at": "2026-12-21 08:32",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "bilibili": [
@@ -419,6 +425,11 @@
     "kind": "ai",
     "at": "2026-12-15 09:17",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "picoo",
+    "kind": "ai",
+    "at": "2026-12-21 08:07"
    }
   ],
   "cnblogs": [
@@ -568,6 +579,12 @@
     "case_id": "stealth-rdp",
     "kind": "ai",
     "at": "2026-12-18 14:26",
+    "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "sierra",
+    "kind": "ai",
+    "at": "2026-12-21 08:13",
     "note": "send-draft FIFO 最久草稿"
    }
   ],

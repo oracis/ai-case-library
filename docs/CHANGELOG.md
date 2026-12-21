@@ -2231,3 +2231,185 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **台账**：`ledger.db platform_posts`（不进库）`3dplotter·csdn` 追加 note（正文 3349→2485、saveArticle 参数、双回读证据），`published_at` 保持 `2026-12-19 20:36:51`、`updated_at=2026-12-20 13:17:29`。
 - **范围/未做**：提交 `scripts/_oneoff/update_csdn_3dplotter_20261220.py`（新增）+ 本条 CHANGELOG；`tmp/csdn_editor_net_172746981.json`、`tmp/csdn_article_172746981_remote.json` 按 gitignore 不入库；9226 常驻浏览器 `--hold 3600` 到期（约 14:15）自动退出。用户「写 #360 并提交」确认，随 post-commit 自动推 origin/main。
 
+## #361 公众号 9222 收尾：12-05 两篇补账 + FIFO 真发 Cometly / UpLinked（发布模式扫码；Verse 未发、quran-unlock 禁区不发）
+
+- **背景**：承接 #356 未完成的公众号链路，用户「接着做 ②，公众号 9222」。`_launch_cdp.py --port 9222 --profile %LOCALAPPDATA%\Google\ChromeCDP --headed` 拉起即已登录（账号「万物解释者」、token 1977383156），**无需重扫登录**。
+- **只读对账先修账（12-05 两篇已发表但本地仍 draft）**：`wechat_sync` 只读对账得远端草稿 12 条、已发表 92 条；`le19emetrou`《一笔广告费，卖一支高尔夫开瓶器》与 `search1api`《Search1API：不赌哪个 AI 会赢，只卖它们都需要的那次联网》草稿已离箱、已发表列表命中（新 appmsgid `2247485091` / `2247485092`）；WebFetch 公开页独立核实 `2026-12-05 11:16` / `11:32` 发布、正文完整 ⇒ 按「认亲不重发」只修账。执行 `sync --case le19emetrou,search1api --apply` 暴露一处坑：**它只写 `data/wechat_published.json`（先留 `.bak`），不写 SQLite**，而 `load_published()` 是 db ∪ JSON 合并、db 四主字段优先 ⇒ 仍读回 `draft`，`send --dry` 照样把这两篇列进待发。补写 `ledger.db platform_posts` 两行 `state=published` + `published_at` / `url`，JSON 补 `published_appmsgid` / `url` / `verified_at` / `sync_note`（`appmsgid` 按口径保留草稿 id `100000275` / `100000279`）。
+- **队列与禁区核对**：`wechat_fifo.py --port 9222 --list`：草稿 12 ｜ 已发表 92 ｜ 同名已发剔除 2 ｜ 已发案例剔除 1 ｜ 内容禁区剔除 1（`quran-unlock` 用户否决稿，**永不发**）｜ 可发候选 8（含远端孤儿 Cooldock 与「游戏厅」6 篇，均不在台账，本轮未动）。`wechat_reconcile.py --fetch` 12 篇正文快照：Cometly / UpLinked 与本地仅 `**` 与「拆解海外 · 第 N 篇」题头差、Quran 为前缀差，无实质 diff ⇒ 无需 `refresh`。干跑本地产物预检 `✓ [FIFO 形态闸/wechat] Cometly：已验正文 9699 字｜block 0｜warn 0`。
+- **真发（FIFO 最久未发 ×2，均管理员微信扫码、默认发布模式不推粉不占群发额度）**：
+  - `100000518 Cometly：广告数据归因分析`（建稿 2026-10-16 07:48）→ `2026-12-20 14:36` 发布成功，已发表 appmsgid `2247485232`，公开页 https://mp.weixin.qq.com/s/k-UNx0b3SHRMh-4zmZUawQ 正文完整（第 50 篇）。
+  - `100000522 UpLinked：领英上自动加客户`（建稿 2026-10-16 07:54）→ 公开页 `2026-12-20 14:39`（台账 `published_at=2026-12-20 14:40`）发布成功，已发表 appmsgid `2247485233`，公开页 https://mp.weixin.qq.com/s/D-dKAECqe6BJdmFiINcjyw 正文完整（第 36 篇）。
+  - 两篇均经已发表列表 + 公开页双回读（草稿箱 12→10 离箱），随后落账：`ledger.db` `state=published` + `published_at` / `url` / note（`remote_id` 保留草稿 id），JSON 同步 `status` / `published_at` / `url` / `published_appmsgid` / `group_sent:false` / `verified_at` / `sync_note`；复核 `load_published()` 两篇 published、`send --dry` 只剩 `quran-unlock`、`verse`。
+- **Verse 未发（无事故）**：第三篇 `100001090 Verse` 在脚本点完「发表」后 9222 Chrome 进程意外退出（CDP 连接被拒），未到验证二维码即报错退出；只读回读草稿箱 10 条仍在原位、已发表 94 条无 Verse，台账仍 `draft`。用户随后裁定「今天发了一篇了，公众号不需要再发了」⇒ 停止续发、关闭 9222 浏览器与相关后台任务。（实际当天成功 2 篇，在同一次扫码窗口内 14:36 / 14:39 先后发出。）
+- **踩坑/口径**：① 扫码等待反复超时（`--timeout 1800` 两轮未扫），每轮超时后先只读回读确认未误发，再刷新二维码重起；② `wechat_publish send` 在 9222 不在线时会 **autostart 无头 Chrome**（本次 `--dry` 核对触发过一次，未造成发布，端口也未留监听）——只读核对台账优先直接读 `load_published()` / `wechat_fifo.py --list`；③ `data/wechat_published.json` 重写后键顺序变化（+70/−44），内容即上述 4 条补账与审计字段更新。
+- **范围/未做**：提交 `data/wechat_published.json` + 本条 CHANGELOG；`data/ledger.db`、`data/wechat_published.json.bak`、`tmp/wechat_sync_ro_1220.txt`、`.cache/wechat_drafts.json` 按 gitignore 不入库；无脚本改动。遗留：`verse` / `quran-unlock` 仍在台账 draft（后者否决不发）；远端孤儿草稿 Cooldock、游戏厅 6 篇未处理；小红书 9223 待用户起浏览器。用户「写进 CHANGELOG 并提交」确认，随 post-commit 自动推 origin/main。
+
+## #362 小红书 9223 收尾：草稿箱 FIFO `send-draft` 真发 Augora AI（note_id `6b277b29…`；已发表列表回读命中；落账 db + JSON）
+
+- **背景**：承接 #361，用户「继续，小红书 9223」。`_launch_cdp.py --port 9223 --name debug --hold 5400` 起 ChromeForTesting（profile `chrome-debug-profile`，与头条/B站共用，登录态在），无需重扫登录。
+- **选稿（草稿箱 FIFO，最久未发）**：`xhs_publish.py send-draft` 取草稿箱存入最久一条。**干跑 `--dry` 并非零副作用**：打开草稿编辑器触发自动保存，把队头 Sierra 的「保存于」刷成 `2026-12-20 14:51:48`（正文未改、`xhs_published.json` 也无变化），队头顺延 ⇒ 真发选中原本次久的 `augora-ai`（草稿存入 `2026-12-09 13:19:37`）。图片体检 5 图正常；内容闸 block 0 / warn 2（缺时点 / 薄稿）。
+- **真发**：`2026-12-20 14:52` 发布成功，note_id `6b277b2900000000140201e2`，标题「Augora AI：追踪广告效果自动化」，公开页 https://www.xiaohongshu.com/explore/6b277b2900000000140201e2 。
+- **回读**：公开页被登录弹窗挡住，改用创作平台「已发布」列表独立回读（`xhs_sync_ledger.py --pages 1 --json`）：note_id、标题、时点（14:52）唯一命中。
+- **落账**：`ledger.db platform_posts`（`augora-ai` / `xhs`，先备份 `tmp/ledger_backup_20261220_1455.db`）写 `state=published`、`remote_id`、`url`、`title`、`published_at=2026-12-20 14:52`、note（`updated_at` 14:55）；`data/xhs_published.json` 追加 1 条（`id/at/note_id/title/url/evidence=online_readback_20261220/note`），共 71 条。复核 `publish_guard.check_dupe('xhs','augora-ai')` 去重闸命中拦截；`publish_slot.py`：今日公众号 2/1、小红书 1/1，均已满额不再发。
+- **范围/未做**：提交 `data/xhs_published.json`（+9 行，文件末尾无换行原样保留）+ 本条 CHANGELOG；`data/ledger.db`、`tmp/ledger_backup_20261220_1455.db` 按 gitignore 不入库；无脚本改动。9223 浏览器已关闭（端口释放）。用户「可以，写进 CHANGELOG 并提交」确认，随 post-commit 自动推 origin/main。
+
+## #363 12-20 全平台补发收尾：ep-018 铺 7 平台过审 + 头条标题回读修复（berace / MausBot 真发）+ 博客园 macwall / CSDN stat-ai 无稿补写真发（10 平台全满）
+
+- **背景**：用户「看今天的发布情况，继续发布没发布的平台」。`publish_slot.py` 15:50 盘点：公众号 2/1、小红书 1/1、B站 1/1（`ext-ep-011-minetest` 54471674 15:03）、B站二 1/1（ep-018 54471871 15:28）、知乎 1/1（augora-ai 2117998923398881677 15:04:56）已满；**头条 1/3、博客园 1/2、CSDN 1/2** 各还差 1~2 篇，档期都轮到 **AI case**（今日已发游戏 ep-018）。收尾再跑 `publish_slot.py`：**10 个平台全部达到上限**，不再发。
+- **今日 ep-018 游戏稿（`ext-ep-018-the-powder-toy`）全平台批次**（`scripts/_oneoff/ep018_md2html.py` 生成 `out/articles/ext-ep-018-the-powder-toy{,-b2}.html`）：
+  - 博客园 `24027969` 15:21:01（`cnblogs_drafts.json` status=published）；CSDN `172791082` 15:24:31；B站二 `54471871` 15:28（`bili_published.json` + `publish_manifest.json`；B站一号发 Minetest `54471674` 15:03）；
+  - 头条 `gid=7721282163069338148` 15:47：UI `publish` 被「[无标题]」事故拦下后改走 `send-draft`（`evidence=send_existing_draft`）；台账 `title` 当时为空，本轮 SQL 补 `The Powder Toy：开源落沙物理沙盒`；已发表列表回读「无标题」条数 0。
+  - 两朵云：腾讯云草稿 366371 → 文章 `2816188`、阿里云草稿 1769405 → 文章 `1802396`（草稿批次记 `longtail_sync.json` 15:28:58 / 15:29:24；15:30 / 15:35 发布时匿名 GET 404 ⇒ 先按 `auditing` 落账）；**本轮 16:01 公开页复核**：两份都 HTTP 200、标题命中=True、审核横幅=False（阿里云 68695 bytes / 腾讯云 61896 bytes），`yun_state.judge` 判 `published` ⇒ ledger 两条改 `published`、补 `url` 与 `published_at=2026-12-20 16:01`、note 追加复核证据；`yun_finalize.json` 新增 `ext-ep-018-the-powder-toy` 与 `__community__1769405`（阿里云首图 32o2bc…png）；`cover_readback.json` 记 aliyun / tencentcloud / bilibili2 三条 ok。
+- **头条：标题回读修复 + 补发 berace / mausbot（3/3 满）**：
+  - 根因（15:40 事故，`scripts/toutiao_publish.py`）：旧 `_focus_and_type` 只要「元素在、发过 insertText」就返回 True，从不回读输入框；标题没落进去时平台按「还需输入 2 个字」拦下发布，自动保存却把正文存成 `[无标题]` 草稿，`_settle_ui_publish` 双读未命中又记成 `auditing` —— 全程零报错。修法：三手兜底（① 真鼠标点击 + insertText ② JS `focus()/select()` + insertText ③ 原生 value setter + `input`/`change` 事件），每手后回读 `el.value` 与目标逐字比对才算成功；`publish_one` 见标题未写入直接 `return False`、不点发布。新增回归 `scripts/test_toutiao_title_fill.py`（9 项：三手兜底 / dry / yes 拒绝 / 源码守卫）。
+  - `berace` / `mausbot` 台账原为误标 `auditing`（note `ui_publish_unverified:已发表列表/草稿箱双读均未命中`）：已发表列表（`tmp/tt_articles_raw.json`）+ 草稿箱 36 条双读均 0 命中 ⇒ 确认历史误标，`--force`（只绕 dedupe）重发。UI `publish --yes` 两条都只到「预览并发布」预览步（标题已回读核对、正文 2519 / 2770 字、封面 ok，exit 2 `RATE_LIMIT`，稿留草稿箱、台账仍 draft）⇒ 改 `toutiao_publish.py send-draft --case <cid>`：`berace` `pgc_id=7721291236040016447`（15:55）、`mausbot` `pgc_id=7721291866175586879`（15:57）。
+  - `send-draft` 成功不自动写台账 ⇒ 新增 `scripts/_oneoff/tt_check_berace_20261220.py`、`tt_mark_berace_20261220.py`、`tt_mark_mausbot_20261220.py`、`tt_check_list_20261220.py`：回读「已发表列表按标题命中」后 `T.mark_published_remote(cid, "", "send_existing_draft:已发表列表按标题命中…")` 补记（gid 空串不写 JSON 的 gid 键）；`toutiao_published.json`（list）增 3 条（ep-018 15:47 / berace 15:55 / mausbot 15:57），ledger 三条 `title` 回填；回读 `无标题条数: 0`。
+  - 踩坑：`send-draft --case mausbot` 被 `rate_guard` 拦「今天已经发了 3 篇（上限 3）」——`daily_publish_count` 把「只到预览步」写进 `toutiao_drafts.json` 的 berace(15:53) / mausbot(15:56) 计成 3 条（线上实际仅 2 篇）⇒ `TT_FORCE_RATE=1` 重跑（脚本自动清掉上次残留的探针草稿 1 条）。**`data/toutiao_drafts.json` 两条残留本轮不清**：`_ids()` 对草稿/已发集合优先读 SQLite ledger（两条在 db 已 published、不属 draft），JSON 只是迁移期镜像。
+  - 未发候选：`upvoty` 仍 `auditing` + 薄稿（1151 字 < 2000）；`betting-tips` / `ai-voice-calls` 远端已有草稿 + tt block + 薄稿，均未动。
+- **博客园 macwall（2/2 满，无稿补写）**：`publish_one --platform cnblogs --gen` 出的模板稿 748 字（正文 463）被 preflight 薄稿闸拦 ⇒ `rm` 后走 `gen_platform_md.py --ids macwall --platforms cnblogs`：`↻ LLM 扩写: cnblogs macwall 2307 字(第 1 次尝试)`，全闸过；`publish_one --platform cnblogs --case macwall --yes` → `post_id=24028065`（15:54:38），标题「读 MacWall：为 Mac 用户提供 4K 电影感动态壁纸的订阅产品 的形态与边界」。回读：`cnblogs_publish.py list` 命中 + 公开页 `curl -L`（必须跟重定向，否则 404 假象）200、26334 bytes、标题命中、正文「MacWall」12 次、`调性体检`/`核对用来源` 注释 0；`cnblogs_drafts.json` + ledger published，`drafts/newbatch/cnblogs/macwall.md` 入库。
+- **CSDN stat-ai（2/2 满，重写后真发）**：候选 `stat-ai` 原商业化稿（4086 字）被 `csdn_rules` 拦 3 条 block（交易引导「折扣」3 处、金额密度 18、商业化 54）；另一候选 `100percentmarket` 也是 2 block + 缺封面资源 + 标题过短，未选。按 #356/#360 口径把 `drafts/newbatch/csdn/stat-ai.md` 整篇重写为纯工程稿：标题「体育赛事分析 App 的工程拆解：多源赛前数据、结论生成与周期授权」，`body_char_count` 2467 字，七节（输入侧三类信号时间语义 / 对齐层以开赛时刻倒排 / 输出层可复核结论对象（输入指纹 + 版本号）/ 调度与成本（按需触发 + 指纹缓存 + 降级）/ 授权层档位×周期二维模型 + 回调幂等 + 状态机 / 成本形状只保留毛利率 81%、活跃订阅 413、客单价 32.28 一处 / 迁移边界）；数字只取 `data/cases.json` stat-ai 2026-10-14 口径一处，不引 `corrections` 里无依据的 $250,000 定价与冲突旧数。`csdn_rules` ✓ 未命中任何违规词条、`meta_scrub.scan → []`、`publish_one` 干跑全闸过（未 `--force`）。`publish_one --platform csdn --case stat-ai --yes`：脚本自报 `article_id=None` 是已知假信号，判据 `csdn_publish.py list --query '体育赛事分析 App 的工程拆解'` 命中 `172791373`（postTime 2026-12-20 15:59:18）⇒ `csdn_drafts.json` 补 `article_id=172791373` + note，ledger `published` `remote_id=172791373`。CSDN 公开页对无头 curl 回 HTTP 521「请进行安全验证」（WAF 插页），不能当正文回读判据，本轮未核公开页元叙述。
+- **封面回读如实记 unknown**：`cover_verify.py --case stat-ai --platform csdn --live` 与 `csdn_list_drafts.py --status publish --json` 都因 CDP 协议错误（`-32000 Cannot find context with specified id`；9224/9226 离线）失败 ⇒ `cover_readback.json` 记 `state=unknown`（`stat-ai.csdn` 16:00:44、`ext-ep-018-the-powder-toy.csdn` 15:36:16），不伪造 ok。
+- **台账数据文件（入库）**：`bili_published.json`（+1 minetest）、`publish_manifest.json`（+16 行：minetest.bilibili、ep-018.bilibili2；两朵云/头条/博客园/CSDN 本就不在 manifest）、`cnblogs_drafts.json`（+2）、`csdn_drafts.json`（+2）、`zhihu_drafts.json`（+1 augora-ai）、`toutiao_published.json`（+3）、`toutiao_drafts.json`（+2 残留）、`toutiao_titles.json`（+1 ep-018，末尾补换行）、`longtail_sync.json`（+2 ep-018 两朵云草稿批次）、`yun_finalize.json`（+2）、`cover_readback.json`（+7 条）。
+- **范围/未做**：提交 13 个已跟踪改动（上述 11 个 data JSON + `drafts/newbatch/csdn/stat-ai.md` + `scripts/toutiao_publish.py`）+ 11 个新文件（`drafts/newbatch/cnblogs/macwall.md`、`drafts/newbatch/zhihu/augora-ai.md`、`out/articles/ext-ep-018-the-powder-toy{,-b2}.html`、`out/articles/csdn-1400w-stat-ai-cover.png`、`scripts/_oneoff/ep018_md2html.py`、`scripts/_oneoff/tt_{check_berace,check_list,mark_berace,mark_mausbot}_20261220.py`、`scripts/test_toutiao_title_fill.py`）+ 本条 CHANGELOG。`data/ledger.db`、`tmp/*` 按 gitignore 不入库（`tmp/_csdn_172791373.html`、`tmp/_csdn_publish_list.json/.err`、`tmp/_ep018_probe.html`、`tmp/_cb_*.html`、`tmp/_slot_1220.json`、`tmp/tt_articles_raw.json` 等探针产物仅本地留档）。遗留：`upvoty` 仍 auditing + 薄稿；CSDN 两篇封面回读 unknown（待 9224/9226 恢复补 `--live`）；CSDN 公开页 521 未核元叙述；`toutiao_drafts.json` 两条残留保留；`toutiao_titles.json` 的 mausbot 标题仍是旧稿标题（线上 15:57 实际为「MausBot：把电脑上的重复操作交给机器人」，ledger title 已按线上回填，titles.json 未动）。游戏仓单独提交（仅 ep-018 相关）：`content/ep-018-the-powder-toy/` 20 份产物 + `content/topics.json`（含 ep-017 未提交条目，沿用整文件提交口径）+ `data/titles.json`（同上）+ `data/publish_state.json`（ep-018 bilibili2 补账；原记草稿 aid 382877，已按已发表列表回读改为 54471871、追加 note、`updated_at` 16:05）；ep-017 目录、top-fps-42、ep-012/015/016、ep-004 xhs 图、.bak 等未并。用户确认后随 post-commit 自动推 origin/main。
+
+## #364 头条越限补发 2 篇：upvoty / betting-tips 重写厚稿后真发（5/3，用户点名「把 upvoty 和 betting-tips 也发了吧」）
+
+- **背景**：用户「把 upvoty 和 betting-tips 也发了吧」。今日头条已 3/3 满（ep-018、berace、mausbot），两条候选上午因 `auditing` 误标 + 薄稿（1151 字）与「远端已有草稿」+ tt 5 条 block + 薄稿（924 字）未发；这次按「先厚后薄」重写两篇再发，**配额越限**（发完 `publish_slot.py`：头条 5 篇 / 上限 3）为用户显式指令。
+- **稿子（`out/articles/<cid>.md`，build → `out/toutiao/<cid>/{article.html,meta.json}`；out/toutiao 按 .gitignore 不入库）**：
+  - `upvoty.md`：旧稿 1197 字（旧模板「今天拆一个海外小生意」+ 元叙述）→ 重写 2291 字（`body_char_count`）/ HTML 可见 2477 字，标题「Upvoty：用户反馈投票板怎么把意见排成优先级」（24 字），八节（反馈板在管什么 / 三类数据存储脾气 / 三档定价的分层线 / 先攒 200 个注册再写一行代码 / 远程小团队分工 / 边界 / 数字集中对一遍）；数字只取 cases.json（MRR $40K+ 2026 年中、$52K Foundershut、¥28.4万≈$40K 2026-07、三档 $15/$25/$49 2026-10-27 官网、获客成本 <$500/月、200+ 注册、团队 3-9 人、2,000+ 团队）；末尾带「数据时点：以上为 2026 年 10 月前后的公开记录口径…」。
+  - `betting-tips.md`：旧稿 1006 字（「中国移植分：63.5 / 100」「个人可做性：73.4 / 100」评分表 + 我的判断段）→ 重写 2059 字 / HTML 可见 2239 字、33 段，标题「Betting Tips：每日赛事建议 App 的订阅账」（28 字），七节（8 户订阅撑起的盘子 / 日更内容流水线 / 推送链路时区并发 / 8 户订阅说明什么 / 成本压在哪 / 边界与口径）；数字只取 cases.json（MRR $337 2026-10-14 同步、近 30 天 $300、累计 $71,772、付费订阅 8 户、月费 $34.99、单客月均 $42.12、环比 +71.7%、增速 +9.7%、峰值 $593→$328、留存 55%、挂牌 $15,000 / 4.20x、2026-10-15 缓存同值 337）；删掉全部打分表与「我的判断」结论。
+  - 标题来源 `data/xhs_title_overrides.json`（`build` 只在 `make_toutiao_title` 里读它，不读 `toutiao_titles.json`）：betting-tips 旧「每日球赛专家投注建议」→ 新 28 字标题；upvoty 新增 24 字标题。`data/toutiao_titles.json` 同时补两条 `{title, summary}`（draft/retitle 路径用）。
+- **闸门（`publish_one.run_gates('toutiao', …)` 全套全过）**：dedupe「⚠ 显式 --force 放行」×2（upvoty 台账旧 auditing 误标 / betting-tips 台账 draft 远端已有草稿）；draft ✓；link 干净；tt 干净（`tt_compliance.scan` 0 命中，旧 5 条 block 全消）；title 24 / 28 字（上限 30）干净；template 形态干净；preflight 通过，warn 1 条「样式丢失」（头条 article.html 不带 inline style，非 block 平台）；cover 本地封面存在（旧 3840x2160 cover.png 复用）；cover_remote 该平台无独立封面字段（不适用）。`meta_scrub.scan` 稿 / HTML 均 `[]`。
+- **Upvoty 真发（头条无稿，API 一步发）**：`TT_FORCE_RATE=1 python scripts/toutiao_publish.py publish --case upvoty --api --send` → `[api] tt-anti-token：已取（73 字符）`、封面上传 ✓（3840x2160）、`API 发表：提交成功（pgc_id=7721298078892655147）`、`[api] 清理探针草稿 1 条`、`回读核对：✓ 1 条全部命中已发表列表`；`mark_published_remote(..., "api_send_readback")` → ledger `published` `remote_id=7721298078892655147` `published_at=16:20`；`data/toutiao_published.json` +1 条（gid 同）。
+- **Betting Tips 真发（草稿箱已有 10-25 旧稿，原地更新再发）**：草稿箱列表 36 条里唯一命中旧稿 `gid=7700268447338447410`（旧标题「Betting Tips：为足球、篮球、网球、美式足球和棒球」）；`publish_existing_draft` 按 `meta.json` 标题认亲，换标题后认不上 ⇒ 新增 `scripts/_oneoff/tt_publish_existing_betting_20261220.py`（`--dry` 干跑 / `--go` 真发）：`open_api_session()` → `grab_anti_token` → 标题前缀「Betting Tips」唯一命中草稿（≠1 条就放弃，不新建第二份）→ `upload_cover_api` → `save_draft_api(pgc_id=gid, send=True)`（更新 + 发表同一端点）→ 回读。干跑确认 `gid=7700268447338447410`。`--go`：token 77 字符、封面 ✓、`API 发表：提交成功（pgc_id=7700268447338447410）`；**立刻回读已发表列表未命中新标题 ⇒ 按规则不写台账（脚本打印「请稍后人工核对」并退 1）**；几十秒后二次回读已发表列表命中「Betting Tips：每日赛事建议 App 的订阅账」（已发表 30 条，排第 1）、草稿箱 34 条 0 命中（36→34，旧稿已离箱）⇒ `T.mark_published_remote('betting-tips','7700268447338447410','send_existing_draft:草稿箱旧稿 gid=… 原地更新标题+正文+封面后发表; 已发表列表按新标题命中')`；ledger `published` `remote_id=7700268447338447410` `published_at=16:25`；`toutiao_published.json` +1 条。
+- **标题回填**：`mark_published_remote` 写 `title=''`（口径同上午三条），两条 SQL 单行 `UPDATE platform_posts SET title=…`（`upvoty` / `betting-tips`）补真标题。
+- **踩坑**：① upvoty 发完后 9223 Chrome 退出（`_launch_cdp.py --hold 5400` 的 holder 任务还在 sleep，但端口 connection refused）→ 停掉旧 holder（`TaskStop`）重起 `--port 9223 --name debug --headed --hold 3600` 才拿到 token（干跑时曾 4 轮取不到 token `WinError 10061`）；② 旧稿改新标题后不能用 `publish_existing_draft` 的标题认亲（会报「草稿箱里没有《…》」）；③ `cmd_publish --api --send` 收尾关 target tab 后，headed Chrome 只剩单 tab 时可能连带退出，发完一批后要重新起 9223 再发下一批。
+- **范围/未做**：提交 5 个已跟踪改动（`data/toutiao_published.json` +2 条、`data/toutiao_titles.json` 加两条 + 排序位移 + 尾换行、`data/xhs_title_overrides.json` +upvoty / 改 betting-tips、`out/articles/upvoty.md`、`out/articles/betting-tips.md`）+ 新文件 `scripts/_oneoff/tt_publish_existing_betting_20261220.py` + 本条 CHANGELOG；`out/toutiao/*`、`data/ledger.db` 按 gitignore 不入库。结果：**今日头条 5 篇（上限 3，用户显式越限）**——ep-018、berace、mausbot、upvoty、betting-tips；其余 9 平台保持（公众号 2/1、小红书 1/1、B站 1/1、B站二 1/1、博客园 2/2、知乎 1/1、CSDN 2/2、腾讯云 3/3、阿里云 1/1）。遗留：`ai-voice-calls` 仍是远端草稿 + tt block + 薄稿（未点名不发）；`toutiao_drafts.json` 上午两条残留未清；`xhs_title_overrides.json` 两条新标题超过 20 字 ⇒ 小红书侧规则生成会回退（这两篇小红书均已发过，无影响）。用户「把 upvoty 和 betting-tips 也发了吧」为发布确认，随 post-commit 自动推 origin/main。
+
+## #365 12-20 收尾清理与遗留复核：tmp 探针 HTML 清空 + toutiao_drafts 残留清 + CSDN 封面回读 unknown→ok（修 list_status 两处 bug）+ CSDN 公开页核干净
+
+- **背景**：用户「继续处理下一个任务」→ 选「收尾清理与遗留复核」。今日 10 平台档期已全满（`publish_slot.py` 复核：头条 5/3 越限，其余 9 平台满额）。
+- **tmp/ 探针 HTML 清理**：删 17 个（`_cb_24027969.html` / `_cb_24028065.html` / `_csdn_172791373.html` / `_ep018_probe.html`，以及 12-19 阿里云探针 `al_*.html` 13 个）；`check_tmp_leaks.py` 的 ⑥「17 个 .html 产物」WARN 归零，无脚本/文档引用这些文件。
+- **`data/toutiao_drafts.json` 残留清**：移除 15:53 berace / 15:56 mausbot 两条预览步残留行（39→37；两条 ledger 均为 published 15:55/15:57，`_ids()` 本就优先读 db），保留其余历史行与末尾无换行格式。
+- **CSDN 封面回读 unknown→ok（`scripts/csdn_list_drafts.py` 两处 bug）**：
+  - ① `cdp.eval("location.reload()")` → `cdp.send("Page.reload", {"ignoreCache": False})`：导航先销毁执行上下文，旧写法 Runtime.evaluate 回 `-32000 Cannot find context with specified id`，eval 重试把同一页反复刷新 4 次后仍报错（#363 记的「CDP 协议错误」即此）。改用 CDP Page.reload 后正常拿到响应。
+  - ② 新增 `Q_STATUS`：实测各 tab 实际发出的列表接口 status 参数为 草稿箱 `draft` / 回收站 `deleted` / 审核中 `audit` / 已发布 **`all_v2`** / 全部 `all_v3`；旧 `PICK_JS` 按 `status=<tab key>`（`status=publish`）匹配永远 0 条 ⇒ 改为按 `Q_STATUS[status]` 匹配。
+  - 验证：`python scripts/csdn_list_drafts.py --status publish` 读出 20 行（含 stat-ai `172791373`、ep-018 `172791082`、3D 打印 `172746981`… 均带 coverImage）。
+  - 补录 `data/cover_readback.json`：`stat-ai.csdn` → ok `remote_id=172791373` coverImage `https://i-blog.csdnimg.cn/direct/9306d8a1312d455b89b5daaa4f5d1975.png`；`ext-ep-018-the-powder-toy.csdn` → ok `remote_id=172791082` coverImage `https://i-blog.csdnimg.cn/direct/23ba6d07af8448008c78d31308c56360.png`；均 `source=live`，经 `cover_verify.record/verify` 同源写录并判 ok（`--live` 子命令在本机连续起 Chrome 偶发 45s wait_cdp 超时「没起来」，改用 `list_status('publish')` 单次实测结果走同一 record/verify）。
+- **CSDN 公开页元叙述复核（#363 遗留「公开页 521 WAF 未核」）**：WebFetch（绕过无头 curl 的 403/521 WAF）读两篇公开页：`172791373` 标题「体育赛事分析 App 的工程拆解：多源赛前数据、结论生成与周期授权」、`172791082`「The Powder Toy：开源落沙物理沙盒」；均为正常排版正文（无 JSON 外壳、无 `"thought"`/`"content":` 字面、无 `\n\n` 转义），无「调性体检」「核对用来源」「官方官网」「验证收入」等内部注释或元叙述；stat-ai 七节齐全，ep-018 首段与各节完整。两篇干净。
+- **mausbot 本地标题对齐**：`data/toutiao_titles.json` 的 mausbot.title 由「MausBot：把电脑上的重复操作交给一群 AI 机器人」改为线上实发标题「MausBot：把电脑上的重复操作交给机器人」（与 ledger title 一致）。
+- **范围/未做**：提交 `data/cover_readback.json`、`data/toutiao_drafts.json`、`data/toutiao_titles.json`、`scripts/csdn_list_drafts.py`、`docs/CHANGELOG.md`。**未动**并发任务的 `scripts/ai_verify.py` / `scripts/test_ai_verify.py` / `scripts/_oneoff/_ab{2,3}_1220.py`（工作区未暂存改动留原样）。`ai-voice-calls` 未发（未点名）；`verse` / `quran-unlock` 公众号草稿不动（前者用户定今天公众号不再发，后者宗教禁区永不发）。`data/ledger.db` 按 gitignore 不入库。用户「提交并推远端」确认，随 post-commit 自动推 origin/main。
+
+## #366 主端点切 Sage-A1.5-1124：ai_verify 默认模型/备注更新 + 单测断言 + _ab2/_ab3 归档后 import 路径修正（并发 A/B 任务收尾）
+
+- **背景（切换依据）**：12-20 并发 A/B 任务（原 `tmp/`、现归档 `scripts/_oneoff/_ab*_1220.py`）对比端砚新旧快照后的结论——`Sage-A1.5-1124` 同价 512K、同样需关思考，但按节扩写 6/6 节均 ≥520 字、核验能正确区分「累计收入」与「近 30 天」（旧主 Sage-A1.5 两次把累计误判成 last_30d）。该任务改动在工作区未暂存，#364/#365 均按用户「ai_verify.py不要提交，有其他任务在处理」避开；本轮用户「把要暂存的 4 个文件也提交了吧」⇒ 收尾提交。
+- **验收数据（与上方依据并排）**：生产同款提示词、非玩具题；样本 = 615 case 中字段齐全者（zescale / yogurt / wispr-flow 等）+ 本地缓存网页原文（`tmp/_ab_pages_1220.json`，bepublish / chargeflow-pro 两条候选；现场抓 trustmrr 返回空故用缓存）。原始留档 `tmp/_ab_results_1220.json`、`_ab2_results_1220.json`、`_ab3_verify_1220.json`。
+
+  | 链路 | 旧主 Sage-A1.5 | 新主 Sage-A1.5-1124 | 其他候选 |
+  |---|---|---|---|
+  | 按节扩写（6 任务） | 6/6 解析成功、均 565 字，仅 3/6 达 520+，0 幽灵数字，6.0s | **6/6 达 520+、均 817 字，5.6s**，1 处幽灵数字 | Sage-S2.1-Flash 均 758 字/15s 且正文自算「68×57.1=3883」违反「不让模型做除法」；deepseek-v4.1-flash-1017 均 799 字/0 幽灵/4.1s 但截图未露价格；qwen3.8-27b 均 838 字/3.8s 但置信度 0.95 偏高 |
+  | 去 AI 味 | 18s | 11.2s | deepseek 5.1s / qwen 7.8s / Sage-S2.1-Flash 26.7s |
+  | 核验（2 候选，累计 vs 当期） | **2/2 都把「累计收入」误判为 `last_30d`**，9.2s | **1/2 → 复测 2/2**，5.2~8.2s，价格同旧主 4/16 | Sage-S2.1-Flash 2/2、16s、8/28；deepseek 2/2、2.8s；qwen 2/2 |
+  - 不可用/不兼容：`Sage-A1.5-Taiyi`（拒 `response_format` 和关思考参数）、`kimi-k3.1-pro`（拒 `temperature=0.4`）、`glm-5.3`（持续 429）、`Agents-A1`/`intern-s2`（deprecated、12-29 下线）；`Atria-Dawn` 可用但 80/280 星点最贵、单节 31.8s/去 AI 味 67s/核验 59s，且出过 91 字短节，不进自动链。
+  - 切换后验收：`python -X utf8 scripts/ai_verify.py --ping` **0.6s 通**；`python -X utf8 -m unittest scripts.test_ai_verify` **84 项 OK**；`python -X utf8 scripts/gen_thick.py zescale cnblogs` 实写 **3214 字 / 5 次调用**，端点记录为 `Sage-A1.5-1124`。
+- **`scripts/ai_verify.py`**：
+  - 默认模型 `Sage-A1.5` → **`Sage-A1.5-1124`**（`AI_MODEL` 三参默认值 `_cfg("CASE_LIB_AI_MODEL","ai_model","Sage-A1.5-1124")`）。
+  - 自动降级链注释更新：主 = 端砚 Sage-A1.5-1124；备 1 = 端砚 Sage-A1.5（旧主，仍有效）；备 2 = 智谱 glm-4-flash（额度独立兜底）。**Agents-A1 标 deprecated、2026-12-29 下线，不再进链**（原备 1）。
+  - docstring / 注释 / `_parse_extra_map` 示例同步为 `Sage-A1.5-1124`（关思考 `chat_template_kwargs.enable_thinking=false` 仍是必须）。
+  - 工作区外的配套（不入库、已就位）：`data/secrets.json` 已设 `ai_model=Sage-A1.5-1124`、`ai_extra` 含 `Sage-A1.5-1124 / Sage-A1.5 / Agents-A1` 三键（gitignore 排除）。
+- **`scripts/test_ai_verify.py`**：`ConfigChainTest.test_默认端点是端砚Sage` 钉死新切换——源码默认模型正则改为 `Sage-A1.5-1124`，docstring 写明切换依据（6 任务扩写 / 去 AI 味 / 核验 2 候选的 A/B 结果）。
+- **`scripts/_oneoff/_ab2_1220.py` / `_ab3_verify_1220.py`**：#364 把 `_ab_models_1220.py` 等归档进 `scripts/_oneoff/` 后，两脚本的 `sys.path.insert(0, ROOT/tmp)` 找不到 `_ab_models_1220` ⇒ 改为 `os.path.dirname(os.path.abspath(__file__))`（同目录 import）。
+- **提交范围**：4 文件（+26/−22）+ 本 CHANGELOG + 追加的验收数据小节（不占新号）；走七道提交闸，post-commit 自动推 origin/main。用户「把要暂存的 4 个文件也提交了吧」为提交确认。
+
+## #367 data/ledger.db 入库 + selftest 还原保原字节（避免跟踪库后每轮多一条二进制 diff / CI「data 未被污染」变红）
+
+- **背景**：用户「data/ledger.db 也提交了吧」。实测发现直接 `git add -f` 会让 CI 的「断言数据未被自测污染」（`git status --porcelain data/`，`.github/workflows/ci.yml`）每轮报红：`selftest.py` 用 SQLite backup API 还原 `ledger.db`，写出的字节与备份前不同（sha `a6492185…` 还原后 `ac331429…`，同逻辑不同字节）。给用户说明后确认走「先修 selftest 再入库」。
+- **`selftest.py`**（+~95 行）：
+  - 新增旁路文件 `BACKUP/ledger.db.orig-bytes`（`DB_RAW_NAME`）：`make_backup` 先对 live 库 `PRAGMA wal_checkpoint(TRUNCATE)`（确保原字节 = 完整逻辑状态，WAL 已提交事务不丢），读出主库原字节存内存 `DB_ORIG_BYTES` 并写旁路；备份目录原有 backup API 快照（供 `restore_db`/`DB_BASELINE`）不变。
+  - 新增 `write_raw_db`（清 `-wal/-shm` 后 `atomicio.write_bytes` 重试）与 `finish_db_restore(dst, base)`：`restore_db` 之后**仅当 `db_stats(dst)` 与基线一致**（固件清零、总条数一致）才写回原字节；逻辑没回到基线就保留 API 还原结果（宁可留 diff 不掩盖污染）。
+  - `finally` 还原循环与 `rollback_stale_backup`（崩溃回滚，基线取备份快照 `db_stats`）都跳过 `DB_RAW_NAME`，不会把它当数据还原进 `data/`；`make_backup` 清理旧文件后重写旁路。
+- **`.gitignore`**：删 `data/ledger.db` 忽略行，更新注释（12-20 起入库；`-wal/-shm` 仍忽略；提交前确保无未合并 WAL；备份仍走 `scripts/backup_ledger.py` 落 `_backups/`）。**`.gitattributes`**：二进制段加 `*.db binary`。
+- **入库内容**：`data/ledger.db` 6,832,128 字节（WAL 模式、`integrity_check=ok`，checkpoint 后无 `-wal`）：`case_library` 615 / `cases` 545 / `platform_posts` 682 / `verifications` 187。
+- **验收**：跑完整 `python -X utf8 selftest.py` 2m58s → 还原后 `sha256(data/ledger.db)` 与跑前**逐字节一致**（`a6492185ec8e…`），`git status` 无 `data/` 脏 diff，`.selftest_backup/ledger.db.orig-bytes` 已生成、`data/secrets.json` 完好（`ai_model=Sage-A1.5-1124`、真 key 在）。selftest 结果 121 通过 / 1 失败——失败项为 [10] 假 key 任务等 150s 仍 `state=running`（联网异步任务等待超时，与本次改动无关；还原步骤本身已成功）。
+- **范围/注意**：本次提交 `data/ledger.db`、`selftest.py`、`.gitignore`、`.gitattributes`、`docs/CHANGELOG.md`。后续每次提交 `ledger.db` 前须确认无未合并 `-wal`（或有写库后先 `wal_checkpoint(TRUNCATE)` 再提）；并发会话此前补的 #366 验收数据小节（提交 `8168516`）已在远端，不受影响。用户「data/ledger.db 也提交了吧」+ 选择「先修 selftest 再入库」为确认。
+
+## #368 selftest [10] 假失败修复：固件登记 trustmrr_slug 短路反查 + 等待上限 150→240s 并在失败信息附日志尾 + #367 变更说明文档入库
+
+- **背景**：用户「121 过 1 败那个任务，帮我查查原因」→ 定位结论：不是逻辑回归，也不是 #366/#367 引入；`[10]` 用假 key 跑的核实任务会真联网，`trustmrr.com` 本机当前不通，任务在「抓原文」阶段被多层超时叠满拖过 150s 等待上限，测试轮询到点只见 `state=running`。
+- **诊断证据**（实测）：
+  - 假 key LLM 调用本身很快：`test-model` + `sk-selftest-xxx` → **0.3s HTTP 401**（`invalid API key`），排除卡在模型调用。
+  - 耗时全在 `verify_one()` 第一步 `collect_pages()`：固件候选无 `source_url`/`website`，走 TrustMRR 反查链——`trustmrr_discovery()`（timeout=20）**21.2s** 超时、`trustmrr_sitemap_slugs()`（timeout=60）**61.7s** 超时、`resolve_trustmrr_slug(..., confirm=True)` **41.7s**、`collect_pages` 本身 **64.4s**（最终 `pages=0`）；冷进程全链路 **~190s+** > `selftest.py` 的 `deadline=150`。
+  - 网络侧：`curl` 直连与走本机代理访问 `trustmrr.com`（home / discovery）均 8s 超时 000；`example.com` 走代理 1.6s 200 ⇒ 本机当前到 trustmrr.com 不通，非代码回归。
+- **修复（`selftest.py`，两处）**：
+  - `seed_fixtures()` 固件候选模板新增 `"trustmrr_slug": "selftest-fixture"`（附注释）：`resolve_trustmrr_slug()` 直接命中「已登记」返回，跳过 discovery 20s + `/api/ai` 30s + sitemap 60s + `.md` 确认 20s× 的反查链。
+  - `[10]` 等待上限 **150s → 240s**；失败信息改为附 `job.log` 最后 4 行（截 240 字符），以后一眼能看出卡在哪一步。
+- **验收**：完整跑 `python -X utf8 selftest.py` → **122 项全部通过**（EXIT=0），整轮 **1m47s**（改前 2m58s）；`[10]` 任务 `state=done`，日志尾显示处理 `_selftest_promote_fixture`、约 81s 后「没抓到任何原文，无法负责任地填草稿 —— 跳过」正常收尾，未触及等待上限；还原后 `sha256(data/ledger.db)` 仍为 `a6492185ec8e…`（与跑前逐字节一致），`data/candidates.json` 已无固件、`data/secrets.json` 完好（`ai_model=Sage-A1.5-1124`、key 在），运行日志已清理。
+- **附带入库**：`docs/CHANGE-NOTE-2026-12-20-ledger-db.md`（上轮按用户「把这次改动整理成一份变更说明」产出的 #367 变更说明，未入号、仅文档）。
+- **提交范围**：`selftest.py`、`docs/CHANGE-NOTE-2026-12-20-ledger-db.md`、`docs/CHANGELOG.md`；走七道提交闸，post-commit 自动推 `origin/main`。用户「可以，把这两项一起提交并推上去」为提交确认。
+
+## #369 全平台发布一轮（12-21，10 入口 6 家真发 + 批量补稿 + 两家人工环节阻塞）
+
+- **发布结果（远端按标题命中 + 公开页回读为准）**：知乎 ext-ep-017-shattered-pixel-dungeon（2118252975940432033，登录态列表命中）；B站二号 ai-baby-generator（54479063，aid 重分配后按标题命中）；B站一号 picoo（54479098，build 补产物 + send-draft --case 发表）；博客园 ext-top-engine-tools-67（24031168，公开页 4042 字 4 关键词全中）；CSDN ext-top-puzzle-43（172823084，封面随请求一次提交）；小红书 sierra（FIFO 发箱里最久草稿，列表命中+URL 变化）。共 **6 家 published**。
+- **头条 ext-top-engine-tools-67**：正文两次灌入失败（首次 7 字＝article.html 被压到 75 字节），从 TOPENGINE 母版重建 2110 字后 --force 重发，正文 2864 字提交成功但列表/草稿两侧均未命中 ⇒ 记 auditing（进审核队列，不算已发、不重发）；过审后 tt_probe_published 复核补账。
+- **补稿通道**：新增 scripts/_oneoff/build_drafts.py（复用 12-14 的 gen_thick 两条通道：AI case 走 cases 素材 LLM 扩写、游戏稿走游戏仓薄稿扩写或 TOPENGINE 母版派生；html_pack 先剥调性体检注释防 12-14 老坑）。7 篇全部 >=2000 字过闸。给 ai-baby-generator 摆封面（生图端点 10060 不通，复用已有封面）。
+- **人工环节阻塞**：公众号 FIFO 发《Verse》(appmsgid=100001090) 弹出微信验证二维码，300s 无人扫码 ⇒ 未发、未记 published（重跑可再试）；腾讯云/阿里云 9228 登录态掉（阿里云编辑器 #title 不出现），建草稿/滑块发表需用户扫码重登，本轮未发。
+- **文不对题修正**：CSDN ext-top-puzzle-43 正文用 TOPENGINE 母版、标题原写「43款解谜游戏」不符，改为「开源游戏引擎的负载形状：资源、状态与成本的工程取舍」；ext-top-engine-tools-67 登记进 data/toutiao_titles.json 并补游戏仓 platform/xhs.md 供 load_game_case 认亲。
+- **回归**：cd scripts && python -m unittest test_publish_one test_publish_guard test_publish_slot test_publish_preflight -q → OK。本轮未改生产闸，仅一次性补稿脚本 + 台账 + 产物。
+
+## #370 全平台发布续跑（12-21，公众号扫码成功补齐第7家 + 两朵云收尾确认阻塞）
+
+- **公众号 `verse` 发表成功**：FIFO 发箱里最久草稿《Verse：Verse 以单次提示构建自主 AI 员工》，本轮管理员微信扫码通过（上一轮 #369 扫码超时未发）。新 appmsgid=2247485234（群发后 id 变脸，按红线 #25 回填真 id，旧草稿 appmsgid=100001090 已按草稿消失+新记录出现判据确认），台账 published。远端判据=草稿消失+出现新记录+扫码后自动继续，非仅 rc=0。
+- **腾讯云 `advanced-gsc-mcp` 建草稿成功但发表静默失败（阻塞）**：登录态本轮恢复（dry 建稿 draftId=366529 探测通），scrub 掉 2 处元叙述（支付网关直读）后正式建草稿 366530（标题《把 Search Console 接进对话：一个 MCP 服务的接口设计账》，2929 字技术向稿）。发表 4 次（无头/带封面/有头/带封面+有头）均在「点确认发布」后 URL 仍停留 write-new?draftId=366530，封面已 landed 但提交未生效；每次均按红线 #20 查列表（线上仍 5 条、草稿 366530 仍在）确认未发、未重发。判为平台侧提交静默失败，记阻塞，不再重试（幂等闸防重复稿）。
+- **阿里云 `100percentmarket` 登录态掉（阻塞）**：9228 CDP 连上但跳转登录页，`--reuse-existing` 查重失败 ⇒ 拒绝新建（防重复草稿）。封面已补位但本轮未用、已清理。需扫码重登 9228 后才能建草稿+滑块发表。
+- **头条 `ext-top-engine-tools-67` 仍 auditing**：本轮复核两次，已发表列表按标题仍未命中（正文 2864 字已提交但审核队列未放行），维持 auditing、不重发。
+- **今日最终**：8 条台账 = 7 published（知乎/B站一号/B站二号/博客园/CSDN/小红书/公众号）+ 1 auditing（头条）；腾讯云/阿里云 2 家阻塞待人工。
+
+## #371 腾讯云手动确认发表成功（12-21，你手动点确认发布 → articleId 2816417 进审核）
+
+- **结果**：草稿 `advanced-gsc-mcp` / draftId=366530《把 Search Console 接进对话：一个 MCP 服务的接口设计账》，你在有头窗口手动点「确认发布」后成功提交，URL 从 write-new?draftId=366530 跳回 write-new，抓到 articleId=2816417；`tc_manage.py status` 列表按标题命中（reviewing）。按匿名公开页裁定（404）落 `auditing`、published_at 空、remote_id=2816417，过审后 `yun_state.py 2816417 '<标题>' --platform tencentcloud` 复核补账。
+- **为什么手动点能成**：前 4 次脚本自动点「确认发布」都静默失败（URL 停留 draftId），本次改为脚本只填表、人手动点确认即成功——平台侧对自动化点击有校验，人工点击放行。
+- **新增一次性脚本** `scripts/_oneoff/tc_fill_and_wait.py`：连当前已打开的发布抽屉（不重新 cdp.open，避免状态丢失）→ 真实鼠标点原创/标签候选 → 摘要 value setter → inject_cover(staged) → 不点确认，轮询 URL 变化/ articleId → 落账。关键适配：新版编辑器标题是 `textarea.cdc-article-editor__title-input`（旧 `#title` 选择器已失效，是 #370 后脚本「标题空」的根因）；`_open_publish_drawer` 的 eval click 在个人资料弹窗下失效，改用真实鼠标点「去发布」坐标。
+- **已知小瑕疵**：落账前封面复核用 `Y.verify_cover_after_submit` 需要连接对象有 `bws` 属性，本脚本用裸 `_CDP` 直连只有 `ws` ⇒ 复核抛 AttributeError 中断（发表本身已成立，手工补落账）。下次保留 `proc, cdp = Y._connect(headed=True)` 返回的完整对象即可。
+- **个人资料错误弹窗**：有头 Chrome 启 `chrome-yun-profile` 时弹「发生个人资料错误」，会挡住页面加载，需人工点「确定」关掉。
+
+## #372 阿里云扫码重登+手动确认发表成功（12-21，第 8 家出题）
+
+- **背景**：上轮阿里云 9228 登录态掉（跳登录页、建草稿查重失败）。本轮用户要求「打开阿里云我来登录」——起有头窗口（`scripts/_oneoff/open_aliyun_login.py`，复用 `yun_finalize._connect(headed=True)` 关无头/清代理/清锁）打开 `developer.aliyun.com/article/new`，用户扫码登录成功（页面跳回编辑器、`#title` 就绪）。
+- **建稿前查重**：草稿箱 10 条无 `100percentmarket`（上次 `longtail_sync` 的建稿批次 `...-1` 是登录态掉导致的残留，未真建成）⇒ 安全新建。摆封面 `out/articles/100percentmarket-cover.png`（复用已有封面，生图端点不通）。
+- **发表**：`yun_draft_cdp` 建稿 aid=1769637（正文 2429 字）→ `yun_finalize` finalize 补摘要 80 字+社区「云原生」（coverUrl API 直写为 null，走发表时 UI 传图）→ `--publish --al-draft` 脚本自动点确认后 40s 未见跳转（和腾讯云同类：脚本点确认静默失败）。**用户手动点「确认」+拖滑块后成功跳文章页**（`scripts/_oneoff/aliyun_wait_publish.py` 只读轮询检测到 articleId=1802648）。
+- **落账**：匿名页 404 → `yun_state` 裁定 auditing（审核中），手工补 `_record_publish_state` + `_record_cover`（脚本崩在落账前）。台账 state=auditing、remote_id=1802648、published_at 空。过审后跑 `yun_state.py 1802648 '<标题>' --platform aliyun` 复核补账。
+- **遗留**：草稿箱残留一条重复草稿 aid=1770408（内容 2429 字与已发稿完全一致，finalize 过程中重复建），未擅自删除（外部平台删除需用户确认）。
+- **今日累计**：7 published（知乎/B站一号/B站二号/博客园/CSDN/小红书/公众号）+ 3 auditing（阿里云 1802648、腾讯云 2816417、头条 ext-top-engine-tools-67；另头条 3dplotter 是历史 auditing 残留）。
+
+## #373 清理带日期文件 + 一次性脚本改稳定名（12-21，用户「不要那么多包含日期文件」）
+
+- **扫描**：全仓带日期文件 631 个，`scripts/_oneoff/` 占 250（全部入库、183 个被引用当账本证据、67 个纯一次性探针未被引用）；`.workbuddy/memory/` 60 个日志/PLAYBOOK、`_backups/` 113、`data/` 31、`tmp/` 150 等性质不同，不一刀切。
+- **清理**：`tmp/` 全清 150 个（其中 backup/rejected 5 个目录先转存 `_backups/tmp_cleanup_20261221/`）；`git rm` 67 个未引用的一次性探针（del_step*/probe*/verify*/rewrite* 等，删前只读清单确认未被引用、删后 git 可追踪恢复）；183 个被引用脚本、备份、台账、日志一律不动。
+- **治本**：今天 4 个新脚本 `git mv` 去日期改稳定名（`aliyun_wait_publish_1221`→`aliyun_wait_publish`、`build_drafts_20261221`→`build_drafts`、`open_aliyun_login_1221`→`open_aliyun_login`、`tc_fill_and_wait_1221`→`tc_fill_and_wait`），同步修正 CHANGELOG #369-372 与工作日志里的 4 处引用。加红线第 36 条：一次性脚本一律稳定语义名、覆盖式复用，留痕靠 git/CHANGELOG，不进文件名。
+- **查 tmp 有无需转正式**：无。清掉的 150 个全是并行发布中间产物/计划表/CDP 日志/CHANGELOG 临时脚本；转存的 backup 是被驳回稿与旧封面（防回滚，非转正式）。
+- **验收**：回归测试 OK（EXIT=0）；本提交 67 删 + 4 改名 + CHANGELOG 引用修正。
+
+## #374 审核态复核接入发布流程（12-21，用户「不要定时复核，在新发布的时候复核」）
+
+- **需求转向**：原提议「定时复核三家审核状态」被否——用户明确改为「不要定时复核，在新发布的时候复核」，且复核形态选「做成发布流程自动步骤」、范围选「全部 auditing 稿」、过审动作选「自动推进台账」。
+- **现状核对**：台账 auditing 共 18 行（非仅本次三家）。两朵云 15 条里 8 条匿名页早已 200+标题命中+无横幅（历史过审稿一直挂 auditing），7 条真 404 在审；头条 2 条已发列表未命中；B站 `viktor` 1 条 remote_id 是草稿 aid、无匿名判据。本次三家中腾讯云 `advanced-gsc-mcp`/2816417 已过审（今天 08:41 公开），阿里云 `100percentmarket`/1802648 仍 404，头条 `ext-top-engine-tools-67` 仍未进已发列表。
+- **新增 `scripts/audit_pending_recheck.py`**：扫全部 auditing 行按平台分派判据——两朵云走 `yun_state.judge` 匿名页（与发布时同一套）、头条走登录态已发列表按标题唯一命中（标题从台账→meta.json→toutiao_titles.json 三级兜底）、其余平台归「需人工」不硬推。默认干跑，`--apply` 才写。
+- **红线钉死**：① `published_at` 沿用该行 `updated_at`（提交时点），**绝不写 now**——`publish_slot._rows_yun` 把 published_at 计入当日档期，历史稿写 now 会吃掉当天额度；② note 只追加不覆盖（审计链）；③ 写完从 db 双回读确认 state+published_at 没漂移；④ 幂等只处理 auditing；⑤ 风控插页/网络失败不算证据、不推进。
+- **接入 `publish_one.py`**：`main()` 参数校验后、dispatch 前调一次 `_recheck_auditing()`；env 哨兵 `CASE_LIB_AUDIT_RECHECK_DONE` 保证 `--parallel` 子进程不重复写台账；干跑/`--day` 预演只报告不写；复核失败只告警不挡发布（台账卫生非发布闸）。加 `--no-recheck-audit` 逃生开关。
+- **验收**：新增 `scripts/test_audit_pending_recheck.py` 13 项（判据分类/时间戳口径/无 remote 不判/头条唯一命中/同标题归人工/无判据不硬推/干跑不写/双回读抓漂移），全绿；`test_publish_one` 66 项无回归；干跑全库输出「可推进 8 / 仍审核 9 / 需人工 1」。
+- **未执行写盘**：8 条历史过审稿的台账推进属批量改真值，留给下一次真发时由流程自动完成（本次只交机制+干跑证据，不擅自批量改账）。
+
+## #375 B站二号纳入审核态复核判据（12-21，用户「viktor 也按同样流程复核」）
+
+- **需求**：用户要求 B站那条 `viktor`（bilibili2/aid=350233）也按发布时自动复核流程裁定，不再归「需人工」。
+- **判据可行性**：B站二号有稳定匿名判据——`/x/space/article?mid=409825959` 免签公开（与 `bili_draft_api.SPACE_ARTICLE` 同源），实测匿名带 UA+Referer 可拉全 41 篇。🚨 aid 会重分配、台账 remote_id 只是草稿 aid（viktor 350233 已失效），**只按标题唯一命中判、绝不按 aid**，命中后把 remote_id 换成线上真 id。
+- **改动 `audit_pending_recheck.py`**：① 新增 `bili_published()` 匿名拉列表（不依赖 CDP 登录态，失败归需人工）；② `plan()` 加 BILI 分支（唯一命中 promote / 多候选 manual / 未命中 wait / 无标题 wait），bilibili2 不再进「需人工」；③ `apply_actions()` 加 `via='bili'` 写入——bilibili2 不在 `ledger._SPEC`（只 bilibili 一号），走 db 单行 UPDATE（not JSON），remote_id 换真 id、published_at 沿用提交时点、note 追加、rowcount!=1 报错；④ `verify()` 增加 remote_id 一致性回读（B站 aid 重分配专防）；⑤ `run_once()` 拉 B站列表 + 失败告警。
+- **viktor 真实现状（干跑）**：公开列表 41 篇**没有**该标题（只有无关的「Roster for Slack」）⇒ 判 wait（仍审核），不推进、不重发。将来真发出去后，下次发布流程会自动命中并推进 published + 换真 id。
+- **验收**：`test_audit_pending_recheck` 从 13→20 项（新增 B站未命中/唯一命中换真 id/多候选人工/无标题 wait + 写入换 id/时间戳/审计链/双回读抓 id 漂移/干跑不写），全绿；`test_publish_one` 66 项无回归；全库干跑「可推进 8 / 仍审核 10 / 需人工 0」（viktor 从人工转为有判据的仍审核）。
+- **未写盘**：8 条历史过审稿推进仍留下次真发由流程自动完成；本次只交机制+干跑证据。
+
+## #376 审核态复核判据规则成文（12-21，用户「把 B站那条的判据规则写成文档，方便以后复用」）
+
+- **新增 `docs/AUDIT_RECHECK.md`**：把 #374/#375 建立的审核态复核机制集中成一份稳定命名文档（不带日期，可搬机器），以 B站二号判据为重点，含四节核心：判据总表（各平台通道/口径/无证据处理/证据强度）、B站二号判据详解（接口与实测、只按标题不按 aid、四种分支、写入五步红线、viktor 现状、命令）、三条通用红线（时间戳不写 now / note 只追加 / 没证据不算证据）、复用指引（加新平台改哪 8 处）。
+- **为什么单独成文**：判据是跨平台的（两朵云匿名页 / 头条登录态列表 / B站匿名空间列表），集中在一份文档里以后加平台不必翻代码；B站 aid 重分配「按标题不按 aid」这条最容易复发，单独设 §3.2 钉死。
+- **未改任何代码/台账**：纯文档，与 #375 代码改动一一对应（函数名/常量/mid/案例 id 已核对）。

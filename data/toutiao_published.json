@@ -412,5 +412,38 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-19 20:45",
     "gid": "7720994994164630067"
+  },
+  {
+    "id": "ext-ep-018-the-powder-toy",
+    "at": "2026-12-20 15:47",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-20 15:47",
+    "gid": "7721282163069338148"
+  },
+  {
+    "id": "berace",
+    "at": "2026-12-20 15:55",
+    "evidence": "send_existing_draft:已发表列表按标题命中BERACE",
+    "verified_at": "2026-12-20 15:55"
+  },
+  {
+    "id": "mausbot",
+    "at": "2026-12-20 15:57",
+    "evidence": "send_existing_draft:已发表列表按标题命中MausBot",
+    "verified_at": "2026-12-20 15:57"
+  },
+  {
+    "id": "upvoty",
+    "at": "2026-12-20 16:20",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-20 16:20",
+    "gid": "7721298078892655147"
+  },
+  {
+    "id": "betting-tips",
+    "at": "2026-12-20 16:25",
+    "evidence": "send_existing_draft:草稿箱旧稿 gid=7700268447338447410 原地更新标题+正文+封面后发表; 已发表列表按新标题命中",
+    "verified_at": "2026-12-20 16:25",
+    "gid": "7700268447338447410"
   }
 ]

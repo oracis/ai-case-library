@@ -1,30 +1,66 @@
 {
-  "ext-ep-007-openttd": {
-    "title": "OpenTTD：用 C++ 重写运输大亨的模拟引擎",
-    "published_at": "2026-12-14 13:35:00",
-    "status": "published",
-    "appmsgid": "2247485204"
-  },
-  "verse": {
-    "title": "Verse：Verse 以单次提示构建自主 AI 员工。",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100001090",
-    "file": ""
-  },
   "uplinked-b-v": {
     "title": "UpLinked：领英上自动加客户",
+    "published_at": "2026-12-20 14:40",
+    "status": "published",
+    "appmsgid": "100000522",
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485233",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485233",
+    "verified_at": "2026-12-20 14:42:00",
+    "url": "https://mp.weixin.qq.com/s/D-dKAECqe6BJdmFiINcjyw",
+    "sync_note": "12-20 扫码发布成功（发布模式）；已发表列表 appmsgid=2247485233；公开页 2026-12-20 14:39 正文完整（第36篇）"
+  },
+  "quran-unlock": {
+    "title": "Quran Unlock：读古兰经解锁其他 App",
     "published_at": "",
     "status": "draft",
-    "appmsgid": "100000522",
+    "appmsgid": "100000318",
     "file": ""
+  },
+  "wx-100000514": {
+    "title": "把 AI 建站工具生成的网站，转成 WordPress——一个工程师的生意",
+    "published_at": "",
+    "status": "deleted",
+    "appmsgid": "100000514",
+    "file": ""
+  },
+  "verse": {
+    "title": "Verse：Verse 以单次提示构建自主 AI 员工",
+    "published_at": "2026-12-21 08:31",
+    "status": "published",
+    "appmsgid": "100001090",
+    "file": "",
+    "publish_type": "publish",
+    "published_appmsgid": "2247485234",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485234",
+    "verified_at": "2026-12-21 08:31"
   },
   "cometly": {
     "title": "Cometly：广告数据归因分析",
-    "published_at": "",
-    "status": "draft",
+    "published_at": "2026-12-20 14:36",
+    "status": "published",
     "appmsgid": "100000518",
-    "file": ""
+    "file": "",
+    "url": "https://mp.weixin.qq.com/s/k-UNx0b3SHRMh-4zmZUawQ",
+    "published_appmsgid": "2247485232",
+    "group_sent": false,
+    "verified_at": "2026-12-20 14:40:00",
+    "synced_at": "2026-12-20 14:40:00",
+    "sync_note": "12-20 扫码发布成功（发布模式）；已发表列表 appmsgid=2247485232；公开页 2026-12-20 14:36 正文完整"
+  },
+  "medvi": {
+    "title": "省掉的合规成本，最后都以账单的形式回来",
+    "status": "published",
+    "published_at": "2026-12-18 21:04",
+    "appmsgid": "100001580",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485229",
+    "verified_at": "2026-12-18 21:04"
   },
   "boothie-ai-photo-editor": {
     "title": "Boothie：AI 照片编辑器",
@@ -52,33 +88,11 @@
     "note": "｜publish模式自动发表，新 appmsgid=2247485205",
     "verified_at": "2026-12-15 09:45"
   },
-  "quran-unlock": {
-    "title": "Quran Unlock：读古兰经解锁其他 App",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000318",
-    "file": ""
-  },
-  "search1api": {
-    "title": "Search1API：不赌哪个 AI 会赢，只卖它们都需要的那次联网",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000279",
-    "file": ""
-  },
-  "le19emetrou": {
-    "title": "一笔广告费，卖一支高尔夫开瓶器",
-    "published_at": "",
-    "status": "draft",
-    "appmsgid": "100000275",
-    "file": ""
-  },
-  "wx-100000514": {
-    "title": "把 AI 建站工具生成的网站，转成 WordPress——一个工程师的生意",
-    "published_at": "",
-    "status": "deleted",
-    "appmsgid": "100000514",
-    "file": ""
+  "ext-ep-007-openttd": {
+    "title": "OpenTTD：用 C++ 重写运输大亨的模拟引擎",
+    "published_at": "2026-12-14 13:35:00",
+    "status": "published",
+    "appmsgid": "2247485204"
   },
   "picoo": {
     "title": "Roblox 里的 AI 代码与模型协作工具形态拆解",
@@ -151,6 +165,32 @@
     "sent_via": "send",
     "send_reason": "已发表列表命中 appmsgid=2247485093，公开页正文回读通过",
     "note": "12-06 FIFO 发布（管理员扫码）；发布进程在写账前被杀，按公开页 ct 回填 16:29:29"
+  },
+  "search1api": {
+    "title": "Search1API：不赌哪个 AI 会赢，只卖它们都需要的那次联网",
+    "published_at": "2026-12-05 11:32",
+    "status": "published",
+    "appmsgid": "100000279",
+    "file": "",
+    "group_sent": true,
+    "synced_at": "2026-12-20 13:29",
+    "sync_note": "远端已发表列表命中 appmsgid=2247485092，公开页 2026-12-05 11:32 正文可读；12-20 对账回填（补写 db）",
+    "url": "https://mp.weixin.qq.com/s/fBz0SXNmZZajqlvwtAysGg",
+    "published_appmsgid": "2247485092",
+    "verified_at": "2026-12-20 13:45:00"
+  },
+  "le19emetrou": {
+    "title": "一笔广告费，卖一支高尔夫开瓶器",
+    "published_at": "2026-12-05 11:16",
+    "status": "published",
+    "appmsgid": "100000275",
+    "file": "",
+    "group_sent": true,
+    "synced_at": "2026-12-20 13:29",
+    "sync_note": "远端已发表列表命中 appmsgid=2247485091，公开页 2026-12-05 11:16 正文可读；12-20 对账回填（补写 db）",
+    "url": "https://mp.weixin.qq.com/s/B7d6PS19uETkXSK75htw0A",
+    "published_appmsgid": "2247485091",
+    "verified_at": "2026-12-20 13:45:00"
   },
   "promptmonitor-io": {
     "title": "品牌开始问「AI 回答里提不提我」，于是有了这门生意",
@@ -873,13 +913,5 @@
     "appmsgid": "2247483775",
     "file": "",
     "url": "https://mp.weixin.qq.com/s/cvS0bE9xKnEdn5GO2wmZeA"
-  },
-  "medvi": {
-    "title": "省掉的合规成本，最后都以账单的形式回来",
-    "status": "published",
-    "published_at": "2026-12-18 21:04",
-    "appmsgid": "100001580",
-    "note": "｜publish模式自动发表，新 appmsgid=2247485229",
-    "verified_at": "2026-12-18 21:04"
   }
 }

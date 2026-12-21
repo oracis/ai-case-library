@@ -556,5 +556,22 @@
     "title": "游戏厅：Cataclysm: Dark Days Ahead",
     "verified_at": "2026-12-19 20:07",
     "evidence": "editor-ui-publish"
+  },
+  {
+    "id": "ext-ep-011-minetest",
+    "at": "2026-12-20 15:03",
+    "article_id": "54471674",
+    "title": "游戏厅：Minetest",
+    "verified_at": "2026-12-20 15:03",
+    "evidence": "editor-ui-publish"
+  },
+  {
+    "id": "picoo",
+    "at": "2026-12-21 08:07",
+    "article_id": "54479098",
+    "title": "Picoo：Roblox Studio 里的 AI 协作者",
+    "verified_at": "2026-12-21 08:08",
+    "evidence": "editor-ui-publish",
+    "note": "｜更新草稿 aid=350403（draft/add 回读校验通过）"
   }
 ]

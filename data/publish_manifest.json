@@ -269,6 +269,15 @@
       "title": "卖 39 美元一次性的游戏开发工具包"
     }
   },
+  "ai-baby-generator": {
+    "bilibili2": {
+      "at": "2026-12-21 08:03 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-21 08:03",
+      "remote_id": "54479063",
+      "state": "published",
+      "title": "AI Baby Generator：把父母对未来宝宝的想象做成付费图像生成"
+    }
+  },
   "ai-math-solver": {
     "bilibili": {
       "at": "2026-10-25 02:04",
@@ -2329,6 +2338,13 @@
       "title": "Minetest，低配也能跑的开源我的世界",
       "url": "https://developer.aliyun.com/article/1780571"
     },
+    "bilibili": {
+      "at": "2026-12-20 15:03 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-20 15:03",
+      "remote_id": "54471674",
+      "state": "published",
+      "title": "游戏厅：Minetest"
+    },
     "bilibili2": {
       "at": "2026-11-14 12:49",
       "attempt": 0,
@@ -2614,6 +2630,15 @@
       "remote_id": "54384571",
       "state": "published",
       "title": "Shattered Pixel Dungeon：像素地牢的 Java 源码拆解"
+    }
+  },
+  "ext-ep-018-the-powder-toy": {
+    "bilibili2": {
+      "at": "2026-12-20 15:28 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-20 15:28",
+      "remote_id": "54471871",
+      "state": "published",
+      "title": "The Powder Toy：用 C++ 模拟上百种元素的物理沙盒"
     }
   },
   "ext-top-arcade-78": {
@@ -3852,6 +3877,13 @@
     }
   },
   "picoo": {
+    "bilibili": {
+      "at": "2026-12-21 08:08 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-21 08:08",
+      "remote_id": "54479098",
+      "state": "published",
+      "title": "Picoo：Roblox Studio 里的 AI 协作者"
+    },
     "bilibili2": {
       "at": "2026-12-03 12:49 草稿箱→发布（send-draft）",
       "published_at": "2026-12-03 12:49",

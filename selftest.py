@@ -42,6 +42,14 @@ ORIG_SECRETS = None
 # 本轮开始时真值库的 (总条数, selftest 固件数)，还原后硬自检用。
 # None = 还没备份（此时不该谈还原）。
 DB_BASELINE = None
+# 备份目录里的旁路文件：ledger.db 备份前的**原始字节**（checkpoint 后的主库文件）。
+# restore_db 走 backup API 写出的字节与备份前不同（页头/变更计数），而 ledger.db
+# 2026-12-20 起入库：每跑一轮 selftest 就会多一条无意义二进制 diff，CI 的
+# 「data/ 未被污染」断言（git status --porcelain data/）也会红。固件清干净、
+# 逻辑内容回到基线时用这份字节写回：既保证一致，又让工作区字节零 diff。
+# 只留在 .selftest_backup，绝不能被当成数据文件还原到 data/。
+DB_RAW_NAME = "ledger.db.orig-bytes"
+DB_ORIG_BYTES = None
 PY = sys.executable
 PORT = int(os.environ.get("CASE_LIB_TEST_PORT", "5087"))
 ADMIN_PORT = PORT + 1                       # server.py 默认后台 = 公开 +1
@@ -296,6 +304,11 @@ def seed_fixtures():
         "origin": "",
         "source_kind": "selftest",
         "source_url": "",
+        # 2026-12-20：固件直接登记 slug，让 resolve_trustmrr_slug() 走「已登记」
+        # 短路返回。否则 [10] 的核实任务要逐层反查（discovery 20s + /api/ai 30s
+        # + sitemap 60s + .md 确认 20s×），trustmrr.com 不通时会把这些超时全部
+        # 叠满（实测冷进程 ~190s），拖过 [10] 的等待上限而假失败。
+        "trustmrr_slug": "selftest-fixture",
         "metrics": {},
         "models": [],
         "note": "selftest fixture",
@@ -435,6 +448,52 @@ def restore_db(src, dst, attempts=8):
     return False
 
 
+def write_raw_db(dst, raw, attempts=6):
+    """把备份前的原字节写回 dst（先清 -wal/-shm，避免旧 WAL 回放）。"""
+    for suffix in ("-wal", "-shm"):
+        side = dst + suffix
+        if os.path.exists(side):
+            try:
+                os.remove(side)
+            except OSError:
+                pass
+    for i in range(attempts):
+        try:
+            atomicio.write_bytes(dst, raw)
+            return True
+        except OSError:
+            time.sleep(0.2 * (i + 1))
+    return False
+
+
+def finish_db_restore(dst, base):
+    """restore_db 之后的字节收尾：逻辑内容回到基线时用备份前原字节写回。
+
+    ledger.db 入库后（2026-12-20），backup API 写出的字节与备份前不同会让
+    `git status --porcelain data/` 看到一条无意义的二进制 diff（CI「data/ 未被
+    污染」断言因此判红）。这里只在**逻辑内容确实回到基线**（固件清零、总数
+    一致）时写回原字节；没回到基线就不写——宁可留 diff 也不掩盖真污染。
+    返回是否写回了原字节。
+    """
+    raw = DB_ORIG_BYTES
+    if raw is None:
+        try:
+            with open(os.path.join(BACKUP, DB_RAW_NAME), "rb") as f:
+                raw = f.read()
+        except OSError:
+            raw = None
+    if not raw:
+        return False
+    if base is None:
+        base = db_stats(os.path.join(BACKUP, "ledger.db"))
+    now = db_stats(dst)
+    if base is None or now is None or now != base:
+        return False
+    if not write_raw_db(dst, raw):
+        print("    [warn] ledger.db 逻辑已还原但原字节写回失败（只多一条字节 diff，数据无碍）")
+    return True
+
+
 def rollback_stale_backup():
     """上一次自检没跑完 → 先用备份把 data/ 恢复到那次之前。
 
@@ -451,12 +510,19 @@ def rollback_stale_backup():
         return 0
     n = 0
     for name in os.listdir(BACKUP):
+        if name == DB_RAW_NAME:
+            continue            # 旁路原字节文件不是数据，绝不搬进 data/
         src = os.path.join(BACKUP, name)
         dst = os.path.join(DATA, name)
         if not os.path.isfile(src):
             continue
         # ledger.db 必须走 API 还原：字节覆盖挡不住 WAL 回放（见 restore_db）
-        ok = restore_db(src, dst) if name == "ledger.db" else restore_file(src, dst)
+        if name == "ledger.db":
+            ok = restore_db(src, dst)
+            if ok:
+                finish_db_restore(dst, db_stats(src))
+        else:
+            ok = restore_file(src, dst)
         if ok:
             n += 1
     return n
@@ -474,14 +540,25 @@ def make_backup():
     改成 `dirs_exist_ok=True` 覆盖：备份目录常驻（gitignore 已排除），
     清理只剩删一个 `.running` 标记文件 —— 单个文件，不触发任何门禁。
     """
-    global DB_BASELINE
+    global DB_BASELINE, DB_ORIG_BYTES
     os.makedirs(BACKUP, exist_ok=True)
+    live = os.path.join(DATA, "ledger.db")
+    DB_ORIG_BYTES = None
+    if os.path.isfile(live):
+        # 先把 WAL 合并进主库再取原字节：原字节因此 = 完整逻辑状态（WAL 里
+        # 已提交的事务不丢），也与 git 里跟踪的那份字节一致。
+        s = sqlite3.connect(live)
+        try:
+            s.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        finally:
+            s.close()
+        with open(live, "rb") as f:
+            DB_ORIG_BYTES = f.read()
     shutil.copytree(DATA, BACKUP, dirs_exist_ok=True)
     # 🚨 ledger.db 不能用 copytree 的裸字节（2026-11-20）：真值库开着 WAL，
     # 裸拷主库文件可能漏掉未 checkpoint 的已提交事务 ⇒ 备份本身就不一致，
     # 后面 restore_db 再怎么正确也是从一个残缺快照恢复。改用 backup API
     # 生成一致性快照，并清掉备份目录里的悬空 WAL/SHM（copytree 带过来的）。
-    live = os.path.join(DATA, "ledger.db")
     bk = os.path.join(BACKUP, "ledger.db")
     if os.path.isfile(live):
         for suffix in ("-wal", "-shm"):
@@ -510,6 +587,11 @@ def make_backup():
                 os.remove(p)
             except OSError:
                 pass
+    if DB_ORIG_BYTES is not None:
+        try:
+            atomicio.write_bytes(os.path.join(BACKUP, DB_RAW_NAME), DB_ORIG_BYTES)
+        except OSError as e:                                  # noqa: BLE001
+            print("    [warn] 原字节旁路文件没写成：%s（只影响无字节 diff 收尾）" % e)
     with open(RUNNING, "w", encoding="ascii") as f:
         f.write("running\n")
 
@@ -985,8 +1067,8 @@ def main():
               and json.loads(body).get("state") == "running", "实际 %d" % st)
         st, body = areq("POST", "/api/ai/run", {"limit": 3})
         check("任务运行中重复 run -> 409", st == 409, "实际 %d" % st)
-        # 等任务自然结束（假 key 下检索可能真联网，最多等 150 秒）
-        deadline = time.time() + 150
+        # 等任务自然结束（假 key 下检索可能真联网，最多等 240 秒）
+        deadline = time.time() + 240
         final = {}
         while time.time() < deadline:
             st, body = areq("GET", "/api/ai/status")
@@ -994,10 +1076,12 @@ def main():
             if final.get("job", {}).get("state") != "running":
                 break
             time.sleep(1)
+        job = final.get("job", {}) or {}
+        log_tail = " | ".join(str(x) for x in (job.get("log") or [])[-4:])
         check("任务最终结束（done/error，日志非空）",
-              final.get("job", {}).get("state") in ("done", "error")
-              and len(final.get("job", {}).get("log") or []) > 0,
-              "实际 state=%s" % final.get("job", {}).get("state"))
+              job.get("state") in ("done", "error")
+              and len(job.get("log") or []) > 0,
+              "实际 state=%s log尾=%s" % (job.get("state"), log_tail[:240]))
 
         st, body = areq("POST", "/api/ai/settings", {"api_key": ""})
         check("清空 key -> has_key=False", st == 200
@@ -1016,14 +1100,20 @@ def main():
         print("\n[*] 还原 data/")
         misses = []
         for name in os.listdir(BACKUP):
-            if name == os.path.basename(RUNNING):
-                continue          # 进行中标记不是数据，别拷回 data/
+            if name in (os.path.basename(RUNNING), DB_RAW_NAME):
+                continue          # 进行中标记 / 原字节旁路文件不是数据，别拷回 data/
             src = os.path.join(BACKUP, name)
             dst = os.path.join(DATA, name)
             if not os.path.isfile(src):
                 continue
-            # ledger.db 走 API 还原（删 WAL + backup），字节覆盖挡不住 WAL 回放
-            ok = restore_db(src, dst) if name == "ledger.db" else restore_file(src, dst)
+            # ledger.db 走 API 还原（删 WAL + backup），字节覆盖挡不住 WAL 回放；
+            # 逻辑回到基线后再用原字节写回（finish_db_restore），避免二进制 diff。
+            if name == "ledger.db":
+                ok = restore_db(src, dst)
+                if ok:
+                    finish_db_restore(dst, DB_BASELINE)
+            else:
+                ok = restore_file(src, dst)
             if not ok:
                 misses.append(name)
         if misses:

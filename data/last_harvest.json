@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-20 05:48:45",
-  "added": 48,
+  "ran_at": "2026-12-21 06:41:43",
+  "added": 58,
   "by_source": {
-    "hn": 43,
-    "trustmrr": 5
+    "hn": 48,
+    "trustmrr": 10
   },
   "inbox_total": 400,
-  "archived_this_run": 48,
-  "archive_total": 4073,
+  "archived_this_run": 58,
+  "archive_total": 4131,
   "top": [
     {
-      "name": "PuckBrain",
-      "headline": "近 30 天收入 $1,050",
+      "name": "Podcasts To Text",
+      "headline": "MRR $1,511，TrustMRR 第 2030 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/puckbrain"
+      "url": "https://trustmrr.com/startup/podcasts-to-text"
     },
     {
-      "name": "ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip",
-      "headline": "未获取",
-      "heat": 33,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/gianklug/esp-dect"
-    },
-    {
-      "name": "Jurnal Bebe",
-      "headline": "近 30 天收入 $156",
+      "name": "Pharo Studio",
+      "headline": "MRR $250，TrustMRR 第 5391 名",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/jurnal-bebe"
+      "url": "https://trustmrr.com/startup/pharo-studio"
     },
     {
-      "name": "WinFloat",
-      "headline": "近 30 天收入 $122",
+      "name": "Micks AI",
+      "headline": "近 30 天收入 $228",
       "heat": 0,
-      "category": "企业服务",
+      "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/winfloat"
+      "url": "https://trustmrr.com/startup/micks-ai"
     },
     {
-      "name": "Alibaba's HappyWan model drives AI revenue past growth target",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://www.scmp.com/tech/big-tech/article/3378573/alibabas-happywan-model-powers-ai-revenue-chinese-tech-giant-surpasses-growth-target"
+      "name": "Contextli",
+      "headline": "MRR $305，TrustMRR 第 3444 名",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/startup-00b2ee9ee05e"
     },
     {
-      "name": "Infinite Christmas Tree Zoom",
-      "headline": "未获取",
-      "heat": 14,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://antoinemopa.github.io/tree-2026/?m=eyJ0IjoiTWVycnkgQ2hyaXN0bWFzIEhOISIsImIiOiIifQ"
+      "name": "Root News: The Full Picture",
+      "headline": "近 30 天收入 $2,122",
+      "heat": 0,
+      "category": "移动应用",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/root-smart-news-summaries"
     },
     {
-      "name": "Lambda VPN",
-      "headline": "未获取",
-      "heat": 6,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/jonclegg/lambda-vpn"
+      "name": "Namespark AI",
+      "headline": "累计收入 $19（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/all-black-s-r-o"
     },
     {
-      "name": "N8n-xray",
-      "headline": "未获取",
-      "heat": 4,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/zzgtylor/n8n-xray"
+      "name": "Generate QR Code",
+      "headline": "累计收入 $2（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "创作者经济",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/generate-qr-code"
+    },
+    {
+      "name": "Account Executive Jobs",
+      "headline": "累计收入 $748（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "Recruiting & HR",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/account-executive-jobs"
     }
   ]
 }
