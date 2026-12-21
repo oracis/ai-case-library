@@ -2347,3 +2347,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **附带入库**：`docs/CHANGE-NOTE-2026-12-20-ledger-db.md`（上轮按用户「把这次改动整理成一份变更说明」产出的 #367 变更说明，未入号、仅文档）。
 - **提交范围**：`selftest.py`、`docs/CHANGE-NOTE-2026-12-20-ledger-db.md`、`docs/CHANGELOG.md`；走七道提交闸，post-commit 自动推 `origin/main`。用户「可以，把这两项一起提交并推上去」为提交确认。
 
+## #369 全平台发布一轮（12-21，10 入口 6 家真发 + 批量补稿 + 两家人工环节阻塞）
+
+- **发布结果（远端按标题命中 + 公开页回读为准）**：知乎 ext-ep-017-shattered-pixel-dungeon（2118252975940432033，登录态列表命中）；B站二号 ai-baby-generator（54479063，aid 重分配后按标题命中）；B站一号 picoo（54479098，build 补产物 + send-draft --case 发表）；博客园 ext-top-engine-tools-67（24031168，公开页 4042 字 4 关键词全中）；CSDN ext-top-puzzle-43（172823084，封面随请求一次提交）；小红书 sierra（FIFO 发箱里最久草稿，列表命中+URL 变化）。共 **6 家 published**。
+- **头条 ext-top-engine-tools-67**：正文两次灌入失败（首次 7 字＝article.html 被压到 75 字节），从 TOPENGINE 母版重建 2110 字后 --force 重发，正文 2864 字提交成功但列表/草稿两侧均未命中 ⇒ 记 auditing（进审核队列，不算已发、不重发）；过审后 tt_probe_published 复核补账。
+- **补稿通道**：新增 scripts/_oneoff/build_drafts_20261221.py（复用 12-14 的 gen_thick 两条通道：AI case 走 cases 素材 LLM 扩写、游戏稿走游戏仓薄稿扩写或 TOPENGINE 母版派生；html_pack 先剥调性体检注释防 12-14 老坑）。7 篇全部 >=2000 字过闸。给 ai-baby-generator 摆封面（生图端点 10060 不通，复用已有封面）。
+- **人工环节阻塞**：公众号 FIFO 发《Verse》(appmsgid=100001090) 弹出微信验证二维码，300s 无人扫码 ⇒ 未发、未记 published（重跑可再试）；腾讯云/阿里云 9228 登录态掉（阿里云编辑器 #title 不出现），建草稿/滑块发表需用户扫码重登，本轮未发。
+- **文不对题修正**：CSDN ext-top-puzzle-43 正文用 TOPENGINE 母版、标题原写「43款解谜游戏」不符，改为「开源游戏引擎的负载形状：资源、状态与成本的工程取舍」；ext-top-engine-tools-67 登记进 data/toutiao_titles.json 并补游戏仓 platform/xhs.md 供 load_game_case 认亲。
+- **回归**：cd scripts && python -m unittest test_publish_one test_publish_guard test_publish_slot test_publish_preflight -q → OK。本轮未改生产闸，仅一次性补稿脚本 + 台账 + 产物。
