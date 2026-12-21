@@ -2431,3 +2431,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **双回读**：db 字段级对比备份仅 7 处差异（3 state + 3 note 追加 + 1 published_at 清零），行数 689 不变、其他行零波及；manifest 文本 diff 仅 2 行；bilibili2/toutiao 已无 auditing 行。
 - **验收**：test_audit_pending_recheck 20 项 + test_publish_both 16 项全绿。
 - **未动**：B 层 3 条长期404(疑似被拒)、C 层 4 条近期在审、8 条假审核态均未改；用户口头否决稿仍走 content_ban.VETOED_CASES（viktor 只废弃 bilibili2 单条，不进全平台禁发名单，避免误伤其他平台已发行）。
+
+## #379 B 层三条长期 404 稿按用户裁定标废弃（12-21，用户「B 层那 3 条也按废弃标上」）
+
+- **三条处置**：tencentcloud `pdfai`(aid=2795333, 提交24天匿名页仍404, note 曾有 11-09 published→draft 降级链)、aliyun `3dplotter`(aid=1794363, 16天)、aliyun `harperai`(aid=1795349, 14天) —— 全部 `state auditing→rejected`，note 只追加一句裁定（B层判据：提交超14天匿名页仍404判未过审）。三条 published_at 均 None，无需清。
+- **注意**：aliyun `3dplotter` 与 #378 废弃的 toutiao `3dplotter` 是同一 case 的不同平台，分开处理互不干扰。
+- **落点口径**（同 #378）：db 单行 UPDATE（备份 `tmp/ledger_backup_*_reject_b3.db`）；manifest 只有 `pdfai/tencentcloud` 有行（且该行 state 原为 `draft_saved`、与 db 的 `auditing` 历史不一致，按红线22 db真值对齐改成 `rejected`），另两条 aliyun 行 manifest 本就无、不补建。manifest 用**纯文本定点替换**（备份 `tmp/manifest_backup_*_reject_b3.json`），diff 仅 2 行(error+state)、格式逐字保持 LF/2空格/尾换行。
+- **双回读**：db 字段级对比备份仅 6 处差异（3 state + 3 note 追加）、行数 689 不变；manifest diff 2 行；auditing 15→12，剩余 12 条 = 8 条假审核态 + 4 条 C 层近期在审，B 层已清。
+- **验收**：test_audit_pending_recheck 20 项全绿。
