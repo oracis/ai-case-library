@@ -665,11 +665,11 @@
   },
   "advanced-gsc-mcp": {
     "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
-    "tc_draft": "359429",
+    "tc_draft": "366530",
     "tc_state": "draft",
     "tc_state_at": "2026-12-07 23:25",
-    "updated": "2026-12-07 23:29:49",
-    "tc_article": "2804655"
+    "updated": "2026-12-21 08:42:15",
+    "tc_article": "2816417"
   },
   "wpconvert-ai-convert-ai-sites-to-wordpress": {
     "title": "把 AI 生成的站点迁到 WordPress：一个转换服务的负载与成本账",

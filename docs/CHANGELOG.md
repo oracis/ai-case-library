@@ -2363,3 +2363,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **阿里云 `100percentmarket` 登录态掉（阻塞）**：9228 CDP 连上但跳转登录页，`--reuse-existing` 查重失败 ⇒ 拒绝新建（防重复草稿）。封面已补位但本轮未用、已清理。需扫码重登 9228 后才能建草稿+滑块发表。
 - **头条 `ext-top-engine-tools-67` 仍 auditing**：本轮复核两次，已发表列表按标题仍未命中（正文 2864 字已提交但审核队列未放行），维持 auditing、不重发。
 - **今日最终**：8 条台账 = 7 published（知乎/B站一号/B站二号/博客园/CSDN/小红书/公众号）+ 1 auditing（头条）；腾讯云/阿里云 2 家阻塞待人工。
+
+## #371 腾讯云手动确认发表成功（12-21，你手动点确认发布 → articleId 2816417 进审核）
+
+- **结果**：草稿 `advanced-gsc-mcp` / draftId=366530《把 Search Console 接进对话：一个 MCP 服务的接口设计账》，你在有头窗口手动点「确认发布」后成功提交，URL 从 write-new?draftId=366530 跳回 write-new，抓到 articleId=2816417；`tc_manage.py status` 列表按标题命中（reviewing）。按匿名公开页裁定（404）落 `auditing`、published_at 空、remote_id=2816417，过审后 `yun_state.py 2816417 '<标题>' --platform tencentcloud` 复核补账。
+- **为什么手动点能成**：前 4 次脚本自动点「确认发布」都静默失败（URL 停留 draftId），本次改为脚本只填表、人手动点确认即成功——平台侧对自动化点击有校验，人工点击放行。
+- **新增一次性脚本** `scripts/_oneoff/tc_fill_and_wait_1221.py`：连当前已打开的发布抽屉（不重新 cdp.open，避免状态丢失）→ 真实鼠标点原创/标签候选 → 摘要 value setter → inject_cover(staged) → 不点确认，轮询 URL 变化/ articleId → 落账。关键适配：新版编辑器标题是 `textarea.cdc-article-editor__title-input`（旧 `#title` 选择器已失效，是 #370 后脚本「标题空」的根因）；`_open_publish_drawer` 的 eval click 在个人资料弹窗下失效，改用真实鼠标点「去发布」坐标。
+- **已知小瑕疵**：落账前封面复核用 `Y.verify_cover_after_submit` 需要连接对象有 `bws` 属性，本脚本用裸 `_CDP` 直连只有 `ws` ⇒ 复核抛 AttributeError 中断（发表本身已成立，手工补落账）。下次保留 `proc, cdp = Y._connect(headed=True)` 返回的完整对象即可。
+- **个人资料错误弹窗**：有头 Chrome 启 `chrome-yun-profile` 时弹「发生个人资料错误」，会挡住页面加载，需人工点「确定」关掉。
