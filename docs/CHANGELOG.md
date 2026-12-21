@@ -2388,3 +2388,13 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **治本**：今天 4 个新脚本 `git mv` 去日期改稳定名（`aliyun_wait_publish_1221`→`aliyun_wait_publish`、`build_drafts_20261221`→`build_drafts`、`open_aliyun_login_1221`→`open_aliyun_login`、`tc_fill_and_wait_1221`→`tc_fill_and_wait`），同步修正 CHANGELOG #369-372 与工作日志里的 4 处引用。加红线第 36 条：一次性脚本一律稳定语义名、覆盖式复用，留痕靠 git/CHANGELOG，不进文件名。
 - **查 tmp 有无需转正式**：无。清掉的 150 个全是并行发布中间产物/计划表/CDP 日志/CHANGELOG 临时脚本；转存的 backup 是被驳回稿与旧封面（防回滚，非转正式）。
 - **验收**：回归测试 OK（EXIT=0）；本提交 67 删 + 4 改名 + CHANGELOG 引用修正。
+
+## #374 审核态复核接入发布流程（12-21，用户「不要定时复核，在新发布的时候复核」）
+
+- **需求转向**：原提议「定时复核三家审核状态」被否——用户明确改为「不要定时复核，在新发布的时候复核」，且复核形态选「做成发布流程自动步骤」、范围选「全部 auditing 稿」、过审动作选「自动推进台账」。
+- **现状核对**：台账 auditing 共 18 行（非仅本次三家）。两朵云 15 条里 8 条匿名页早已 200+标题命中+无横幅（历史过审稿一直挂 auditing），7 条真 404 在审；头条 2 条已发列表未命中；B站 `viktor` 1 条 remote_id 是草稿 aid、无匿名判据。本次三家中腾讯云 `advanced-gsc-mcp`/2816417 已过审（今天 08:41 公开），阿里云 `100percentmarket`/1802648 仍 404，头条 `ext-top-engine-tools-67` 仍未进已发列表。
+- **新增 `scripts/audit_pending_recheck.py`**：扫全部 auditing 行按平台分派判据——两朵云走 `yun_state.judge` 匿名页（与发布时同一套）、头条走登录态已发列表按标题唯一命中（标题从台账→meta.json→toutiao_titles.json 三级兜底）、其余平台归「需人工」不硬推。默认干跑，`--apply` 才写。
+- **红线钉死**：① `published_at` 沿用该行 `updated_at`（提交时点），**绝不写 now**——`publish_slot._rows_yun` 把 published_at 计入当日档期，历史稿写 now 会吃掉当天额度；② note 只追加不覆盖（审计链）；③ 写完从 db 双回读确认 state+published_at 没漂移；④ 幂等只处理 auditing；⑤ 风控插页/网络失败不算证据、不推进。
+- **接入 `publish_one.py`**：`main()` 参数校验后、dispatch 前调一次 `_recheck_auditing()`；env 哨兵 `CASE_LIB_AUDIT_RECHECK_DONE` 保证 `--parallel` 子进程不重复写台账；干跑/`--day` 预演只报告不写；复核失败只告警不挡发布（台账卫生非发布闸）。加 `--no-recheck-audit` 逃生开关。
+- **验收**：新增 `scripts/test_audit_pending_recheck.py` 13 项（判据分类/时间戳口径/无 remote 不判/头条唯一命中/同标题归人工/无判据不硬推/干跑不写/双回读抓漂移），全绿；`test_publish_one` 66 项无回归；干跑全库输出「可推进 8 / 仍审核 9 / 需人工 1」。
+- **未执行写盘**：8 条历史过审稿的台账推进属批量改真值，留给下一次真发时由流程自动完成（本次只交机制+干跑证据，不擅自批量改账）。
