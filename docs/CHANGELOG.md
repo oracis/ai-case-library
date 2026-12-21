@@ -2371,3 +2371,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **新增一次性脚本** `scripts/_oneoff/tc_fill_and_wait_1221.py`：连当前已打开的发布抽屉（不重新 cdp.open，避免状态丢失）→ 真实鼠标点原创/标签候选 → 摘要 value setter → inject_cover(staged) → 不点确认，轮询 URL 变化/ articleId → 落账。关键适配：新版编辑器标题是 `textarea.cdc-article-editor__title-input`（旧 `#title` 选择器已失效，是 #370 后脚本「标题空」的根因）；`_open_publish_drawer` 的 eval click 在个人资料弹窗下失效，改用真实鼠标点「去发布」坐标。
 - **已知小瑕疵**：落账前封面复核用 `Y.verify_cover_after_submit` 需要连接对象有 `bws` 属性，本脚本用裸 `_CDP` 直连只有 `ws` ⇒ 复核抛 AttributeError 中断（发表本身已成立，手工补落账）。下次保留 `proc, cdp = Y._connect(headed=True)` 返回的完整对象即可。
 - **个人资料错误弹窗**：有头 Chrome 启 `chrome-yun-profile` 时弹「发生个人资料错误」，会挡住页面加载，需人工点「确定」关掉。
+
+## #372 阿里云扫码重登+手动确认发表成功（12-21，第 8 家出题）
+
+- **背景**：上轮阿里云 9228 登录态掉（跳登录页、建草稿查重失败）。本轮用户要求「打开阿里云我来登录」——起有头窗口（`scripts/_oneoff/open_aliyun_login_1221.py`，复用 `yun_finalize._connect(headed=True)` 关无头/清代理/清锁）打开 `developer.aliyun.com/article/new`，用户扫码登录成功（页面跳回编辑器、`#title` 就绪）。
+- **建稿前查重**：草稿箱 10 条无 `100percentmarket`（上次 `longtail_sync` 的建稿批次 `...-1` 是登录态掉导致的残留，未真建成）⇒ 安全新建。摆封面 `out/articles/100percentmarket-cover.png`（复用已有封面，生图端点不通）。
+- **发表**：`yun_draft_cdp` 建稿 aid=1769637（正文 2429 字）→ `yun_finalize` finalize 补摘要 80 字+社区「云原生」（coverUrl API 直写为 null，走发表时 UI 传图）→ `--publish --al-draft` 脚本自动点确认后 40s 未见跳转（和腾讯云同类：脚本点确认静默失败）。**用户手动点「确认」+拖滑块后成功跳文章页**（`scripts/_oneoff/aliyun_wait_publish_1221.py` 只读轮询检测到 articleId=1802648）。
+- **落账**：匿名页 404 → `yun_state` 裁定 auditing（审核中），手工补 `_record_publish_state` + `_record_cover`（脚本崩在落账前）。台账 state=auditing、remote_id=1802648、published_at 空。过审后跑 `yun_state.py 1802648 '<标题>' --platform aliyun` 复核补账。
+- **遗留**：草稿箱残留一条重复草稿 aid=1770408（内容 2429 字与已发稿完全一致，finalize 过程中重复建），未擅自删除（外部平台删除需用户确认）。
+- **今日累计**：7 published（知乎/B站一号/B站二号/博客园/CSDN/小红书/公众号）+ 3 auditing（阿里云 1802648、腾讯云 2816417、头条 ext-top-engine-tools-67；另头条 3dplotter 是历史 auditing 残留）。
