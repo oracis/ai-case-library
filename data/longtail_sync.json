@@ -1865,5 +1865,18 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-21 08:26:27"
+ },
+ "100percentmarket-2026-12-21-2": {
+  "case": "100percentmarket",
+  "title": "100PercentMarket 是面向按需印刷的原：负载形状怎么反过来约束架构（100PercentMarket）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1769637",
+    "url": "https://developer.aliyun.com/article/new?edit=1769637#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-21 08:47:10"
  }
 }

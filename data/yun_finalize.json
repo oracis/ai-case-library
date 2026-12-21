@@ -870,5 +870,18 @@
     "article": "1802396",
     "published": "1802396",
     "published_at": "2026-12-20 16:01"
+  },
+  "__community__1769637": {
+    "community": "云原生",
+    "updated": "2026-12-21 08:47:56",
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_fddbd250494f4e5691302a97d456fb7c.png"
+  },
+  "100percentmarket": {
+    "al_draft": "1769637",
+    "cover_url": "",
+    "abstract": "换个角度，从资源与弹性的账本看这个形态：100PercentMarket 于 2025 年 9 月 5 日上线，官网定位是提供面向按需印刷（print-on-d",
+    "community": "云原生",
+    "updated": "2026-12-21 08:49:43",
+    "al_article": "1802648"
   }
 }
