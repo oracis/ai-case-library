@@ -2398,3 +2398,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **接入 `publish_one.py`**：`main()` 参数校验后、dispatch 前调一次 `_recheck_auditing()`；env 哨兵 `CASE_LIB_AUDIT_RECHECK_DONE` 保证 `--parallel` 子进程不重复写台账；干跑/`--day` 预演只报告不写；复核失败只告警不挡发布（台账卫生非发布闸）。加 `--no-recheck-audit` 逃生开关。
 - **验收**：新增 `scripts/test_audit_pending_recheck.py` 13 项（判据分类/时间戳口径/无 remote 不判/头条唯一命中/同标题归人工/无判据不硬推/干跑不写/双回读抓漂移），全绿；`test_publish_one` 66 项无回归；干跑全库输出「可推进 8 / 仍审核 9 / 需人工 1」。
 - **未执行写盘**：8 条历史过审稿的台账推进属批量改真值，留给下一次真发时由流程自动完成（本次只交机制+干跑证据，不擅自批量改账）。
+
+## #375 B站二号纳入审核态复核判据（12-21，用户「viktor 也按同样流程复核」）
+
+- **需求**：用户要求 B站那条 `viktor`（bilibili2/aid=350233）也按发布时自动复核流程裁定，不再归「需人工」。
+- **判据可行性**：B站二号有稳定匿名判据——`/x/space/article?mid=409825959` 免签公开（与 `bili_draft_api.SPACE_ARTICLE` 同源），实测匿名带 UA+Referer 可拉全 41 篇。🚨 aid 会重分配、台账 remote_id 只是草稿 aid（viktor 350233 已失效），**只按标题唯一命中判、绝不按 aid**，命中后把 remote_id 换成线上真 id。
+- **改动 `audit_pending_recheck.py`**：① 新增 `bili_published()` 匿名拉列表（不依赖 CDP 登录态，失败归需人工）；② `plan()` 加 BILI 分支（唯一命中 promote / 多候选 manual / 未命中 wait / 无标题 wait），bilibili2 不再进「需人工」；③ `apply_actions()` 加 `via='bili'` 写入——bilibili2 不在 `ledger._SPEC`（只 bilibili 一号），走 db 单行 UPDATE（not JSON），remote_id 换真 id、published_at 沿用提交时点、note 追加、rowcount!=1 报错；④ `verify()` 增加 remote_id 一致性回读（B站 aid 重分配专防）；⑤ `run_once()` 拉 B站列表 + 失败告警。
+- **viktor 真实现状（干跑）**：公开列表 41 篇**没有**该标题（只有无关的「Roster for Slack」）⇒ 判 wait（仍审核），不推进、不重发。将来真发出去后，下次发布流程会自动命中并推进 published + 换真 id。
+- **验收**：`test_audit_pending_recheck` 从 13→20 项（新增 B站未命中/唯一命中换真 id/多候选人工/无标题 wait + 写入换 id/时间戳/审计链/双回读抓 id 漂移/干跑不写），全绿；`test_publish_one` 66 项无回归；全库干跑「可推进 8 / 仍审核 10 / 需人工 0」（viktor 从人工转为有判据的仍审核）。
+- **未写盘**：8 条历史过审稿推进仍留下次真发由流程自动完成；本次只交机制+干跑证据。

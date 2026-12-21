@@ -15,8 +15,12 @@
     这是唯一可信判据，与 `yun_finalize` 发布时同一套，避免「一个说公开一个说在审」。
   · 头条：登录态已发列表按标题唯一命中（匿名公开页被反爬挡，不可用）。
     标题取自台账 title → out/toutiao/<case>/meta.json → data/toutiao_titles.json。
-  · 其余平台（B站 / 公众号 / 小红书 / 博客园 / 知乎 / CSDN）：没有匿名判据，
-    或 remote_id 只是草稿 aid —— 一律归「需人工」，**不硬推进**。
+  · B站二号（bilibili2）：匿名空间公开文章列表按标题唯一命中
+    （`/x/space/article?mid=409825959`，免签公开，不依赖 CDP 登录态）。
+    🚨 aid 会重分配、台账 remote_id 只是草稿 aid —— **绝不按 aid 判**，
+    命中后把 remote_id 换成线上真 id。一号 mid 不固定，暂归人工。
+  · 其余平台（B站一号 / 公众号 / 小红书 / 博客园 / 知乎 / CSDN）：没有匿名判据，
+    一律归「需人工」，**不硬推进**。
 
 推进的红线（踩过坑，逐条钉死）
 ------------------------------
@@ -57,6 +61,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 CLOUD = ("aliyun", "tencentcloud")
 HEADLINE = ("toutiao",)
+BILI = ("bilibili2",)                 # 二号有稳定匿名判据；一号 mid 不固定，暂归人工
+BILI_MIDS = {"bilibili2": "409825959"}  # 二号账号 mid（与 publish_one.VERIFY_HINT 同源）
 
 PACK_DIR = os.path.join(ROOT, "out", "toutiao")
 TITLE_MAP = os.path.join(ROOT, "data", "toutiao_titles.json")
@@ -123,11 +129,46 @@ def headline_published():
             for p in (tr.pull_published() or []) if p.get("gid")}
 
 
+def bili_published():
+    """B站二号空间公开文章列表（匿名 HTTP，不依赖 CDP）→ {aid: title}。
+
+    与 `bili_draft_api.SPACE_ARTICLE` 同一接口。实测（2026-12-21）匿名带
+    UA+Referer 可拉：`code=0, data.count=41`，41 篇全拿到。
+    失败抛错由调用方归「需人工」，不据「没取到」推进。
+    """
+    import urllib.request
+    out = {}
+    for plat, mid in sorted(BILI_MIDS.items()):
+        for pn in range(1, 6):                       # 最多 5 页 × 30 = 150 篇
+            url = ("https://api.bilibili.com/x/space/article?mid=%s"
+                   "&pn=%d&ps=30&sort=publish_time" % (mid, pn))
+            req = urllib.request.Request(url, headers={
+                "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                               "AppleWebKit/537.36 Chrome/124 Safari/537.36"),
+                "Referer": "https://space.bilibili.com/%s" % mid,
+            })
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                d = json.loads(resp.read().decode("utf-8"))
+            if d.get("code") != 0:
+                break
+            arts = (d.get("data") or {}).get("articles") or []
+            if not arts:
+                break
+            for a in arts:
+                aid = str(a.get("id") or "")
+                if aid:
+                    out[aid] = (a.get("title") or "").strip()
+            if len(arts) < 30:
+                break
+    return out
+
+
 # --------------------------------------------------------------- 计划（纯函数）
-def plan(rows, judge=None, pubs=None, today=None):
-    """算出每行动作。judge / pubs 可注入，便于单测不联网。"""
+def plan(rows, judge=None, pubs=None, bili_pubs=None, today=None):
+    """算出每行动作。judge / pubs / bili_pubs 可注入，便于单测不联网。"""
     today = today or time.strftime("%Y-%m-%d")
     pubs = pubs if pubs is not None else {}
+    bili_pubs = bili_pubs if bili_pubs is not None else {}
     actions = []
     for r in rows:
         plat, cid = r["platform"], r["case_id"]
@@ -159,6 +200,22 @@ def plan(rows, judge=None, pubs=None, today=None):
             else:
                 actions.append(dict(base, action="wait",
                                     why="已发列表未命中标题（%s）" % (base["title"] or "无标题")))
+        elif plat in BILI:
+            # 🚨 只按标题命中，绝不按 aid —— 台账 remote_id 是草稿 aid，
+            # 发布后 aid 会重分配（viktor 350233 已失效就是这么来的）。
+            cand = [aid for aid, bt in bili_pubs.items()
+                    if base["title"] and title_match(bt, base["title"])]
+            if len(cand) == 1:
+                actions.append(dict(base, action="promote", via="bili",
+                                    remote_id=cand[0], today=today,
+                                    evidence="B站空间公开列表标题唯一命中 %s"
+                                             "（aid 会重分配，按标题不按 aid）" % cand[0]))
+            elif len(cand) > 1:
+                actions.append(dict(base, action="manual",
+                                    why="B站公开列表同标题候选 %d 个：%s" % (len(cand), cand[:4])))
+            else:
+                actions.append(dict(base, action="wait",
+                                    why="B站公开列表未命中标题（%s）" % (base["title"] or "无标题")))
         else:
             actions.append(dict(base, action="manual",
                                 why="平台 %s 无匿名判据，需人工" % plat))
@@ -191,6 +248,25 @@ def apply_actions(actions, do_write=False):
                      "（published_at 沿用提交时点 %s，不写 now 以免吃当日档期）"
                      % (a["today"], a["at"]), a["case"], a["platform"]))
                 conn.commit()
+            elif a["via"] == "bili":
+                # bilibili2 不在 ledger._SPEC（只有 bilibili 一号），账本只在
+                # db.platform_posts ⇒ 单行 UPDATE，不碰 JSON（红线 #22 子集视图）。
+                # remote_id 换成线上真 id：草稿 aid 发布后会重分配，旧 id 已失效。
+                conn = db.get_conn()
+                cur = conn.execute(
+                    "update platform_posts set state='published', remote_id=?, "
+                    "published_at=?, note = coalesce(note,'') || ? "
+                    "where case_id=? and platform=? and state='auditing'",
+                    (a["remote_id"], a["at"],
+                     "｜[%s 审核复核] B站公开列表标题唯一命中 ⇒ auditing→published"
+                     "（remote_id 由失效草稿 aid %s 换成线上真 id %s；"
+                     "published_at 沿用提交时点 %s，不写 now 以免吃当日档期）"
+                     % (a["today"], a["draft_id"], a["remote_id"], a["at"]),
+                     a["case"], a["platform"]))
+                conn.commit()
+                if cur.rowcount != 1:                            # 幂等：只推 auditing
+                    raise RuntimeError("B站推进影响 %d 行（应为 1，状态可能已漂移）"
+                                       % cur.rowcount)
             else:
                 import ledger as L
                 L.mark("toutiao", a["case"], "published",
@@ -224,6 +300,11 @@ def verify(done):
                 bad.append({"case": a["case"], "platform": a["platform"],
                             "why": "published_at 漂移",
                             "got": r["published_at"], "want": a["at"]})
+            elif a.get("remote_id") and str(r["remote_id"] or "") != str(a["remote_id"]):
+                # B站 aid 会重分配、头条 gid 是新命中的 —— 回读必须核对写进去的 id
+                bad.append({"case": a["case"], "platform": a["platform"],
+                            "why": "remote_id 漂移",
+                            "got": r["remote_id"], "want": a["remote_id"]})
     finally:
         pass
     return bad
@@ -244,7 +325,15 @@ def run_once(apply=False, platforms=None, as_json=False):
         except Exception as e:                                  # noqa: BLE001
             tt_err = "%s: %s" % (type(e).__name__, str(e)[:160])
 
-    actions = plan(rows, pubs=pubs)
+    bili_pubs = {}
+    bili_err = ""
+    if any(r["platform"] in BILI for r in rows):
+        try:
+            bili_pubs = bili_published()
+        except Exception as e:                                  # noqa: BLE001
+            bili_err = "%s: %s" % (type(e).__name__, str(e)[:160])
+
+    actions = plan(rows, pubs=pubs, bili_pubs=bili_pubs)
     done, fail = apply_actions(actions, do_write=apply)
     bad = verify(done)
 
@@ -262,10 +351,15 @@ def run_once(apply=False, platforms=None, as_json=False):
     }
     if tt_err:
         report["toutiao_error"] = tt_err
+    if bili_err:
+        report["bili_error"] = bili_err
 
+    fetch_err = "；".join(x for x in (
+        "头条列表拉取失败，相关行归需人工" if tt_err else "",
+        "B站列表拉取失败，相关行归需人工" if bili_err else "") if x)
     print("审核态 %d 条：可推进 %d / 仍审核 %d / 需人工 %d%s"
           % (len(rows), len(done), len(report["wait"]), len(report["manual"]),
-             "（头条列表拉取失败，相关行归需人工）" if tt_err else ""))
+             "（%s）" % fetch_err if fetch_err else ""))
     for a in done:
         print("  ✅ %-13s %-30s %s → published%s"
               % (a["platform"], a["case"][:30], a["remote_id"],
