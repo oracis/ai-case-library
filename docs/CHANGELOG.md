@@ -2413,3 +2413,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **新增 `docs/AUDIT_RECHECK.md`**：把 #374/#375 建立的审核态复核机制集中成一份稳定命名文档（不带日期，可搬机器），以 B站二号判据为重点，含四节核心：判据总表（各平台通道/口径/无证据处理/证据强度）、B站二号判据详解（接口与实测、只按标题不按 aid、四种分支、写入五步红线、viktor 现状、命令）、三条通用红线（时间戳不写 now / note 只追加 / 没证据不算证据）、复用指引（加新平台改哪 8 处）。
 - **为什么单独成文**：判据是跨平台的（两朵云匿名页 / 头条登录态列表 / B站匿名空间列表），集中在一份文档里以后加平台不必翻代码；B站 aid 重分配「按标题不按 aid」这条最容易复发，单独设 §3.2 钉死。
 - **未改任何代码/台账**：纯文档，与 #375 代码改动一一对应（函数名/常量/mid/案例 id 已核对）。
+
+## #377 漂移探针：三条写入路径 + verify 全链路实跑（12-21，用户「写个脚本跑一遍，看哪些平台会漂移」+「B站的 aid 换成线上真 id 验证下」）
+
+- **需求**：用户不信「理论上不漂移」，要求实跑一遍看哪些平台会漂移，并单独验证 B站 aid 替换。
+- **新增 `scripts/audit_drift_probe.py`**（稳定名、不带日期）：临时库 + monkeypatch 隔离三条写入路径，真实跑 `plan → apply_actions → verify` 全链路，输出平台级漂移表。五点隔离：① `LEDGER_DB`→临时库；② `yun_state.DB_PATH`→临时库（record_publish 用 sqlite3.connect 直连、不走 get_conn）；③ `yun_state.judge`→假裁判（兼容单参数 row / 双参数 aid+title 两种签名，verdict=published 仍会调 judge）；④ `ledger.DATA`→临时目录 + `_db_enabled`→True（默认 DATA 不在 ROOT/data 就不写 db，不强制则头条那条根本不落 db、会误报漂移）；⑤ 前后 sha256 真库+2 头条 JSON 自证未碰真账。
+- **结果**：aliyun/tencentcloud(cloud) + toutiao(ledger.mark) + bilibili2(bili) 四条全 OK，0 漂移、0 写盘失败；`published_at` 均沿用提交时点、remote_id 正确落库、state=published，verify 回读一致。真账 sha256 前后一致。
+- **B站 aid 替换专项（双向验证）**：正向——草稿 aid 350233 → 公开列表标题命中真 id 53920577 → 落库=53920577，确认替换真发生；反向——故意把线上行改回 350233，`verify()` 正确报 `remote_id 漂移`（got=350233 want=53920577），证明第 3 道回读判据能抓「aid 没换」，验证后恢复。表格 remote_id 列改为「写前→写后」。
+- **踩坑**：db.get_conn 首次已自动建表（别再 executescript）；表有 case_id→cases 外键（临时行 PRAGMA foreign_keys=OFF）；ledger._db_sync 末尾 close_conn()（读表前重开连接）。
+- **纯新增诊断脚本**：不改判据引擎/台账真值；行尾 LF 干净无 BOM。
