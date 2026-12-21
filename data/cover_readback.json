@@ -60,11 +60,11 @@
    "state": "ok"
   },
   "tencentcloud": {
-   "at": "2026-12-07 23:29:50",
-   "evidence": "线上文章 2804655 卡片缩略图 background-image=抽屉封面：https://developer-private-1258344699.cos.ap-guangzhou.myqcloud.com/editor/image/12743977/20261207-55477396.jpeg?x-cos-security-token=qIPAEoWKwcSDs4CI3BIpb6m3sekWWCDa5734155ca73fc9f11a016415919760f6LRsnaidgMntnPsyybXdWq747nV_K_X5rUI06Q8kczscAqNDlrR_W4ejy9vE-bC",
-   "remote_id": "2804655",
+   "at": "2026-12-21 08:27:00",
+   "evidence": "本次发表没带封面（--cover 为空）",
+   "remote_id": "",
    "source": "yun_finalize",
-   "state": "ok"
+   "state": "empty"
   }
  },
  "aera-browser": {

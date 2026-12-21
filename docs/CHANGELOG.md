@@ -2355,3 +2355,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **人工环节阻塞**：公众号 FIFO 发《Verse》(appmsgid=100001090) 弹出微信验证二维码，300s 无人扫码 ⇒ 未发、未记 published（重跑可再试）；腾讯云/阿里云 9228 登录态掉（阿里云编辑器 #title 不出现），建草稿/滑块发表需用户扫码重登，本轮未发。
 - **文不对题修正**：CSDN ext-top-puzzle-43 正文用 TOPENGINE 母版、标题原写「43款解谜游戏」不符，改为「开源游戏引擎的负载形状：资源、状态与成本的工程取舍」；ext-top-engine-tools-67 登记进 data/toutiao_titles.json 并补游戏仓 platform/xhs.md 供 load_game_case 认亲。
 - **回归**：cd scripts && python -m unittest test_publish_one test_publish_guard test_publish_slot test_publish_preflight -q → OK。本轮未改生产闸，仅一次性补稿脚本 + 台账 + 产物。
+
+## #370 全平台发布续跑（12-21，公众号扫码成功补齐第7家 + 两朵云收尾确认阻塞）
+
+- **公众号 `verse` 发表成功**：FIFO 发箱里最久草稿《Verse：Verse 以单次提示构建自主 AI 员工》，本轮管理员微信扫码通过（上一轮 #369 扫码超时未发）。新 appmsgid=2247485234（群发后 id 变脸，按红线 #25 回填真 id，旧草稿 appmsgid=100001090 已按草稿消失+新记录出现判据确认），台账 published。远端判据=草稿消失+出现新记录+扫码后自动继续，非仅 rc=0。
+- **腾讯云 `advanced-gsc-mcp` 建草稿成功但发表静默失败（阻塞）**：登录态本轮恢复（dry 建稿 draftId=366529 探测通），scrub 掉 2 处元叙述（支付网关直读）后正式建草稿 366530（标题《把 Search Console 接进对话：一个 MCP 服务的接口设计账》，2929 字技术向稿）。发表 4 次（无头/带封面/有头/带封面+有头）均在「点确认发布」后 URL 仍停留 write-new?draftId=366530，封面已 landed 但提交未生效；每次均按红线 #20 查列表（线上仍 5 条、草稿 366530 仍在）确认未发、未重发。判为平台侧提交静默失败，记阻塞，不再重试（幂等闸防重复稿）。
+- **阿里云 `100percentmarket` 登录态掉（阻塞）**：9228 CDP 连上但跳转登录页，`--reuse-existing` 查重失败 ⇒ 拒绝新建（防重复草稿）。封面已补位但本轮未用、已清理。需扫码重登 9228 后才能建草稿+滑块发表。
+- **头条 `ext-top-engine-tools-67` 仍 auditing**：本轮复核两次，已发表列表按标题仍未命中（正文 2864 字已提交但审核队列未放行），维持 auditing、不重发。
+- **今日最终**：8 条台账 = 7 published（知乎/B站一号/B站二号/博客园/CSDN/小红书/公众号）+ 1 auditing（头条）；腾讯云/阿里云 2 家阻塞待人工。

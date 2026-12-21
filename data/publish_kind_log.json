@@ -289,6 +289,12 @@
     "kind": "ai",
     "at": "2026-12-15 09:45",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "verse",
+    "kind": "ai",
+    "at": "2026-12-21 08:32",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "bilibili": [
