@@ -2507,4 +2507,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **线上修复脚本单测**：5 个 `scripts/_oneoff/` 脚本抽出可离线验证的纯函数、CLI 行为不变——`csdn_retitle.py`（`replace_h1` / `build_payload` / `readback_checks`）、`toutiao_published_recover.py`（`cover_upload_ready` / `cover_sha_from_url` / `retitle_ok` / `cover_changed`）、`bili_published_recover.py`（`cover_url_sha` / `cover_first_url` / `cover_swapped`）、`scale_preview.py`（修 `read_png` / `write_png` 未关文件的 ResourceWarning）、`sync_ep019_to_caselib.py`（`normalize_html_h1` / `normalize_md_h1`，顶层收进 `main()` 使 import 零写盘副作用）。新增 `scripts/test_online_fix_scripts.py`（21 项，全离线零 CDP），钉死 blob 预览与确定按钮 disabled 不算上传成功、`saveArticle` 用 `id` 而非 `articleId`、封面/标签/正文零 diff、标题须编辑页+列表双回读、B站封面 sha 须命中新图且不同于旧图、找不到 h1 即拒绝。`.githooks/pre-commit` 第 5 道闸追加 `test_online_fix_scripts`，`--also` 覆盖 5 脚本与新测试。
 - **占位封面通用判据**：`scripts/publish_guard.py` 新增 `_png_idat_stats()` + `is_generic_placeholder_cover()`，`is_placeholder_cover()` 从「3 份已知 sha256 黑名单」升级为「黑名单 + 通用 IDAT 压缩流熵判据」（零依赖、只读、不解码像素）：规则 A `ent<4.2 & uniq<180`、规则 B `ratio<0.012 & uniq<200 & mid_ent<5.6`。全库 203 份封面实测 22 命中（6 已知 + 16 新识别的通用几何图）、181 份专属封面零误杀；另造新 sha 的 800×450 红蓝几何图亦拦截。`scripts/test_publish_guard.py` 增 3 项（新 sha 几何图 / 真实封面零误杀 / 非 PNG 不误判），总 82 项 OK。
 - **配套游戏仓**：`D:/open-source-games` 提交 `2526c14`（46 份源稿标题去期号归一 + 第 4 道闸 + ep-017/019 与既有 9 处改动入库），以 `data/toutiao_titles.json` 为单一源，标题行残留期号 0。
-- **验收**：`test_online_fix_scripts` 21 项 OK（`-W error::ResourceWarning`）、`test_publish_guard` 82 项 OK、第 5 道闸联合 185 项 OK（164 B站 + 21 新增）、暂存新测试后七道闸全过；`.miora` 伴随文件不提交（同 #385）。
+- **验收**：`test_online_fix_scripts` 21 项 OK（`-W error::ResourceWarning`）、`test_publish_guard` 82 项 OK、第 5 道闸联合 185 项 OK（164 B站 + 21 新增）、暂存新测试后七道闸全过。
+
+## #388 纳入 3 个 .miora 画布伴随文件（12-22，用户明确要求一并入库）
+
+- 用户 12-22 明确「那 3 个 .miora 文件也一起提交」，覆盖 #385 / #387 此前「`.miora` 伴随文件不提交」的口径（本条同步删去 #387 末尾该句，避免过期表述）。
+- 入库：`docs/diagrams/bili-case-match-overview.miora`（333B）、`全平台发布-1.miora`（300B）、`全平台发布流程.miora`（401B），均含 `wb-media:` 标记的预览画布伴随文件，非脚本、非台账。
+- **验收**：七道闸全过（行尾闸自动跳过 3 个二进制，B站回归按依赖闭包正确跳过）；post-commit 自动推远端并独立回读。
