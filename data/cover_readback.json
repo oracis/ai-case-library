@@ -223,6 +223,15 @@
    "state": "none"
   }
  },
+ "downconvert-sketchup-files": {
+  "tencentcloud": {
+   "at": "2026-12-22 16:29:45",
+   "evidence": "原地重提 2818056 后 articleList pic 已换为无文字中性技术封面，匿名公开页 200，标题与正文均为新稿",
+   "remote_id": "2818056",
+   "source": "resubmit_tc_rejected",
+   "state": "ok"
+  }
+ },
  "easymix": {
   "csdn": {
    "at": "2026-11-15 23:52:03",

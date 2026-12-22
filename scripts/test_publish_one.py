@@ -76,8 +76,9 @@ class PlatformTable(unittest.TestCase):
                       "cover", "cover_remote"],
             "csdn": ["dedupe", "draft", "link", "katex", "rules", "title", "template",
                      "preflight", "cover", "cover_remote"],
-            "tencentcloud": ["dedupe", "draft", "link", "katex", "genre", "title",
-                             "template", "preflight", "cover", "cover_remote", "remote"],
+            "tencentcloud": ["dedupe", "draft", "link", "katex", "genre", "tcpromo",
+                             "title", "template", "preflight", "cover", "cover_remote",
+                             "remote"],
             "aliyun": ["dedupe", "draft", "link", "katex", "title", "template",
                        "preflight", "cover", "cover_remote", "remote"],
         }
