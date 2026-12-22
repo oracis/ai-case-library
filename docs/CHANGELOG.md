@@ -2514,3 +2514,13 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 用户 12-22 明确「那 3 个 .miora 文件也一起提交」，覆盖 #385 / #387 此前「`.miora` 伴随文件不提交」的口径（本条同步删去 #387 末尾该句，避免过期表述）。
 - 入库：`docs/diagrams/bili-case-match-overview.miora`（333B）、`全平台发布-1.miora`（300B）、`全平台发布流程.miora`（401B），均含 `wb-media:` 标记的预览画布伴随文件，非脚本、非台账。
 - **验收**：七道闸全过（行尾闸自动跳过 3 个二进制，B站回归按依赖闭包正确跳过）；post-commit 自动推远端并独立回读。
+
+## #389 FIFO 孤儿稿补认亲与每轮限额 + 修正 gate_scope 懒加载断言（12-22）
+
+- **孤儿稿策略 ③④**（沿用「默认保留、不因认不出而跳过」，硬闸先行顺序不变）：
+  - `scripts/fifo_dedupe.py` 新增 `build_title_index()`（只读建「归一标题 → `{case_id: 来源}`」精确索引，来源 `out/articles/*.html|*.md` 首个 h1、`toutiao_titles.json`、`cases.json`）、`resolve_orphan()`（**0 命中或 ≥2 个不同 case 一律返回空**，拒绝相似度投票，仅唯一命中才转正）、`partition_orphans()`（真孤儿每轮自动放行上限 `MAX_ORPHANS_PER_RUN=1`，余者入 `deferred` 待裁定并返回结构化 `report`）、`write_orphan_report()`（原子写 `data/orphan_drafts.json`，仅真发路径显式调用，不碰台账真值）。
+  - `filter_rows()` 加可选 `title_of / index`：`case_of` 为空时先补认亲，使已发剔重与内容禁区都能用上转正的 case。
+  - 三个 FIFO 入口接入：`wechat_fifo.py`（补认亲参与 case 剔重与 `content_ban`，限额**只作用于 `chosen`**、`--list` 仍全量，真发且有孤儿时落盘清单）、`bilibili_publish.py`（`filter_rows` 传 `title_of/index`，排序后 `partition_orphans`，显式 `--case` 点名不受限额）、`xhs_publish.py`（内容禁区与 case 剔重两处补认亲，默认 FIFO 分支限额，`--dry` 不落盘）。
+  - 硬闸（宗教/否决稿禁区、标题期号与破折号、来源元叙述）仍先于孤儿限额；孤儿 `checked=False` 时仅 warn 放行并明说「形态闸未生效」。
+- **历史红灯修复**：`scripts/test_check_gate_scope.py::test_deep_才看得到懒加载` 原断言 `wechat_publish.py` 深层 import 含 `publish_guard`；#329 从属 `3fcda9f` / #350 `c627eab` 已把 `_editor_ui_residue` 与懒加载迁至 `wechat_text.py`，`wechat_publish` 顶层 re-export `wechat_text`。按「入口懒加载算、下游懒加载不算」规则，将 `publish_guard` deep 断言迁到 `wechat_text.py`，并补钉 `wechat_publish → wechat_text` 链路；生产两文件无需改，保护面不减（`publish_guard` 经 `fifo_content_gate` 仍在 `bilibili_publish` 闭包内）。
+- **验收**：新增 10 项单测（`test_fifo_dedupe` / `test_wechat_fifo` / `test_xhs_send_draft`）钉死「唯一命中才转正 / 每轮孤儿 ≤1 / 转正不占限额 / 只读索引不写盘 / 三入口接入」；四套件 `test_fifo_dedupe test_wechat_fifo test_xhs_send_draft test_bilibili_publish` **284 项 OK**，`test_check_gate_scope` 26 项 OK；七道闸全过（第 5 道 185 项 OK）。

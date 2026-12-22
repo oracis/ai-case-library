@@ -202,5 +202,104 @@ class TestXhsSameCaliber(unittest.TestCase):
                         "共用读口漏了 xhs 已发案例：%s" % sorted(a - b)[:5])
 
 
+class TestOrphanPolicy(_Env):
+    """2026-12-22 孤儿稿策略 ③④：精确补认亲 + 每轮限额 1 条 + 清单。"""
+
+    def setUp(self):
+        super().setUp()
+        self.out = os.path.join(self.tmp, "out", "articles")
+        os.makedirs(self.out)
+        self.put("toutiao_titles.json", {
+            "ext-ep-019-vvvvvv": {"title": "VVVVVV，没有跳跃键的跳跃游戏"},
+        })
+        with open(os.path.join(self.out, "divine-widgets.html"),
+                  "w", encoding="utf-8", newline="") as f:
+            f.write("<h1>Divine：给站长卖网站挂件</h1><p>正文</p>")
+        with open(os.path.join(self.out, "ep-001-super-mario-bros.md"),
+                  "w", encoding="utf-8", newline="") as f:
+            f.write("# 马力欧兄弟，被 JS 重写的 1985 经典\n正文")
+
+    def _index(self):
+        return FD.build_title_index(data_dir=self.data, out_dir=self.out)
+
+    def test_标题精确唯一命中才补认亲(self):
+        idx = self._index()
+        cid, src = FD.resolve_orphan("VVVVVV，没有跳跃键的跳跃游戏", idx)
+        self.assertEqual((cid, src), ("ep-019-vvvvvv", "toutiao_titles.json"))
+        cid, src = FD.resolve_orphan("Divine：给站长卖网站挂件", idx)
+        self.assertEqual((cid, src), ("divine-widgets", "out/articles"))
+        self.assertEqual(FD.resolve_orphan("完全没见过的标题", idx), ("", ""))
+        self.assertEqual(FD.resolve_orphan("", idx), ("", ""))
+
+    def test_多义标题拒绝自动认亲绝不投票(self):
+        self.put("cases.json", [
+            {"id": "case-a", "name": "重名产品"},
+            {"id": "case-b", "name": "重名产品"},
+        ])
+        idx = self._index()
+        self.assertEqual(FD.resolve_orphan("重名产品", idx), ("", ""))
+
+    def test_filter_rows补认亲后按已发剔除(self):
+        rows = [{"title": "Divine：给站长卖网站挂件"},
+                {"title": "认不出的孤儿稿"}]
+        kept, skipped = FD.filter_rows(
+            rows, "wechat", lambda _r: "", case_ids={"divine-widgets"},
+            title_of=lambda r: r["title"], index=self._index(), verbose=False)
+        self.assertEqual([r["title"] for r in kept], ["认不出的孤儿稿"])
+        self.assertEqual([c for c, _ in skipped], ["divine-widgets"])
+
+    def test_孤儿每轮最多放行1条其余暂缓(self):
+        rows = [{"title": "孤儿1"}, {"title": "孤儿2"}, {"title": "孤儿3"}]
+        kept, deferred, report = FD.partition_orphans(
+            rows, case_of=lambda _r: "", title_of=lambda r: r["title"],
+            id_of=lambda r: r["title"], index=self._index(), verbose=False)
+        self.assertEqual([r["title"] for r in kept], ["孤儿1"])
+        self.assertEqual([x["title"] for x in deferred], ["孤儿2", "孤儿3"])
+        self.assertEqual([x["title"] for x in report["orphans"]],
+                         ["孤儿1", "孤儿2", "孤儿3"])
+        self.assertEqual(report["max_orphans"], 1)
+
+    def test_补认亲转正不占孤儿限额(self):
+        rows = [{"title": "Divine：给站长卖网站挂件"},
+                {"title": "孤儿1"}, {"title": "孤儿2"}]
+        kept, deferred, report = FD.partition_orphans(
+            rows, case_of=lambda _r: "", title_of=lambda r: r["title"],
+            index=self._index(), verbose=False)
+        self.assertEqual([r["title"] for r in kept],
+                         ["Divine：给站长卖网站挂件", "孤儿1"])
+        self.assertEqual([x["title"] for x in deferred], ["孤儿2"])
+        self.assertEqual(report["resolved"][0]["cid"], "divine-widgets")
+
+    def test_write_orphan_report原子落盘且只读索引不写盘(self):
+        idx = self._index()
+        before = sorted(os.listdir(self.out))
+        self.assertEqual(FD.resolve_orphan("孤儿", idx), ("", ""))
+        self.assertEqual(sorted(os.listdir(self.out)), before)
+        p = os.path.join(self.tmp, "orphan_drafts.json")
+        FD.write_orphan_report({"orphans": [{"title": "孤儿1"}],
+                                "deferred": []}, path=p)
+        got = json.load(open(p, encoding="utf-8"))
+        self.assertEqual(got["orphans"][0]["title"], "孤儿1")
+        self.assertNotIn(b"\r\n", open(p, "rb").read())
+
+
+class TestEntryIntegration(unittest.TestCase):
+    """三入口必须接进共用孤儿策略，防止只改 fifo_dedupe 却没人调用。"""
+
+    def test_三入口都接了补认亲与孤儿限额(self):
+        import inspect
+        import bilibili_publish as BP
+        import wechat_fifo as WF
+        import xhs_publish as XP
+        for fn in (BP.send_draft, WF.pick_oldest, XP.pick_draft):
+            src = inspect.getsource(fn)
+            self.assertIn("FD.partition_orphans", src, fn.__name__)
+            self.assertIn("title_of=", src, fn.__name__)
+        for fn in (WF.pick_oldest, XP.pick_draft):
+            self.assertIn("FD.resolve_orphan", inspect.getsource(fn),
+                          fn.__name__)
+        self.assertIn("FD.build_title_index", inspect.getsource(BP.send_draft))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -34,6 +34,7 @@
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -168,7 +169,7 @@ def case_is_published(platform, cid, **kw):
 
 
 def filter_rows(rows, platform, case_of, case_ids=None, extra=(),
-                label="FIFO", verbose=True):
+                label="FIFO", verbose=True, title_of=None, index=None):
     """剔掉「已发表案例的旧稿」。返回 (kept, skipped)。
 
     rows:     任意可迭代对象（草稿 dict / (ts, aid, item) 元组都行）
@@ -176,17 +177,193 @@ def filter_rows(rows, platform, case_of, case_ids=None, extra=(),
               （公众号用 appmsgid→台账、B站用产物 h1 / 游戏仓期次、
                 小红书用 out/xhs/<id>/note.json）
     case_ids: 已算好的集合，避免同一轮重复读盘；None 时现算
+    title_of / index: 可选，case_of 认不出时按标题**精确**补认亲（唯一命中才转正）
     """
     pub = case_ids if case_ids is not None else published_case_ids(
         platform, extra=extra)
-    kept, skipped = [], []
+    kept, skipped, resolved = [], [], []
     for r in rows:
         cid = norm(case_of(r))
+        if not cid and title_of:
+            t = title_of(r)
+            cid, _src = resolve_orphan(t, index)
+            if cid:
+                resolved.append((cid, t))
         if cid and cid in pub:
             skipped.append((cid, r))
         else:
             kept.append(r)
-    if verbose and skipped:
-        print("[%s] 跳过 %d 条已发表案例的旧稿：%s"
-              % (label, len(skipped), "、".join(c for c, _ in skipped[:4])))
+    if verbose:
+        if resolved:
+            print("[%s] 补认亲 %d 条（标题精确唯一命中）：%s"
+                  % (label, len(resolved),
+                     "、".join("%s《%s》" % (c, str(t)[:30]) for c, t in resolved[:4])))
+        if skipped:
+            print("[%s] 跳过 %d 条已发表案例的旧稿：%s"
+                  % (label, len(skipped), "、".join(c for c, _ in skipped[:4])))
     return kept, skipped
+
+
+# ---------------------------------------------------------------- 孤儿稿策略（③④）
+
+ORPHAN_REPORT_NAME = "orphan_drafts.json"
+MAX_ORPHANS_PER_RUN = 1
+_DERIVED_SUFFIXES = frozenset({
+    "b2", "tc", "aliyun", "tencentcloud", "csdn", "cnblogs", "zhihu",
+    "xhs", "toutiao", "wechat", "cover", "free", "anti",
+})
+_H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S | re.I)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def norm_title(t):
+    """标题精确匹配用归一：只去空白，不做模糊/相似度匹配。"""
+    return re.sub(r"\s+", "", str(t or "")).strip()
+
+
+def _stem_cid(stem):
+    """产物文件名 → case_id；先剥派生后缀，再由 norm 剥 `ext-` 前缀。"""
+    parts = stem.split("-")
+    while len(parts) > 1 and parts[-1].lower() in _DERIVED_SUFFIXES:
+        parts.pop()
+    return norm("-".join(parts))
+
+
+def _first_h1(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    if path.endswith(".html"):
+        m = _H1_RE.search(text)
+        return _TAG_RE.sub("", m.group(1)).strip() if m else ""
+    for line in text.splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    return ""
+
+
+def build_title_index(data_dir=None, out_dir=None):
+    """只读建「归一标题 → {case_id: 来源}」精确索引，供孤儿补认亲。
+
+    证据源（只收精确命中；同一标题对应多个 case 时保留集合，由
+    `resolve_orphan` 判多义并拒绝自动认亲）：
+      1. `out/articles/*.html|*.md` 首个 h1（case_id 取文件名，剥派生后缀）
+      2. `data/toutiao_titles.json`（标题单一源）
+      3. `data/cases.json`（name / name_en / title）
+    """
+    data_dir = data_dir or DATA
+    out_dir = out_dir or os.path.join(ROOT, "out", "articles")
+    index = {}
+
+    def _add(title, cid, src):
+        nt = norm_title(title)
+        cid = norm(cid)
+        if nt and cid:
+            index.setdefault(nt, {})[cid] = src
+
+    if os.path.isdir(out_dir):
+        for fn in sorted(os.listdir(out_dir)):
+            if not fn.endswith((".html", ".md")):
+                continue
+            cid = _stem_cid(fn.rsplit(".", 1)[0])
+            if not cid:
+                continue
+            try:
+                t = _first_h1(os.path.join(out_dir, fn))
+            except OSError:
+                continue
+            if t:
+                _add(t, cid, "out/articles")
+    try:
+        with open(os.path.join(data_dir, "toutiao_titles.json"),
+                  encoding="utf-8") as f:
+            titles = json.load(f) or {}
+        for cid, rec in titles.items():
+            t = (rec or {}).get("title") if isinstance(rec, dict) else rec
+            if t:
+                _add(t, cid, "toutiao_titles.json")
+    except (OSError, ValueError):
+        pass
+    try:
+        with open(os.path.join(data_dir, "cases.json"), encoding="utf-8") as f:
+            cases = json.load(f) or {}
+        rows = cases.values() if isinstance(cases, dict) else cases
+        for rec in rows:
+            if not isinstance(rec, dict):
+                continue
+            for key in ("name", "name_en", "title"):
+                if rec.get(key):
+                    _add(rec[key], rec.get("id"), "cases.json")
+    except (OSError, ValueError):
+        pass
+    return index
+
+
+def resolve_orphan(title, index=None, data_dir=None, out_dir=None):
+    """按标题精确补认亲。返回 `(cid, source)`；0 命中或多义返回 `("", "")`。
+
+    ⛔ 绝不按相似度投票：标题改过、认不出的稿保持孤儿，由限额策略处理。
+    """
+    if index is None:
+        index = build_title_index(data_dir, out_dir)
+    cids = index.get(norm_title(title)) or {}
+    if len(cids) == 1:
+        cid, src = next(iter(cids.items()))
+        return cid, src
+    return "", ""
+
+
+def partition_orphans(rows, case_of, title_of, id_of=None, index=None,
+                      max_orphans=MAX_ORPHANS_PER_RUN, verbose=True):
+    """在**已排序**的候选上做「补认亲 + 孤儿限额」。返回 `(kept, deferred, report)`。
+
+    · `case_of(r)` 空时按 `title_of(r)` 精确补认亲，唯一命中即转正（非孤儿）；
+    · 真孤儿按最久排序最多放行 `max_orphans` 条，其余进 `deferred` 待人工裁定；
+    · `report` 用于打印与 `write_orphan_report` 落盘，不是台账真值。
+    """
+    kept, deferred, resolved, orphans = [], [], [], []
+    seen = 0
+    for r in rows:
+        try:
+            cid = norm(case_of(r))
+        except Exception:                                   # noqa: BLE001
+            cid = ""
+        title = title_of(r) if title_of else ""
+        if not cid and title:
+            cid, src = resolve_orphan(title, index)
+            if cid:
+                resolved.append({"cid": cid, "title": title, "source": src})
+        if cid:
+            kept.append(r)
+            continue
+        item = {"id": str(id_of(r)) if id_of else "", "title": title}
+        orphans.append(item)
+        if seen < max_orphans:
+            seen += 1
+            kept.append(r)
+        else:
+            deferred.append(item)
+    report = {
+        "total": len(rows), "resolved": resolved,
+        "orphans": orphans, "deferred": deferred,
+        "max_orphans": max_orphans,
+    }
+    if verbose and (resolved or orphans):
+        if resolved:
+            print("[孤儿策略] 补认亲 %d 条（标题精确唯一命中）：%s"
+                  % (len(resolved), "、".join(
+                      "%s《%s》" % (x["cid"], str(x["title"])[:30])
+                      for x in resolved[:4])))
+        if orphans:
+            print("[孤儿策略] 真孤儿 %d 条，本轮最多自动放行 %d 条；"
+                  "暂缓 %d 条待人工裁定：%s"
+                  % (len(orphans), max_orphans, len(deferred),
+                     "、".join(str(x["title"])[:30] for x in deferred[:4]) or "无"))
+    return kept, deferred, report
+
+
+def write_orphan_report(report, path=None):
+    """原子写可观测孤儿清单（仅入口在真发路径显式调用；不碰台账真值）。"""
+    import atomicio
+    p = path or os.path.join(DATA, ORPHAN_REPORT_NAME)
+    atomicio.write_json(p, report, indent=2, newline="", trailing_newline=False)
+    return p

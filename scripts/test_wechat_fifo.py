@@ -392,5 +392,33 @@ class ReadRemoteGuard(unittest.TestCase):
         self.assertIn("a.notify", src)
 
 
+class OrphanPolicy(unittest.TestCase):
+    """2026-12-22 孤儿稿策略 ③④：补认亲 + 每轮限额 1 条。"""
+
+    def test_孤儿限额只作用于chosen不截候选列表(self):
+        drafts = {
+            "wx-1": {"title": "孤儿最久", "update_time": 100},
+            "wx-2": {"title": "孤儿第二", "update_time": 200},
+            "wx-3": {"title": "孤儿第三", "update_time": 300},
+        }
+        (aid, _), rows, st = WF.pick_oldest(
+            drafts, [], case_of=lambda _a: "", title_index={})
+        self.assertEqual(aid, "wx-1")
+        self.assertEqual(len(rows), 3, "--list 仍要看到全部候选")
+        self.assertEqual(st["orphans"], 3)
+        self.assertEqual(st["orphan_deferred"], 2)
+        self.assertEqual(st["orphan_report"]["deferred"][0]["title"], "孤儿第二")
+
+    def test_补认亲唯一命中后按已发剔除(self):
+        drafts = {
+            "wx-1": {"title": "Divine：给站长卖网站挂件", "update_time": 100}}
+        idx = {"Divine：给站长卖网站挂件": {"divine-widgets": "out/articles"}}
+        (aid, _), _, st = WF.pick_oldest(
+            drafts, [], published_cases={"divine-widgets"},
+            case_of=lambda _a: "", title_index=idx)
+        self.assertIsNone(aid)
+        self.assertEqual(st["dup_case"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
