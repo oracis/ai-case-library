@@ -1176,6 +1176,7 @@ def main():
     section("save_json 固定 LF", test_save_json_normalizes_to_lf)
     section("category_cn 英文分类归一", test_category_cn_normalizes_english)
     section("归档条目不回流", test_archive_not_reharvested)
+    section("seen_keys 磁盘缓存按 DATA_DIR 隔离", test_seen_disk_cache_dir_isolation)
     section("drop_keywords 词边界+否定保护", test_drop_keywords_no_substring_false_positive)
     section("种子未收录 ≠ 档案下架", test_tm_seed_unlisted_not_gone)
     section("种子模式刷新陈旧档案", test_tm_seed_refresh)
@@ -1381,6 +1382,53 @@ def test_drop_keywords_no_substring_false_positive():
     # ④ 收入信号放行（TrustMRR 档案 _blob 自带 verified revenue mrr 尾巴）
     ok, reason = flt.verdict("blitzreels verified revenue mrr")
     chk("收入信号放行", ok, reason)
+    print()
+
+
+def test_seen_disk_cache_dir_isolation():
+    """2026-12-22 提速竞态回归：跨运行去重缓存不得跨 DATA_DIR 错配。
+
+    预热线程 `prewarm-dedupe-data` 曾在测试切换 DATA_DIR 后仍写缓存，
+    用新目录的 (mtime_ns, size) 指纹存了旧目录的去重集合 ⇒ 归档条目漏判。
+    """
+    orig_dir = H.DATA_DIR
+    cache = H._seen_cache_file()
+    saved = open(cache, "rb").read() if os.path.isfile(cache) else None
+    try:
+        with tempfile.TemporaryDirectory(prefix="harvest_cache_dir_") as d1:
+            with tempfile.TemporaryDirectory(prefix="harvest_cache_dir_") as d2:
+                H.DATA_DIR = d1
+                H.save_json("inbox_archive", [
+                    {"id": "dir-a-only", "name": "Dir A Only"}])
+                sig = H._dedup_files_sig()
+                H._seen_disk_save(sig, {"ids": {"dir-a-only"},
+                                        "names": set(), "slugs": set()})
+                chk("同目录命中磁盘缓存",
+                    H._seen_disk_load(sig) is not None and
+                    "dir-a-only" in H._seen_disk_load(sig)["ids"])
+
+                # 切到另一个目录、即使伪造相同 sig 也不得命中 A 的集合
+                H.DATA_DIR = d2
+                chk("换 DATA_DIR 后旧缓存失效",
+                    H._seen_disk_load(sig) is None)
+
+                # 预热线程发现 DATA_DIR 已变 ⇒ 立刻放弃，不写缓存
+                called = []
+                orig_seen = H.seen_keys
+                try:
+                    H.seen_keys = lambda: called.append(1)
+                    H._prewarm_dedupe_data(d1)
+                finally:
+                    H.seen_keys = orig_seen
+                chk("预热线程目录漂移即放弃", called == [])
+    finally:
+        H.DATA_DIR = orig_dir
+        if saved is None:
+            if os.path.isfile(cache):
+                os.remove(cache)
+        else:
+            with open(cache, "wb") as fh:
+                fh.write(saved)
     print()
 
 
