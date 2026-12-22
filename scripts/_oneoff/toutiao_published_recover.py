@@ -24,6 +24,34 @@ COVER_JS = ("(function(){var i=document.querySelector('.article-cover-img-wrap i
             "return i?i.src:'';})()")
 
 
+def cover_upload_ready(li_src, disabled):
+    """图库面板上传完成判据：线上 URL（非 blob 预览）+ 确定按钮可用。
+
+    2026-12-22 事故：只等 imgs 增加就点选，拿到 blob 预览、确定按钮 disabled，
+    假成功后发出去仍是旧封面。
+    """
+    return bool(li_src) and not str(li_src).startswith("blob:") \
+        and str(disabled) == "false"
+
+
+def cover_sha_from_url(cover_url):
+    """从头条封面 URL 取 16 位以上 hex sha（用于审核通过后判定封面已换）。"""
+    import re
+    m = re.search(r"tos-cn-i-[^/]+/([0-9a-f]{16,})", str(cover_url or ""))
+    return m.group(1) if m else ""
+
+
+def retitle_ok(title2, target, idx):
+    """改标题成功判据：编辑页回读一致 + 已发表列表按标题命中，缺一不可。"""
+    want = (target or "").strip()
+    return bool(want) and title2.strip() == want and title2 in idx
+
+
+def cover_changed(live, old_src):
+    """换封面成功判据：线上回读有值且不同于旧图 src。"""
+    return bool(live) and live != old_src
+
+
 def _open_editor(cdp, gid):
     url = "https://mp.toutiao.com/profile_v4/graphic/publish?pgc_id=%s" % gid
     tid = cdp.new_target(url)["id"]
@@ -87,8 +115,7 @@ def main():
                         cover_url = (aa.get("CoverImage") or {}).get("ImageURL") or ""
                         status = aa.get("StatusDesc") or ""
                         break
-                m = re.search(r"tos-cn-i-[^/]+/([0-9a-f]{16,})", cover_url)
-                sha = m.group(1) if m else ""
+                sha = cover_sha_from_url(cover_url)
                 print("[%d] status=%s cover_sha=%s" % (i, status, sha[:16]), flush=True)
                 if sha and not sha.startswith(old_sha):
                     print("✅ 审核通过，封面已换成新图: %s" % cover_url[:160])
@@ -159,7 +186,7 @@ def main():
                     li_src = str(box.eval("""(function(){var e=document.querySelector('.upload-image-panel .image-list li img');return e?e.getAttribute('src'):'';})()""") or "")
                     dis = str(box.eval("""(function(){var e=document.querySelector('.upload-image-panel .confirm-btns button.byte-btn-primary');return e?String(e.disabled):'?';})()""") or "")
                     print("  [%d] state=%s src=%s disabled=%s" % (i, s, li_src[:80], dis))
-                    if li_src and not li_src.startswith("blob:") and dis == "false":
+                    if cover_upload_ready(li_src, dis):
                         break
                 detail = """(function(){
                   var li=[].slice.call(document.querySelectorAll('.upload-image-panel .image-list li')).map(function(e){return e.className+'|'+((e.querySelector('img')||{}).src||'').slice(0,120);});
@@ -228,7 +255,7 @@ def main():
                 time.sleep(1.5)
                 li_src = str(box.eval(li_src_js) or "")
                 dis = str(box.eval(dis_js) or "")
-                if li_src and not li_src.startswith("blob:") and dis == "false":
+                if cover_upload_ready(li_src, dis):
                     print("  [%d] 上传完成: %s" % (i, li_src[:120]))
                     ready = True
                     break
@@ -279,9 +306,9 @@ def main():
     idx = T.published_index(cdp)
     print("已发表列表命中: %s" % (title2 in idx))
     if a.retitle:
-        ok = title2 == a.retitle.strip() and title2 in idx
+        ok = retitle_ok(title2, a.retitle, idx)
         print("✅ 标题已改：%s" % title2 if ok else "⚠ 标题未生效，需等审核或人工复核")
-    elif live and live != old_src:
+    elif cover_changed(live, old_src):
         print("✅ 封面已换（线上编辑页 src 不同于旧图）")
     else:
         print("⚠ 回读未确认封面变化，需人工复核")

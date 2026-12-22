@@ -2501,3 +2501,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **公众号 case_id 更正**：正文原写 `ext-ep-008-mindustry` 有误，台账真值是 `ep-008-mindustry`；`2247485235` 为群发后 `published_appmsgid`（红线 #25），db `remote_id` 仍是 `100001252`，两值不可混用。
 - **阿里云 1803562 已过审**：改标题后曾重进审核（写作当时状态），13:17 `yun_state.judge` 匿名回读 HTTP 200 / 66074B / 标题命中 / 无审核横幅 ⇒ `published`；按 #380 判据把 db 与 `yun_finalize.json` 单条同步为 `published`（`published_at` 沿用提交时点 12:17，不吃新档期；`al_url` 回填 `https://developer.aliyun.com/article/1803562`）。
 - **验收口径归一**：原写「263 项 OK（不同批次口径 197/293 项）」三数并列、无当前可复现口径，已替换为上列 5 套件实测 411 项 OK。
+
+## #387 线上原地改脚本回归测试 + 占位封面通用判据（12-22，固化 #386 复发防线）
+
+- **线上修复脚本单测**：5 个 `scripts/_oneoff/` 脚本抽出可离线验证的纯函数、CLI 行为不变——`csdn_retitle.py`（`replace_h1` / `build_payload` / `readback_checks`）、`toutiao_published_recover.py`（`cover_upload_ready` / `cover_sha_from_url` / `retitle_ok` / `cover_changed`）、`bili_published_recover.py`（`cover_url_sha` / `cover_first_url` / `cover_swapped`）、`scale_preview.py`（修 `read_png` / `write_png` 未关文件的 ResourceWarning）、`sync_ep019_to_caselib.py`（`normalize_html_h1` / `normalize_md_h1`，顶层收进 `main()` 使 import 零写盘副作用）。新增 `scripts/test_online_fix_scripts.py`（21 项，全离线零 CDP），钉死 blob 预览与确定按钮 disabled 不算上传成功、`saveArticle` 用 `id` 而非 `articleId`、封面/标签/正文零 diff、标题须编辑页+列表双回读、B站封面 sha 须命中新图且不同于旧图、找不到 h1 即拒绝。`.githooks/pre-commit` 第 5 道闸追加 `test_online_fix_scripts`，`--also` 覆盖 5 脚本与新测试。
+- **占位封面通用判据**：`scripts/publish_guard.py` 新增 `_png_idat_stats()` + `is_generic_placeholder_cover()`，`is_placeholder_cover()` 从「3 份已知 sha256 黑名单」升级为「黑名单 + 通用 IDAT 压缩流熵判据」（零依赖、只读、不解码像素）：规则 A `ent<4.2 & uniq<180`、规则 B `ratio<0.012 & uniq<200 & mid_ent<5.6`。全库 203 份封面实测 22 命中（6 已知 + 16 新识别的通用几何图）、181 份专属封面零误杀；另造新 sha 的 800×450 红蓝几何图亦拦截。`scripts/test_publish_guard.py` 增 3 项（新 sha 几何图 / 真实封面零误杀 / 非 PNG 不误判），总 82 项 OK。
+- **配套游戏仓**：`D:/open-source-games` 提交 `2526c14`（46 份源稿标题去期号归一 + 第 4 道闸 + ep-017/019 与既有 9 处改动入库），以 `data/toutiao_titles.json` 为单一源，标题行残留期号 0。
+- **验收**：`test_online_fix_scripts` 21 项 OK（`-W error::ResourceWarning`）、`test_publish_guard` 82 项 OK、第 5 道闸联合 185 项 OK（164 B站 + 21 新增）、暂存新测试后七道闸全过；`.miora` 伴随文件不提交（同 #385）。

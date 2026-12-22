@@ -111,6 +111,64 @@ def fetch_remote(port, aid, timeout=45):
         cdp.close()
 
 
+def replace_h1(old_md, old_html, title):
+    """只换正文首行 `# ...` 与 HTML 首个 <h1>，其余正文零 diff。
+
+    纯函数（供单测钉死），首行/<h1> 缺失即 SystemExit，绝不部分替换。
+    """
+    import html as _html
+    import re as _re
+    if not old_md.startswith("# "):
+        raise SystemExit("x 线上 markdowncontent 首行不是 `# ` 标题，拒绝替换")
+    first, sep, rest = old_md.partition("\n")
+    new_md = "# " + title + sep + rest
+    m = _re.search(r"(<h1[^>]*>)(.*?)(</h1>)", old_html, _re.S)
+    if not m:
+        raise SystemExit("x 线上 content 里找不到 <h1>，拒绝替换")
+    new_html = old_html[:m.start(2)] + _html.escape(title) + old_html[m.end(2):]
+    return new_md, new_html
+
+
+def build_payload(aid, title, new_md, new_html, old):
+    """saveArticle 回传体：id 字段（非 articleId）、封面/标签原样回传，绝不新建。"""
+    payload = {
+        "id": str(aid),
+        "title": title,
+        "markdowncontent": new_md,
+        "content": new_html,
+        "readType": "public",
+        "pubStatus": "publish",
+        "tags": old.get("tags") or "人工智能",
+        "status": 0,
+        "source": "pc_mdeditor",
+        "type": "original",
+    }
+    covers = list(old.get("cover_images") or [])
+    ctype = old.get("cover_type")
+    if covers:
+        payload["cover_images"] = covers
+    if ctype is not None:
+        payload["cover_type"] = ctype
+    return payload
+
+
+def readback_checks(old, new, title, new_md, new_html, old_covers):
+    """独立回读判据：标题/正文/封面全一致 + 无旧期号 + status=1 才算改成功。"""
+    checks = {
+        "title_new": (new.get("title") or "").strip() == title,
+        "md_same": (new.get("markdowncontent") or "") == new_md,
+        "html_same": (new.get("content") or "") == new_html,
+        "cover_same": list(new.get("cover_images") or []) == old_covers,
+        "status": new.get("status"),
+        "remote_title": new.get("title"),
+        "remote_md_head": (new.get("markdowncontent") or "")[:40],
+        "old_episode_left": "游戏厅第19期" in (new.get("markdowncontent") or ""),
+    }
+    ok = all(checks[k] for k in ("title_new", "md_same", "html_same", "cover_same")) \
+        and not checks["old_episode_left"] and str(checks["status"]) == "1"
+    return checks, ok
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aid", default="172876214")
@@ -139,19 +197,12 @@ def main():
           % (old_tags, old_ctype, json.dumps(old_covers, ensure_ascii=False)))
     new_md, new_html = old_md, old_html
     if a.replace_h1:
-        import html as _html
-        if not old_md.startswith("# "):
-            raise SystemExit("x 线上 markdowncontent 首行不是 `# ` 标题，拒绝替换")
-        first, sep, rest = old_md.partition("\n")
-        old_h1_md = first[2:].strip()
-        new_md = "# " + title + sep + rest
         import re as _re
+        old_h1_md = old_md.partition("\n")[0][2:].strip()
         m = _re.search(r"(<h1[^>]*>)(.*?)(</h1>)", old_html, _re.S)
-        if not m:
-            raise SystemExit("x 线上 content 里找不到 <h1>，拒绝替换")
-        new_html = old_html[:m.start(2)] + _html.escape(title) + old_html[m.end(2):]
+        new_md, new_html = replace_h1(old_md, old_html, title)
         print("  正文首行替换：md「%s」→「%s」；html h1「%s」→「%s」"
-              % (old_h1_md, title, m.group(2), title))
+              % (old_h1_md, title, m.group(2) if m else "", title))
 
     if (old.get("title") or "").strip() == title and not a.replace_h1:
         print("✓ 线上标题已一致，无需更新")
@@ -161,22 +212,7 @@ def main():
               % (a.aid, title, "首行已换" if a.replace_h1 else "原样"))
         return 0
 
-    payload = {
-        "id": str(a.aid),
-        "title": title,
-        "markdowncontent": new_md,
-        "content": new_html,
-        "readType": "public",
-        "pubStatus": "publish",
-        "tags": old_tags,
-        "status": 0,
-        "source": "pc_mdeditor",
-        "type": "original",
-    }
-    if old_covers:
-        payload["cover_images"] = old_covers
-    if old_ctype is not None:
-        payload["cover_type"] = old_ctype
+    payload = build_payload(a.aid, title, new_md, new_html, old)
     st, body = C.api("/blog-console-api/v3/mdeditor/saveArticle",
                      data=payload, via="browser")
     if not (isinstance(body, dict) and body.get("code") == 200):
@@ -187,19 +223,8 @@ def main():
     print("… 等 15s 再独立回读 getArticle")
     time.sleep(15)
     new = fetch_remote(a.port, a.aid)
-    checks = {
-        "title_new": (new.get("title") or "").strip() == title,
-        "md_same": (new.get("markdowncontent") or "") == new_md,
-        "html_same": (new.get("content") or "") == new_html,
-        "cover_same": list(new.get("cover_images") or []) == old_covers,
-        "status": new.get("status"),
-        "remote_title": new.get("title"),
-        "remote_md_head": (new.get("markdowncontent") or "")[:40],
-        "old_episode_left": "游戏厅第19期" in (new.get("markdowncontent") or ""),
-    }
+    checks, ok = readback_checks(old, new, title, new_md, new_html, old_covers)
     print(json.dumps(checks, ensure_ascii=False, indent=2))
-    ok = all(checks[k] for k in ("title_new", "md_same", "html_same", "cover_same")) \
-        and not checks["old_episode_left"] and str(checks["status"]) == "1"
     print("结论：%s" % ("✅ 线上标题与正文首行已改、其余正文/封面零 diff" if ok
                       else "❌ 回读未全过，别当成功"))
     return 0 if ok else 1
