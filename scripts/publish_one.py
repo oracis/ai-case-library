@@ -26,6 +26,7 @@
 | `katex` | KaTeX 平台 `$` 把数字吃成公式 | `katex_money_fix.scan_file()` |
 | `tt` | 头条社区规范 block 级命中 | `tt_compliance.scan()` |
 | `genre` | 腾讯云只收技术向：标题带金额/MRR 必被驳 | 本文件 |
+| `tcpromo` | 腾讯云推广引流闸：首段产品名直出 / 下载试用导流话术 / 商业运营视角 | `tc_content_guard.check()` |
 | `title` | 标题超平台上限 / 硬截断 / 空壳模板 / AI 套话 / 金额与 `$` | `publish_guard.scan_title()` |
 | `template` | 管线水印 / 罐头来源句 / 每篇同一串栏目 / 知乎导流 | `publish_guard.scan_content()` |
 | `preflight` | 发前内容质检：注释被 escape 成可见文本 / 公众号裸样式 / 无 h2 / 薄稿（按形态选字数口径） | `publish_preflight.check()` |
@@ -61,6 +62,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -145,14 +147,14 @@ BASE_GATES = ("dedupe", "draft", "link", "title", "template", "preflight",
 EXTRA_GATES = {
     "toutiao": ("tt",),                       # 头条社区规范（11-02 禁言根因）
     "csdn": ("katex", "rules"),               # KaTeX + CSDN 创作规范
-    "tencentcloud": ("katex", "genre", "remote"),   # + 体裁闸 + 远端草稿闸
+    "tencentcloud": ("katex", "genre", "tcpromo", "remote"),  # + 体裁闸 + 引流闸 + 远端草稿闸
     "aliyun": ("katex", "remote"),
 }
 
 # 全量闸的唯一次序。BASE 与 EXTRA 都按这张表归位（声明顺序不影响执行顺序），
 # 新增一道闸必须先在表里登记位置。
 GATE_ORDER = (
-    "dedupe", "draft", "link", "katex", "tt", "genre", "rules",
+    "dedupe", "draft", "link", "katex", "tt", "genre", "tcpromo", "rules",
     "title", "template", "preflight", "cover", "cover_remote", "remote",
 )
 
@@ -414,6 +416,29 @@ def _gate_genre(platform, case, pack, **kw):
     return True, "技术向标题：%s" % head[:24]
 
 
+def _gate_tcpromo(platform, case, pack, **kw):
+    """腾讯云推广引流闸：官方《内容推荐审核规范》零容忍第 6 条 + 投稿指南。
+
+    判据单一源在 `tc_content_guard.check()`；这里只负责取标题/正文/摘要。
+    此前 genre 闸只查标题金额词，放过了整篇围绕第三方商业工具展开的产品宣传稿
+    （2026-12-22 的 2818056 被机审判「内容包含广告/引流信息」）。
+    """
+    if not pack:
+        return False, "没有产物路径 ⇒ 腾讯云引流闸无法生效（先补稿）"
+    try:
+        import tc_content_guard as TCG
+    except Exception as e:                                 # noqa: BLE001
+        return False, "腾讯云引流判据模块不可用（%s）⇒ 不能当通过" % str(e)[:80]
+    text, is_html, _src = _pack_body(pack)
+    title = G.title_of(pack)
+    body = re.sub(r"<!--.*?-->", "", text or "", flags=re.S)
+    if is_html:
+        body = re.sub(r"<[^>]+>", " ", body)
+    body = re.sub(r"^\s*#{1,6}\s+.*$", "", body or "", flags=re.M).strip()
+    abstract = next((p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()), "")
+    return TCG.check(title, body, abstract)
+
+
 def _gate_cover(platform, case, pack, **kw):
     """封面：本地有资源 + 对 `--file` 平台确认发布命令真的带 `--cover`。
 
@@ -656,6 +681,7 @@ def _gate_remote(platform, case, pack, draft_override=None, **kw):
 GATE_FN = {
     "dedupe": _gate_dedupe, "draft": _gate_draft, "link": _gate_link,
     "katex": _gate_katex, "tt": _gate_tt, "genre": _gate_genre,
+    "tcpromo": _gate_tcpromo,
     "cover": _gate_cover, "rules": _gate_rules,
     "cover_remote": _gate_cover_remote,
     "title": _gate_title, "template": _gate_template,

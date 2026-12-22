@@ -84,6 +84,15 @@ JOBS = {
         "old_titles": ["VVVVVV，没有跳跃键的跳跃游戏"],
         "new_title": "VVVVVV，没有跳跃键的跳跃游戏",
     },
+    # 2026-12-22：2818056 驳回（内容包含广告/引流信息），用纯工程稿 + 无文字中性封面原地重提
+    "downconvert-sketchup-files": {
+        "article": "2818056",
+        "draft": "367570",
+        "file": "drafts/newbatch/tencentcloud/downconvert-sketchup-files.md",
+        "cover": "out/toutiao/downconvert-sketchup-files/cover-tc-neutral.png",
+        "old_titles": ["SketchUp 文件版本转换工具的格式兼容与保真问题"],
+        "new_title": "三维模型文件的跨版本迁移：能力集差异与语义保真",
+    },
 }
 
 LIST_JS = """(async function(){
@@ -279,31 +288,40 @@ def main():
         r = cdp.eval("""(function(){var r=document.querySelectorAll('.t-radio__former');
             if(!r.length) return null; r[0].click(); return !!r[0].checked;})()""")
         st["origin"] = r
-    # 标签：已有则不动，没有才真实键盘点候选
+    # 标签：已有则不动，没有才真实键盘点候选。
+    # 2026-12-22：搜索接口对「架构设计」返回「未找到…相关标签」，
+    # 而默认下拉列表里有中性技术标签可选 ⇒ 目标词未命中时按白名单回退。
+    FALLBACK_TAGS = ("存储技术", "容器技术", "NLP技术", "无线技术", "可穿戴技术")
     if not st.get("tags") and not st.get("tag_input_value"):
-        tag = "架构设计"
         p = F._pos_of(cdp, "document.querySelectorAll('.cdc-tags-input__input')[0]")
         if not isinstance(p, dict):
             raise SystemExit("✗ 找不到标签输入框")
         F._click_real(cdp, p)
         time.sleep(1)
-        for ch in tag:
-            cdp.send("Input.dispatchKeyEvent", {"type": "char", "text": ch})
-            time.sleep(0.12)
-        time.sleep(3)
-        opt_js = """
-          [].filter.call(document.querySelectorAll('li,div[class*=option],span,div'),
-            function(e){ return e.offsetParent !== null
-              && (e.textContent||'').trim() === %s
-              && e.children.length === 0; })[0]""" % json.dumps(tag)
+        tag = None
         opt = None
-        for _ in range(15):
+        for candidate in ("架构设计",) + FALLBACK_TAGS:
+            # 用原生 setter 清空，避免 Ctrl+A 事件未生效导致输入串累积
+            cdp.eval("""(function(){var t=document.querySelectorAll('.cdc-tags-input__input')[0];
+              var s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;
+              s.call(t,''); t.dispatchEvent(new Event('input',{bubbles:true}));})()""")
+            time.sleep(0.4)
+            for ch in candidate:
+                cdp.send("Input.dispatchKeyEvent", {"type": "char", "text": ch})
+                time.sleep(0.12)
+            time.sleep(2.0)
+            opt_js = """
+              [].filter.call(document.querySelectorAll('li,div[class*=option],span,div'),
+                function(e){ return e.offsetParent !== null
+                  && (e.textContent||'').trim() === %s
+                  && e.children.length === 0; })[0]""" % json.dumps(candidate)
             opt = F._pos_of(cdp, opt_js)
             if isinstance(opt, dict):
+                tag = candidate
                 break
-            time.sleep(0.4)
+            log("标签候选未出现，换下一个:", candidate)
         if not isinstance(opt, dict):
-            raise SystemExit("✗ 标签候选没出现")
+            raise SystemExit("✗ 所有候选标签都没出现")
         F._click_real(cdp, opt)
         time.sleep(2)
         zone = str(cdp.eval("(document.querySelector('.cdc-tags-input')||{}).innerText||'") or "")
