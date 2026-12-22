@@ -1878,5 +1878,35 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-21 08:47:10"
+ },
+ "ext-ep-019-vvvvvv-2026-12-22-1": {
+  "case": "ext-ep-019-vvvvvv",
+  "title": "游戏厅第19期：VVVVVV",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1771659",
+    "url": "https://developer.aliyun.com/article/new?edit=1771659#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/ext-ep-019-vvvvvv.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-22 12:17:38"
+ },
+ "ext-ep-019-vvvvvv-2026-12-22-2": {
+  "case": "ext-ep-019-vvvvvv",
+  "title": "VVVVVV，没有跳跃键的跳跃游戏",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "367410",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=367410"
+   }
+  },
+  "category": "人工智能",
+  "cover": "",
+  "via": "cdp-9228",
+  "ts": "2026-12-22 12:24:08"
  }
 }

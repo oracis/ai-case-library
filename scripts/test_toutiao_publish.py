@@ -221,6 +221,14 @@ class TestTitle(unittest.TestCase):
         self.assertTrue(t)
         self.assertLessEqual(len(t), tp.TITLE_MAX)
 
+    def test_ext_ep_标题表优先且无期号(self):
+        """2026-12-22 事故：合成 case 的 name 带「第N期」，API 发布漏期号。"""
+        c = {"id": "ext-ep-019-vvvvvv", "name": "游戏厅第19期：VVVVVV"}
+        t = tp.make_toutiao_title(c)
+        self.assertEqual(t, tp.title_entry(c["id"])[0])
+        self.assertNotIn("第19期", t)
+        self.assertLessEqual(len(t), tp.TITLE_MAX)
+
 
 class TestTruncateTitle(unittest.TestCase):
     """_truncate_title 回归锁（2026-10-17，wpconvert 残渣标题事故）。

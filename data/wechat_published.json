@@ -913,5 +913,13 @@
     "appmsgid": "2247483775",
     "file": "",
     "url": "https://mp.weixin.qq.com/s/cvS0bE9xKnEdn5GO2wmZeA"
+  },
+  "ep-008-mindustry": {
+    "title": "游戏厅：Mindustry：开源沙盒游戏，塔防+即时战略，源码索引，自编译，需原版素材",
+    "status": "published",
+    "published_at": "2026-12-22 12:26",
+    "appmsgid": "100001252",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485235",
+    "verified_at": "2026-12-22 12:26"
   }
 }

@@ -132,12 +132,27 @@ def test_cover_selector_primary_is_element_ui():
         "`.el-upload__input` 必须排在老选择器之前（否则又去点那个恒空的 input）"
 
 
+def test_cover_preview_excludes_old_covers():
+    """2026-12-22：新抽屉里 `.preview-box img.preview` 是旧封面，不许短路返回。
+
+    上传前先记 DOM 里已有的 csdnimg URL，JS_PREVIEW 必须排除它们再取最大宽度，
+    否则旧封面（1200 宽）会盖过新图（1400 宽），线上 og:image 一直不换。
+    """
+    import csdn_set_cover as SC
+    assert "querySelector('.preview-box img.preview')" not in SC.JS_PREVIEW
+    assert "exclude" in SC.JS_PREVIEW
+    assert "JS_OLD_COVERS" in dir(SC)
+    src = SC.JS_PREVIEW % json.dumps(["https://i-blog.csdnimg.cn/direct/old.png"])
+    assert "old.png" in src and "exclude" in src
+
+
 def test_cover_size_guard():
     """>2MB 封面必须被拦下并缩图，不许硬喂（实测喂进去 40s 无回图）。"""
     import tempfile
     import csdn_set_cover as SC
     assert SC.COVER_MAX_BYTES == 2 * 1024 * 1024
-    assert SC.COVER_TARGET_WIDTH <= 960
+    # 2026-12-06：700/960 宽会被 JS_PREVIEW 的 `>=1000` 判据判成旧图，现为 1400
+    assert SC.COVER_TARGET_WIDTH == 1400
     # 小图：原样返回，不重写文件
     tmp = tempfile.mkdtemp()
     small = os.path.join(tmp, "s.png")
@@ -166,5 +181,6 @@ if __name__ == "__main__":
     test_browser_sign_post_shape()
     test_draft_payload_is_draft_not_publish()
     test_cover_selector_primary_is_element_ui()
+    test_cover_preview_excludes_old_covers()
     test_cover_size_guard()
-    print("csdn_publish selftest: 8/8 PASS")
+    print("csdn_publish selftest: 9/9 PASS")

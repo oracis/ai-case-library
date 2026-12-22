@@ -32,6 +32,7 @@
 """
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -72,6 +73,12 @@ TITLE_MAX = {
 # 已发表文章标题微信只让改 3 个字 ⇒ 必须在建稿前挡住，事后改不动。
 # 单个 ASCII `-` 放行（AI-native / v0 之类正当写法）。
 TITLE_DASH = re.compile(r"——|—|–|－|--")
+
+# 标题禁期号/栏目前缀（2026-12-22 用户截图「为什么有序号？在头条有序号？」）：
+# 2026-10-31 已定「所有期去掉期号、去栏目前缀」，但游戏仓 ep-019 的 h1
+# 「游戏厅第19期：VVVVVV」经 API 发布路径绕过标题表漏到线上，已发文章改标题
+# 还要重进审核（阿里云甚至撞滑块）。把判据钉在发布总闸，任何入口都不许带期号。
+TITLE_EPISODE = re.compile(r"第\s*\d+\s*期")
 
 # 一段里 ≥2 个 `$` 会被 KaTeX 吃成公式（PLAYBOOK-platforms）
 KATEX_PLATFORMS = ("csdn", "tencentcloud", "aliyun")
@@ -519,6 +526,12 @@ def scan_title(platform, title, pack=None, published=False):
                     "detail": "命中「%s」⇒ 标题不能用破折号，改成冒号/逗号或完整句子；"
                               "已发表文章只让改 3 个字，事后改不动"
                               % TITLE_DASH.search(t).group(0)})
+    if TITLE_EPISODE.search(t):
+        out.append({"level": "warn" if published else "block",
+                    "rule": "标题带期号",
+                    "detail": "命中「%s」⇒ 标题一律去掉期号与栏目前缀，写产品/游戏名 + 钩子；"
+                              "已发布改标题要重进审核，必须在建稿前挡住"
+                              % TITLE_EPISODE.search(t).group(0)})
     if re.search(TITLE_TEMPLATE, t):
         out.append({"level": "block", "rule": "空壳/机械模板标题",
                     "detail": "命中笼统模板（%s）⇒ 要给「做什么 + 可核验数字」，不是栏目名"
@@ -675,14 +688,38 @@ def cover_of(case):
     return ""
 
 
+# 通用几何占位图指纹（2026-12-22 用户截图「游戏稿的封面错了，应该是游戏特有封面」）：
+# 游戏仓 `_oneoff_build_ep019.py` 用标准库确定性画了 1200×675 深蓝+蓝带的
+# 中性几何 PNG 当 cover.png，同步脚本原样拷到案例库，6 个平台发出去全是占位图。
+# 旧闸只查「文件存在」，于是全绿放行。登记这几份确定性指纹，命中即 block；
+# 以后新增占位图生成器时同步把 sha256 加进来（别靠人工记得换图）。
+PLACEHOLDER_COVER_SHA256 = frozenset({
+    "3946e8143ff1b46f90d7072845c9a8c97656b4c52a9116514280dd02e746f543",
+    "92d7fa8b5e3b9ede9951bbdcf05b2812681f16de1960011bd5fc2974dee8c9ab",
+    "dbea737a38def4e80afd701b7c5e5b66dde83dc00fc48b2c4c5dedfd1950fea5",
+})
+
+
+def is_placeholder_cover(path):
+    """封面是否为已知通用几何占位图（只读，按 sha256 判定）。"""
+    if not path or not os.path.isfile(path):
+        return False
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest() in PLACEHOLDER_COVER_SHA256
+
+
 def check_cover(platform, case):
     """返回 {ok, path, detail}。
 
-    ⚠ 只保证「本地有资源 + 命令会带封面参数」；**平台侧是否真的落库**
-    仍需 `VERIFY_HINT` 的回读（腾讯云 `tc_manage.py status` / CSDN
+    ⚠ 只保证「本地有资源、不是通用占位图 + 命令会带封面参数」；**平台侧是否
+    真的落库**仍需 `VERIFY_HINT` 的回读（腾讯云 `tc_manage.py status` / CSDN
     `csdn_list_drafts.py`）。别把本地有图写成「封面已设置」。
     """
     p = cover_of(case)
+    if is_placeholder_cover(p):
+        return {"ok": False, "path": p, "detail":
+                "命中通用几何占位图（标准库生成的深蓝分界带 PNG）⇒ 必须换成该游戏/"
+                "该案例的专属封面，禁止带占位图发布"}
     if platform not in COVER_REQUIRED:
         return {"ok": True, "path": p, "detail": "该平台不强制封面"}
     if not p:

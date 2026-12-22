@@ -70,6 +70,19 @@ class TitleScan(unittest.TestCase):
         self.assertFalse(any(f["level"] == "block"
                              for f in G.scan_title("wechat", t, published=True)))
 
+    def test_episode_number_blocked(self):
+        """2026-12-22 游戏厅第19期漏到线上：标题一律不许带期号。"""
+        t = "游戏厅第19期：VVVVVV"
+        fs = G.scan_title("toutiao", t)
+        self.assertIn("标题带期号", {f["rule"] for f in fs})
+        self.assertTrue(any(f["level"] == "block" for f in fs))
+        # 已发表产物降 warn，别把全仓体检锁死
+        self.assertFalse(any(f["level"] == "block"
+                             for f in G.scan_title("toutiao", t, published=True)))
+        # 无期号的钩子标题放行
+        self.assertNotIn("标题带期号",
+                         self.rules("toutiao", "VVVVVV，没有跳跃键的跳跃游戏"))
+
     def test_over_limit_blocked(self):
         t = "用麦当劳官方接口查了一下，我的积分正在悄悄过期" * 2
         self.assertIn("标题超平台上限", self.rules("toutiao", t))
@@ -633,6 +646,32 @@ class CoverAndCmd(unittest.TestCase):
     def test_missing_cover_blocked(self):
         r = G.check_cover("tencentcloud", "no-such-case-xyz")
         self.assertFalse(r["ok"])
+
+    def test_placeholder_cover_blocked(self):
+        """通用几何占位图不许过闸（2026-12-22 游戏稿封面事故）。"""
+        import hashlib
+        import os
+        import tempfile
+        from unittest import mock
+        sample = b"deterministic-geometric-placeholder"
+        h = hashlib.sha256(sample).hexdigest()
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(sample)
+            p = f.name
+        try:
+            with mock.patch.object(G, "PLACEHOLDER_COVER_SHA256", frozenset({h})):
+                self.assertTrue(G.is_placeholder_cover(p))
+                with mock.patch.object(G, "cover_of", return_value=p):
+                    r = G.check_cover("toutiao", "ext-ep-019-vvvvvv")
+                    self.assertFalse(r["ok"])
+                    self.assertIn("占位图", r["detail"])
+        finally:
+            os.unlink(p)
+
+    def test_known_ep019_placeholder_registered(self):
+        self.assertIn(
+            "92d7fa8b5e3b9ede9951bbdcf05b2812681f16de1960011bd5fc2974dee8c9ab",
+            G.PLACEHOLDER_COVER_SHA256)
 
     def test_cover_remote_never_claims_ok_without_record(self):
         """没有回读记录 ⇒ 只能出 warn，绝不能变成「✓ 封面没问题」。"""

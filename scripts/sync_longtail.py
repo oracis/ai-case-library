@@ -373,6 +373,9 @@ def main():
         raise SystemExit("草稿不存在: %s" % src)
     case = args.case or os.path.splitext(os.path.basename(src))[0]
     title, body = read_draft(src)
+    # ext-ep-* 一律以标题表为准并去期号（2026-12-22 头条/阿里云事故）
+    from ext_ep_title import title_for
+    title = title_for(case, title)
     import re
     if re.search(r"[$¥€£]\s*\d|\d[\d,.]*\s*(?:美元|美金|美刀|元|万|亿|RMB|USD|MRR|ARR)",
                  title, re.I):

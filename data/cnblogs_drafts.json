@@ -421,10 +421,10 @@
   },
   "ext-ep-016-supertuxkart": {
     "post_id": "23929998",
-    "title": "游戏厅第16期：SuperTuxKart",
+    "title": "SuperTuxKart：代码与美术分仓的开源卡丁车",
     "url": "https://www.cnblogs.com/thing-explainer/p/23929998",
     "status": "published",
-    "ts": "2026-12-10 12:11:40"
+    "ts": "2026-12-22 13:08:50"
   },
   "calendesk-tc": {
     "post_id": "23941558",
@@ -502,5 +502,12 @@
     "url": "https://www.cnblogs.com/thing-explainer/p/24031168",
     "status": "published",
     "ts": "2026-12-21 08:02:19"
+  },
+  "ext-ep-019-vvvvvv": {
+    "post_id": "24041842",
+    "title": "VVVVVV，没有跳跃键的跳跃游戏",
+    "url": "https://www.cnblogs.com/thing-explainer/p/24041842",
+    "status": "published",
+    "ts": "2026-12-22 13:02:01"
   }
 }

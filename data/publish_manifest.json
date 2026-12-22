@@ -2403,6 +2403,13 @@
       "state": "published",
       "title": "用 C# 重写红警：读 OpenRA 的 Mod 机制"
     },
+    "bilibili": {
+      "at": "2026-12-22 08:58 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-22 08:58",
+      "remote_id": "54497405",
+      "state": "published",
+      "title": "OpenRA：C# 重写的红警"
+    },
     "bilibili2": {
       "at": "2026-11-16 09:40",
       "attempt": 0,
@@ -2639,6 +2646,15 @@
       "remote_id": "54471871",
       "state": "published",
       "title": "The Powder Toy：用 C++ 模拟上百种元素的物理沙盒"
+    }
+  },
+  "ext-ep-019-vvvvvv": {
+    "bilibili2": {
+      "at": "2026-12-22 09:08 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-22 09:08",
+      "remote_id": "54497572",
+      "state": "published",
+      "title": "VVVVVV：一键反转重力的平台跳跃源码拆解"
     }
   },
   "ext-top-arcade-78": {

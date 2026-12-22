@@ -496,7 +496,13 @@ def _gate_dedupe(platform, case, pack, force=False, allow_existing_draft=False,
 
 def _gate_title(platform, case, pack, **kw):
     """标题：平台上限 / 硬截断 / 空壳模板 / AI 套话 / 金额与 `$`。"""
+    from ext_ep_title import title_for
     t = G.title_of(pack)
+    # ext-ep-* 的标题表是单一真值：产物 h1 必须与之相符，不许带期号发到线上
+    want = title_for(case, "")
+    if want and t != want:
+        return False, ("产物标题「%s」与标题表「%s」不一致（禁带期号）⇒ 先改产物 h1"
+                       % (t[:24], want[:24]))
     if not t and pack and os.path.isdir(pack):
         # 目录产物读标题：`title_of()` 已按 meta.json → note.json 找。
         # 两个都没有就是产物残缺（或 build 换了文件名），不能靠

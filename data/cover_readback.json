@@ -607,6 +607,43 @@
    "state": "ok"
   }
  },
+ "ext-ep-019-vvvvvv": {
+  "aliyun": {
+   "at": "2026-12-22 12:54:05",
+   "evidence": "文章页 h1/title 已改为「VVVVVV，没有跳跃键的跳跃游戏」，审核横幅存在（改已发布重进审核）；首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_533f832b2fe34c17b8860c2bbd705927.png",
+   "remote_id": "1803562",
+   "source": "aliyun_retitle",
+   "state": "ok"
+  },
+  "bilibili2": {
+   "at": "2026-12-22 09:07:46",
+   "evidence": "aid=383061 image_urls=http://article.biliimg.com/bfs/article/abc8101c93721b3ea3a02a2be581e5b6c843e299.png",
+   "remote_id": "",
+   "source": "publish-time",
+   "state": "ok"
+  },
+  "csdn": {
+   "at": "2026-12-22 12:06:32",
+   "evidence": "公开页 og:image=https://i-blog.csdnimg.cn/direct/06afdc648c4946e5b55cf6d516c54697.png（像素街机游戏厅封面，1950822B；官方 saveArticle cover_images 写回，页面状态「公开」无审核横幅）",
+   "remote_id": "172876214",
+   "source": "csdn_set_cover",
+   "state": "ok"
+  },
+  "toutiao": {
+   "at": "2026-12-22 12:06:32",
+   "evidence": "编辑页回读封面 src=https://p3-sign.toutiaoimg.com/tos-cn-i-6w9my0ksvp/66f328c2dee64b4399c13a92f6e2be99...（新游戏厅封面）；已发表列表按新标题「VVVVVV，没有跳跃键的跳跃游戏」命中 gid=7721925694279647786",
+   "remote_id": "7721925694279647786",
+   "source": "toutiao_published_recover",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-22 12:54:05",
+   "evidence": "驳回稿原地改稿重提，articleList pic 从 5c7e2ced… 换成 ffc988ad…（像素街机游戏厅封面），hs=1 审核中",
+   "remote_id": "2817776",
+   "source": "resubmit_tc_rejected",
+   "state": "ok"
+  }
+ },
  "ext-nethack": {
   "aliyun": {
    "at": "2026-12-13 16:00:44",
