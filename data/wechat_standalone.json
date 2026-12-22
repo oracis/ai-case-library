@@ -127,13 +127,17 @@
     "file": "article.html"
   },
   "ep-008-mindustry": {
-    "title": "游戏厅：Mindustry",
+    "title": "游戏厅：Mindustry：开源沙盒游戏，塔防+即时战略，源码索引，自编译，需原版素材",
     "desc": "开源沙盒游戏，塔防+即时战略，源码索引，自编译，需原版素材。",
     "tag": "游戏厅",
-    "published_at": "2026-10-31 21:01",
-    "status": "draft",
+    "published_at": "2026-12-22 12:26",
+    "status": "published",
     "appmsgid": "100001252",
-    "file": "article.html"
+    "file": "article.html",
+    "published_appmsgid": "2247485235",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
   },
   "ep-009-lichess": {
     "title": "游戏厅：Lichess",

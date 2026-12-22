@@ -24,6 +24,7 @@
 ⚠ `location.href` 丢了 `?articleId=` ⇒ 这篇处于审核未通过/回收站，编辑器开的是空白新稿，
   此刻点发布 = 新建一篇（2026-11-04 踩过），所以必须先把 href 校验一遍。
 """
+import json
 import os
 import re
 import subprocess
@@ -235,26 +236,36 @@ JS_CONFIRM_CROP = r"""(function () {
   op.click(); return 'clicked-operate';
 })()"""
 
-JS_PREVIEW = r"""(function () {
-  var im = document.querySelector('.preview-box img.preview');
-  var src = im ? (im.getAttribute('src') || '') : '';
-  if (src.indexOf('csdnimg.cn') > -1) return src.slice(0, 200);
-  // 🚨 2026-12-01 实测（真 bug，别再改回「按 DOM 顺序取第一张」）：
-  //   抽屉改版后没有 `.preview-box`，旧逻辑回退扫 `.modal img / [class*=cover] img`，
-  //   命中的是页面常驻的**默认封面占位图**（600×360、2511B、hash 形如 dd521c59…）
-  //   ⇒ saveArticle 把占位图当封面写进去，线上 og:image 一直是灰图。
-  //   真封面是 3840 宽，所以**按 naturalWidth 取最大**才是判据。
+JS_OLD_COVERS = r"""(function () {
+  var out = [];
+  var all = document.querySelectorAll('img');
+  for (var i = 0; i < all.length; i++) {
+    var s = all[i].getAttribute('src') || '';
+    if (s.indexOf('csdnimg') >= 0 && out.indexOf(s) < 0) out.push(s);
+  }
+  return JSON.stringify(out);
+})()"""
+
+JS_PREVIEW = r"""(function (exclude) {
+  // 🚨 2026-12-22 实测（真 bug，别再加回「优先读 .preview-box img.preview」）：
+  //   新抽屉里 `.preview-box img.preview` 是**文章原有封面**（1200 宽，
+  //   hash 91f78c…），新上传的图是另一个无 class 的 img（1400 宽，
+  //   hash 1fad770b…）。旧逻辑先返回 preview 的 csdnimg URL ⇒ 把旧封面
+  //   又提交了一遍，线上 og:image 一直不换。
+  //   2026-12-01 的教训同样是「按 DOM 顺序取第一张」会命中默认占位图。
+  //   可靠判据：**排除上传前已有的 csdnimg URL，再按 naturalWidth 取最大**。
+  exclude = exclude || [];
   var best = '', bestW = 0;
   var all = document.querySelectorAll('img');
   for (var i = 0; i < all.length; i++) {
     var s = all[i].getAttribute('src') || '';
-    if (s.indexOf('csdnimg') < 0) continue;
+    if (s.indexOf('csdnimg') < 0 || exclude.indexOf(s) >= 0) continue;
     var w = all[i].naturalWidth || 0;
     if (w > bestW) { bestW = w; best = s; }
   }
   if (bestW >= 1000) return best.slice(0, 200);
   return best ? ('SMALL:' + bestW + ':' + best.slice(0, 160)) : 'NO_IMG';
-})()"""
+})(%s)"""
 
 JS_DRAWER_PUBLISH = r"""(function () {
   var btns = document.querySelectorAll('button');
@@ -307,6 +318,14 @@ def _feed_and_confirm(cdp, cover, log=print):
             break
     if not node:
         return "", "找不到封面上传的 file input（抽屉没开？）"
+    # 记下上传前抽屉里已存在的 csdnimg URL（含文章旧封面）：轮询必须等到
+    # 「新图」出现，别把旧封面又提交一遍（2026-12-22 实测事故）。
+    W.wait_js(cdp, "!!(document.querySelector('.preview-box img.preview')"
+                   "&& document.querySelector('.preview-box img.preview').getAttribute('src'))",
+              4.0, gap=0.2)
+    old_urls = json.loads(str(cdp.eval(JS_OLD_COVERS) or "[]"))
+    preview_js = JS_PREVIEW % json.dumps(old_urls)
+    log("  上传前已有封面 URL %d 个" % len(old_urls))
     cdp.send("DOM.setFileInputFiles", {"nodeId": node, "files": [os.path.abspath(cover)]})
     # 等裁剪弹窗出现（原固定 sleep(4)）；小图秒出秒确认
     W.wait_js(cdp, "!!document.querySelector('.vue-image-crop-upload')",
@@ -320,7 +339,7 @@ def _feed_and_confirm(cdp, cover, log=print):
     last_log = 0.0
     pat = re.compile(r"https?://i-blog\.csdnimg\.cn/[^\s'\"]*")
     while time.time() < deadline:
-        url = str(cdp.eval(JS_PREVIEW)).strip()
+        url = str(cdp.eval(preview_js)).strip()
         m = pat.search(url)
         if m:
             return m.group(0).split("?")[0], ""

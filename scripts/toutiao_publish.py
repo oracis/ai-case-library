@@ -203,6 +203,14 @@ def make_toutiao_title(c, hits_out=None):
     `hits_out` 是个可选列表，-neutralize 换掉的敏感词会填进去（给 build 提示用）。
     """
     cid = c.get("id", "")
+    # 外部游戏稿（ext-ep-*）不在 cases.json 里，合成 case 的 name 带「第N期」
+    # 序号；标题表是唯一权威源（2026-10-31 全体去期号、去栏目前缀）。
+    # 不先查表，API 发布从 meta.json 取 title 时序号就会漏到线上
+    # （2026-12-22 ep-019 实测：「游戏厅第19期：VVVVVV」）。
+    if str(cid).startswith("ext-ep-"):
+        t, _ = title_entry(cid)
+        if t:
+            return _truncate_title(strip_episode_no(t), TITLE_MAX)
     cand = _title_override(cid)
     if not cand:
         try:
@@ -1602,6 +1610,12 @@ def publish_one(c, dry=False, yes=False, cover=True):
     else:
         with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
+    # 外部游戏稿：meta.json 可能是历史标题（带「第N期」），即使没重建也要
+    # 以标题表覆盖，避免序号漏到线上（2026-12-22 ep-019 实测）。
+    if str(c["id"]).startswith("ext-ep-"):
+        t, _ = title_entry(c["id"])
+        if t:
+            meta["title"] = _truncate_title(strip_episode_no(t), TITLE_MAX)
     html_path = os.path.join(OUT, c["id"], "article.html")
     with open(html_path, encoding="utf-8") as f:
         full = f.read()
@@ -1731,6 +1745,12 @@ def publish_api_one(c, cdp=None, anti_token=None, verify=True, with_cover=True,
     else:
         with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
+    # 外部游戏稿：meta.json 可能是历史标题（带「第N期」），即使没重建也要
+    # 以标题表覆盖，避免序号漏到线上（2026-12-22 ep-019 实测）。
+    if str(c["id"]).startswith("ext-ep-"):
+        t, _ = title_entry(c["id"])
+        if t:
+            meta["title"] = _truncate_title(strip_episode_no(t), TITLE_MAX)
     html_path = os.path.join(OUT, c["id"], "article.html")
     with open(html_path, encoding="utf-8") as f:
         full = f.read()

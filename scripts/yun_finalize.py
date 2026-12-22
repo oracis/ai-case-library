@@ -1736,7 +1736,9 @@ if __name__ == "__main__":
             title = ""
             if os.path.isfile(src):
                 from csdn_publish import split_md
+                from ext_ep_title import title_for
                 title, body = split_md(open(src, encoding="utf-8").read())
+                title = title_for(a.case, title)
             abstract = a.abstract or first_paragraph(body)
             aid = ""          # 封面记录要钉文章 id；发表失败时它保持空
             proc, cdp = _connect()
@@ -1793,7 +1795,9 @@ if __name__ == "__main__":
                 #   `^# ` 必然找不到 ⇒ title 恒为 ""，注入后标题 0 字，被阿里云
                 #   必填卡住（表现：点「发布文章」不跳转、20s×2 超时）。
                 #   标题必须取 split_md 的第 0 项。
+                from ext_ep_title import title_for
                 title, body_md = split_md(open(src, encoding="utf-8").read())
+                title = title_for(a.case, title)
             aid = publish_aliyun(cdp, int(a.al_draft), a.community or None,
                                  a.cover or "", captcha_wait=a.captcha_wait,
                                  body_md=body_md, title=title,
