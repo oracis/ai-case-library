@@ -2,7 +2,8 @@
 import sys, struct, zlib
 
 def read_png(path):
-    d = open(path,'rb').read(); assert d[:8]==b'\x89PNG\r\n\x1a\n'
+    with open(path,'rb') as f: d=f.read()
+    assert d[:8]==b'\x89PNG\r\n\x1a\n'
     pos=8; idat=b''; w=h=bd=ct=None
     while pos<len(d):
         ln=struct.unpack('>I',d[pos:pos+4])[0]; tag=d[pos+4:pos+8]; data=d[pos+8:pos+8+ln]; pos+=12+ln
@@ -31,7 +32,8 @@ def write_png(path,w,h,ch,rows):
     def ck(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
     ct=2 if ch==3 else 6
     out=b'\x89PNG\r\n\x1a\n'+ck(b'IHDR',struct.pack('>IIBBBBB',w,h,8,ct,0,0,0))+ck(b'IDAT',zlib.compress(raw,9))+ck(b'IEND',b'')
-    open(path,'wb').write(out)
+    with open(path,'wb') as f:
+        f.write(out)
 
 def scale(src,dst,target_w):
     w,h,ch,rows=read_png(src); th=max(1,round(h*target_w/w))
