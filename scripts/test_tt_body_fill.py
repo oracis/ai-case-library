@@ -45,7 +45,12 @@ class TestPlaceholderTrap(unittest.TestCase):
             "clear_body 里不该再出现裸的阈值 1")
 
     def test_body_html_strips_h1(self):
-        """`article.html` 第一行是 `<h1>标题</h1>`，灌正文必须剥掉。"""
+        """`article.html` 第一行是 `<h1>标题</h1>`，灌正文必须剥掉。
+
+        ⚠ 不绑死 fixture 里有没有 `<table>`：10-09 的旧 fixture 带表格，
+          12-18 已重写成无表格长文版；核心契约是「剥掉 h1 且正文一字不改」。
+          表格保留另由 `test_body_html_keeps_tables` 用合成 fixture 钉死。
+        """
         p = os.path.join(f.tp.OUT, "aeo-engine", "article.html")
         if not os.path.isfile(p):
             self.skipTest("out/toutiao/aeo-engine/article.html 不在（本机未 build）")
@@ -53,8 +58,26 @@ class TestPlaceholderTrap(unittest.TestCase):
             full = fh.read()
         body = f.body_html("aeo-engine")
         self.assertFalse(body.startswith("<h1>"))
+        self.assertNotIn("<h1>", body)
         self.assertEqual(body, full.split("\n", 1)[1])
-        self.assertTrue(body.count("<table") >= 1)
+        self.assertIn("<p>", body)
+        self.assertGreater(len(body), 100)
+
+    def test_body_html_keeps_tables(self):
+        """合成带表格 fixture：剥 h1 后表格/单元格一个不能少。"""
+        import tempfile
+        from unittest import mock
+        full = "<h1>测试标题</h1>\n<p>导语</p>\n<table><tr><td>A</td></tr></table>\n"
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "tbl-case"))
+            with open(os.path.join(d, "tbl-case", "article.html"),
+                      "w", encoding="utf-8", newline="") as fh:
+                fh.write(full)
+            with mock.patch.object(f.tp, "OUT", d):
+                body = f.body_html("tbl-case")
+        self.assertEqual(body, full.split("\n", 1)[1])
+        self.assertEqual(body.count("<table"), 1)
+        self.assertEqual(body.count("<td>"), 1)
 
 
 class TestIdempotence(unittest.TestCase):

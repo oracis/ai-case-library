@@ -415,7 +415,10 @@ def _seen_disk_load(sig):
     try:
         with open(_seen_cache_file(), encoding="utf-8") as f:
             blob = json.load(f)
-        if blob.get("sig") != sig:
+        # DATA_DIR 必须一起校验：跨运行缓存是「四份去重文件的派生集合」，
+        # 而测试/库内调用会切换 DATA_DIR；只看 (mtime_ns, size) 会把 A 目录
+        # 的集合错配给 B 目录（2026-12-19 提速引入，12-22 实测命中）。
+        if blob.get("dir") != DATA_DIR or blob.get("sig") != sig:
             return None
         return {k: set(v) for k, v in blob["sets"].items()}
     except Exception:                                          # noqa: BLE001
@@ -425,7 +428,8 @@ def _seen_disk_load(sig):
 def _seen_disk_save(sig, out):
     try:
         os.makedirs(os.path.dirname(_seen_cache_file()), exist_ok=True)
-        blob = {"sig": sig, "sets": {k: sorted(v) for k, v in out.items()}}
+        blob = {"dir": DATA_DIR, "sig": sig,
+                "sets": {k: sorted(v) for k, v in out.items()}}
         part = _seen_cache_file() + ".part"
         with open(part, "w", encoding="utf-8") as f:
             json.dump(blob, f)
@@ -3729,15 +3733,22 @@ def build_entry(it, taken, frag, default_source):
 
 # ---------------------------------------------------------------- 主流程
 
-def _prewarm_dedupe_data():
+def _prewarm_dedupe_data(data_dir=None):
     """后台把去重所需的四份数据与集合先装好（与源站网络等待重叠）。
 
     只读快照，不改任何文件；异常吞掉（真正读取时还会再走一遍）。
+    `data_dir` 是启动时的 DATA_DIR 快照：若运行期间 DATA_DIR 被切换
+    （测试切临时目录等），立即放弃，绝不把 A 目录的集合写进 B 目录的缓存。
     """
+    if data_dir is not None and DATA_DIR != data_dir:
+        return
     try:
         for n in _RUN_CACHEABLE:
+            if data_dir is not None and DATA_DIR != data_dir:
+                return
             load_json(n, [])
-        seen_keys()
+        if data_dir is None or DATA_DIR == data_dir:
+            seen_keys()
     except Exception:                                          # noqa: BLE001
         pass
 
@@ -3999,8 +4010,10 @@ def _main():
 
     # 数据装载预热（inbox/archive/cases/candidates + 去重集合）：与源站抓取并行，
     # 通常网络先回来，装载已就绪 ⇒ 尾部不再等 3–5s 的重复解析。
-    prewarm = threading.Thread(target=_prewarm_dedupe_data, daemon=True,
+    prewarm = threading.Thread(target=_prewarm_dedupe_data,
+                               args=(DATA_DIR,), daemon=True,
                                name="prewarm-dedupe-data")
+    _RUN_CACHE["prewarm"] = prewarm
     prewarm.start()
 
     # ARR Club 单独处理：它是二手转述，只写参照表，不进候选池（避免污染）。
@@ -4251,6 +4264,12 @@ def main():
     try:
         return _main()
     finally:
+        # 预热线程可能还没落地完（_main 里的 join 有 timeout 且存在早退路径）：
+        # 必须在 DATA_DIR 还原/下次测试开始前等它收尾，避免后台写缓存竞态。
+        prewarm = _RUN_CACHE.get("prewarm")
+        if prewarm is not None and prewarm.is_alive():
+            prewarm.join(timeout=15)
+        _RUN_CACHE["prewarm"] = None
         _leave_run_cache()
 
 

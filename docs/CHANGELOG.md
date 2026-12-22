@@ -2524,3 +2524,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - 硬闸（宗教/否决稿禁区、标题期号与破折号、来源元叙述）仍先于孤儿限额；孤儿 `checked=False` 时仅 warn 放行并明说「形态闸未生效」。
 - **历史红灯修复**：`scripts/test_check_gate_scope.py::test_deep_才看得到懒加载` 原断言 `wechat_publish.py` 深层 import 含 `publish_guard`；#329 从属 `3fcda9f` / #350 `c627eab` 已把 `_editor_ui_residue` 与懒加载迁至 `wechat_text.py`，`wechat_publish` 顶层 re-export `wechat_text`。按「入口懒加载算、下游懒加载不算」规则，将 `publish_guard` deep 断言迁到 `wechat_text.py`，并补钉 `wechat_publish → wechat_text` 链路；生产两文件无需改，保护面不减（`publish_guard` 经 `fifo_content_gate` 仍在 `bilibili_publish` 闭包内）。
 - **验收**：新增 10 项单测（`test_fifo_dedupe` / `test_wechat_fifo` / `test_xhs_send_draft`）钉死「唯一命中才转正 / 每轮孤儿 ≤1 / 转正不占限额 / 只读索引不写盘 / 三入口接入」；四套件 `test_fifo_dedupe test_wechat_fifo test_xhs_send_draft test_bilibili_publish` **284 项 OK**，`test_check_gate_scope` 26 项 OK；七道闸全过（第 5 道 185 项 OK）。
+
+## #390 全量测试清零：存量重复草稿 + 过期 fixture 断言 + 提速预热缓存竞态（12-22）
+
+- **红灯 1 `test_platform_tone::test_no_cross_platform_duplicate_copy`**：`drafts/newbatch/` 下 7 份 12-21 批量补稿残留的逐字同稿（2 组指纹，含 `csdn/ext-top-puzzle-43.md` 标题错配成引擎稿），对应 `(case_id, platform)` 在台账中**全部已 published**，且零代码/台账路径引用 ⇒ `git rm` 清掉这 7 份已发旧稿，存量验收锁断言不改、保护面不减。
+- **红灯 2 `test_tt_body_fill::test_body_html_strips_h1`**：`assertTrue(body.count("<table") >= 1)` 绑死 10-09 旧 fixture，而 `out/toutiao/aeo-engine/article.html` 12-18 已重写为无表格长文版。改为不依赖 fixture 表格的契约断言（剥 h1、正文与原文件去首行逐字一致、含 `<p>`、长度 >100），另补 `test_body_html_keeps_tables` 用合成带表格 fixture 钉死表格/单元格零丢失。两套件 26 项 OK。
+- **红灯 3 `test_harvest_sources`（全量复跑暴露，12-19 提速 #353 引入的真实竞态）**：`prewarm-dedupe-data` 后台预热线程在 `H.main()` 返回后仍运行，测试切换 `DATA_DIR` 后它用新目录的 `(mtime_ns, size)` 指纹把旧目录的去重集合写进共享缓存 `tmp/seen_keys.cache.json`，导致 `test_archive_not_reharvested` 4 项稳定失败（279/283）。修法：`_seen_disk_load/_seen_disk_save` 缓存 blob 增 `"dir": DATA_DIR` 校验；`_prewarm_dedupe_data(data_dir)` 启动时捕获目录快照，目录漂移即放弃；`main()` 的 `finally` 中 join 预热线程后再 `_leave_run_cache()`。新增 3 项回归断言（同目录命中 / 换目录失效 / 预热线程目录漂移即放弃），`test_harvest_sources` **286 项 OK**（连续 3 次稳定）。
+- **验收**：七道闸全过；全量 `run_all_tests.py` 149 文件全绿，真值指纹 `ledger.db` + 63 个 `data/*.json` 零污染。
