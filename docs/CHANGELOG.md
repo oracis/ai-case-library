@@ -2413,3 +2413,114 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **新增 `docs/AUDIT_RECHECK.md`**：把 #374/#375 建立的审核态复核机制集中成一份稳定命名文档（不带日期，可搬机器），以 B站二号判据为重点，含四节核心：判据总表（各平台通道/口径/无证据处理/证据强度）、B站二号判据详解（接口与实测、只按标题不按 aid、四种分支、写入五步红线、viktor 现状、命令）、三条通用红线（时间戳不写 now / note 只追加 / 没证据不算证据）、复用指引（加新平台改哪 8 处）。
 - **为什么单独成文**：判据是跨平台的（两朵云匿名页 / 头条登录态列表 / B站匿名空间列表），集中在一份文档里以后加平台不必翻代码；B站 aid 重分配「按标题不按 aid」这条最容易复发，单独设 §3.2 钉死。
 - **未改任何代码/台账**：纯文档，与 #375 代码改动一一对应（函数名/常量/mid/案例 id 已核对）。
+
+## #377 漂移探针：三条写入路径 + verify 全链路实跑（12-21，用户「写个脚本跑一遍，看哪些平台会漂移」+「B站的 aid 换成线上真 id 验证下」）
+
+- **需求**：用户不信「理论上不漂移」，要求实跑一遍看哪些平台会漂移，并单独验证 B站 aid 替换。
+- **新增 `scripts/audit_drift_probe.py`**（稳定名、不带日期）：临时库 + monkeypatch 隔离三条写入路径，真实跑 `plan → apply_actions → verify` 全链路，输出平台级漂移表。五点隔离：① `LEDGER_DB`→临时库；② `yun_state.DB_PATH`→临时库（record_publish 用 sqlite3.connect 直连、不走 get_conn）；③ `yun_state.judge`→假裁判（兼容单参数 row / 双参数 aid+title 两种签名，verdict=published 仍会调 judge）；④ `ledger.DATA`→临时目录 + `_db_enabled`→True（默认 DATA 不在 ROOT/data 就不写 db，不强制则头条那条根本不落 db、会误报漂移）；⑤ 前后 sha256 真库+2 头条 JSON 自证未碰真账。
+- **结果**：aliyun/tencentcloud(cloud) + toutiao(ledger.mark) + bilibili2(bili) 四条全 OK，0 漂移、0 写盘失败；`published_at` 均沿用提交时点、remote_id 正确落库、state=published，verify 回读一致。真账 sha256 前后一致。
+- **B站 aid 替换专项（双向验证）**：正向——草稿 aid 350233 → 公开列表标题命中真 id 53920577 → 落库=53920577，确认替换真发生；反向——故意把线上行改回 350233，`verify()` 正确报 `remote_id 漂移`（got=350233 want=53920577），证明第 3 道回读判据能抓「aid 没换」，验证后恢复。表格 remote_id 列改为「写前→写后」。
+- **踩坑**：db.get_conn 首次已自动建表（别再 executescript）；表有 case_id→cases 外键（临时行 PRAGMA foreign_keys=OFF）；ledger._db_sync 末尾 close_conn()（读表前重开连接）。
+- **纯新增诊断脚本**：不改判据引擎/台账真值；行尾 LF 干净无 BOM。
+
+## #378 A 层三条「没发出去」稿按用户裁定标废弃（12-21，用户「先把 A 层三条按废弃/重发标上」→ 三条全废弃 + 改 state 生效）
+
+- **背景**：排查台账 18 条 auditing，分出 A(确定没发出去3条)/B(长期404 3条)/C(近期在审 4条)/假审核态(已公开8条)。用户对 A 层拍板「三条全废弃」+「改 state 让决定生效」。
+- **三条处置**：viktor(bilibili2, aid=350233, 公开列表无此文且用户此前明确不重发)、3dplotter(toutiao, 双读未命中)、ext-top-engine-tools-67(toutiao, 双读未命中 + 异常 published_at=2026-12-21 08:14) —— 全部 `state auditing→rejected`，note 只追加一句裁定说明（红线26：不写长审计）。ext-top 那条异常 published_at 一并清 NULL。
+- **落点口径**：① db 单行 UPDATE（备份 `tmp/ledger_backup_*_reject3.db`）；② manifest 只改 `3dplotter/toutiao` 一行（viktor/bilibili2、ext-top/toutiao 在 manifest 本就无对应行，不补建，遵红线22 db真值/manifest镜像）；③ **manifest 用纯文本定点替换**（备份 `tmp/manifest_backup_*_reject3.json`），diff 仅 2 行、格式逐字保持 LF/2空格/尾换行——首次用 json.dumps 重写导致整本 CRLF 重排，已还原重做（红线24 禁止整本重刷）。
+- **双回读**：db 字段级对比备份仅 7 处差异（3 state + 3 note 追加 + 1 published_at 清零），行数 689 不变、其他行零波及；manifest 文本 diff 仅 2 行；bilibili2/toutiao 已无 auditing 行。
+- **验收**：test_audit_pending_recheck 20 项 + test_publish_both 16 项全绿。
+- **未动**：B 层 3 条长期404(疑似被拒)、C 层 4 条近期在审、8 条假审核态均未改；用户口头否决稿仍走 content_ban.VETOED_CASES（viktor 只废弃 bilibili2 单条，不进全平台禁发名单，避免误伤其他平台已发行）。
+
+## #379 B 层三条长期 404 稿按用户裁定标废弃（12-21，用户「B 层那 3 条也按废弃标上」）
+
+- **三条处置**：tencentcloud `pdfai`(aid=2795333, 提交24天匿名页仍404, note 曾有 11-09 published→draft 降级链)、aliyun `3dplotter`(aid=1794363, 16天)、aliyun `harperai`(aid=1795349, 14天) —— 全部 `state auditing→rejected`，note 只追加一句裁定（B层判据：提交超14天匿名页仍404判未过审）。三条 published_at 均 None，无需清。
+- **注意**：aliyun `3dplotter` 与 #378 废弃的 toutiao `3dplotter` 是同一 case 的不同平台，分开处理互不干扰。
+- **落点口径**（同 #378）：db 单行 UPDATE（备份 `tmp/ledger_backup_*_reject_b3.db`）；manifest 只有 `pdfai/tencentcloud` 有行（且该行 state 原为 `draft_saved`、与 db 的 `auditing` 历史不一致，按红线22 db真值对齐改成 `rejected`），另两条 aliyun 行 manifest 本就无、不补建。manifest 用**纯文本定点替换**（备份 `tmp/manifest_backup_*_reject_b3.json`），diff 仅 2 行(error+state)、格式逐字保持 LF/2空格/尾换行。
+- **双回读**：db 字段级对比备份仅 6 处差异（3 state + 3 note 追加）、行数 689 不变；manifest diff 2 行；auditing 15→12，剩余 12 条 = 8 条假审核态 + 4 条 C 层近期在审，B 层已清。
+- **验收**：test_audit_pending_recheck 20 项全绿。
+
+## #380 8 条假审核态稿推进 published（12-21，用户「① 现在推进 published，② 留着等」）
+
+- **背景**：12 条剩余 auditing 实时复核，①8 条匿名页 200+标题命中+无横幅（假审核态，其实已公开）、②4 条仍 404（真在审）。用户拍板①推进、②留着等。
+- **执行**：`audit_pending_recheck.py --platform aliyun --platform tencentcloud --apply`——只跑两朵云，绕开头条 9223 CDP 未开导致的报错（run_once 支持 platforms 过滤，headline/bili 分支不触发）；cloud 路径走 `Y.record_publish(now=提交时点, verdict=published)`，8 条 auditing→published。改前备份 `tmp/ledger_backup_*_promote8.db`。
+- **8 条**：aliyun easymix/ext-ep-015-openrct2/ext-ep-016-supertuxkart/ext-top-arcade-78/wpconvert-ai-convert-ai-sites-to-wordpress；tencentcloud advanced-gsc-mcp/anyapi/tool-site-teardown。
+- **红线核验**：① `published_at` 全部沿用各自 updated_at（提交时点），无一写成今天——advanced-gsc-mcp 是 12-21 因它本就今天提交；今天两朵云 published 仅 1 条（就是它自己），**没吃当日档期**；② note 只追加；③ 脚本内 verify 回读 0 漂移、退出码 0。
+- **manifest 不动**：8 条在 manifest 里本就无行（auditing 稿的镜像子集状态），按红线22 db真值不补建——前两轮废弃也是同口径。db 字段级对比备份仅动这 8 行×4 字段（state/published_at/note/url，url 由 record_publish 回填）、行数 689 不变；manifest 零 diff。
+- **留着等 4 条**：aliyun blawgy-com/berace/7running/100percentmarket（提交 0-5 天，正常审核期），未动。
+- **验收**：test_audit_pending_recheck 20 项 + test_publish_slot 22 项全绿。
+
+## #381 3dplotter 头条薄稿补厚（12-21，用户「走重新发布流程，先补稿再发表」→ 先补稿产物）
+
+- **背景**：A 层三条走重新发布；3dplotter/toutiao 原内容包正文仅 1151 字薄稿，且带「中国移植分 71.3/100」「个人可做性 77.2/100」「结论：可以开干（综合 72.5 分）」打分表＝头条合规硬 block（`tt_compliance` 5 BLOCK），另有内部黑话「入库时」1 条、preflight 薄稿闸红。
+- **补稿**：不灌水、不另起新稿——复用已有 `drafts/deep/3dplotter.md`（2840 字干净工程拆解，无打分表），`meta_scrub.scrub()` 洗掉 1 处来源元叙述（「支付网关 API 直读」）+ 删「核对用来源」注释行 → 覆盖头条 build 源 `out/articles/3dplotter.md`（3104 字）→ `toutiao_publish.py build --case 3dplotter` 重建内容包（3029 字）。备份 `tmp/3dplotter.md.bak_pre_repub` + `tmp/3dplotter_article.html.bak_pre_repub`。
+- **验闸**：重建后 `publish_one --platform toutiao --case 3dplotter` 干跑全绿（dedupe/draft/link/tt/title/template/preflight/cover 全过，preflight 仅样式丢失 warn 1 条）；meta_scrub scan 归零、行尾 LF 无 BOM 尾换行。
+- **范围**：本次只提交补稿产物 `out/articles/3dplotter.md`（唯一入库文件；`out/toutiao/3dplotter/` 内容包不入 git）。台账清空（viktor 失效指针）与 bili json 同步改动属另两笔，不并入本提交。
+
+## #382 viktor 失效指针清空 + B站草稿账同步（12-21，用户「清空吧，remote_id 和 draft_id 都改成 NULL」→「先提交 ledger.db 和 bili_drafts.json 同步」）
+
+- **背景**：删掉失效旧草稿 350233 后，台账 remote_id/draft_id 仍指向已删稿；B站草稿账 article_id 已随新稿 350472 更新。两处需各自对齐真实状态。
+- **db 清空**：备份 `tmp/ledger_backup_20261221_165645_viktor_clear.db`；manifest 的 viktor 节点只有 bilibili/toutiao/wechat/xhs、**无 bilibili2 行**（不补建，红线22）⇒ 只清 db。**一条 UPDATE**（红线23 清空不靠 upsert）：`update platform_posts set remote_id=NULL,draft_id=NULL where case_id='viktor' and platform='bilibili2' and state='rejected'`，rowcount=1。state 仍 rejected，title/published_at/updated_at 未动。
+- **双回读**：① 单行回读 remote_id/draft_id=None；② 字段级 diff 对备份——行数 689 不变、仅 1 行 2 字段变（'350233'→None）、零波及。
+- **B站草稿账**：`bili_drafts.json` 的 viktor article_id 350233→350472、note 追加「更新草稿 aid=350472」；`bili_published.json` 同源 note 追加（同一 `publish-ai` 动作的两本账，一并提交避免拆开后不同步）。
+- **验收**：test_audit_pending_recheck + test_publish_both 36 项全绿。未提交项：工作区遗留 `out/articles/100percentmarket-cover.png`（上轮产物，非本笔）。
+
+## #383 废弃稿重发流程成文（12-21，用户「把 A 层稿重发流程整理成一份文档」）
+
+- **新增 `docs/REPUBLISH_FLOW.md`**（稳定命名、不带日期，与 `AUDIT_RECHECK.md` 同级）：把 A 层三条重发实操沉淀成可复用 SOP，8 节——① 三种口径区分（推进 published / 重发 / 维持废弃，无证据不凭空改 state）② 只读核验 ③ 补稿（先厚后薄、优先复用 deep 稿、薄稿两类硬伤、3dplotter 标准动作）④ 发表（各平台通道表、浏览器与发表同命令、B站额度 1/天、`send-draft --case` 认亲 bug）⑤ 回读落账（成功判据、删旧死稿双回读、清失效指针单条 UPDATE）⑥ 本轮三条处置记录 ⑦ 红线速查 ⑧ 相关文件。
+- **分工**：`AUDIT_RECHECK.md` 管 `auditing → published` 复核判据；本文管 `rejected → 重发` 全流程，两文互不重复。
+- **纯文档**：无代码/台账改动；行尾 LF 无 BOM 尾换行。
+
+## #384 清理通用封面图与失效证据引用（12-21，用户「那 5 份复用封面也一起清掉」→「data 里那段引用先改掉，别影响功能」→「3 处一起提交推远端」）
+
+- **背景**：上轮已删 `out/articles/100percentmarket-cover.png`（遗留摆位、无引用）；本轮扫 sha256 前缀 `b4a2f1a193f2ca46` 找到 5 份同字节封面（109343B 通用图）。**关键澄清**：这 5 份不是同一文件的副本，而是 3 个 case 各自的在用封面（字节相同=复用同一张通用图）——2 份入库（`out/articles/20-0-cover.png`、`out/articles/ai-baby-generator-cover.png`）+ 3 份未入库（`out/toutiao/{100percentmarket,20-0,ai-baby-generator}/cover.png`，其中 100percentmarket 仍在 auditing）。已粗体警告副作用后用户仍选「全删 5 份」。
+- **删除**：5 份全删；双回读——5 份均不存在、全库同字节封面残留 0 份。git 状态剩 2 个 D（入库文件），3 份未入库删除不显示。
+- **证据引用修正**：`data/cover_readback.json` 的 `20-0.aliyun.evidence` 里「与本地 out/articles/20-0-cover.png 字节一致」→「与当时本地封面字节一致」，纯文本定点替换（未 json.dumps 重刷），git diff 仅 1 行。evidence 是纯描述文本（只用于展示，单测用临时台账），无代码拿它做逻辑判断；改后 JSON 可解析、顶层 67 键不变、state/remote_id/source 未动，行尾格式不变，test_cover_verify + test_yun_finalize 52 项全绿。
+- **范围**：3 处 git 改动（2 个入库封面 D + cover_readback 1 行）+ 本 CHANGELOG。`.selftest_backup/cover_readback.json` 同名引用保留（备份快照，不动）。
+
+## #385 排查结论文档配图：4 图导自包含 SVG 嵌入（12-21，用户「导成 SVG 嵌进 BILI_CASE_MATCH_DIAGNOSIS.md」→「写 CHANGELOG 提交推远端」）
+
+- **背景**：`BILI_CASE_MATCH_DIAGNOSIS.md`（#384 后新增的稳定命名文档，6 节）此前为纯文字。本轮把此前对话里画的四张排查图（6 步排查法 / 真实排查轨迹 / 决策流程图 / 证据收敛图）+ 一张四图总览，导成 SVG 嵌进文档对应章节。
+- **关键处理**：widget 版 SVG 依赖宿主注入的 CSS 变量（`--node-bg` / `--foreground` 等）与预置类（`c-blue` / `box` / `th`），独立 SVG 文件里不生效会丢样式。用 `scripts/_oneoff/gen_bili_svg.py`（首次写在 tmp，被 pre-commit 闸①/③拦下后按托底方案归档进仓库、ROOT 自动 +1 层级，可重跑）生成**自包含**版本——内联 `<style>` 固定浅色配色（蓝 `#ddf4ff/#0969da`、绿 `#dafbe1/#1a7f37`、文字 `#1f2328`、箭头 `#8c959f`），任意 Markdown 查看器可读。
+- **文件**：`docs/diagrams/` 下 5 个 SVG——`bili-case-match-{overview,trace,evidence,method,decision}.svg`（总览 / 真实轨迹 / 证据收敛 / 6步法 / 决策）。文档嵌 5 处相对路径引用：总览→开头、trace→§2、evidence→§3 结论后、method+decision→§4。
+- **验收**：5 文件 XML 可解析、viewBox 正确、全 LF 无 BOM 尾换行；5 处引用路径全存在；文档行尾未被洗（LF 124 行无 BOM）。截图工具连续超时（工具问题非文件），以 XML 解析 + 确定配色兜底。
+- **范围**：`docs/BILI_CASE_MATCH_DIAGNOSIS.md`（文档，此前未提交）+ `docs/diagrams/` 5 个 SVG + 本 CHANGELOG。预览面板生成的 `.miora` 伴随文件（`bili-case-match-overview.miora`、`全平台发布-1.miora`，`wb-media:` 标记）**不提交**。
+
+## #386 全平台发布与标题/封面事故根治（12-22，用户「全平台发布」+ 截图反馈游戏封面与标题序号）
+
+- **发布落地**：小红书 nitra、知乎 publbee、B站一号 ext-ep-012-openra（54497405）、B站二号 ext-ep-019-vvvvvv（54497572）、博客园/CSDN/头条 ext-ep-019（24041842 / 172876214 / 7721925694279647786）、公众号 `ep-008-mindustry`（群发后 published_appmsgid=2247485235、db remote_id 仍为 100001252，`https://mp.weixin.qq.com/s/U6fO9WUQdINeSXS7H5RICg`）、阿里云 ext-ep-019（1803562，改标题后曾重进审核，13:17 匿名回读已判 published）；腾讯云 2817776 连续 3 次机审「广告/引流」驳回，按红线 #20 记阻塞、不删旧建新。
+- **标题序号根治**：新增单一源 `scripts/ext_ep_title.py`（读 `data/toutiao_titles.json` + `strip_episode_no()`），接入 `sync_longtail.py`、`yun_finalize.py`（草稿与发布两处）、`publish_one._gate_title`（产物 h1 与标题表不一致直接 block）、`toutiao_publish.py`（API 路径不再绕过标题表）；`publish_guard.TITLE_EPISODE` 期号 block（已发表降 warn）。标题表补 ep019「VVVVVV，没有跳跃键的跳跃游戏」与 ep016「SuperTuxKart：代码与美术分仓的开源卡丁车」，统一归一 `out/articles/ext-ep-019-vvvvvv.md/.html` 等产物首行/h1。
+- **占位封面根治**：`publish_guard.PLACEHOLDER_COVER_SHA256` 收 3 份确定性几何图指纹 + `is_placeholder_cover()`，`check_cover` 命中即 block；ImageGen 生成游戏厅专属封面（`out/articles/ext-ep-019-vvvvvv-cover.png` 等），`scripts/_oneoff/scale_preview.py` 缩至 1920 宽（<5MB），旧几何图备份 `tmp/covers/old_geometric/`。CSDN `csdn_set_cover.py` 的 `JS_PREVIEW` 排除上传前旧 csdnimg URL 后按 naturalWidth 取新图，最终走官方 `save_article(..., cover_type="1", via="browser")` 写回并回读 og:image；头条 `upload_cover` 等线上 URL 再点选。
+- **线上原地改标题（不删旧建新）**：头条 `--retitle`（`_oneoff/toutiao_published_recover.py`）、阿里云 `aliyun_retitle.py --aid 1803562`（滑块人工拖后 h1 生效）、博客园 `cnblogs_publish.py edit` 原地改 24041842 与 ep016 的 23929998（正文原样回传）、CSDN `_oneoff/csdn_retitle.py` 抓 `editor/getArticle` → 只换 title 或 `--replace-h1` 换正文首行与首个 `<h1>` → `saveArticle(id, via="browser")` 双回读。全库 146 条 `ext-ep-%` 台账标题带期号 0、`out/` 首行期号 0、占位封面 0。
+- **复盘结论**：三类问题非 12-18/12-19 提速提交（#344/#346/#350/#351/#353）引入，根因是新游戏仓 `D:/open-source-games/scripts/_oneoff_build_ep019.py` 绕过案例库标题表与语义闸（硬编码期号标题 + 确定性几何 cover.png + 广告式首段）；已同步改游戏仓源头（读标题表、拒期号、缺专属封面拒绝物化、首段改技术工程口径）。提速仅压缩观察窗、放大旧封面上传竞态暴露概率。
+- **落账**：`data/ledger.db` 单行 UPDATE、`data/cover_readback.json` 补回读证据，各平台 json 镜像按真值同步；`yun_finalize.tc_reject_reason` 与当时的 `al_state=auditing` 如实落账（13:17 已同步为 published，见补记）。
+- **验收**：`test_ext_ep_title` 5 + `test_publish_guard` 79 + `test_toutiao_publish` 113 + `test_publish_one` 66 + `test_bilibili_publish` 148 = 411 项 OK（`test_csdn_publish` / `test_cnblogs_publish` rc=0）。
+
+### 补记（13:17，整理 #386 过期与口径冲突表述，不开新号）
+
+- **公众号 case_id 更正**：正文原写 `ext-ep-008-mindustry` 有误，台账真值是 `ep-008-mindustry`；`2247485235` 为群发后 `published_appmsgid`（红线 #25），db `remote_id` 仍是 `100001252`，两值不可混用。
+- **阿里云 1803562 已过审**：改标题后曾重进审核（写作当时状态），13:17 `yun_state.judge` 匿名回读 HTTP 200 / 66074B / 标题命中 / 无审核横幅 ⇒ `published`；按 #380 判据把 db 与 `yun_finalize.json` 单条同步为 `published`（`published_at` 沿用提交时点 12:17，不吃新档期；`al_url` 回填 `https://developer.aliyun.com/article/1803562`）。
+- **验收口径归一**：原写「263 项 OK（不同批次口径 197/293 项）」三数并列、无当前可复现口径，已替换为上列 5 套件实测 411 项 OK。
+
+## #387 线上原地改脚本回归测试 + 占位封面通用判据（12-22，固化 #386 复发防线）
+
+- **线上修复脚本单测**：5 个 `scripts/_oneoff/` 脚本抽出可离线验证的纯函数、CLI 行为不变——`csdn_retitle.py`（`replace_h1` / `build_payload` / `readback_checks`）、`toutiao_published_recover.py`（`cover_upload_ready` / `cover_sha_from_url` / `retitle_ok` / `cover_changed`）、`bili_published_recover.py`（`cover_url_sha` / `cover_first_url` / `cover_swapped`）、`scale_preview.py`（修 `read_png` / `write_png` 未关文件的 ResourceWarning）、`sync_ep019_to_caselib.py`（`normalize_html_h1` / `normalize_md_h1`，顶层收进 `main()` 使 import 零写盘副作用）。新增 `scripts/test_online_fix_scripts.py`（21 项，全离线零 CDP），钉死 blob 预览与确定按钮 disabled 不算上传成功、`saveArticle` 用 `id` 而非 `articleId`、封面/标签/正文零 diff、标题须编辑页+列表双回读、B站封面 sha 须命中新图且不同于旧图、找不到 h1 即拒绝。`.githooks/pre-commit` 第 5 道闸追加 `test_online_fix_scripts`，`--also` 覆盖 5 脚本与新测试。
+- **占位封面通用判据**：`scripts/publish_guard.py` 新增 `_png_idat_stats()` + `is_generic_placeholder_cover()`，`is_placeholder_cover()` 从「3 份已知 sha256 黑名单」升级为「黑名单 + 通用 IDAT 压缩流熵判据」（零依赖、只读、不解码像素）：规则 A `ent<4.2 & uniq<180`、规则 B `ratio<0.012 & uniq<200 & mid_ent<5.6`。全库 203 份封面实测 22 命中（6 已知 + 16 新识别的通用几何图）、181 份专属封面零误杀；另造新 sha 的 800×450 红蓝几何图亦拦截。`scripts/test_publish_guard.py` 增 3 项（新 sha 几何图 / 真实封面零误杀 / 非 PNG 不误判），总 82 项 OK。
+- **配套游戏仓**：`D:/open-source-games` 提交 `2526c14`（46 份源稿标题去期号归一 + 第 4 道闸 + ep-017/019 与既有 9 处改动入库），以 `data/toutiao_titles.json` 为单一源，标题行残留期号 0。
+- **验收**：`test_online_fix_scripts` 21 项 OK（`-W error::ResourceWarning`）、`test_publish_guard` 82 项 OK、第 5 道闸联合 185 项 OK（164 B站 + 21 新增）、暂存新测试后七道闸全过。
+
+## #388 纳入 3 个 .miora 画布伴随文件（12-22，用户明确要求一并入库）
+
+- 用户 12-22 明确「那 3 个 .miora 文件也一起提交」，覆盖 #385 / #387 此前「`.miora` 伴随文件不提交」的口径（本条同步删去 #387 末尾该句，避免过期表述）。
+- 入库：`docs/diagrams/bili-case-match-overview.miora`（333B）、`全平台发布-1.miora`（300B）、`全平台发布流程.miora`（401B），均含 `wb-media:` 标记的预览画布伴随文件，非脚本、非台账。
+- **验收**：七道闸全过（行尾闸自动跳过 3 个二进制，B站回归按依赖闭包正确跳过）；post-commit 自动推远端并独立回读。
+
+## #389 FIFO 孤儿稿补认亲与每轮限额 + 修正 gate_scope 懒加载断言（12-22）
+
+- **孤儿稿策略 ③④**（沿用「默认保留、不因认不出而跳过」，硬闸先行顺序不变）：
+  - `scripts/fifo_dedupe.py` 新增 `build_title_index()`（只读建「归一标题 → `{case_id: 来源}`」精确索引，来源 `out/articles/*.html|*.md` 首个 h1、`toutiao_titles.json`、`cases.json`）、`resolve_orphan()`（**0 命中或 ≥2 个不同 case 一律返回空**，拒绝相似度投票，仅唯一命中才转正）、`partition_orphans()`（真孤儿每轮自动放行上限 `MAX_ORPHANS_PER_RUN=1`，余者入 `deferred` 待裁定并返回结构化 `report`）、`write_orphan_report()`（原子写 `data/orphan_drafts.json`，仅真发路径显式调用，不碰台账真值）。
+  - `filter_rows()` 加可选 `title_of / index`：`case_of` 为空时先补认亲，使已发剔重与内容禁区都能用上转正的 case。
+  - 三个 FIFO 入口接入：`wechat_fifo.py`（补认亲参与 case 剔重与 `content_ban`，限额**只作用于 `chosen`**、`--list` 仍全量，真发且有孤儿时落盘清单）、`bilibili_publish.py`（`filter_rows` 传 `title_of/index`，排序后 `partition_orphans`，显式 `--case` 点名不受限额）、`xhs_publish.py`（内容禁区与 case 剔重两处补认亲，默认 FIFO 分支限额，`--dry` 不落盘）。
+  - 硬闸（宗教/否决稿禁区、标题期号与破折号、来源元叙述）仍先于孤儿限额；孤儿 `checked=False` 时仅 warn 放行并明说「形态闸未生效」。
+- **历史红灯修复**：`scripts/test_check_gate_scope.py::test_deep_才看得到懒加载` 原断言 `wechat_publish.py` 深层 import 含 `publish_guard`；#329 从属 `3fcda9f` / #350 `c627eab` 已把 `_editor_ui_residue` 与懒加载迁至 `wechat_text.py`，`wechat_publish` 顶层 re-export `wechat_text`。按「入口懒加载算、下游懒加载不算」规则，将 `publish_guard` deep 断言迁到 `wechat_text.py`，并补钉 `wechat_publish → wechat_text` 链路；生产两文件无需改，保护面不减（`publish_guard` 经 `fifo_content_gate` 仍在 `bilibili_publish` 闭包内）。
+- **验收**：新增 10 项单测（`test_fifo_dedupe` / `test_wechat_fifo` / `test_xhs_send_draft`）钉死「唯一命中才转正 / 每轮孤儿 ≤1 / 转正不占限额 / 只读索引不写盘 / 三入口接入」；四套件 `test_fifo_dedupe test_wechat_fifo test_xhs_send_draft test_bilibili_publish` **284 项 OK**，`test_check_gate_scope` 26 项 OK；七道闸全过（第 5 道 185 项 OK）。

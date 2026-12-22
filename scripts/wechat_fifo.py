@@ -56,7 +56,8 @@ def norm_title(s):
     return re.sub(r"\s+", "", (s or "").lower())
 
 
-def pick_oldest(drafts, published, published_cases=None, case_of=None):
+def pick_oldest(drafts, published, published_cases=None, case_of=None,
+                title_index=None, max_orphans=FD.MAX_ORPHANS_PER_RUN):
     """纯函数：挑「最久且未发表过」的一条。
 
     drafts:    {appmsgid: {title, update_time, ...}}（fetch_draft_remote 的返回）
@@ -105,18 +106,29 @@ def pick_oldest(drafts, published, published_cases=None, case_of=None):
         if ts <= 0:
             stats["no_time"] += 1
         rows.append((ts, str(aid), item))
+    # ② 补认亲 + ② 孤儿限额（2026-12-22）：先按标题精确唯一命中把「认亲
+    # 失败的 B 类稿」转正，再让真孤儿按最久排序每轮最多自动放行 1 条。
+    title_by_aid = {r[1]: (r[2].get("title") or "") for r in rows}
+    cache = {}
+
+    def _cid(_aid):
+        nonlocal title_index
+        if _aid not in cache:
+            cid = ""
+            if case_of:
+                try:
+                    cid = FD.norm(case_of(_aid))
+                except Exception:                       # noqa: BLE001
+                    cid = ""
+            if not cid and title_by_aid.get(_aid):
+                if title_index is None:
+                    title_index = FD.build_title_index()
+                cid, _src = FD.resolve_orphan(title_by_aid[_aid], title_index)
+            cache[_aid] = cid
+        return cache[_aid]
+
     # 第二道：按 (case_id, wechat) 剔已发案例的旧标题稿
     if published_cases is not None and case_of:
-        cache = {}
-
-        def _cid(_aid):
-            if _aid not in cache:
-                try:
-                    cache[_aid] = FD.norm(case_of(_aid))
-                except Exception:                       # noqa: BLE001
-                    cache[_aid] = ""
-            return cache[_aid]
-
         before = len(rows)
         rows = [r for r in rows
                 if not (_cid(r[1]) and _cid(r[1]) in published_cases)]
@@ -126,11 +138,22 @@ def pick_oldest(drafts, published, published_cases=None, case_of=None):
     # 优先于 FIFO「发最久未发」。必须在排序后、返回前剔除，否则已否决的
     # 《Quran Unlock》永远排在队首，每次 --go 都会撞闸或误发。
     import content_ban as CB
-    rows, banned = CB.filter_candidates(rows, case_of=case_of)
+    rows, banned = CB.filter_candidates(rows, case_of=_cid)
     stats["banned"] = len(banned)
     stats["banned_detail"] = banned
-    stats["candidates"] = len(rows)
-    return (rows[0][1], rows[0][2]) if rows else (None, None), rows, stats
+    all_rows = rows
+    kept, deferred, orphan_report = FD.partition_orphans(
+        rows, case_of=lambda r: _cid(r[1]),
+        title_of=lambda r: r[2].get("title") or "",
+        id_of=lambda r: r[1], index=title_index,
+        max_orphans=max_orphans, verbose=False)
+    stats["orphan_resolved"] = len(orphan_report["resolved"])
+    stats["orphans"] = len(orphan_report["orphans"])
+    stats["orphan_deferred"] = len(deferred)
+    stats["orphan_report"] = orphan_report
+    stats["candidates"] = len(all_rows)
+    # 返回的 rows 仍是全部可发候选（供 --list 展示）；孤儿限额只作用于 chosen
+    return (kept[0][1], kept[0][2]) if kept else (None, None), all_rows, stats
 
 
 def local_cid_of(aid):
@@ -239,6 +262,16 @@ def main(argv=None):
              st["banned"], st["no_title"], st["no_time"], st["candidates"]))
     for _aid, _title, _why in st.get("banned_detail", []):
         print("   [禁区剔除] %s《%s》— %s" % (_aid, _title[:40], _why))
+    _orp = st.get("orphan_report") or {}
+    print("孤儿策略：补认亲 %d 条 ｜ 真孤儿 %d 条 ｜ 本轮暂缓 %d 条（每轮最多自动放行 %d 条）"
+          % (st.get("orphan_resolved", 0), st.get("orphans", 0),
+             st.get("orphan_deferred", 0), _orp.get("max_orphans", 1)))
+    for _x in _orp.get("deferred", []):
+        print("   [孤儿暂缓] %s《%s》— 待人工裁定"
+              % (_x.get("id", ""), str(_x.get("title", ""))[:40]))
+    if a.go and _orp.get("orphans"):
+        print("   [孤儿清单] 已落盘 %s"
+              % FD.write_orphan_report(dict(_orp, platform="wechat")))
     if a.list:
         for ts, _aid, _it in rows[:10]:
             print("   %s  %s  《%s》" % (fmt_ts(ts), _aid, _it.get("title") or ""))

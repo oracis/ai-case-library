@@ -130,6 +130,10 @@ else
     SCOPE_OUT="$($PY -X utf8 scripts/check_gate_scope.py --staged \
         --entry bilibili_publish \
         --also scripts/test_bilibili_publish.py scripts/test_bili_settle.py \
+        scripts/test_online_fix_scripts.py \
+        scripts/_oneoff/csdn_retitle.py scripts/_oneoff/toutiao_published_recover.py \
+        scripts/_oneoff/bili_published_recover.py scripts/_oneoff/scale_preview.py \
+        scripts/_oneoff/sync_ep019_to_caselib.py \
         2>&1)" && BILI_RC=0 || BILI_RC=$?
 fi
 
@@ -139,14 +143,14 @@ else
     if [ "$BILI_RC" != "0" ]; then
         echo "  （范围判定没给出结论，按「必须跑」处理）"
     fi
-    if ! BILI_OUT="$(cd scripts && $PY -X utf8 -m unittest test_bilibili_publish test_bili_settle 2>&1)"; then
+    if ! BILI_OUT="$(cd scripts && $PY -X utf8 -m unittest test_bilibili_publish test_bili_settle test_online_fix_scripts 2>&1)"; then
         echo ""
         printf '%s\n' "$BILI_OUT" | tr -d '\r' | tail -n 25
         echo ""
         echo "──────────────────────────────────────────────────────────"
-        echo "闸 5/7 未过：B 站发布链路的回归测试挂了。"
+        echo "闸 5/7 未过：B 站发布链路 / 线上原地改回归测试挂了。"
         echo "  · 看全貌 → cd scripts && python -X utf8 -m unittest \\"
-        echo "      test_bilibili_publish test_bili_settle -v"
+        echo "      test_bilibili_publish test_bili_settle test_online_fix_scripts -v"
         echo "  · 这些测试全离线，连浏览器才有的症状说明是代码动了别处，别直接 --no-verify"
         echo "──────────────────────────────────────────────────────────"
         exit 1

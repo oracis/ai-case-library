@@ -76,6 +76,14 @@ JOBS = {
         "old_titles": ["Sandra AI：给车行做AI语音前台的工程拆解"],
         "new_title": "车行 AI 语音前台的工程拆解：实时链路、DMS 适配与状态一致性",
     },
+    "ext-ep-019-vvvvvv": {
+        "article": "2817776",
+        "draft": "367410",
+        "file": "D:/open-source-games/content/ep-019-vvvvvv/platform/tencentcloud.md",
+        "cover": "D:/ai-case-library/out/toutiao/ext-ep-019-vvvvvv/cover.png",
+        "old_titles": ["VVVVVV，没有跳跃键的跳跃游戏"],
+        "new_title": "VVVVVV，没有跳跃键的跳跃游戏",
+    },
 }
 
 LIST_JS = """(async function(){

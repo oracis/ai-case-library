@@ -2058,7 +2058,8 @@ def match_drafts(drafts, cases=None):
 #        第一次用请 --dry 或开着浏览器盯一眼。
 
 
-def pick_draft(drafts, title=None, keyword=None):
+def pick_draft(drafts, title=None, keyword=None, title_index=None,
+               max_orphans=None, write_report=False):
     """从草稿箱挑一条。返回 (draft|None, reason)。
 
     默认取**存入最久**的那条（与头条/B站统一口径：三平台都发草稿箱里
@@ -2072,6 +2073,9 @@ def pick_draft(drafts, title=None, keyword=None):
     # 公众号 / B站共用 content_ban.is_banned（单一源）。case_of 用 match_drafts
     # 的认亲映射，认不出时只靠标题判。
     import content_ban as CB
+    import fifo_dedupe as FD
+    if title_index is None:
+        title_index = FD.build_title_index()
     try:
         _matched, _ = match_drafts(pool)
     except Exception:                                        # noqa: BLE001
@@ -2082,6 +2086,8 @@ def pick_draft(drafts, title=None, keyword=None):
     banned = []
     for d in pool:
         cid = _cid_by_title.get(norm_title(d.get("title"))) or ""
+        if not cid:
+            cid, _src = FD.resolve_orphan(d.get("title") or "", title_index)
         bad, why = CB.is_banned(cid, d.get("title") or "")
         (banned if bad else kept).append((d, why) if bad else d)
     if banned:
@@ -2127,15 +2133,51 @@ def pick_draft(drafts, title=None, keyword=None):
     cid_by_title = {norm_title(m.get("title")): m.get("id")
                     for m in matched if m.get("id")}
     skipped = []
+    resolved = []
+    fresh = []
     for d in ordered:
         cid = cid_by_title.get(norm_title(d.get("title"))) or ""
+        if not cid:
+            cid, src = FD.resolve_orphan(d.get("title") or "", title_index)
+            if cid:
+                resolved.append({"cid": cid, "title": d.get("title") or "",
+                                 "source": src})
         if cid and cid in pub:
             skipped.append("%s(%s)" % (d.get("title"), cid))
             continue
-        if skipped:
-            print("[FIFO] 跳过 %d 条已发表案例的旧稿：%s"
-                  % (len(skipped), "；".join(skipped[:3])))
-        return d, "取存入最久且案例未发表过的一条"
+        fresh.append(d)
+    if resolved:
+        print("[孤儿策略] 补认亲 %d 条（标题精确唯一命中）：%s"
+              % (len(resolved), "、".join(
+                  "%s《%s》" % (x["cid"], str(x["title"])[:30])
+                  for x in resolved[:4])))
+    if skipped:
+        print("[FIFO] 跳过 %d 条已发表案例的旧稿：%s"
+              % (len(skipped), "；".join(skipped[:3])))
+    # 真孤儿按最久排序每轮最多自动放行 1 条，其余暂缓待人工裁定。
+    kept, deferred, orphan_report = FD.partition_orphans(
+        fresh,
+        case_of=lambda d: (cid_by_title.get(norm_title(d.get("title")))
+                           or FD.resolve_orphan(d.get("title") or "",
+                                                title_index)[0]),
+        title_of=lambda d: d.get("title") or "",
+        id_of=lambda d: d.get("id") or "",
+        index=title_index,
+        max_orphans=(FD.MAX_ORPHANS_PER_RUN if max_orphans is None
+                     else max_orphans),
+        verbose=False)
+    orphan_report["resolved"] = resolved
+    if orphan_report["orphans"]:
+        print("[孤儿策略] 真孤儿 %d 条，本轮最多自动放行 %d 条；"
+              "暂缓 %d 条待人工裁定：%s"
+              % (len(orphan_report["orphans"]), orphan_report["max_orphans"],
+                 len(deferred),
+                 "、".join(str(x["title"])[:30] for x in deferred[:4]) or "无"))
+        if write_report:
+            print("   [孤儿清单] 已落盘 %s"
+                  % FD.write_orphan_report(dict(orphan_report, platform="xhs")))
+    if kept:
+        return kept[0], "取存入最久且案例未发表过的一条"
     return None, ("草稿箱里 %d 条全是已发表案例的旧稿 ⇒ 先 `--new` 新写"
                   % len(skipped))
 
@@ -2655,7 +2697,8 @@ def cmd_send_draft(args):
 def _send_draft_on(sub, args):
     drafts = fetch_drafts(sub)
     d, why = pick_draft(drafts, title=getattr(args, "title", None),
-                        keyword=getattr(args, "case", None))
+                        keyword=getattr(args, "case", None),
+                        write_report=not getattr(args, "dry", False))
     if d is None:
         raise SystemExit("[err] %s" % why)
     print("目标草稿：%s | %s（%s）" % (d.get("saved"), d.get("title"), why))

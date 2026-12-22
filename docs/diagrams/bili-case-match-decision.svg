@@ -1,0 +1,30 @@
+<svg width="100%" viewBox="0 0 680 394" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>认亲失败决策流程图</title><desc>四个判断节点分叉到五种处置；绿色高亮 viktor 本次实际落点。</desc>
+<style>
+svg{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.th{font-size:14px;font-weight:500;fill:#1f2328}
+.ts{font-size:12px;font-weight:400;fill:#57606a}
+.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:.5}
+.blue rect{fill:#ddf4ff;stroke:#0969da;stroke-width:.7}
+.blue .th{fill:#0550ae}
+.blue .ts{fill:#0a5aab}
+.green rect{fill:#dafbe1;stroke:#1a7f37;stroke-width:.7}
+.green .th{fill:#116329}
+.green .ts{fill:#1a7f37}
+.arr{stroke:#8c959f;stroke-width:1.2;fill:none;marker-end:url(#arrowhead)}
+</style>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="blue"><rect x="50" y="40" width="290" height="52" rx="8"/><text class="th" x="195.0" y="66.0" text-anchor="middle" dominant-baseline="central">两级匹配命中？</text></g>
+<line class="arr" x1="340" y1="66" x2="400" y2="66"/>
+<g class="box"><rect x="400" y="44" width="230" height="44" rx="8"/><text class="th" x="515.0" y="66.0" text-anchor="middle" dominant-baseline="central">否 → 修认亲函数</text></g>
+<g class="blue"><rect x="50" y="110" width="290" height="52" rx="8"/><text class="th" x="195.0" y="136.0" text-anchor="middle" dominant-baseline="central">剔重后 pool 里有？</text></g>
+<line class="arr" x1="340" y1="136" x2="400" y2="136"/>
+<g class="green"><rect x="400" y="114" width="230" height="44" rx="8"/><text class="th" x="515.0" y="136.0" text-anchor="middle" dominant-baseline="central">否 → 不动（本次落点）</text></g>
+<g class="blue"><rect x="50" y="180" width="290" height="52" rx="8"/><text class="th" x="195.0" y="206.0" text-anchor="middle" dominant-baseline="central">属于当前账号？</text></g>
+<line class="arr" x1="340" y1="206" x2="400" y2="206"/>
+<g class="box"><rect x="400" y="184" width="230" height="44" rx="8"/><text class="th" x="515.0" y="206.0" text-anchor="middle" dominant-baseline="central">否 → 切账号</text></g>
+<g class="blue"><rect x="50" y="250" width="290" height="52" rx="8"/><text class="th" x="195.0" y="276.0" text-anchor="middle" dominant-baseline="central">公开页已发？</text></g>
+<line class="arr" x1="340" y1="276" x2="400" y2="276"/>
+<g class="box"><rect x="400" y="254" width="230" height="44" rx="8"/><text class="th" x="515.0" y="276.0" text-anchor="middle" dominant-baseline="central">是 → 重复登记，不动</text></g>
+<g class="green"><rect x="190" y="330" width="300" height="44" rx="8"/><text class="th" x="340.0" y="352.0" text-anchor="middle" dominant-baseline="central">本次路径：命中 → 被剔 → 不动</text></g>
+</svg>

@@ -139,9 +139,9 @@
     "toutiao": {
       "at": "2026-12-16 12:30",
       "attempt": 0,
-      "error": "ui_publish_unverified:已发表列表/草稿箱双读均未命中",
+      "error": "[2026-12-21] 三选一裁定:废弃(用户定)，双读未命中;state auditing→rejected",
       "remote_id": "",
-      "state": "auditing"
+      "state": "rejected"
     }
   },
   "advanced-gsc-mcp": {
@@ -2403,6 +2403,13 @@
       "state": "published",
       "title": "用 C# 重写红警：读 OpenRA 的 Mod 机制"
     },
+    "bilibili": {
+      "at": "2026-12-22 08:58 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-22 08:58",
+      "remote_id": "54497405",
+      "state": "published",
+      "title": "OpenRA：C# 重写的红警"
+    },
     "bilibili2": {
       "at": "2026-11-16 09:40",
       "attempt": 0,
@@ -2639,6 +2646,15 @@
       "remote_id": "54471871",
       "state": "published",
       "title": "The Powder Toy：用 C++ 模拟上百种元素的物理沙盒"
+    }
+  },
+  "ext-ep-019-vvvvvv": {
+    "bilibili2": {
+      "at": "2026-12-22 09:08 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-22 09:08",
+      "remote_id": "54497572",
+      "state": "published",
+      "title": "VVVVVV：一键反转重力的平台跳跃源码拆解"
     }
   },
   "ext-top-arcade-78": {
@@ -3822,9 +3838,9 @@
       "at": "2026-11-09 21:31:47",
       "attempt": 0,
       "draft_id": "338081",
-      "error": "| longtail_key=pdfai-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338081'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
+      "error": "| longtail_key=pdfai-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'一个人、0 员工、0 融资：这个「跟 PDF 对话」的工具是怎么做起来的？', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338081'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过） ‖ [2026-12-21] B层长期404裁定:废弃(用户定)，提交超14天匿名页仍404判未过审;state auditing→rejected",
       "remote_id": "2795333",
-      "state": "draft_saved",
+      "state": "rejected",
       "title": "把 PDF 变成可问答的知识库：切分、溯源与一次退款操作的风险",
       "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338081"
     },

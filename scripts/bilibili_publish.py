@@ -2291,11 +2291,12 @@ def send_draft(cdp=None, dry=False, cid=None):
             except Exception:                       # noqa: BLE001
                 extra = ()
         pub_cases = FD.published_case_ids(plat, extra=extra)
+        title_index = FD.build_title_index()
+        _case_of = lambda d: _draft_case_id(
+            d.get("title") or "", by_title, plat, all_cases, games_cache)
         pool, _dup_cases = FD.filter_rows(
-            pool, plat,
-            lambda d: _draft_case_id(d.get("title") or "", by_title, plat,
-                                     all_cases, games_cache),
-            case_ids=pub_cases, label="B站FIFO")
+            pool, plat, _case_of, title_of=lambda d: d.get("title") or "",
+            index=title_index, case_ids=pub_cases, label="B站FIFO")
         if not pool:
             print("  ✗ 草稿箱里 %d 条全是已发表案例的旧稿 ⇒ 先 `--new` 新写"
                   % len(_dup_cases))
@@ -2319,6 +2320,25 @@ def send_draft(cdp=None, dry=False, cid=None):
         # ⚠ 早期版本不管 --case 取什么都发最久那条，cid 只用来反查 ——
         #   `send-draft --case foo` 实际发的是别人的草稿，还把账记到 foo 头上。
         pool.sort(key=lambda d: d.get("mtime") or 0)
+        # 孤儿策略（2026-12-22）：补认亲已在 filter_rows 做；真孤儿每轮最多
+        # 自动放行 1 条，其余暂缓待人工裁定。显式 --case 点名不受限额。
+        if not cid:
+            pool, orphan_deferred, orphan_report = FD.partition_orphans(
+                pool, case_of=_case_of,
+                title_of=lambda d: d.get("title") or "",
+                id_of=lambda d: d.get("article_id"),
+                index=title_index, verbose=False)
+            if orphan_report["resolved"] or orphan_report["orphans"]:
+                print("  [孤儿策略] 补认亲 %d ｜ 真孤儿 %d ｜ 暂缓 %d（每轮最多放行 %d）"
+                      % (len(orphan_report["resolved"]),
+                         len(orphan_report["orphans"]),
+                         len(orphan_deferred), orphan_report["max_orphans"]))
+                for _x in orphan_deferred:
+                    print("     [孤儿暂缓] %s《%s》— 待人工裁定"
+                          % (_x.get("id", ""), str(_x["title"])[:40]))
+            if not dry and orphan_report["orphans"]:
+                print("  [孤儿清单] 已落盘 %s"
+                      % FD.write_orphan_report(dict(orphan_report, platform=plat)))
         oldest, why = _pick_target_draft(pool, cid)
         if not oldest:
             print("  ✗ %s" % why)

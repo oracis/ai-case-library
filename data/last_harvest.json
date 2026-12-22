@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-21 06:41:43",
-  "added": 58,
+  "ran_at": "2026-12-22 07:13:04",
+  "added": 53,
   "by_source": {
-    "hn": 48,
-    "trustmrr": 10
+    "hn": 46,
+    "trustmrr": 7
   },
   "inbox_total": 400,
-  "archived_this_run": 58,
-  "archive_total": 4131,
+  "archived_this_run": 53,
+  "archive_total": 4184,
   "top": [
     {
-      "name": "Podcasts To Text",
-      "headline": "MRR $1,511，TrustMRR 第 2030 名",
+      "name": "Overglow AI",
+      "headline": "MRR $243，TrustMRR 第 5360 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/podcasts-to-text"
+      "url": "https://trustmrr.com/startup/overglow-ai"
     },
     {
-      "name": "Pharo Studio",
-      "headline": "MRR $250，TrustMRR 第 5391 名",
+      "name": "vidgenn",
+      "headline": "近 30 天收入 $1,126",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/pharo-studio"
+      "url": "https://trustmrr.com/startup/vidgenn"
     },
     {
-      "name": "Micks AI",
-      "headline": "近 30 天收入 $228",
+      "name": "bulktranscripts",
+      "headline": "近 30 天收入 $1,516",
       "heat": 0,
-      "category": "营销工具",
+      "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/micks-ai"
+      "url": "https://trustmrr.com/startup/bulktranscripts"
     },
     {
-      "name": "Contextli",
-      "headline": "MRR $305，TrustMRR 第 3444 名",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/startup-00b2ee9ee05e"
-    },
-    {
-      "name": "Root News: The Full Picture",
-      "headline": "近 30 天收入 $2,122",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/root-smart-news-summaries"
-    },
-    {
-      "name": "Namespark AI",
-      "headline": "累计收入 $19（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Tiko Note",
+      "headline": "近 30 天收入 $575",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/all-black-s-r-o"
+      "url": "https://trustmrr.com/startup/tiko-note"
     },
     {
-      "name": "Generate QR Code",
-      "headline": "累计收入 $2（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "创作者经济",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/generate-qr-code"
+      "name": "OpenLeads the new open-source Apollo alternative, no API keys",
+      "headline": "疑似金额 $70 ",
+      "heat": 1,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/Samyrrrrrr990/openleads"
     },
     {
-      "name": "Account Executive Jobs",
-      "headline": "累计收入 $748（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "Recruiting & HR",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/account-executive-jobs"
+      "name": "Anticapitalism Christmas",
+      "headline": "未获取",
+      "heat": 1,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://anticapitalism.christmas/en"
+    },
+    {
+      "name": "600-1200x realtime TTS, 0.7 MB. Distilled KokoroTTS",
+      "headline": "未获取",
+      "heat": 123,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://mesmer.tools/free-tools/tts-generator"
+    },
+    {
+      "name": "Pi, Claude Code and OpenCode plugin that switches when you hit refusals",
+      "headline": "未获取",
+      "heat": 44,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/day50-dev/unrefuse"
     }
   ]
 }

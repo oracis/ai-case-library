@@ -70,6 +70,19 @@ class TitleScan(unittest.TestCase):
         self.assertFalse(any(f["level"] == "block"
                              for f in G.scan_title("wechat", t, published=True)))
 
+    def test_episode_number_blocked(self):
+        """2026-12-22 游戏厅第19期漏到线上：标题一律不许带期号。"""
+        t = "游戏厅第19期：VVVVVV"
+        fs = G.scan_title("toutiao", t)
+        self.assertIn("标题带期号", {f["rule"] for f in fs})
+        self.assertTrue(any(f["level"] == "block" for f in fs))
+        # 已发表产物降 warn，别把全仓体检锁死
+        self.assertFalse(any(f["level"] == "block"
+                             for f in G.scan_title("toutiao", t, published=True)))
+        # 无期号的钩子标题放行
+        self.assertNotIn("标题带期号",
+                         self.rules("toutiao", "VVVVVV，没有跳跃键的跳跃游戏"))
+
     def test_over_limit_blocked(self):
         t = "用麦当劳官方接口查了一下，我的积分正在悄悄过期" * 2
         self.assertIn("标题超平台上限", self.rules("toutiao", t))
@@ -633,6 +646,91 @@ class CoverAndCmd(unittest.TestCase):
     def test_missing_cover_blocked(self):
         r = G.check_cover("tencentcloud", "no-such-case-xyz")
         self.assertFalse(r["ok"])
+
+    def test_placeholder_cover_blocked(self):
+        """通用几何占位图不许过闸（2026-12-22 游戏稿封面事故）。"""
+        import hashlib
+        import os
+        import tempfile
+        from unittest import mock
+        sample = b"deterministic-geometric-placeholder"
+        h = hashlib.sha256(sample).hexdigest()
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(sample)
+            p = f.name
+        try:
+            with mock.patch.object(G, "PLACEHOLDER_COVER_SHA256", frozenset({h})):
+                self.assertTrue(G.is_placeholder_cover(p))
+                with mock.patch.object(G, "cover_of", return_value=p):
+                    r = G.check_cover("toutiao", "ext-ep-019-vvvvvv")
+                    self.assertFalse(r["ok"])
+                    self.assertIn("占位图", r["detail"])
+        finally:
+            os.unlink(p)
+
+    def test_known_ep019_placeholder_registered(self):
+        self.assertIn(
+            "92d7fa8b5e3b9ede9951bbdcf05b2812681f16de1960011bd5fc2974dee8c9ab",
+            G.PLACEHOLDER_COVER_SHA256)
+
+    def test_generic_geometry_catches_new_sha(self):
+        """换配色/尺寸重新画一张几何占位图也必须被拦（不靠 sha256 黑名单）。"""
+        import hashlib
+        import os
+        import struct
+        import tempfile
+        import zlib
+        from unittest import mock
+
+        def ck(tag, d):
+            return struct.pack(">I", len(d)) + tag + d + struct.pack(
+                ">I", zlib.crc32(tag + d) & 0xffffffff)
+
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "new_geom.png")
+            w, h = 800, 450
+            rows = []
+            for y in range(h):
+                c = b"\xff\x20\x20" if y < h // 2 else b"\x20\x20\xff"
+                if h // 2 - 3 <= y <= h // 2 + 3:
+                    c = b"\xff\xff\xff"
+                rows.append(b"\x00" + c * w)
+            with open(p, "wb") as f:
+                f.write(b"\x89PNG\r\n\x1a\n"
+                        + ck(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                        + ck(b"IDAT", zlib.compress(b"".join(rows), 9))
+                        + ck(b"IEND", b""))
+            sha = hashlib.sha256(open(p, "rb").read()).hexdigest()
+            self.assertNotIn(sha, G.PLACEHOLDER_COVER_SHA256)
+            self.assertTrue(G.is_generic_placeholder_cover(p))
+            self.assertTrue(G.is_placeholder_cover(p))
+            with mock.patch.object(G, "cover_of", return_value=p):
+                self.assertFalse(G.check_cover("toutiao", "any-case")["ok"])
+
+    def test_real_game_covers_pass_and_old_generic_caught(self):
+        """真实游戏专属封面零误杀；旧 2511B 通用图与已知深蓝占位图照样拦。"""
+        ok = ("out/articles/ext-ep-019-vvvvvv-cover.png",
+              "out/articles/ext-ep-016-supertuxkart-cover.png")
+        bad = ("tmp/covers/old_geometric/vvvvvv_bili.png",
+               "out/articles/aera-browser-cover.png")
+        for rel in ok:
+            p = os.path.join(G.ROOT, rel)
+            if os.path.isfile(p):
+                self.assertFalse(G.is_placeholder_cover(p), rel)
+        for rel in bad:
+            p = os.path.join(G.ROOT, rel)
+            if os.path.isfile(p):
+                self.assertTrue(G.is_placeholder_cover(p), rel)
+
+    def test_non_png_not_placeholder(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(b"not a real png")
+            p = f.name
+        try:
+            self.assertFalse(G.is_placeholder_cover(p))
+        finally:
+            os.unlink(p)
 
     def test_cover_remote_never_claims_ok_without_record(self):
         """没有回读记录 ⇒ 只能出 warn，绝不能变成「✓ 封面没问题」。"""
