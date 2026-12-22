@@ -887,13 +887,15 @@
  "ext-ep-019-vvvvvv": {
   "title": "VVVVVV，没有跳跃键的跳跃游戏",
   "al_draft": "1771659",
-  "al_state": "auditing",
+  "al_state": "published",
   "al_state_at": "2026-12-22 12:17",
   "updated": "2026-12-22 12:24:08",
   "tc_draft": "367410",
   "tc_state": "rejected",
   "tc_state_at": "2026-12-22 12:24",
   "al_article": "1803562",
+  "al_url": "https://developer.aliyun.com/article/1803562",
+  "al_published_at": "2026-12-22 12:17",
   "tc_article": "2817776",
   "tc_reject_reason": "内容包含广告/引流信息（3 次改稿重提均命中同一机审判定：改敏感词→改技术向首段→仍驳回）"
  },

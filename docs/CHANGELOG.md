@@ -2488,10 +2488,16 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 ## #386 全平台发布与标题/封面事故根治（12-22，用户「全平台发布」+ 截图反馈游戏封面与标题序号）
 
-- **发布落地**：小红书 nitra、知乎 publbee、B站一号 ext-ep-012-openra（54497405）、B站二号 ext-ep-019-vvvvvv（54497572）、博客园/CSDN/头条 ext-ep-019（24041842 / 172876214 / 7721925694279647786）、公众号 ext-ep-008-mindustry（2247485235，`https://mp.weixin.qq.com/s/U6fO9WUQdINeSXS7H5RICg`）、阿里云 ext-ep-019（1803562，改标题后重进审核）；腾讯云 2817776 连续 3 次机审「广告/引流」驳回，按红线 #20 记阻塞、不删旧建新。头条 headless 9223 anti-token 7050 必须 headed 才过。
+- **发布落地**：小红书 nitra、知乎 publbee、B站一号 ext-ep-012-openra（54497405）、B站二号 ext-ep-019-vvvvvv（54497572）、博客园/CSDN/头条 ext-ep-019（24041842 / 172876214 / 7721925694279647786）、公众号 `ep-008-mindustry`（群发后 published_appmsgid=2247485235、db remote_id 仍为 100001252，`https://mp.weixin.qq.com/s/U6fO9WUQdINeSXS7H5RICg`）、阿里云 ext-ep-019（1803562，改标题后曾重进审核，13:17 匿名回读已判 published）；腾讯云 2817776 连续 3 次机审「广告/引流」驳回，按红线 #20 记阻塞、不删旧建新。头条 headless 9223 anti-token 7050 必须 headed 才过。
 - **标题序号根治**：新增单一源 `scripts/ext_ep_title.py`（读 `data/toutiao_titles.json` + `strip_episode_no()`），接入 `sync_longtail.py`、`yun_finalize.py`（草稿与发布两处）、`publish_one._gate_title`（产物 h1 与标题表不一致直接 block）、`toutiao_publish.py`（API 路径不再绕过标题表）；`publish_guard.TITLE_EPISODE` 期号 block（已发表降 warn）。标题表补 ep019「VVVVVV，没有跳跃键的跳跃游戏」与 ep016「SuperTuxKart：代码与美术分仓的开源卡丁车」，统一归一 `out/articles/ext-ep-019-vvvvvv.md/.html` 等产物首行/h1。
 - **占位封面根治**：`publish_guard.PLACEHOLDER_COVER_SHA256` 收 3 份确定性几何图指纹 + `is_placeholder_cover()`，`check_cover` 命中即 block；ImageGen 生成游戏厅专属封面（`out/articles/ext-ep-019-vvvvvv-cover.png` 等），`scripts/_oneoff/scale_preview.py` 缩至 1920 宽（<5MB），旧几何图备份 `tmp/covers/old_geometric/`。CSDN `csdn_set_cover.py` 的 `JS_PREVIEW` 排除上传前旧 csdnimg URL 后按 naturalWidth 取新图，最终走官方 `save_article(..., cover_type="1", via="browser")` 写回并回读 og:image；头条 `upload_cover` 等线上 URL 再点选。
 - **线上原地改标题（不删旧建新）**：头条 `--retitle`（`_oneoff/toutiao_published_recover.py`）、阿里云 `aliyun_retitle.py --aid 1803562`（滑块人工拖后 h1 生效）、博客园 `cnblogs_publish.py edit` 原地改 24041842 与 ep016 的 23929998（正文原样回传）、CSDN `_oneoff/csdn_retitle.py` 抓 `editor/getArticle` → 只换 title 或 `--replace-h1` 换正文首行与首个 `<h1>` → `saveArticle(id, via="browser")` 双回读。全库 146 条 `ext-ep-%` 台账标题带期号 0、`out/` 首行期号 0、占位封面 0。
 - **复盘结论**：三类问题非 12-18/12-19 提速提交（#344/#346/#350/#351/#353）引入，根因是新游戏仓 `D:/open-source-games/scripts/_oneoff_build_ep019.py` 绕过案例库标题表与语义闸（硬编码期号标题 + 确定性几何 cover.png + 广告式首段）；已同步改游戏仓源头（读标题表、拒期号、缺专属封面拒绝物化、首段改技术工程口径）。提速仅压缩观察窗、放大旧封面上传竞态暴露概率。
-- **落账**：`data/ledger.db` 单行 UPDATE、`data/cover_readback.json` 补回读证据、`data/yun_finalize.json` 纯格式重排 + 新增 2 键（字段级 diff 0，旧值零丢失），各平台 json 镜像按真值同步；`yun_finalize.tc_reject_reason` 与 `al_state=auditing` 如实落账。
-- **验收**：`test_ext_ep_title` + `test_publish_guard` + `test_toutiao_publish` + `test_csdn_publish` 等回归 263 项 OK（不同批次口径 197/293 项）；`.miora` 伴随文件不提交（同 #385）。
+- **落账**：`data/ledger.db` 单行 UPDATE、`data/cover_readback.json` 补回读证据、`data/yun_finalize.json` 纯格式重排 + 新增 2 键（字段级 diff 0，旧值零丢失），各平台 json 镜像按真值同步；`yun_finalize.tc_reject_reason` 与当时的 `al_state=auditing` 如实落账（13:17 已同步为 published，见补记）。
+- **验收**：`test_ext_ep_title` 5 + `test_publish_guard` 79 + `test_toutiao_publish` 113 + `test_publish_one` 66 + `test_bilibili_publish` 148 = 411 项 OK（`test_csdn_publish` / `test_cnblogs_publish` rc=0）；`.miora` 伴随文件不提交（同 #385）。
+
+### 补记（13:17，整理 #386 过期与口径冲突表述，不开新号）
+
+- **公众号 case_id 更正**：正文原写 `ext-ep-008-mindustry` 有误，台账真值是 `ep-008-mindustry`；`2247485235` 为群发后 `published_appmsgid`（红线 #25），db `remote_id` 仍是 `100001252`，两值不可混用。
+- **阿里云 1803562 已过审**：改标题后曾重进审核（写作当时状态），13:17 `yun_state.judge` 匿名回读 HTTP 200 / 66074B / 标题命中 / 无审核横幅 ⇒ `published`；按 #380 判据把 db 与 `yun_finalize.json` 单条同步为 `published`（`published_at` 沿用提交时点 12:17，不吃新档期；`al_url` 回填 `https://developer.aliyun.com/article/1803562`）。
+- **验收口径归一**：原写「263 项 OK（不同批次口径 197/293 项）」三数并列、无当前可复现口径，已替换为上列 5 套件实测 411 项 OK。
