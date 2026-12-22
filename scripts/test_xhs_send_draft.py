@@ -854,5 +854,21 @@ class TestFifoDedupeByCase(unittest.TestCase):
         self.assertTrue(mark.called)
 
 
+class OrphanPolicy(unittest.TestCase):
+    """2026-12-22 孤儿稿策略 ③④：多条孤儿每轮只自动放行 1 条。"""
+
+    def test_多条孤儿每轮只自动放行1条(self):
+        drafts = [
+            {"title": "孤儿1", "saved": "2026-10-20 01:00:00"},
+            {"title": "孤儿2", "saved": "2026-10-21 01:00:00"},
+        ]
+        with mock.patch.object(x, "_published_case_ids_union",
+                               return_value=set()), \
+                mock.patch.object(x, "match_drafts", return_value=([], [])):
+            d, why = x.pick_draft(drafts, title_index={})
+        self.assertEqual(d["title"], "孤儿1")
+        self.assertIn("未发表过", why)
+
+
 if __name__ == "__main__":
     unittest.main()
