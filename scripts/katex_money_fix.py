@@ -32,8 +32,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# `$` + 数字（可带千分位与小数）：$7,306 / $199 / $9.99 / \$84,214
-MONEY_RE = re.compile(r"\\?\$(?=\d)(\d[\d,]*(?:\.\d+)?)")
+# `$` + 数字（可带千分位与小数、中文量级或 K/M/B 简写）：
+# $7,306 / $199 / $9.99 / \$84,214 / $4.6万 / $1.27M
+# 2026-12-23 修：旧正则只吃数字，$1.27M 被改成「1.27 美元M」病句；
+# 单位后加 (?![A-Za-z0-9]) 防把 `$5,014 MRR` 的 M 当百万一起吃成「RR」。
+MONEY_RE = re.compile(
+    r"\\?\$(?=\d)(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?(?![A-Za-z0-9])")
 FENCE_RE = re.compile(r"```.*?```", re.S)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 SENTINEL = "\x00CODE%d\x00"
@@ -58,18 +62,27 @@ def _restore(text, keep):
     return text
 
 
+def _money_rep(m):
+    num, cn, en = m.group(1), m.group(2), m.group(3)
+    if cn:
+        return "%s %s美元" % (num, cn)
+    if en:
+        return "%s%s 美元" % (num, en)
+    return "%s 美元" % num
+
+
 def fix_text(text):
     """返回 (新文本, 替换次数)。"""
     body, keep = _protect(text)
-    n = len(MONEY_RE.findall(body))
-    body = MONEY_RE.sub(lambda m: "%s 美元" % m.group(1), body)
+    n = sum(1 for _ in MONEY_RE.finditer(body))
+    body = MONEY_RE.sub(_money_rep, body)
     return _restore(body, keep), n
 
 
 def scan_file(path):
     text = io.open(path, encoding="utf-8").read()
     body, _ = _protect(text)
-    return MONEY_RE.findall(body)
+    return [m.group(1) for m in MONEY_RE.finditer(body)]
 
 
 def iter_files(args):

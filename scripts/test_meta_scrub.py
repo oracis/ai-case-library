@@ -13,6 +13,7 @@
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -559,6 +560,55 @@ class TestRuleBoundary(unittest.TestCase):
         s = "数字是真的，但口径不同就不能混着说。"
         self.assertEqual(MS.scrub(s)[0], s)
         self.assertEqual(MS.scan(s), [])
+
+
+class TestMoneyRewriteTargets(unittest.TestCase):
+    """2026-12-23 第 1 档：金额改写脚本的简写单位与 MRR 边界。"""
+
+    MONEY = (
+        "$1,155", "$12,454", "$1.2K", "$1.27M", "$4.6万", "¥6.72亿", "€500", "£99",
+        "\\$84,214", "242 美元", "513 美元", "17.71 美元", "7.5 万美元", "1100 美元",
+        "700 美金", "2.5 亿美元", "1,155 MRR", "2,000 ARR", "USD 500", "CNY 3,600",
+        "RMB 100", "EUR 99", "10K 美元", "¥2,016万",
+    )
+    BIZ = ("262 个活跃订阅", "729 个订阅", "17 位用户", "45 户", "20 人", "3 款",
+           "1.70x", "3.2 倍", "88%", "25,707", "2026-10-14", "TrustMRR")
+    _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+    def test_去金额单一源_金额清零且业务数字不误伤(self):
+        import gen_platform_md as GM
+        import make_article as MA
+        import tt_compliance as TC
+        for fn in (MS.strip_money_tokens, GM._no_money,
+                   MA.strip_title_money, TC.strip_money):
+            for s in self.MONEY:
+                self.assertIsNone(self._NUM.search(fn(s)),
+                                  "%s 未清掉金额：%s -> %s" % (fn.__qualname__, s, fn(s)))
+            for s in self.BIZ:
+                self.assertEqual(fn(s), s,
+                                 "%s 误伤业务数字：%s -> %s" % (fn.__qualname__, s, fn(s)))
+
+    def test_dollar_MRR_不得被吃成_RR(self):
+        """旧 `[KkMm]` 无边界：`$5,014 MRR` → `RR`，把口径词首字母也吞掉。"""
+        import gen_platform_md as GM
+        import make_article as MA
+        import tt_compliance as TC
+        import gen_case_drafts as GCD
+        import katex_money_fix as KF
+        s = "Bibly 是每月 $5,014 MRR 的圣经阅读 App"
+        for fn in (GM._no_money, MA.strip_title_money, TC.strip_money):
+            self.assertNotIn("RR", fn(s), "%s 仍把 M 吃成 RR" % fn.__qualname__)
+        self.assertEqual(GCD.money_text("$5,014 MRR"), "5,014 美元 MRR")
+        self.assertEqual(KF.fix_text("$5,014 MRR")[0], "5,014 美元 MRR")
+
+    def test_简写金额单位贴数字不产病句(self):
+        import gen_case_drafts as GCD
+        import katex_money_fix as KF
+        for src, want in (("$1.2K", "1.2K 美元"), ("$1.27M", "1.27M 美元"),
+                          ("$4.6万", "4.6 万美元"), ("$7,306", "7,306 美元"),
+                          ("$299/月", "299 美元/月")):
+            self.assertEqual(GCD.money_text(src), want)
+            self.assertEqual(KF.fix_text(src)[0], want)
 
 
 if __name__ == "__main__":

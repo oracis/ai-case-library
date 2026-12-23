@@ -2600,3 +2600,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **全库宽口径筛查**：把 `_METRIC_NUM` 之外的数字 token（含日期片段、时间窗「30 天」、CSS 样式数字）全量比对 512 个待清洗文件，确认丢失项均为日期/时间窗/CSS 等元叙述载体，业务指标数字丢失 0；进一步按扩展业务口径（倍数 `1.70x`/`3.2 倍`、`262 个活跃订阅`、`729 个订阅`、`17 位用户`、简写 `$1.2K`、币种 CNY/USD/EUR、存储 `GB/MB/TB`、计数单位人/家/款/档/次等）复筛同样 0 丢失。
 - **守卫口径扩展（单一源 `scripts/meta_scrub.py`）**：`_METRIC_NUM` 从「金额 / 万 / 亿 / MRR / ARR / 户 / 个订阅 / % / 千分位」扩展为上述完整业务指标口径，锁死 `scrub_result_safe()` 与 HTML 整段删判据；日期与 CSS 样式数字（如 `2026-10-14`、`font-size:17px`、`rgba(0,0,0,0.9)`）不纳入，避免误拦。
 - **验收**：全库 512 文件按扩展口径 `scrub_result_safe()` 破损/数字丢失 **0**、`scan` 残留 **0**；`scripts/test_meta_scrub.py` 新增 `test_扩展指标数字口径`（共 **39 项 OK**），钉死 11 类指标数字识别+删数字必拦、同数字多次出现删一处也拦、日期/CSS 不误拦；其余 9 个单测全绿（17/82/113/17/41/91/148/66）。
+
+### 补记（12-23，用户「先修第 1 档，真破坏的脚本先别动」→ 确认修第 1 档代码、不批量改写已有稿件）
+
+- **全仓数字口径排查**：对照 `meta_scrub._METRIC_NUM` 与 `draft_case_text._NUM_RE` 扫全部改写/去金额/检测脚本，定位两类真破坏：① `gen_case_drafts.money_text`、`katex_money_fix.fix_text` 漏 `$N[K/M/B]` 简写，真实语料分别有 **46 / 62 个字段**产出「1.27 美元M」病句；② `gen_platform_md._no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money` 的 `[KkMm]` 无边界，把 `$5,014 MRR` 的 `M` 当百万吞掉，产出「每月 RR 的…」，同时漏清 `7.5 万美元`、`2.5 亿美元`、`10K 美元`、`USD/CNY/RMB/EUR`。
+- **修法（只改代码与单测，不跑批量改写、不动已有产物）**：`scripts/meta_scrub.py` 新增去金额 token 单一源 `strip_money_tokens()`，补中文量级（亿美元/万美金/万元）、简写+币种（10K 美元）、币种代码前置（USD 500），并给 `K/M/B` 加 `(?![A-Za-z])` 防吃相邻词首字母；上述三处去金额函数统一委托该单一源；`gen_case_drafts.money_text` 与 `katex_money_fix.MONEY_RE` 把简写单位收进同一条正则，单位始终贴数字（`$1.27M` → `1.27M 美元`），`scan_file()` 保持返回数字字符串列表以兼容 `publish_one._gate_katex`。
+- **验收**：`data/cases.json` + `anti_cases.json` 共 12309 字段精简单句病句 **46/62 → 0**；24 条金额类样本在四处去金额函数中残留 **0**、12 条业务数字（含 `262 个活跃订阅`、`TrustMRR`、`2026-10-14`）误伤 **0**；`scripts/test_meta_scrub.py` 新增 `TestMoneyRewriteTargets` 3 项（共 **42 项 OK**），其余 12 个单测全绿（14/22/87/82/113/17/41/91/148/17/66/77），`check_eol.py` 2202 文件 0 警告。第 2 档（`_METRIC_NUM` 补裸 GB/TB 与「千」）与第 3 档（检测口径统一）本轮未动。
