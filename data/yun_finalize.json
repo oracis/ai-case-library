@@ -273,7 +273,9 @@
   "ext-ep-008-mindustry": {
     "tc_draft": "352187",
     "tc_article": "2793283",
-    "updated": "2026-11-25 12:23:50"
+    "updated": "2026-11-25 12:23:50",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-25 12:23"
   },
   "__community__1711205": {
     "community": "云原生",
@@ -285,7 +287,9 @@
   "headshotpro": {
     "tc_draft": "338087",
     "tc_article": "2781983",
-    "updated": "2026-11-12 07:54:19"
+    "updated": "2026-11-12 07:54:19",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-12 08:10"
   },
   "__community__1709459": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_eb82f61df6bf478eb63510d64b898598.png",
@@ -322,22 +326,30 @@
   "ext-ep-010-cataclysm-dark-days-ahead": {
     "tc_draft": "346518",
     "tc_article": "2784145",
-    "updated": "2026-11-14 12:46:56"
+    "updated": "2026-11-14 12:46:56",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-14 12:46"
   },
   "1lookup": {
     "tc_draft": "346534",
     "tc_article": "2784170",
-    "updated": "2026-11-14 13:51:37"
+    "updated": "2026-11-14 13:51:37",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-14 13:51"
   },
   "ext-ep-011-minetest": {
     "tc_draft": "346536",
     "tc_article": "2784172",
-    "updated": "2026-11-14 13:54:26"
+    "updated": "2026-11-14 13:54:26",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-14 13:54"
   },
   "checkvibe": {
     "tc_draft": "346859",
     "tc_article": "2784619",
-    "updated": "2026-11-15 12:05:16"
+    "updated": "2026-11-15 12:05:16",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-15 12:01"
   },
   "__community__1699633": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_1863dae803884fa1a8cf090a852391ab.png",
@@ -350,7 +362,9 @@
   "ext-ep-012-openra": {
     "tc_draft": "338084",
     "tc_article": "2785068",
-    "updated": "2026-11-16 09:58:19"
+    "updated": "2026-11-16 09:58:19",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-16 09:58"
   },
   "__community__1699450": {
     "state": "published",
@@ -374,12 +388,16 @@
   "coral": {
     "tc_draft": "347764",
     "tc_article": "2786121",
-    "updated": "2026-11-17 10:36:56"
+    "updated": "2026-11-17 10:36:56",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-17 10:36"
   },
   "ext-ep-013-0-a-d": {
     "tc_draft": "348471",
     "tc_article": "2787249",
-    "updated": "2026-11-18 12:09:27"
+    "updated": "2026-11-18 12:09:27",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-18 12:05"
   },
   "__community__1721846": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_5fcbdf7f74c6407692b30c260fa501ff.png",
@@ -424,7 +442,9 @@
   "aera-browser": {
     "tc_draft": "350120",
     "tc_article": "2789816",
-    "updated": "2026-11-21 09:36:00"
+    "updated": "2026-11-21 09:36:00",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-21 09:36"
   },
   "__community__1724495": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_802d68eccd3a4daf9ced1446a85b2654.png",
@@ -453,7 +473,9 @@
   "blazedocs-io": {
     "tc_draft": "351046",
     "tc_article": "2791357",
-    "updated": "2026-11-23 15:02:41"
+    "updated": "2026-11-23 15:02:41",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-23 15:02"
   },
   "__community__1731423": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_56ff05cc5e3847c2824e81e5c69e65c2.png",
@@ -466,12 +488,16 @@
   "pdfai": {
     "tc_draft": "338081",
     "tc_article": "2795333",
-    "updated": "2026-11-27 11:28:19"
+    "updated": "2026-11-27 11:28:19",
+    "tc_state": "rejected",
+    "tc_state_at": "2026-11-27 11:28"
   },
   "ext-ep-015-openrct2": {
     "tc_draft": "352182",
     "tc_article": "2793279",
-    "updated": "2026-11-25 12:21:04"
+    "updated": "2026-11-25 12:21:04",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-25 12:21"
   },
   "__community__1733430": {
     "state": "auditing",
@@ -523,7 +549,9 @@
   "search1api": {
     "tc_draft": "354197",
     "tc_article": "2796699",
-    "updated": "2026-11-29 11:23:56"
+    "updated": "2026-11-29 11:23:56",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-29 11:23"
   },
   "__community__1738488": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_d524d2e86e5343e29d0886367b8932ff.png",
@@ -536,7 +564,9 @@
   "3ak-track-field": {
     "tc_draft": "338086",
     "tc_article": "2797227",
-    "updated": "2026-11-30 10:30:13"
+    "updated": "2026-11-30 10:30:13",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-30 10:30"
   },
   "__community__1698882": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_0927c8cebcc6404a8645a37a2d423ae8.png",
@@ -550,12 +580,16 @@
   "aesty": {
     "tc_draft": "355125",
     "tc_article": "2798210",
-    "updated": "2026-12-01 09:28:56"
+    "updated": "2026-12-01 09:28:56",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-01 09:28"
   },
   "calendesk-tc": {
     "tc_draft": "355898",
     "tc_article": "2799394",
-    "updated": "2026-12-02 09:54:36"
+    "updated": "2026-12-02 09:54:36",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-02 09:54"
   },
   "__community__1740866": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_915164f7e34244f28d8a5465ec54d9ec.png",
@@ -576,7 +610,9 @@
   "stat-ai": {
     "tc_draft": "356870",
     "tc_article": "2800805",
-    "updated": "2026-12-03 12:54:32"
+    "updated": "2026-12-03 12:54:32",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-03 12:54"
   },
   "__community__1744647": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_6cfa3c537bea4eb5b873cbeeeca96c06.png",
@@ -713,7 +749,9 @@
   "gojiberryai-v2": {
     "tc_draft": "361052",
     "tc_article": "2807328",
-    "updated": "2026-12-10 12:19:51"
+    "updated": "2026-12-10 12:19:51",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-10 12:19"
   },
   "__community__1754623": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_695e5c66ba1f4588b92cdb651c269aad.png",
@@ -726,7 +764,9 @@
   "ext-top-engine-tools-67": {
     "tc_draft": "361821",
     "tc_article": "2808380",
-    "updated": "2026-12-11 12:48:56"
+    "updated": "2026-12-11 12:48:56",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-11 12:48"
   },
   "__community__1756433": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_e7f375571b794c6987d5fdd7e7349a6f.png",
@@ -739,7 +779,9 @@
   "ext-top-fps-42": {
     "tc_draft": "362593",
     "tc_article": "2809643",
-    "updated": "2026-12-13 15:04:55"
+    "updated": "2026-12-13 15:04:55",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-13 15:04"
   },
   "__community__1757498": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_6e2f5c0c0f20411093033cd81fc8964b.png",
@@ -752,7 +794,9 @@
   "ext-top-puzzle-43": {
     "tc_draft": "362812",
     "tc_article": "2809951",
-    "updated": "2026-12-14 09:23:54"
+    "updated": "2026-12-14 09:23:54",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-14 09:28"
   },
   "__community__1758860": {
     "state": "published",
@@ -783,7 +827,9 @@
   "autocontent-api": {
     "tc_draft": "364188",
     "tc_article": "2812508",
-    "updated": "2026-12-16 12:59:22"
+    "updated": "2026-12-16 12:59:22",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-16 12:59"
   },
   "__community__1762664": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_9df25f5f59ec4d9b9e21d8225893be86.png",
@@ -796,7 +842,9 @@
   "berace": {
     "tc_draft": "364842",
     "tc_article": "2813659",
-    "updated": "2026-12-17 13:31:59"
+    "updated": "2026-12-17 13:31:59",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-17 13:32"
   },
   "__community__1764455": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_009833bf054044fab5edaa43ad738ee4.png",
@@ -907,12 +955,30 @@
   "ext-ep-020-endless-sky": {
     "tc_draft": "367832",
     "tc_article": "2818483",
-    "updated": "2026-12-23 09:12:29"
+    "updated": "2026-12-23 09:12:29",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-23 09:15"
   },
   "__community__1773237": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_61356882b188457e8ca177f5a7073e9b.png",
     "updated": "2026-12-23 09:49:48",
     "published": "1804055",
     "published_at": "2026-12-23 09:49:48"
+  },
+  "klar": {
+    "tc_state": "published",
+    "tc_state_at": "2026-11-11 08:49"
+  },
+  "sleek-design": {
+    "tc_state": "draft",
+    "tc_state_at": "2026-11-09 21:32"
+  },
+  "anyapi": {
+    "tc_state": "published",
+    "tc_state_at": "2026-12-04 07:49"
+  },
+  "downconvert-sketchup-files": {
+    "tc_state": "published",
+    "tc_state_at": "2026-12-22 16:29"
   }
 }
