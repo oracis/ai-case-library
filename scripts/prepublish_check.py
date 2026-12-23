@@ -39,7 +39,9 @@ sys.path.insert(0, HERE)
 import compliance_check  # noqa: E402
 
 OUT = os.path.join(ROOT, "out")
-MONEY_RE = re.compile(r"\$[\d.,]+\s*[KkMm]?\b|月收|累计\s*\$|\bMRR\b", re.I)
+import meta_scrub as MS  # noqa: E402  金额识别单一源
+
+MONEY_RE = re.compile(MS.MONEY_DETECT.pattern + r"|月收|累计\s*\$|\bMRR\b", re.I)
 RATIO_TOL = 0.02          # 封面比例容差 2%
 XHS_TITLE_MAX = 20        # 小红书标题硬限
 XHS_BODY_MAX = 1000       # 小红书正文硬限

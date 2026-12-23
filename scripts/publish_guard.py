@@ -45,6 +45,9 @@ DATA = os.path.join(ROOT, "data")
 DB_PATH = os.path.join(DATA, "ledger.db")
 SYNC_PATH = os.path.join(DATA, "longtail_sync.json")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import meta_scrub as MS  # noqa: E402  金额识别单一源
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -92,12 +95,7 @@ TECH_PLATFORMS = ("csdn", "cnblogs", "zhihu", "tencentcloud", "aliyun")
 # 必然过期（与封面第二行口径一致，封面早就不显示金额）。
 # ⚠ 判据要分得清「金额」和「规模」：「100 万用户」「5 万个招聘页」
 #   「576 人付费」是可核验的规模事实，不在禁列（粗正则曾把它们误判 26 条）。
-TITLE_MONEY = re.compile(
-    r"[$€£¥]\s?\d"
-    r"|\d[\d,.]*\s*(?:美元|美金|万元|万美元|万美金|块钱)"
-    r"|\d[\d,.]*\s*元(?!素|数据)"
-    r"|(?:百万|千万|十万|亿)\s*(?:年薪|美元|美金|元)"
-    r"|(?:几|数|十几|几十|上百|上千)\s*[百万千亿]?\s*(?:美元|美金|元|刀)")
+TITLE_MONEY = MS.MONEY_DETECT   # 金额识别单一源（meta_scrub.MONEY_DETECT）
 
 # 发布命令必须**显式**带 --cover 的平台。其余平台由各自脚本内部注入封面，
 # 静态验不了，只能靠 VERIFY_HINT 的回读提示。

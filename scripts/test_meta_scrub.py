@@ -620,5 +620,64 @@ class TestMoneyRewriteTargets(unittest.TestCase):
             self.assertEqual(KF.fix_text(src)[0], want)
 
 
+class TestMoneyDetectTargets(unittest.TestCase):
+    """2026-12-23 第 3 档：检测类金额口径统一到 meta_scrub.MONEY_DETECT。"""
+
+    BIZ = ("262 个活跃订阅", "729 个订阅", "17 位用户", "45 户", "20 人", "2 家", "3 款",
+           "2 档", "10 次", "1.70x", "3.2 倍", "88%", "25,707", "5GB", "9 GB", "2 GB",
+           "3 千", "6 千", "100 万用户", "5 万个招聘页", "576 人付费", "B2B",
+           "TrustMRR：把可核验做成产品", "font-size:17px", "rgba(0,0,0,0.9)",
+           "2026-10-14", "last_30d_revenue")
+
+    def _patterns(self):
+        import audit_cover_title as ACT
+        import bili_title_audit as BTA
+        import bilibili_publish as BP
+        import case_name as CN
+        import cover_audit as CA
+        import csdn_rules as CR
+        import fix_draft_titles as FDT
+        import prepublish_check as PC
+        import publish_guard as PG
+        return [
+            ("publish_guard.TITLE_MONEY", PG.TITLE_MONEY),
+            ("case_name.MONEY_PAT", CN.MONEY_PAT),
+            ("cover_audit.MONEY", CA.MONEY),
+            ("prepublish_check.MONEY_RE", PC.MONEY_RE),
+            ("bili_title_audit.MONEY_RE", BTA.MONEY_RE),
+            ("audit_cover_title.MONEY", ACT.MONEY),
+            ("fix_draft_titles.MONEY_RE", FDT.MONEY_RE),
+            ("bilibili_publish.TITLE_MONEY_RE", BP.TITLE_MONEY_RE),
+            ("csdn_rules.标题带金额",
+             [r for r in CR.TITLE_BLOCK if r[0] == "标题带金额"][0][1]),
+        ]
+
+    def test_各检测口径共享金额单一源(self):
+        """24 条金额样本全命中；21 类业务数字/规模/品牌名零误拦。"""
+        for name, pat in self._patterns():
+            rx = re.compile(pat, re.I) if isinstance(pat, str) else pat
+            for s in TestMoneyRewriteTargets.MONEY:
+                with self.subTest(pattern=name, money=s):
+                    self.assertIsNotNone(rx.search(s), "%s 漏拦金额：%s" % (name, s))
+            for s in self.BIZ:
+                with self.subTest(pattern=name, biz=s):
+                    self.assertIsNone(rx.search(s), "%s 误拦业务数字：%s" % (name, s))
+
+    def test_platform_tone_金额与规模不混(self):
+        import platform_tone as PT
+        self.assertIn("技术平台标题带金额", PT.tone_issues("csdn", "242 美元的工具", "正文"))
+        self.assertEqual(PT.tone_issues("csdn", "262 个活跃订阅的工具", "正文"), [])
+
+    def test_scrub_jargon数字守卫委托指标单一源(self):
+        import scrub_jargon as SJ
+        for s in ("262 个活跃订阅", "242 美元", "1.70x", "5GB", "3 千", "25,707"):
+            with self.subTest(s=s):
+                self.assertEqual(SJ._digits(s), MS._METRIC_NUM.findall(s))
+                self.assertTrue(SJ._digits(s), "漏守业务指标：%s" % s)
+        # 字段名里的数字仍不算业务数字（旧误判回归）
+        self.assertEqual(SJ._digits("last_30d_revenue"), [])
+        self.assertEqual(SJ._digits("2026-10-14"), ["2026-10-14"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

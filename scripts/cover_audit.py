@@ -53,17 +53,15 @@ import toutiao_publish as tp  # noqa: E402
 # ⇒ 金额必须**带货币单位或营收语境**才算命中。
 _CUR = r"(?:美元|美金|元|人民币|刀|usd|rmb|cny)"
 _NUM = r"\d[\d,.]*"
+import meta_scrub as MS  # noqa: E402  金额识别单一源
+
 MONEY = re.compile(
-    r"(?:"
-    r"\$" + _NUM
-    + r"|" + _NUM + r"\s*" + _CUR
-    + r"|(?:" + _NUM + r"\s*(?:万|千)\s*" + _CUR + r")"
-    + r"|(?:" + _NUM + r"\s*(?:万|千)(?=\s*(?:MRR|收入|营收|流水|用户|月)))"
+    MS.MONEY_DETECT.pattern
+    + r"|(?:" + _NUM + r"\s*(?:万|千)(?=\s*(?:MRR|收入|营收|流水|月)))"
     + r"|(?:" + _NUM + r"\s*(?:K|M|B)\s*(?:MRR|ARR)?"
                 r"(?=\s*(?:收入|营收|流水|/月|月)))"
     + r"|(?:月入|年收入|营收|月收入|收入|流水|MRR|ARR)"
-                r"\s*(?:达|到|从|为|[:：])?\s*\$?" + _NUM
-    + r")",
+                r"\s*(?:达|到|从|为|[:：])?\s*\$?" + _NUM,
     re.I)
 
 # 垂直居中判据：文字块中心落在画面高度的 0.40~0.60
