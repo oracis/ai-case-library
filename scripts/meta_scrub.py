@@ -159,9 +159,15 @@ def _restore(text, holds):
     return text
 
 
-def scan(text):
-    """返回命中证据串列表（去重、保序）。空列表 = 干净。"""
+def mask_code(text, html=False):
+    """检测侧单一源：把围栏/行内代码（html=True 含 <code>）换成占位符，只留可扫描文案。"""
+    return protect_code(text or "", html=html)[0]
+
+
+def scan(text, html=False):
+    """返回命中证据串列表（去重、保序）。空列表 = 干净；跳过注释与代码。"""
     clean, _ = _without_comments(text)
+    clean = mask_code(clean, html=html)
     out = []
     for m in SCAN_PAT.finditer(clean):
         if m.group(0) not in out:

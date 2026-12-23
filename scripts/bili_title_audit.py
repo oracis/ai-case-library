@@ -49,7 +49,7 @@ def judge(title):
     # （如「用 Backbone 游戏引擎复刻超级马力欧兄弟」），不必凑冒号。
     if len(t) < 14 and not SEP_RE.search(t):
         bad.append("无说明分隔符")
-    if MONEY_RE.search(t):
+    if MONEY_RE.search(MS.mask_code(t)):
         bad.append("含金额")
     if len(t) > 30:
         bad.append("超30字(%d)" % len(t))

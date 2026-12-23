@@ -521,7 +521,8 @@ def title_desc(text, name=""):
         seg = seg.strip(" 。，,、；;：:·|｜…")
         if not seg:
             continue
-        if MONEY_PAT.search(seg) or MONEY_WORD_PAT.search(seg) or META_PAT.search(seg):
+        probe = MS.mask_code(seg)
+        if MONEY_PAT.search(probe) or MONEY_WORD_PAT.search(probe) or META_PAT.search(probe):
             continue
         if seg.count("（") != seg.count("）") or seg.count("(") != seg.count(")"):
             continue                      # 半截括号宁可不写

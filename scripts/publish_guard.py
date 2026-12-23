@@ -551,7 +551,7 @@ def scan_title(platform, title, pack=None, published=False):
                     "detail": "「TrustMRR 实时核对 / 公开口径 /（非订阅制」是数据层旁注，"
                               "既撑爆字数上限又像机器拼的 ⇒ 用 _strip_meta() 清掉"})
 
-    if TITLE_MONEY.search(t):
+    if TITLE_MONEY.search(MS.mask_code(t)):
         # 已发布产物（不可改）降为 warn：既提示口径漂移，又不让全仓体检
         # 因为历史稿一直红着（改已发表标题要走「修改已发布文章」，另说）。
         out.append({"level": "warn" if published else "block",

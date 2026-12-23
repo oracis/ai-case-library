@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bilibili_publish as bp          # noqa: E402
 import bili_draft_api as api            # noqa: E402
+import meta_scrub as MS                # noqa: E402  代码保护单一源
 import wechat_publish as wp# noqa: E402
 
 LEDGER = os.path.join(bp.ROOT, "out", "bili_title_push.json")
@@ -200,7 +201,7 @@ def _build_update_arg(draft, want):
 
 
 def _strip_money(t):
-    return bool(bp.TITLE_MONEY_RE.search(t or ""))
+    return bool(bp.TITLE_MONEY_RE.search(MS.mask_code(t or "")))
 
 
 def _needs_change(cid, cur):

@@ -225,11 +225,11 @@ def apply_title_fixes():
         lines = txt.split("\n")
         old = lines[0]
         assert old.startswith("# "), "%s 首行不是标题：%r" % (path, old[:40])
-        if not MONEY_RE.search(old):
+        if not MONEY_RE.search(MS.mask_code(old)):
             continue                      # 已经合规，不动
         if old == new:
             continue
-        assert not MONEY_RE.search(new), "%s 新标题仍带金额：%s" % (path, new)
+        assert not MONEY_RE.search(MS.mask_code(new)), "%s 新标题仍带金额：%s" % (path, new)
         lines[0] = new
         write(path, "\n".join(lines))
         n += 1
@@ -257,7 +257,7 @@ def audit():
     bad = []
     for plat, cid, path in md_files():
         head = read(path).split("\n")[0]
-        if MONEY_RE.search(head):
+        if MONEY_RE.search(MS.mask_code(head)):
             bad.append("%s/%s  %s" % (plat, cid, head[:60]))
     return bad
 
@@ -268,7 +268,7 @@ def main(argv):
     # 表自身自检
     for key, t in TITLE_FIXES.items():
         assert t.startswith("# "), "%s 新标题不是 # 开头" % (key,)
-        assert not MONEY_RE.search(t), "%s 新标题仍带金额：%s" % (key, t)
+        assert not MONEY_RE.search(MS.mask_code(t)), "%s 新标题仍带金额：%s" % (key, t)
     for plat, cid, old, new in BODY_FIXES:
         assert old.strip() and new.strip() and old != new, (plat, cid)
 

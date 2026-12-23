@@ -219,7 +219,7 @@ def make_title(cid, html):
             with open(mp, encoding="utf-8") as f:
                 t = (json.load(f).get("title") or "").strip()
             # 只有不含金额的标题才允许复用
-            if t and not TITLE_MONEY_RE.search(t):
+            if t and not TITLE_MONEY_RE.search(MS.mask_code(t)):
                 return MS.safe_clip_text(t, t[:40])
         except (ValueError, OSError):
             pass

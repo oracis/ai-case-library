@@ -2642,3 +2642,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - **去金额接代码保护单一源**：`scripts/meta_scrub.py` 的 `strip_money_tokens(s, html=False)` 在跑 `_MONEY_TOKEN_RE` 之前调 `protect_code(s, html=html)`、末尾 `restore_code()`，与 `money_rewrite()` / `scrub()` 同一保护口径；三条下游链路（`gen_platform_md._no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money`）自动继承。
 - **验收**：行内代码 `SELECT ... price = $1 AND cost = $19.99`、围栏 `const arr = [$5,014, 99]`、HTML `<code>price = $19.99</code>`（html=True）均原样保留，代码外金额照常清除、业务数字零误伤；全库 1493 文件与旧版输出仅 1 处差异（`drafts/newbatch/tencentcloud/cod-dex.md` 保住 SQL 占位符 `$1`），破损 **0**、指标数字零变化；`scripts/test_meta_scrub.py` 新增 `TestStripMoneyCodeProtection` 2 项（共 **53 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「继续，MONEY_DETECT 和 SCAN_PAT 也按这个顺序改」）
+
+- **检测侧接代码保护单一源**：`scripts/meta_scrub.py` 新增 `mask_code(text, html=False)`（委托 `protect_code()`），`SCAN_PAT` 的入口 `scan()` 与 `scrub()` 命中数先 mask 再匹配；保留 `MONEY_DETECT` / `SCAN_PAT` 纯正则对象以兼容 10 余处 `.pattern` 拼接调用，把 13 个下游检测调用点统一改为在 `MS.mask_code()` 后的文本上判断——`audit_cover_title`、`bilibili_publish`、`bili_title_push`、`bili_title_audit`、`case_name`、`prerender`、`cover_audit`、`csdn_rules`、`fix_draft_titles`、`platform_tone`、`prepublish_check`、`publish_guard`、`wechat_ai_titles`。
+- **样本不外泄占位符**：`csdn_rules._hits` 的 `sample` 若整段含代码占位符，用 `MS.restore_code()` 还原为可读原文再输出。
+- **验收**：代码内 `$1`/`$19.99`/`$5,014` 及 `# 支付网关 API 直读`、`# 数字是带时点的快照，不是现值` 全部跳过，代码外金额与红线照常命中；全库 1493 文件 `scan` 变化 **0**、`MONEY_DETECT(mask)` 仅 1 处变化（`cod-dex.md` 的 SQL 占位符 `$1` 不再误判为金额）；`scripts/test_meta_scrub.py` 新增 `TestCodeSafeDetection` 2 项（共 **55 项 OK**），其余单测全绿（82/66/12/148/17/33/17/14/9/10/9/11），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。

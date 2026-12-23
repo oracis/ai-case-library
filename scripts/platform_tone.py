@@ -172,7 +172,7 @@ def tone_issues(platform, title, body):
         if re.search(r"^#\s*一个海外小产品怎么赚钱", body, re.M):
             out.append("知乎空壳模板标题")
     if platform in ("csdn", "tencentcloud", "aliyun", "cnblogs", "zhihu"):
-        if MS.MONEY_DETECT.search(title) or re.search(r"月入|月收入", title):
+        if MS.MONEY_DETECT.search(MS.mask_code(title)) or re.search(r"月入|月收入", title):
             out.append("技术平台标题带金额")
     if platform == "tencentcloud":
         if re.search(r"变现算术|可复制的玩法|一个人能不能做|月入", body):
