@@ -2678,3 +2678,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - `data/yun_finalize.json` 剩余 5 条 `tc_state` 全部按 `ledger.db` 真值对齐：`gojiberryai` / `autoreels-ai` `published→deleted`（回收站，历史 `tc_article` 保留作证据）；`easymix` / `stan` `stopped→draft`；`ext-ep-019-vvvvvv` `rejected→draft`。5 条 `tc_state_at` 同步为 db `updated_at` 前 16 位（状态变更时刻）。
 - 验收：全表 `tc_state` 与 db 不一致 **0**；`tc_article`/`tc_draft` 另发现 2 处非状态字段差异（`shipfast` `2772404` vs db `2772402`、`upvoty` `tc_draft` 空 vs db `338085`），属历史存量、本轮未动。JSON 合法、行尾 2202 文件 0 警告，七道闸全过。
+
+### 补记（12-23，用户「其他 tc_state 也按这个流程对齐」）
+
+- 全库查 `tc_state` 仅 `data/yun_finalize.json` 有实际状态数据（其余为脚本代码与文档引用）；对照 `ledger.db` 腾讯云 64 行，发现 29 个 case 此前**缺 `tc_state` 字段**（其中 4 个连 JSON 条目都没有：`klar`、`sleek-design`、`anyapi`、`downconvert-sketchup-files`）。
+- 按同一流程补齐：29 条 `tc_state` 取 db `state`（27 `published` / 1 `rejected` / 1 `draft`），`tc_state_at` 取 `(published_at or updated_at)[:16]`；未改 `tc_article`/`tc_draft` 等既有字段。
+- 验收：db 腾讯云 **64/64** 行在 `yun_finalize.json` 均有 `tc_state` 且与真值一致，差异 **0**；JSON 往返格式一致、行尾 2202 文件 0 警告，七道闸全过。
