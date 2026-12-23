@@ -2696,4 +2696,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - 新增 `scripts/ledger_mirror_check.py`（默认只读 `--check`，`--apply` 按 db 全量修复，`--json` 机器可读）与 `scripts/test_ledger_mirror_check.py`（6 项 OK）。一次定死唯一契约：以 `ledger.db.platform_posts(platform='tencentcloud')` 为真值，严格对齐 `yun_finalize.json` 的 `tc_state`/`tc_article`/`tc_draft` 与 `publish_manifest.json` 的 `tencentcloud.state`/`remote_id`/`draft_id`；仅新建 `tc_state` 时补一次 `tc_state_at=(published_at or updated_at)[:16]`。
 - 明确排除（避免战场扩大）：历史 `note`/`error` 留证、既有 `tc_state_at` 与 `tc_published_at`、`publish_manifest.published_at`/`url` 历史口径差、顶层非 case 键 `"tencentcloud"`、快照备份。`--apply` 写盘前做 `indent=2 + LF + 末尾换行` 格式守卫，非规范文件直接拒绝，避免整本重排；写后重扫确认幂等。
-- 验收：真实台账 `--check` 为 db 64 行 / 差异 0 / 孤儿 0；6 项单测覆盖零差异幂等、六字段一次修完、新建补时间戳、历史留证不动、非规范与 CRLF 格式守卫。暂未改动 pre-commit 七道闸与发布链路，以本次改动收敛为界。
+- 验收：真实台账 `--check` 为 db 64 行 / 差异 0 / 孤儿 0；6 项单测覆盖零差异幂等、六字段一次修完、新建补时间戳、历史留证不动、非规范与 CRLF 格式守卫。提交 `afb2dad`；随后按用户要求挂进七道闸与发表后链路，见下方补记。
+
+### 补记（12-23，用户「挂进七道闸，发表后自动拦截」：镜像对账自动化）
+
+- **提交前七道闸（不新增编号，并入 6/7 真值闸的镜像面）**：`.githooks/pre-commit` 在第 6 道 `check_store_bypass` 后每次都跑 `scripts/ledger_mirror_check.py --check`（只读、<0.1s，不按改动面跳过）；有漂移即 `闸 6/7 未过`，打印逐条 DIFF 并给修法 `ledger_mirror_check.py --apply`（强调 db 本身错了先改 db，别直接改 JSON）。头注释 6/7 说明同步更新；`scripts/install_hooks.py --check` 依赖清单补 `ledger_mirror_check.py`。
+- **发表后自动拦截**：`scripts/publish_one.py` 在 `run()` 的发布子进程返回 0 后调 `_check_mirror_after_publish()`，复用 `ledger_mirror_check.run()` 同一口径只读全扫；漂移或异常均返回 1 拦截，并明确「文章可能已上线；拦截的是台账镜像，不是发表本身」+ `--apply` 修法。文件头补说明。
+- **CI 同口径**：`.github/workflows/ci.yml` 新增 `ledger_mirror` 步骤（`--check` + 6 项单测）并纳入 backend 汇总，防止绕过本地钩子。
+- **验收**：`test_publish_one` 新增 4 项（零差异放行 / 漂移拦截含修法 / 对账异常也拦 / 钩子与依赖清单已挂接），`test_publish_one test_ledger_mirror_check` 共 76 项 OK；真实台账 `--check` 64 行零差异、`install_hooks.py --check` 依赖齐备、行尾 2204 文件 0 警告。受控演练：临时把 `cod-dex.tc_state` 改成 `draft` 后，`.githooks/pre-commit` rc=1 且在第 6/7 道报 `draft → published`，`_check_mirror_after_publish()` 返回 1；还原后文件 sha256 与演练前一致。
