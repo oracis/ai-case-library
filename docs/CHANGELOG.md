@@ -2587,3 +2587,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **收紧删除边界（`scripts/meta_scrub.py`）**：① 原行 48 `TrustMRR 从支付网关 API 直读[^。；\n]{0,40}` 拆成「整对括号连左括号一起吃（允许内层 `(API key)` 嵌套）」+「无左括号时停在右括号/句读前」两条，既不留「（。」也不吞括号后的指标数字（如 `blazedocs-io` 的 513 美元）；② 原行 49 `支付网关 API 直读快照（…）` 前置 `(?:\s*(?:的|来自)\s*)` 一起吃，无括号变体同步收紧，不留「TrustMRR 的，」「收入数字来自，」；③ 规则 53 `记住那句老话：快照不是现值…。` 吃前置逗号并保留句末句号（替换 `。`）；④ `scrub()` 仅对**本模块改过的行**在 `_collapse_punct` 后清句尾孤立连接符 `_TAIL_JUNK`（不含 `：`，避免误伤合法引出下文的冒号）。
 - **效果**：全库 `drafts/` + `out/` 512 个待清洗文件，破损形态（孤立左括号/残句助词/句尾连接符/连号标点）**331 → 0**；`scan` 合计 **635 → 0**；仅剩 5 条 `out/` 已入库/已发布产物的旧有「指标数字丢失」（与本次改动无关，红线 #35 不管）。`meta_scrub.py` dry-run 命中 0 / 跳过 242。
 - **验收**：`scripts/test_meta_scrub.py` 新增 `TestRuleBoundary` 2 项（共 **36 项 OK**），7 条真实原文逐条钉死「一次过守卫 + 红线归零 + 指标数字零丢失 + 精确输出」及正常中文不误伤；同步更新 `TestScrubScope` 3 项旧断言（真实原文已不过破损，改以手工病句/ mock 病句保留守卫拦截覆盖）；`test_gen_thick.py` 17 项同步更新并全绿；`test_publish_guard.py` 82、`test_toutiao_publish.py` 113、`test_platform_tone.py` 17、`test_wechat_text.py` 41、`test_prerender.py` 91、`test_bilibili_publish.py` 148、`test_publish_one.py` 66 全绿；`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「那 5 条旧数字丢失的也一起清掉」）
+
+- **范围**：5 条均在 `out/` 已入库/已发布产物区，按红线 #35「已发布的不管」**不改写产物本身**，从源头收紧 `scripts/meta_scrub.py` 的改写规则，让清洗过程本身不再丢指标数字。
+- **根因与修法**：① `HTML_BLOCK_RULES`（4 条）对整段 `<p>` 无脑整段删，段落里「到快照时点」「是快照不是现值」常是句中短语，把同段 MRR / 收入数字一起带走——改为**只整段删不含指标数字的 `<p>`**，含数字的段落走后续 `RULES` + `TAIL_RE` 定向删元叙述短语（对应 `ai-smart-decor.html` 242 美元、`backlinker-ai/article.html` $19,750/$18,772/$567,492、`picoo/article.html` 15 处、`ai-math-solver-deep.html` $365）；② `TAIL_CLAUSES[1]`（1 条 `mausbot.md` `$25,707`）的前缀可跨指标数字把「第一，$25,707 是快照，不是承诺」整句吞掉——改为前缀只允许「完整日期」形式的数字，不许跨指标数字/货币符号，日期从句仍按原口径整删（保住 `test_双句号病句被收口`）。
+- **效果**：全库 `drafts/` + `out/` 512 个待清洗文件，`scrub_result_safe()` 破损拦截 **0**、`scan` 合计 **635 → 0**、清洗后红线残留 **0**，5 条旧数字丢失全部清零；`meta_scrub.py` dry-run 命中 0 / 跳过 242。
+- **验收**：`scripts/test_meta_scrub.py` 新增 `TestRuleBoundary` 2 项（共 **38 项 OK**），钉死 4 类 HTML 含数字段落保数字 + 纯元叙述 `<p>` 仍整段删 + `TAIL_CLAUSES` 保指标数字；其余 9 个单测全绿（17/82/113/17/41/91/148/66）；`check_eol.py` 2202 文件 0 警告。
