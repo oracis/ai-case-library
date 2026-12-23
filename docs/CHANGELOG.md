@@ -2637,3 +2637,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **正文 scrub 接代码保护单一源**：`scripts/meta_scrub.py` 的 `scrub()` 在 `_without_comments()` 之后调 `protect_code(work, html=is_html)`，末尾先 `restore_code()` 再 `_restore()`，两个 sentinel（`\x00CODE%d\x00` / `\x00%d\x00`）互不冲突；`protect_code()` 扩展 `html=True` 分支保护 `<code>`。
 - **裸 `<pre>` 不保护的实测依据**：全库 `<code>` 59 块均为真实代码/命令；`<pre>` 分两类——公众号 teardown 的代码块内容全部包在 `<code>` 内（`<code>` 外文本为空），而 `out/xhs/index.html` 用 74 个裸 `<pre>` 包裹小红书普通正文排版。若把 `<pre>` 一并保护会漏洗正文红线（`scan` 残留 2 处），故只保护 `<code>`。
 - **验收**：代码内红线句原样保留、代码外照常清洗且指标数字零丢失；全库 1493 文件 `scrub_result_safe` 破损 **0**、数字丢失 **0**、`scan` 残留 **0**；`scripts/test_meta_scrub.py` 新增 `TestScrubCodeProtection` 2 项（共 **51 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。下一步按序处理 `strip_money_tokens()`。
+
+### 补记（12-23，用户「继续，strip_money_tokens() 也按这个顺序改」）
+
+- **去金额接代码保护单一源**：`scripts/meta_scrub.py` 的 `strip_money_tokens(s, html=False)` 在跑 `_MONEY_TOKEN_RE` 之前调 `protect_code(s, html=html)`、末尾 `restore_code()`，与 `money_rewrite()` / `scrub()` 同一保护口径；三条下游链路（`gen_platform_md._no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money`）自动继承。
+- **验收**：行内代码 `SELECT ... price = $1 AND cost = $19.99`、围栏 `const arr = [$5,014, 99]`、HTML `<code>price = $19.99</code>`（html=True）均原样保留，代码外金额照常清除、业务数字零误伤；全库 1493 文件与旧版输出仅 1 处差异（`drafts/newbatch/tencentcloud/cod-dex.md` 保住 SQL 占位符 `$1`），破损 **0**、指标数字零变化；`scripts/test_meta_scrub.py` 新增 `TestStripMoneyCodeProtection` 2 项（共 **53 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。

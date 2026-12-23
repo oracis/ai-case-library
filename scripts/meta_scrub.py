@@ -528,14 +528,14 @@ _MONEY_TOKEN_RULES = (
 _MONEY_TOKEN_RE = tuple((re.compile(p), q) for p, q in _MONEY_TOKEN_RULES)
 
 
-def strip_money_tokens(s):
-    """清掉标题/封面里的金额 token（单一源，保留非金额业务数字与产品品牌名）。"""
+def strip_money_tokens(s, html=False):
+    """清掉标题/封面里的金额 token（单一源，保留非金额业务数字与产品品牌名，跳过代码）。"""
     if not s:
         return s
-    out = s
+    body, keep = protect_code(s, html=html)
     for pat, rep in _MONEY_TOKEN_RE:
-        out = pat.sub(rep, out)
-    return out
+        body = pat.sub(rep, body)
+    return restore_code(body, keep)
 
 
 # ---------------------------------------------------------------- 金额改写（$N → N 美元）单一源
