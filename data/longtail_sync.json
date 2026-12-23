@@ -1971,5 +1971,23 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-23 09:49:08"
+ },
+  "cod-dex-2026-12-23-1": {
+   "case": "cod-dex",
+   "title": "交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控",
+   "platforms": {
+    "tencentcloud": {
+     "ok": true,
+     "draftId": "368223",
+     "articleId": "2819109",
+     "url": "https://cloud.tencent.com/developer/article/2819109",
+     "state": "published",
+     "published_at": "2026-12-23 16:45:31"
+    }
+   },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/cod-dex.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-23 16:40:43"
  }
 }
