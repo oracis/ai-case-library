@@ -2655,3 +2655,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **复扫与验收**：已接保护脚本内剩余正则调用复查无金额/红线口径漏网；全库 1493 文件新旧对照仅差异于代码块内空白与 `cod-dex.md` 的 SQL 占位符 `$1`（旧 `_plain_money` 误改成 `1 美元`，新版保住），新增破损 **0**、落盘 sentinel 泄漏 **0**；`scripts/test_meta_scrub.py` 新增 `TestChainCodeProtection` 2 项（共 **57 项 OK**），其余单测全绿（82/66/12/148/17/33/17/14/22/9/10/9/11），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
 - **源头去 `$1`（用户「cod-dex.md 那个 SQL 占位符先改掉」）**：`drafts/newbatch/tencentcloud/cod-dex.md:73` 的行内 SQL 由 `WHERE user_id = $1` 改为命名参数 `WHERE user_id = :user_id`（保持参数化查询语义，不再出现 `$1`）；改后 `MONEY_DETECT(mask)`、`scan`、`katex_money_fix.scan_file`、`damage_signals` 全为 0，`test_meta_scrub.py` 57 项 OK、`check_eol.py` 2202 文件 0 警告。
 - **清 cod-dex 腾讯云台账以便重发（用户「要清台账重发，按 UPDATE 那版给我」）**：`platform_posts` id=4966 一条 UPDATE 置 `state='deleted'` 并清空 `remote_id`/`url`/`draft_id`/`published_at`，note 追加清账说明（线上文章 2774554 未删）；同步三份 JSON 镜像——`longtail_sync.json` 3 个批次的 `tencentcloud` 键移入 `cleared_tencentcloud` 留证、`publish_manifest.json` 同条 `state='deleted'` 且原 `remote_id`/`url` 移入 `cleared_*`、`yun_finalize.json` 清 `tc_article`/`tc_draft` 并置 `tc_state='deleted'`。`check_dupe('tencentcloud','cod-dex')` 由 `published` 转为 `ok=True`；`publish_one --platform tencentcloud --case cod-dex` 干跑 12 道闸中 11 通过，仅 `remote` 因尚无新远端草稿 id 待 `--upload` 上传。
+
+### 补记（12-23，用户「线上只留一篇，帮我在腾讯云侧把旧文处理掉」）
+
+- **删旧文**：腾讯云登录态接口 `POST /developer/api/common/delete-content {objId:2774554, module:1, forever:0}` 把 cod-dex 旧文《交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控》移入回收站。删前前置断言：2774554 在 `hostStatus=2` 且标题逐字相符、已发布 58 / 回收站 20。
+- **双回读**：删后 `articleList` 全部 62→61、已发布 58→57、回收站 20→21，2774554 从全部/已发布消失且出现在回收站；匿名公开页 `/developer/article/2774554` 由 `200`（命中标题）变为 `404`。其他文章未受影响；台账上一条清账动作保持不变（`state='deleted'`），三份 JSON 中「线上 2774554 未删」为 16:29 清账时快照，本轮已真删。
+- **当前态**：腾讯云线上 cod-dex 同题稿 0 篇，重发新稿后即为「只留一篇」。
