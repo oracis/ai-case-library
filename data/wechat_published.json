@@ -921,5 +921,14 @@
     "appmsgid": "100001252",
     "note": "｜publish模式自动发表，新 appmsgid=2247485235",
     "verified_at": "2026-12-22 12:26"
+  },
+  "ep-009-lichess": {
+    "title": "游戏厅：Lichess：Lichess（Libre Chess）免费开源，源码索引自编译，需原版素材",
+    "published_at": "2026-12-23 09:38",
+    "status": "published",
+    "appmsgid": "100001263",
+    "published_appmsgid": "2247485236",
+    "url": "https://mp.weixin.qq.com/s/_rGajB6JNaHUlAk3WZA4og",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485236；已发表列表命中 + 公开页登录态回读正文 1406 字"
   }
 }

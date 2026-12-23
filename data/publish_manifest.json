@@ -625,6 +625,15 @@
       "url": "https://zhuanlan.zhihu.com/p/2103768513915654967"
     }
   },
+  "bankstatemently": {
+    "bilibili2": {
+      "at": "2026-12-23 09:12 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-23 09:12",
+      "remote_id": "54513796",
+      "state": "published",
+      "title": "Bankstatemently：银行对账单结构化解析的工程约束"
+    }
+  },
   "betting-tips": {
     "bilibili": {
       "at": "2026-10-25 02:07",
@@ -4438,12 +4447,13 @@
   },
   "search1api": {
     "bilibili": {
-      "at": "2026-10-10 01:31",
+      "at": "2026-12-23 09:05 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342420",
       "note": "｜草稿同步(2026-10-10 01:31): title 认领 aid=342420",
-      "remote_id": "342420",
-      "state": "draft_saved",
+      "published_at": "2026-12-23 09:05",
+      "remote_id": "54513763",
+      "state": "published",
       "title": "Search1API：给 AI 用的搜索接口",
       "url": ""
     },

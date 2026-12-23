@@ -89,5 +89,9 @@
   },
   "ext-ep-016-supertuxkart": {
     "title": "SuperTuxKart：代码与美术分仓的开源卡丁车"
+  },
+  "ext-ep-020-endless-sky": {
+    "title": "Endless Sky，用文本定义星图的开源沙盒",
+    "summary": "GPL v3 的沙盒太空探索游戏，星系、货品、势力与任务由 data/ 下的文本数据定义，CMake presets 覆盖三平台构建，SDL2/SDL3 与系统库可切换。"
   }
 }
