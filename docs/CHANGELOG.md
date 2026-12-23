@@ -2691,3 +2691,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **`yun_finalize.json` 2 条字段对齐**：`shipfast.tc_article` `2772404→2772402`（#118 对账已更正，历史 `tc_note` 留证不改）；`upvoty.tc_draft` `""→338085`（#118 对账确认）。
 - **连带清掉上轮补齐暴露的 7 处同型差异**：`klar`/`anyapi`/`downconvert-sketchup-files` 补 `tc_article`/`tc_draft`（db 真值）；`ext-ep-012-openra.tc_draft` 清串号 `338084`（db 11-20 已裁定该号实属 sleek-design）。
 - 验收：`publish_manifest.tencentcloud.state`、`yun_finalize.tc_state`/`tc_article`/`tc_draft` 与 db 腾讯云 **64/64 行全部零差异**；两份 JSON 往返格式一致、行尾 2202 文件 0 警告，七道闸全过。
+
+### 补记（12-23，用户「做吧，把那个收口脚本写出来」：台账镜像收口脚本）
+
+- 新增 `scripts/ledger_mirror_check.py`（默认只读 `--check`，`--apply` 按 db 全量修复，`--json` 机器可读）与 `scripts/test_ledger_mirror_check.py`（6 项 OK）。一次定死唯一契约：以 `ledger.db.platform_posts(platform='tencentcloud')` 为真值，严格对齐 `yun_finalize.json` 的 `tc_state`/`tc_article`/`tc_draft` 与 `publish_manifest.json` 的 `tencentcloud.state`/`remote_id`/`draft_id`；仅新建 `tc_state` 时补一次 `tc_state_at=(published_at or updated_at)[:16]`。
+- 明确排除（避免战场扩大）：历史 `note`/`error` 留证、既有 `tc_state_at` 与 `tc_published_at`、`publish_manifest.published_at`/`url` 历史口径差、顶层非 case 键 `"tencentcloud"`、快照备份。`--apply` 写盘前做 `indent=2 + LF + 末尾换行` 格式守卫，非规范文件直接拒绝，避免整本重排；写后重扫确认幂等。
+- 验收：真实台账 `--check` 为 db 64 行 / 差异 0 / 孤儿 0；6 项单测覆盖零差异幂等、六字段一次修完、新建补时间戳、历史留证不动、非规范与 CRLF 格式守卫。暂未改动 pre-commit 七道闸与发布链路，以本次改动收敛为界。
