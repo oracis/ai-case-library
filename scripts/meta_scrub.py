@@ -253,8 +253,15 @@ def _published_case_ids():
     return ids
 
 
-def _committed_out_files():
-    """git 中已入库的 out/ 产物集合：已发布产物必然已提交，本轮待发新稿尚未入库。"""
+def _committed_out_artifacts():
+    """git 已入库的 out/ 产物集合（保守保护，**不是**已发布真值）。
+
+    已发布真值只有 `_published_case_ids()`（ledger.db + *_published.json）。
+    本集合仅用于「宁可跳过、不写盘」的保守保护：包含反向样本区等
+    已入库但从未发布的产物（如 2026-10-26 `3640f3b` 批量入库的
+    ai-cover-music-video / dope-data / fit-it-on / flowy），
+    不能据此补 published 台账。
+    """
     try:
         import subprocess
         s = subprocess.check_output(
@@ -284,12 +291,12 @@ def case_of_path(path):
 def scrub_target_allowed(path, case=None, pending=False, published_ids=None):
     """判断某文件是否允许 scrub 写盘，返回 (ok, reason)。
 
-    规则（2026-12-23 用户确认）：
+    规则（2026-12-23 用户确认，12-23 修正措辞）：
       1. 白名单目录：仓库内只允许 drafts/ 与「本次待发 pack」的 out/；
          data/、docs/、.selftest_backup/、.git/、tmp/ 一律禁写；
-      2. 状态真值优先于路径：case 已在 ledger.db / *_published.json 中 published ⇒ 硬跳过；
-         历史产物可能未在台账登记姓名，故 out/ 下已 git 入库的文件同样判「已发布」；
-      3. out/ 默认只读，只有显式 pending=True 且既未发布、也未入库才放行；
+      2. 已发布真值优先于路径：case 已在 ledger.db / *_published.json 中 published ⇒ 硬跳过；
+      3. out/ 产物区默认只读，仅显式 pending=True 且既未发布、也未 git 入库才放行；
+         已 git 入库产物（含未发布样本）按保守原则跳过，此判据**不代表已发布**；
       4. 仓库外路径（单测临时目录）仅受第 2 条约束。
     """
     ap = os.path.abspath(path)
@@ -314,9 +321,9 @@ def scrub_target_allowed(path, case=None, pending=False, published_ids=None):
         return False, "仅允许 drafts/ 或本次待发 out/，不是 %s/" % head
     if head == "out":
         if not pending:
-            return False, "out/ 已发布区默认只读（本次待发需显式 pending）"
-        if rel in _committed_out_files():
-            return False, "out/ 已入库产物按红线 #35 不管"
+            return False, "out/ 产物区默认只读（本次待发需显式 pending）"
+        if rel in _committed_out_artifacts():
+            return False, "out/ 已入库产物保守跳过（非已发布真值）"
     return True, ""
 
 
@@ -354,7 +361,7 @@ def scrub_file(path, case=None, pending=False, apply=True, published_ids=None):
 
 
 if __name__ == "__main__":
-    # CLI：对 drafts/ 未发布草稿批量改（--apply 才写盘）。已发布 out/ 不动。
+    # CLI：对 drafts/ 未发布草稿批量改（--apply 才写盘）。out/ 产物区不动。
     import argparse
     import difflib
     ap = argparse.ArgumentParser()
@@ -379,7 +386,7 @@ if __name__ == "__main__":
             if new != old:
                 changed.append((os.path.relpath(fp, ROOT), old, new))
     print("drafts/ 命中文件:", len(changed), "跳过:", len(skipped),
-          "(out/ 发布产物按用户要求不动)")
+          "(out/ 产物区不在批量清理范围)")
     for rel, old, new in changed:
         print("\n###", rel)
         for line in list(difflib.unified_diff(old.split("\n"), new.split("\n"), lineterm=""))[:10]:

@@ -210,7 +210,7 @@ class TestScrubScope(unittest.TestCase):
     def test_已发布case硬跳过_五份真实HTML(self):
         """红线 #35：这 5 份是今天被误改的已发布产物，任何路径都不得再写盘。"""
         pub = MS._published_case_ids()
-        committed = MS._committed_out_files()
+        committed = MS._committed_out_artifacts()
         for rel in self.PUBLISHED_HTML:
             fp = os.path.join(ROOT, rel)
             self.assertTrue(os.path.isfile(fp), rel)
@@ -260,6 +260,20 @@ class TestScrubScope(unittest.TestCase):
             new, _hits, reason = MS.scrub_file(fp, case="scrub-damage-probe", apply=True)
             self.assertIsNone(new, reason)
             self.assertEqual(open(fp, encoding="utf-8").read(), raw, "破损不得写盘")
+
+    def test_已入库产物不等于已发布真值(self):
+        """2026-10-26 反向样本区批量入库的 4 篇从未发布：只保守跳过，不得补 published。"""
+        pub = MS._published_case_ids()
+        committed = MS._committed_out_artifacts()
+        for cid in ("ai-cover-music-video", "dope-data", "fit-it-on", "flowy"):
+            rel = "out/articles/%s.html" % cid
+            self.assertNotIn(cid, pub, "%s 不在已发布真值里" % cid)
+            self.assertIn(rel, committed, "%s 应属已入库产物" % rel)
+            for pending in (False, True):
+                ok, reason = MS.scrub_target_allowed(os.path.join(ROOT, rel), pending=pending)
+                self.assertFalse(ok, "%s (pending=%s) 应保守跳过: %s" % (rel, pending, reason))
+                if pending:
+                    self.assertIn("已入库产物", reason)
 
     def test_case_of_path(self):
         self.assertEqual(MS.case_of_path(os.path.join(ROOT, "out/articles/100percentmarket.md")),
