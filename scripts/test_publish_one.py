@@ -18,6 +18,7 @@
 """
 
 import contextlib
+import io
 import json
 import os
 import subprocess
@@ -916,6 +917,53 @@ class SingleEntryContract(unittest.TestCase):
             self.assertIn("唯一发布主线", head, "%s 缺退役声明" % rel)
             self.assertIn("publish_one.py", head, "%s 没指向唯一主线" % rel)
             self.assertIn("软退役", head, "%s 没标软退役" % rel)
+
+
+class PostPublishMirrorGate(unittest.TestCase):
+    """发表后自动拦截：与 pre-commit 第 6/7 道真值闸共用同一口径。"""
+
+    def setUp(self):
+        import ledger_mirror_check as MC
+        self.MC = MC
+        self._run = MC.run
+
+    def tearDown(self):
+        self.MC.run = self._run
+
+    def test_零差异放行(self):
+        self.MC.run = lambda *a, **kw: (0, [], [])
+        self.assertEqual(P._check_mirror_after_publish("tencentcloud", "cod-dex"), 0)
+
+    def test_漂移拦截返回失败且给修法(self):
+        diffs = [{"scope": "yun_finalize", "case": "cod-dex",
+                  "field": "tc_state", "old": "draft", "new": "published"}]
+        self.MC.run = lambda *a, **kw: (1, diffs, [])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(
+                P._check_mirror_after_publish("tencentcloud", "cod-dex"), 1)
+        out = buf.getvalue()
+        self.assertIn("文章可能已上线", out)
+        self.assertIn("ledger_mirror_check.py --apply", out)
+
+    def test_对账异常也拦截不许静默放行(self):
+        def boom(*a, **kw):
+            raise OSError("db 读不到")
+        self.MC.run = boom
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(
+                P._check_mirror_after_publish("tencentcloud", "cod-dex"), 1)
+        self.assertIn("异常", buf.getvalue())
+
+    def test_钩子与依赖清单已挂接(self):
+        hook = open(os.path.join(HERE, "..", ".githooks", "pre-commit"),
+                    encoding="utf-8").read()
+        self.assertIn("scripts/ledger_mirror_check.py --check", hook)
+        self.assertIn("闸 6/7 未过：腾讯云 JSON 镜像", hook)
+        ih = open(os.path.join(HERE, "install_hooks.py"),
+                  encoding="utf-8").read()
+        self.assertIn('"ledger_mirror_check.py"', ih)
 
 
 if __name__ == "__main__":

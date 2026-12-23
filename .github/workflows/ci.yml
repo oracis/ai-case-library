@@ -217,6 +217,13 @@ jobs:
         continue-on-error: true
         run: python scripts/check_tmp_leaks.py && python -m unittest scripts.test_check_tmp_leaks
 
+      - name: 校验腾讯云台账镜像与 db 真值一致
+        # 2026-12-23 #393 补记：与 pre-commit 第 6/7 道真值闸同一口径，
+        # 防止绕过本地钩子提交后 yun_finalize.json / publish_manifest.json 漂移。
+        id: ledger_mirror
+        continue-on-error: true
+        run: python scripts/ledger_mirror_check.py --check && python -m unittest scripts.test_ledger_mirror_check
+
       - name: 测试 check_store_bypass.py（不许绕过 store 直写 data 真值）
         # 2026-12-14 P0-1：12-08 的 _oneoff 脚本直接改写 data/cases.json，
         # 两条数据修正没进库、之后会被 case_store 写回旧值。
@@ -279,6 +286,7 @@ jobs:
             "prerender:${{ steps.prerender.outcome }}" \
             "agnes:${{ steps.agnes.outcome }}" \
             "tmp_leaks:${{ steps.tmp_leaks.outcome }}" \
+            "ledger_mirror:${{ steps.ledger_mirror.outcome }}" \
             "offline_suite:${{ steps.offline_suite.outcome }}" \
           ; do
             printf '  %-16s %s\n' "${pair%%:*}" "${pair#*:}"
