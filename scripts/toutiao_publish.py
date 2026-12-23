@@ -162,6 +162,12 @@ _DANGLING_TAIL = re.compile(
     r"也|还|将|让|给|这|其|一|个|[「『（(]|\d)$")
 
 
+def _safe_title_cut(raw, cand):
+    """截断后的标题过破损守卫（单一源 meta_scrub）；破损就逐步退到干净前缀。"""
+    import meta_scrub as MS
+    return MS.safe_clip_text(raw, cand)
+
+
 def _truncate_title(title, limit):
     """按头条 30 字上限截断，且不留「——一」式残渣 / 「拿下 10」式半截数字。
 
@@ -179,7 +185,7 @@ def _truncate_title(title, limit):
     """
     raw = title or ""
     if len(raw) <= limit:
-        return raw
+        return _safe_title_cut(raw, raw)
     t = _TITLE_TAIL_JUNK.sub("", raw[:limit])                    # ①
     m = re.search(r"[-—–]{1,2}.{0,2}$", t)
     if m:                                                       # ②
@@ -191,9 +197,9 @@ def _truncate_title(title, limit):
         if pos >= 8:
             back = t[:pos].rstrip("，,、；;：: ")
             if len(back) >= 8:
-                return back
+                return _safe_title_cut(raw, back)
         t = re.sub(r"\d+$", "", t).rstrip("，,、；;：: 的地得")
-    return t or raw.strip()[:limit]
+    return _safe_title_cut(raw, t) or raw.strip()[:limit]
 
 
 def make_toutiao_title(c, hits_out=None):

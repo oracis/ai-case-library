@@ -321,5 +321,132 @@ class TestScrubScope(unittest.TestCase):
                          "ext-ep-006-nethack")
 
 
+class TestTextEditGuard(unittest.TestCase):
+    """2026-12-23：标题/摘要/裁剪/占位短文本 6 处共接破损守卫（单一源 meta_scrub）。"""
+
+    def test_通用守卫本体(self):
+        self.assertEqual(MS.damage_signals("Demo（。"), ["出现孤立左括号（如「（。」）"])
+        self.assertEqual(MS.damage_signals("Demo，。"), ["新增连号标点"])
+        self.assertEqual(MS.damage_signals("Demo，来自，后面"), ["出现残句助词（如「的，」「来自，」）"])
+        self.assertEqual(MS.damage_signals("Demo，"), ["出现句尾孤立连接符"])
+        self.assertEqual(MS.damage_signals("Demo（。来自，后面"),
+                         ["出现孤立左括号（如「（。」）", "出现残句助词（如「的，」「来自，」）"])
+        self.assertFalse(MS.text_edit_safe("MRR $492，是快照不是现值。", "MRR $492（。")[0])
+        self.assertFalse(MS.text_edit_safe("来自 TrustMRR 收入", "来自 TrustMRR 的，方式是")[0])
+        # 原文自带不误伤；裁剪允许数字丢失
+        self.assertTrue(MS.text_edit_safe("Demo（。", "Demo（。")[0])
+        self.assertTrue(MS.text_edit_safe("MRR $492，后面还有很多", "MRR", allow_number_loss=True)[0])
+        self.assertEqual(MS.safe_text_edit("甲（乙。", lambda s: "甲（。")[0], "甲（乙。")
+        self.assertEqual(MS.safe_clip_text("甲乙丙，后面很长", "甲乙丙（。"), "甲乙丙")
+
+    def test_publish_guard_标题破损拦截(self):
+        import publish_guard as PG
+        f = PG.scan_title("cnblogs", "Demo（。", published=False)
+        self.assertTrue(any(x["level"] == "block" and x["rule"] == "标题改写破损" for x in f), f)
+        f2 = PG.scan_title("cnblogs", "Demo，来自，", published=False)
+        self.assertTrue(any(x["level"] == "block" and x["rule"] == "标题改写破损" for x in f2), f2)
+        f3 = PG.scan_title("cnblogs", "Demo（。", published=True)
+        self.assertTrue(any(x["level"] == "warn" and x["rule"] == "标题改写破损" for x in f3), f3)
+
+    def test_toutiao_截断过守卫(self):
+        from unittest import mock
+        import toutiao_publish as TP
+        seen = []
+        real = MS.safe_clip_text
+
+        def spy(old, cand, **kw):
+            r = real(old, cand, **kw)
+            seen.append(r)
+            return r
+
+        with mock.patch.object(MS, "safe_clip_text", side_effect=spy):
+            out = TP._truncate_title("一二三四五六七八九十，来自 TrustMRR 的，后面还有很多文字", 20)
+        self.assertTrue(seen, "_truncate_title 未接 safe_clip_text")
+        self.assertNotIn("（。", out)
+
+    def test_text_clean_删占位过守卫(self):
+        from unittest import mock
+        import text_clean as TC
+        seen = []
+        real = MS.text_edit_safe
+
+        def spy(old, new, **kw):
+            r = real(old, new, **kw)
+            seen.append(r)
+            return r
+
+        with mock.patch.object(MS, "text_edit_safe", side_effect=spy):
+            out = TC.strip_placeholders("客服类产品（具体定位未获取）")
+        self.assertTrue(seen, "strip_placeholders 未接 text_edit_safe")
+        self.assertEqual(out, "客服类产品")
+
+    def test_prerender_裁剪过守卫(self):
+        from unittest import mock
+        import prerender as PR
+        seen = []
+        real = MS.safe_clip_text
+
+        def spy(old, cand, **kw):
+            r = real(old, cand, **kw)
+            seen.append(r)
+            return r
+
+        with mock.patch.object(MS, "safe_clip_text", side_effect=spy):
+            out = PR.clip_text("这是一个比较长的标题，来自 TrustMRR 的，后面还有很多文字", 20, ellipsis=False)
+        self.assertTrue(seen, "clip_text 未接 safe_clip_text")
+        self.assertFalse(out.endswith(("，", "、")))
+
+    def test_wechat_text_剥金额过守卫(self):
+        from unittest import mock
+        import wechat_text as WT
+        seen = []
+        real_safe_edit, real_safe = MS.safe_text_edit, MS.text_edit_safe
+
+        def spy_edit(old, edit, **kw):
+            r = real_safe_edit(old, edit, **kw)
+            seen.append(r)
+            return r
+
+        def spy_safe(old, new, **kw):
+            r = real_safe(old, new, **kw)
+            seen.append(r)
+            return r
+
+        with mock.patch.object(MS, "safe_text_edit", side_effect=spy_edit), \
+                mock.patch.object(MS, "text_edit_safe", side_effect=spy_safe):
+            out = WT._desc_from_text("Demo（月收 $1200）帮人记账，按月订阅")
+        self.assertTrue(seen, "_tidy_desc/_desc_from_text 未接破损守卫")
+        self.assertNotIn("（。", out)
+
+    def test_bilibili_标题表过滤破损与硬切过守卫(self):
+        from unittest import mock
+        import bilibili_publish as BP
+        import json
+        import tempfile
+        d = {"clean": "正常标题", "broken": "Demo（。", "particle": "Demo，来自，",
+             "long": "一二三四五六七八九十" * 5}
+        seen = []
+        real = MS.safe_clip_text
+
+        def spy(old, cand, **kw):
+            r = real(old, cand, **kw)
+            seen.append(r)
+            return r
+
+        with tempfile.TemporaryDirectory() as td:
+            fp = os.path.join(td, "ov.json")
+            with open(fp, "w", encoding="utf-8", newline="") as f:
+                json.dump(d, f, ensure_ascii=False)
+            with mock.patch.object(BP, "BILI_TITLE_OVERRIDES", fp):
+                ov = BP._bili_title_overrides()
+                self.assertEqual(ov["clean"], "正常标题")
+                self.assertNotIn("broken", ov)
+                self.assertNotIn("particle", ov)
+                with mock.patch.object(MS, "safe_clip_text", side_effect=spy):
+                    t = BP.make_title("long", "<h1>Demo</h1>")
+        self.assertTrue(seen, "make_title 未接 safe_clip_text")
+        self.assertEqual(t, "一二三四五六七八九十" * 4)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
