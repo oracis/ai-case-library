@@ -546,6 +546,31 @@ MONEY_REWRITE_RE = re.compile(
     r"(?:\s*([-~–—])\s*\\?\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?)?"
     r"(?![A-Za-z0-9])")
 
+# 代码保护单一源：围栏/行内代码里的 `$1`（SQL 占位符）、`$HOME` 不是钱，不参与金额改写。
+FENCE_RE = re.compile(r"```.*?```", re.S)
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+CODE_SENTINEL = "\x00CODE%d\x00"
+
+
+def protect_code(text):
+    """把围栏/行内代码换成占位符，返回 (保护后文本, 原文列表)。"""
+    keep = []
+
+    def stash(m):
+        keep.append(m.group(0))
+        return CODE_SENTINEL % (len(keep) - 1)
+
+    text = FENCE_RE.sub(stash, text)
+    text = INLINE_CODE_RE.sub(stash, text)
+    return text, keep
+
+
+def restore_code(text, keep):
+    """按 protect_code 的占位符顺序还原代码原文。"""
+    for i, s in enumerate(keep):
+        text = text.replace(CODE_SENTINEL % i, s)
+    return text
+
 
 def money_rewrite_rep(m):
     """把 `$N` / `$A-B[KMB]` 整体改写成「N 美元」/「A-B[KMB] 美元」。"""
@@ -570,6 +595,14 @@ def money_rewrite_rep(m):
     else:
         right = "%s 美元" % num2
     return "%s%s%s" % (left, sep, right)
+
+
+def money_rewrite(text):
+    """`$N` → `N 美元`（含区间金额），跳过围栏/行内代码。返回 (新文本, 替换次数)。"""
+    body, keep = protect_code(text)
+    n = sum(1 for _ in MONEY_REWRITE_RE.finditer(body))
+    body = MONEY_REWRITE_RE.sub(money_rewrite_rep, body)
+    return restore_code(body, keep), n
 
 
 if __name__ == "__main__":

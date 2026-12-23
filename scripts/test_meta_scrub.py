@@ -732,6 +732,29 @@ class TestMoneyRangeRewrite(unittest.TestCase):
         self.assertEqual(m2.group(1), "7,306")
         self.assertEqual(MS.money_rewrite_rep(m), "280-300K 美元")
 
+    def test_代码保护单一源(self):
+        """SQL 占位符 `$1` 与围栏代码里的 `$` 在两条改写函数中都原样保留。"""
+        import gen_case_drafts as GCD
+        import katex_money_fix as KX
+        src = ("派生逻辑：`SELECT DISTINCT lesson_id FROM progress_event WHERE user_id = $1`；"
+               "区间 $1.3-1.5M；\n```sql\nSELECT * FROM t WHERE id = $2;\n```\n"
+               "另有 $99–199。")
+        want = ("派生逻辑：`SELECT DISTINCT lesson_id FROM progress_event WHERE user_id = $1`；"
+                "区间 1.3-1.5M 美元；\n```sql\nSELECT * FROM t WHERE id = $2;\n```\n"
+                "另有 99–199 美元。")
+        self.assertEqual(GCD.money_text(src), want)
+        self.assertEqual(KX.fix_text(src), (want, 2))
+        body, keep = MS.protect_code(src)
+        self.assertEqual(len(keep), 2)
+        self.assertEqual(MS.restore_code(body, keep), src)
+        # scan_file 同样跳过代码占位符（_gate_katex 契约）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            fp = os.path.join(td, "probe.md")
+            with open(fp, "w", encoding="utf-8", newline="") as f:
+                f.write(src)
+            self.assertEqual(KX.scan_file(fp), ["1.3", "99"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

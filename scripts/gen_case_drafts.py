@@ -155,9 +155,9 @@ _MONEY_TOK = MS.MONEY_REWRITE_RE
 
 def money_text(t):
     """`$7,306` → `7,306 美元`；`$299/月` → `299 美元/月`；`$1.27M` → `1.27M 美元`；
-    `$1.3-1.5M` → `1.3-1.5M 美元`。口径与 katex_money_fix 共用 meta_scrub 单一源。
+    `$1.3-1.5M` → `1.3-1.5M 美元`。改写与代码保护均与 katex_money_fix 共用单一源。
     """
-    return _MONEY_TOK.sub(MS.money_rewrite_rep, str(t))
+    return MS.money_rewrite(str(t))[0]
 
 
 # ---------------------------------------------------------------- 标题
