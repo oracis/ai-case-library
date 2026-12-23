@@ -538,6 +538,23 @@ class TestRuleBoundary(unittest.TestCase):
         self.assertTrue(MS.scrub_result_safe(old, new)[0], new)
         self.assertEqual(new, "第一，$25,707。订阅生意退订随时发生，这里看到的是 12 月 6 日这一天的口径。")
 
+    def test_扩展指标数字口径(self):
+        """2026-12-23：倍数/活跃订阅/用户/简写币种等「其他指标数字」同样锁死不丢。"""
+        samples = ("1.70x", "3.2 倍", "262 个活跃订阅", "729 个订阅", "17 位用户",
+                   "$1.2K", "17.71 美元", "0.4%", "$25,707", "45 户", "513 美元")
+        for s in samples:
+            with self.subTest(s=s):
+                self.assertTrue(MS._METRIC_NUM.findall(s), "指标数字应被识别：%s" % s)
+                # 删掉指标数字的改写必须被守卫拦下
+                ok, reason = MS.scrub_result_safe(s + "，是快照不是现值。", "，是快照不是现值。")
+                self.assertFalse(ok, "%s 被吞应拦：%s" % (s, reason))
+                self.assertEqual(reason, "指标数字丢失")
+        # 同一指标数字出现多次，删掉其中一处也要拦（逐次比对而非集合）
+        old = "第一，$25,707 是快照。第二，$25,707 是累计。"
+        self.assertFalse(MS.scrub_result_safe(old, "第二，$25,707 是累计。")[0])
+        # 日期与 CSS 样式数字不属业务指标，不误拦
+        self.assertEqual(MS._METRIC_NUM.findall("2026-10-14 font-size:17px rgba(0,0,0,0.9)"), [])
+
     def test_正常中文不误伤(self):
         s = "数字是真的，但口径不同就不能混着说。"
         self.assertEqual(MS.scrub(s)[0], s)

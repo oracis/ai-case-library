@@ -221,9 +221,13 @@ import os    # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FORBIDDEN_DIRS = ("data", "docs", ".selftest_backup", ".git", "tmp")
 _ALLOWED_ROOTS = ("drafts", "out")
-# 指标数字（不含日期）：删除元叙述不许动这些数字
+# 指标数字（不含日期/CSS）：删除元叙述不许动这些数字。
+# 2026-12-23 扩展口径：原仅金额/户/个订阅/%，现补倍数 x/倍、活跃订阅/用户/付费用户、
+# 其它币种与简写 K/M/B/GB/MB/TB，以及人/家/款/档/次等业务计数单位。
 _METRIC_NUM = re.compile(
-    r"(?:[$¥€£]\s*\d[\d,\.]*|\d[\d,\.]*\s*(?:美元|万|亿|MRR|ARR|户|个订阅|%)"
+    r"(?:[$¥€£]\s*\d[\d,\.]*(?:\s*(?:[KMB]|GB|MB|TB))?"
+    r"|\d[\d,\.]*\s*(?:美元|万|亿|元|MRR|ARR|户|个?活跃订阅|个?订阅|个?付费用户"
+    r"|位?用户|人|家|款|档|次|倍|x|X|K|M|B|USD|CNY|RMB|EUR|%)"
     r"|(?<!\d)\d{1,3}(?:,\d{3})+(?!\d))")
 _DANGLING_BRACKET = re.compile(r"[（(]\s*[。，；：]")
 _PUNCT_RUN_CHECK = re.compile(r"[。，；：][ \t]*[。，；：]")
