@@ -54,6 +54,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import meta_scrub  # noqa: E402  去金额 token 单一源
 
 # ---------------------------------------------------------------- 规则表
 # level: block = 违反「平台不允许」，命中即不许发
@@ -635,13 +637,11 @@ def strip_money(t):
     """去掉金额 / 收入指标词。口径与 make_article.strip_title_money 一致。"""
     if not t:
         return ""
-    s = t
-    s = re.sub(r"[¥€£$]\s*\d[\d.,]*\s*(?:[KkMm万])?", "", s)
-    s = re.sub(r"\d[\d.,]*\s*(?:美元|英镑|欧元|欧)", "", s)
+    # 金额 token 统一走 meta_scrub 单一源（与 make_article.strip_title_money 同口径）
+    s = meta_scrub.strip_money_tokens(t)
     s = re.sub(r"(?<![\w])MRR(?!\w)", "", s)
     s = re.sub(r"(?<![\w])ARR(?!\w)", "", s)
     s = re.sub(r"月收(?:入)?|月入|年入", "", s)
-    s = re.sub(r"累计\s*[¥€£$]?\d[\d.,]*\s*(?:[KkMm万])?", "累计", s)
     s = re.sub(r"近\s*\d+\s*天收入", "", s)
     s = re.sub(r"近\s*\d+\s*天已验证收入|已验证收入", "", s)
     s = re.sub(r"TrustMRR\s*实时核对|Stripe\s*直连验证", "", s)

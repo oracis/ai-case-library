@@ -160,6 +160,10 @@ def tone_issues(platform, title, body):
     只查「一定不该出现」的形状；文风好坏不做机器判定。
     """
     import re
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import meta_scrub as MS
     p = profile(platform)
     out = []
     if platform == "zhihu":
@@ -168,7 +172,7 @@ def tone_issues(platform, title, body):
         if re.search(r"^#\s*一个海外小产品怎么赚钱", body, re.M):
             out.append("知乎空壳模板标题")
     if platform in ("csdn", "tencentcloud", "aliyun", "cnblogs", "zhihu"):
-        if re.search(r"[$¥]\s*\d|\d[\d,.]*\s*(?:万美元|美元|万元|MRR|ARR|月入|月收入)", title):
+        if MS.MONEY_DETECT.search(title) or re.search(r"月入|月收入", title):
             out.append("技术平台标题带金额")
     if platform == "tencentcloud":
         if re.search(r"变现算术|可复制的玩法|一个人能不能做|月入", body):

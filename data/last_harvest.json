@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-22 07:13:04",
-  "added": 53,
+  "ran_at": "2026-12-23 06:48:01",
+  "added": 54,
   "by_source": {
-    "hn": 46,
-    "trustmrr": 7
+    "hn": 45,
+    "trustmrr": 9
   },
   "inbox_total": 400,
-  "archived_this_run": 53,
-  "archive_total": 4184,
+  "archived_this_run": 54,
+  "archive_total": 4238,
   "top": [
     {
-      "name": "Overglow AI",
-      "headline": "MRR $243，TrustMRR 第 5360 名",
+      "name": "Servyvo",
+      "headline": "MRR $323，TrustMRR 第 5802 名",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/overglow-ai"
+      "url": "https://trustmrr.com/startup/servyvo"
     },
     {
-      "name": "vidgenn",
-      "headline": "近 30 天收入 $1,126",
+      "name": "Jobs24x",
+      "headline": "近 30 天收入 $699",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/vidgenn"
+      "url": "https://trustmrr.com/startup/jobs24x"
     },
     {
-      "name": "bulktranscripts",
-      "headline": "近 30 天收入 $1,516",
+      "name": "CancelLoop",
+      "headline": "近 30 天收入 $499",
       "heat": 0,
-      "category": "企业服务",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/bulktranscripts"
+      "url": "https://trustmrr.com/startup/cancelloop"
     },
     {
-      "name": "Tiko Note",
-      "headline": "近 30 天收入 $575",
+      "name": "GTA VI Manual",
+      "headline": "近 30 天收入 $3,070",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "Games",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/tiko-note"
+      "url": "https://trustmrr.com/startup/gta-vi-manual"
     },
     {
-      "name": "OpenLeads the new open-source Apollo alternative, no API keys",
-      "headline": "疑似金额 $70 ",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/Samyrrrrrr990/openleads"
+      "name": "BacklinkUpSEO",
+      "headline": "近 30 天收入 $1,517",
+      "heat": 0,
+      "category": "营销工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/backlinkupseo"
     },
     {
-      "name": "Anticapitalism Christmas",
+      "name": "Hyvector",
       "headline": "未获取",
-      "heat": 1,
+      "heat": 45,
       "category": "未分类",
       "source": "hn",
-      "url": "https://anticapitalism.christmas/en"
+      "url": "https://news.ycombinator.com/item?id=51003559"
     },
     {
-      "name": "600-1200x realtime TTS, 0.7 MB. Distilled KokoroTTS",
+      "name": "Self-hosted web scraping engine that bypasses any captcha and challenge",
       "headline": "未获取",
-      "heat": 123,
+      "heat": 27,
       "category": "未分类",
       "source": "hn",
-      "url": "https://mesmer.tools/free-tools/tts-generator"
+      "url": "https://github.com/germondai/trawl"
     },
     {
-      "name": "Pi, Claude Code and OpenCode plugin that switches when you hit refusals",
+      "name": "Kitbash-UI, UI component library for your software dev factories",
       "headline": "未获取",
-      "heat": 44,
+      "heat": 17,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/day50-dev/unrefuse"
+      "url": "https://github.com/plattegruber/kitbash-ui"
     }
   ]
 }

@@ -2524,3 +2524,98 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - 硬闸（宗教/否决稿禁区、标题期号与破折号、来源元叙述）仍先于孤儿限额；孤儿 `checked=False` 时仅 warn 放行并明说「形态闸未生效」。
 - **历史红灯修复**：`scripts/test_check_gate_scope.py::test_deep_才看得到懒加载` 原断言 `wechat_publish.py` 深层 import 含 `publish_guard`；#329 从属 `3fcda9f` / #350 `c627eab` 已把 `_editor_ui_residue` 与懒加载迁至 `wechat_text.py`，`wechat_publish` 顶层 re-export `wechat_text`。按「入口懒加载算、下游懒加载不算」规则，将 `publish_guard` deep 断言迁到 `wechat_text.py`，并补钉 `wechat_publish → wechat_text` 链路；生产两文件无需改，保护面不减（`publish_guard` 经 `fifo_content_gate` 仍在 `bilibili_publish` 闭包内）。
 - **验收**：新增 10 项单测（`test_fifo_dedupe` / `test_wechat_fifo` / `test_xhs_send_draft`）钉死「唯一命中才转正 / 每轮孤儿 ≤1 / 转正不占限额 / 只读索引不写盘 / 三入口接入」；四套件 `test_fifo_dedupe test_wechat_fifo test_xhs_send_draft test_bilibili_publish` **284 项 OK**，`test_check_gate_scope` 26 项 OK；七道闸全过（第 5 道 185 项 OK）。
+
+## #390 全量测试清零：存量重复草稿 + 过期 fixture 断言 + 提速预热缓存竞态（12-22）
+
+- **红灯 1 `test_platform_tone::test_no_cross_platform_duplicate_copy`**：`drafts/newbatch/` 下 7 份 12-21 批量补稿残留的逐字同稿（2 组指纹，含 `csdn/ext-top-puzzle-43.md` 标题错配成引擎稿），对应 `(case_id, platform)` 在台账中**全部已 published**，且零代码/台账路径引用 ⇒ `git rm` 清掉这 7 份已发旧稿，存量验收锁断言不改、保护面不减。
+- **红灯 2 `test_tt_body_fill::test_body_html_strips_h1`**：`assertTrue(body.count("<table") >= 1)` 绑死 10-09 旧 fixture，而 `out/toutiao/aeo-engine/article.html` 12-18 已重写为无表格长文版。改为不依赖 fixture 表格的契约断言（剥 h1、正文与原文件去首行逐字一致、含 `<p>`、长度 >100），另补 `test_body_html_keeps_tables` 用合成带表格 fixture 钉死表格/单元格零丢失。两套件 26 项 OK。
+- **红灯 3 `test_harvest_sources`（全量复跑暴露，12-19 提速 #353 引入的真实竞态）**：`prewarm-dedupe-data` 后台预热线程在 `H.main()` 返回后仍运行，测试切换 `DATA_DIR` 后它用新目录的 `(mtime_ns, size)` 指纹把旧目录的去重集合写进共享缓存 `tmp/seen_keys.cache.json`，导致 `test_archive_not_reharvested` 4 项稳定失败（279/283）。修法：`_seen_disk_load/_seen_disk_save` 缓存 blob 增 `"dir": DATA_DIR` 校验；`_prewarm_dedupe_data(data_dir)` 启动时捕获目录快照，目录漂移即放弃；`main()` 的 `finally` 中 join 预热线程后再 `_leave_run_cache()`。新增 3 项回归断言（同目录命中 / 换目录失效 / 预热线程目录漂移即放弃），`test_harvest_sources` **286 项 OK**（连续 3 次稳定）。
+- **验收**：七道闸全过；全量 `run_all_tests.py` 149 文件全绿，真值指纹 `ledger.db` + 63 个 `data/*.json` 零污染。
+
+## #391 腾讯云引流闸固化 + 2818056 原地改稿重提过审 + 全量测试基线同步（12-22）
+
+- **官方要求核对**：《腾讯云开发者社区内容推荐审核规范》(article/2369320) 零容忍第 6 条「推广引流内容」、不鼓励大量 AI 生成/灌水/技术无关内容；《投稿指南》(article/1005129) 禁商业推广信息、二维码/联系信息，标签不放具体产品名或品牌名；《产品推广内容审核策略调整通知》(article/1542110) 禁「只有活动信息无技术干货」「社区已有较多相似/重复内容」。社区实操贴另提示「开启产品关键词自动添加超链接」会把产品名转外链触发 AI 审核判广告引流（本链路走 API 提交、只打标签「架构设计」，可排除）。
+- **根因与补闸**：`genre` 只查标题金额词，放过了整篇围绕第三方商业工具的产品宣传稿（首行全大写产品名直出、「下载型工具的交付链路」「免费试用」「提交文件，拿到结果」「转化率」+ 营销摘要）。新增单一源 `scripts/tc_content_guard.py`（首段产品名直出 / 下载试用导流话术 / 商业运营话术 / 摘要命中），接入 `publish_one.py` 新闸 `tcpromo`（`EXTRA_GATES['tencentcloud']` + `GATE_ORDER` + `GATE_FN` + 文档表）；4 篇真实过审稿零误伤、被拒稿命中 4 项。`scripts/test_tc_content_guard.py` 9 项 OK，pre-commit 第 5 道闸联合 194 项 OK。
+- **2818056 原地改稿重提过审**：`2817776` 删进回收站后新发 `downconvert-sketchup-files` 生成 `2818056`，首提仍因「内容包含广告/引流信息」驳回（拒绝删旧建新绕路）。按官方「原理解析型/架构设计型」重写为《三维模型文件的跨版本迁移：能力集差异与语义保真》（3092 字，去产品名/下载试用/商业运营词，两处调性注释齐全，`meta_scrub` 0），新增稳定名 `scripts/_oneoff/make_tc_neutral_cover.py` 生成 1920×1080 **零文字纯几何**中性封面（无 `<text>`/品牌/水印/金额，`publish_guard` 占位闸通过）。复用 `scripts/_oneoff/resubmit_tc_rejected_20261219.py` 加 `downconvert-sketchup-files` job，走 `write-new/2818056?draftId=367570`「确认发布」原地重提；标签搜索接口对「架构设计」返回「未找到相关标签」⇒ 脚本加中性技术白名单回退，并用原生 setter 清空避免 Ctrl+A 失效导致输入串累积。重提后标题/摘要（66 字新首段）/封面（pic `6667c180…`→`4d9f8d32…`）全部换新，`hs=1,st=0` → 约 2.5 分钟后 `hs=2,st=2` **过审**；双回读 `tc_manage.py status` 已发表列表按新标题命中 + 匿名公开页 `http=200` 且正文含新首段、旧产品名归零。一条 UPDATE 落账 `ledger.db` `published` / `published_at=2026-12-22 16:29:45` / `note=''`，`cover_readback.json` 单条改 `state=ok`。
+- **全量测试基线同步**：`test_publish_one` 冻结的 12-14 闸清单补入 `tcpromo`；`test_tc_content_guard::test_gate_fn_on_real_files` 改用原被拒产品宣传稿（`drafts/newbatch/csdn/`）验拦、同时断言纯工程改稿放行。两套件 75 项 OK；七道闸全过（第 5 道 194 项 OK）；全量 `run_all_tests.py` **150 文件 0 失败**，真值指纹 `ledger.db` + 63 个 `data/*.json` 零污染。
+
+## #392 全平台发布 10 家全绿 + 游戏厅第 20 期 + 扫码补账与过审落账（12-23，用户「全平台发布」+「我在电脑旁，继续发」+ 截图反馈 CSDN 占位页）
+
+- **发布落地（10 平台各 1 条，全部 published）**：
+  - AI case：公众号 `ep-009-lichess`（游戏厅旧 FIFO，见下）、头条 `100percentmarket`（pgc_id=7722298948240605711）、B站一号 `search1api`（345679→54513763，FIFO 最久草稿）、B站二号 `bankstatemently`（383193→54513796）、博客园 `growingupvideo`（24052504）、CSDN `100percentmarket`（172927078）、阿里云 `augora-ai`（草稿 1773237→文章 1804055）。
+  - 游戏 case：知乎 `ext-ep-016-supertuxkart`（2118992823361987807）、小红书 `ext-ep-006-nethack`（`/publish/success` + `xhs_published.json`）、腾讯云 `ext-ep-020-endless-sky`（新写第 20 期，草稿 367832→文章 2818483，09:15 匿名回读 200 / 55121B / 标题命中 / 无审核横幅）。
+- **补稿与修闸（#6 / #34 / #35 / #37 / #38）**：LLM 自动扩写 4 篇（博客园 growingupvideo、阿里云 augora-ai、CSDN 100percentmarket、B站二号 bankstatemently，主端点限流自动降级备1，数字守卫/去 AI 味/两处调性注释齐全）；CSDN 100percentmarket 由 17 处金额、65 处商业化词重写为「授权结构 + 文件规格校验 + 凭证交付」工程稿（金额 2 处、`csdn_rules` block 0）；阿里云稿清 5 处来源元叙述与自指句并补 450 字服务端追踪工程约束。游戏仓 ep019 之前已发完，按「不轮空」联网回源 Endless Sky（GPL v3、CMake presets、SDL2/3、`data/*.txt` 星图数据）写 2559 字纯工程稿，注册进 `data/toutiao_titles.json` 与游戏仓 `content/topics.json`；NetHack 标题按单一源对齐、小红书 note.md 厚稿 2109 字过 preflight 后 body 裁到 979 字送平台。ImageGen 生成 3 张案例专属封面（100percentmarket / bankstatemently / Endless Sky，1920 宽、占位闸全过），NetHack 从该期专属街机封面裁 3:4 竖版（新增稳定名 `scripts/_oneoff/make_xhs_game_card.py`）。
+- **扫码收尾与补账（用户 09:37「我在电脑旁，继续发」）**：
+  - **CSDN 占位页澄清**：用户截图中的「占位标题 / 占位正文」是 9224 残留的空白编辑页 `editor.csdn.net/md/`，非线上文章；线上 `172927078` 匿名 GET 200 / 201287B / 标题与正文命中 / 「占位」0 次，已按 target id 关掉该空白 tab。
+  - **公众号**：首轮 `wechat_publish.py send` 等 300s 超时未认，但管理员扫码后实际已发表（草稿 100001263 变 deleted，重跑 send 报打不开草稿编辑页）。`wechat_publish.py sync` 只读报告确认已发表列表命中「游戏厅：Lichess」`appmsg_id=2247485236`、取 `content_url=https://mp.weixin.qq.com/s/_rGajB6JNaHUlAk3WZA4og`，在 9222 登录态浏览器回读 `#js_content` 1406 字且标题命中（无代理匿名 GET 被「环境异常」拦，按登录态回读口径）。单条落账 `wechat_published.json`（92 条，含 `published_appmsgid=2247485236`）+ db `platform_posts` INSERT 一行（`published_at=2026-12-23 09:38`）。
+  - **阿里云**：扫码后 cookie 已有 `login_aliyunid`/`yunpk` 但登录页未自动跳，reload 登录页后进入 `developer.aliyun.com/article/new#/`；`yun_draft_cdp.py --reuse-existing` 建草稿 1773237（2471 字、镜像回读一致），`publish_one.py --platform aliyun --al-draft 1773237 --yes` 发表为 1804055；约 2 分钟后 `yun_state.py` 匿名回读 200 / 65390B / 标题命中 / 无审核横幅 ⇒ 调 `yun_state.record_publish` 单条 UPDATE 落 `published_at=2026-12-23 09:53:09`。
+- **提交前核对**：`out/articles/` 下 5 份**已发布** HTML 被 `meta_scrub` 误删来源句（留下「（。」破损），按红线 #35「已发布的不管」从 HEAD 还原；`data/yun_finalize.json` 大范围 diff 实为 JSON 重排（+2 键、0 删除、0 值变更）。工作日志 `.workbuddy/memory/2026-12-23.md` 已记全链路。
+
+### 补记（09:58，用户「其实是把 .miora 也提交」）
+
+- 延续 #388「`.miora` 画布伴随文件入库」口径，把本轮展示两张扫码二维码产生的伴随文件 `全平台发布-2.miora` 一并提交进 main；覆盖 #385「`.miora` 不提交」的旧口径（本条正文原「不提交」表述以此补记为准）。未改动任何台账或业务文件。
+
+## #393 批量 scrub 排除范围固化 + 读写分离 + 破损守卫（12-23，用户「批量 scrub 的排除范围怎么定，给个规则」→「按这个规则改代码并补单测」）
+
+- **根因**：#392 提交前发现的 5 份已发布 `out/articles/*.html` 来源句被删、留下「（。」破损，并非 `meta_scrub.py --apply` 所为（CLI 本就只扫 `drafts/`），而是把 `publish_one.run_gates()` 当只读探测扫候选闸时，其开头无条件调 `_scrub_pack_before_publish(pack)` 写回产物，同时踩红线 #13「读函数不许写盘」与 #35「已发布的不管」。
+- **五条规则（单一源 `scripts/meta_scrub.py`）**：① 白名单目录——仓库内只允许 `drafts/` 与「本次待发 pack」的 `out/`，`data/`/`docs/`/`.selftest_backup/`/`.git/`/`tmp/` 禁写；② 状态真值优先于路径——`data/ledger.db`（只读 URI）+ `data/*_published.json` 命中 `published` 即硬跳过，且 `out/` 下已 `git ls-files` 入库的历史产物同样保守跳过（不据此判已发布，见补记）；③ `out/` 默认只读，仅显式 `pending=True` 且未发布、未入库才放行；④ 写盘前破损守卫 `scrub_result_safe()` 锁死指标数字不丢、不新增孤立左括号（`（。`）与连号标点；⑤ CLI 默认 dry-run、`--apply` 输出命中与跳过统计，不碰台账。统一写盘入口 `scrub_file()` 收口范围校门、改写、守卫与 `newline=""`。
+- **发布侧读写分离**：`publish_one.run_gates(..., apply_scrub=False)` 默认只读探测不写盘；`_scrub_pack_before_publish(pack, case=case)` 委托 `meta_scrub.scrub_target_allowed` / `scrub_file` 单一源、JSON 仍只改 `title/body/desc/content`；仅在 `publish_one` 真发分支（`--yes` 且闸全过后）显式清洗写盘，若清洗后重跑闸不过则拦下不发布。
+- **验收**：`scripts/test_meta_scrub.py` 新增 `TestScrubScope` 7 项（共 24 项 OK），钉死目录白名单、5 份真实已发布 HTML 双路径跳过、`run_gates` 逐字节不改这 5 份、默认只读/显式 apply、破损守卫拦「（。」与数字丢失、仓库内 `case_of_path` 推断；`scripts/test_publish_one.py` 66 项 OK；`meta_scrub.py` dry-run 命中 3 个未发布草稿、跳过 239 个、破损守卫误伤 0。全量 `run_all_tests.py` 因本轮 9222/9223/9224/9228 CDP 浏览器 hold 到期退出，`test_bilibili_publish` 反复「拉已发表列表失败」耗时 47min，已停掉未计验收，与本次改动无关。
+
+### 补记（12-23，用户「那 4 个未登记的台账现在能补入库吗」→「按第 1 个来，注释和函数名都改过来」）
+
+- **4 个 case 线上核验：从未发布，不补 published 台账**。`ai-cover-music-video` / `dope-data` / `fit-it-on` / `flowy` 的 `out/articles/*.html` 是 2026-10-26 `3640f3b`「反向样本区」批量入库的 313 份产物之一；`data/ledger.db` `platform_posts` 0 行、全部 `data/*_published.json` 0 命中、`docs/CHANGELOG.md` 0 发布记录，线上公众号已发表列表 97 条按 `wechat_title_overrides.json` override 标题 0 命中。按红线 #18（列表命中 + 公开页回读）与 #19（篇数口径），不得凭 `out/` 入库补 published 行。第 5 个 `clawbox` 有 `bilibili2 published / 53947599 / 2026-11-17`，不在未登记之列。
+- **命名与措辞修正（行为零变化）**：`_committed_out_files()` → `_committed_out_artifacts()`，docstring / `scrub_target_allowed` 规则注释与 reason / CLI 输出统一改为「已入库产物（保守跳过，非已发布真值）」，已发布真值只认 `_published_case_ids()`；`scripts/test_meta_scrub.py` 同步引用并新增 `test_已入库产物不等于已发布真值`（钉死这 4 个样本不在已发布真值、但双路径保守跳过）。验收 `test_meta_scrub.py` 25 项 OK、`test_publish_one.py` 66 项 OK。
+- **修① `case_of_path()` 剥平台变体后缀（用户「两处都修，先修①」）**：`drafts/deep/<case>-bili2.md` 等变体稿原先被当成独立 case，绕开了已发布真值；新增 `_known_case_ids()` + `_strip_platform_variant()`，对 `bili2/bilibili2/bili/bilibili/b2/xhs/xiaohongshu/zhihu/toutiao/csdn/cnblogs/aliyun/tencentcloud/wechat` 后缀仅当剥后名字存在于 `data/cases.json` 才剥，避免误伤真实 case_id。3 篇变体稿 `cooldock-bili2` / `mausbot-bili2` / `uizze-bili2` 还原为 `cooldock` / `mausbot` / `uizze`（bilibili2 均已 published），dry-run 命中 3 → **0**、跳过 239 → **242**；新增 `test_case_of_path剥平台变体后缀`。
+- **修② `scrub_result_safe()` 残句助词守卫**：`scrub()` 删掉「支付网关 API 直读快照」后会留下「TrustMRR 的，方式是…」残句；新增 `_DANGLING_PARTICLE`（`[A-Za-z][\w.\-]*\s*的` 或 `来自/由/通过/从/为` + 标点，按「新增数 > 原文数」判定），拦住残句又不误伤「数字是真的，但…」这类正常中文。全库 537 个命中文件只读复评：旧守卫放行 202 个中仅多拦 9 个（全为真实「TrustMRR 的，」残句）、0 误伤。新增 `test_破损守卫拦残句助词但不误伤正常中文` 并扩展 `test_scrub_file破损时拒绝写盘`。验收 `test_meta_scrub.py` **27 项 OK**、`test_publish_one.py` **66 项 OK**、`meta_scrub.py` dry-run 命中 0 / 跳过 242。
+
+### 补记（12-23，用户「其他库也查一遍有没有类似的残句守卫」→「可以，gen_thick.py 那 6 处都补上」）
+
+- **全工作区排查**：D 盘其余 8 个 git 仓库（`open-source-games` / `content-publish-skills` / `ai-agent-book` / `paper-split` / `yuanjing-web` / `AI-Coding-Guide-Zh` / `esp32` / `xmly-downloader-qt5`）均无同类改写后残句守卫（`ai-agent-book` 仅教学示例一处英文注释）。本仓库内相关守卫共 7 处：`meta_scrub.scrub_result_safe()` 是唯一「改写前后对比 + 写盘前拦截」的完整形态；`publish_guard._DANGLING_TAIL`、`toutiao_publish._truncate_title`、`text_clean.strip_placeholders`、`prerender._trim_dangling`、`wechat_text._tidy_desc` 都是标题/摘要/占位短文本的自身收尾，`bilibili_publish` 则刻意不做自动去金额（剥金额造残句）。
+- **唯一缺口与修法**：`scripts/gen_thick.py` 6 处 `MS.scrub()`（单节 1、fast 路径 assemble 3、整篇路径逐段与成稿兜底 2）原先只接数字守卫/厚度闸，未接破损守卫。新增单一源 `_safe_scrub()`：`MS.scrub()` 后必经 `MS.scrub_result_safe()`，命中数字丢失/孤立左括号/连号标点/残句助词即回退原文（`hits=0` + reason），6 处全部改调 `_safe_scrub()`；与 `publish_one._scrub_pack_before_publish`、`meta_scrub.scrub_file` 同口径，生成侧不再把「（。」「TrustMRR 的，」带进成稿。
+- **验收**：`scripts/test_gen_thick.py` 新增 `TestSafeScrub` 4 项（共 **17 项 OK**），含两个真实破损样本回退，以及 `_patch_broken_scrub()` 逐入口注入病句，整篇路径 N+1=5 处、fast 路径 4 处逐一钉死不落病句；`test_meta_scrub.py` 27 项 OK、`test_publish_one.py` 66 项 OK、`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「那 6 处也补上，别留风险」）
+
+- **通用守卫单一源（`scripts/meta_scrub.py`）**：新增 `damage_signals()`（孤立左括号 / 连号标点 / 残句助词 / 句尾孤立连接符 / 英文悬空虚词）、`text_edit_safe(old, new, allow_number_loss=False)`（只拦「本次新增」破损，原文自带不误伤；裁剪类允许数字丢失）、`safe_text_edit(old, edit)`（破损回退原文）、`safe_clip_text(old, cand)`（破损逐步退到上一个分句/干净前缀，并清尾部孤立左括号）。原 `scrub_result_safe()` 委托 `text_edit_safe()`，正文 scrub 口径不变。
+- **6 处全部接入**：① `publish_guard.scan_title` 用 `damage_signals` 对未发布标题给 `block`「标题改写破损」、已发布降 `warn`；② `toutiao_publish._truncate_title` 各返回出口过 `safe_clip_text`；③ `text_clean.strip_placeholders` 过 `text_edit_safe`，破损回退原文；④ `prerender.clip_text` 四处返回过 `safe_clip_text`；⑤ `wechat_text._tidy_desc` 过 `safe_text_edit`、`_desc_from_text` 过 `text_edit_safe`，破损退掉最后一个子句或返回空串（沿用「没简要介绍就不显示」）；⑥ `bilibili_publish` 保持「不做自动去金额」红线，但 `_bili_title_overrides()` 过滤带破损的人工标题、`make_title()` 三处 `[:40]` 过 `safe_clip_text`。
+- **验收**：`scripts/test_meta_scrub.py` 新增 `TestTextEditGuard` 7 项（共 **34 项 OK**），逐处 spy 钉死 6 处均经过单一源守卫；`test_publish_guard.py` 82、`test_toutiao_publish.py` 113、`test_platform_tone.py` 17、`test_wechat_text.py` 41、`test_prerender.py` 91、`test_bilibili_publish.py` 148、`test_gen_thick.py` 17、`test_publish_one.py` 66 全绿；`meta_scrub.py` dry-run 命中 0 / 跳过 242；`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「抽查几条原文，看破损回退到原文对不对」→「可以，按你说的收紧规则 48 和 49，补单测」）
+
+- **抽查结论**：回退动作本身正确（331 条触发回退的草稿逐字节还原原文、无病句落盘、100% 原文带红线词故无误伤干净稿），但回退 = 放弃清洗，红线 #35「碰见就改掉」在这批稿上落空（331 条合计 385 处 `scan` 命中原地保留）；发布侧走同口径守卫同样跳过清洗，而 `publish_guard` 对快照只 `warn`。根因是 `meta_scrub.RULES` 删除边界没收进左括号/前置「的」「来自」/前置逗号。
+- **收紧删除边界（`scripts/meta_scrub.py`）**：① 原行 48 `TrustMRR 从支付网关 API 直读[^。；\n]{0,40}` 拆成「整对括号连左括号一起吃（允许内层 `(API key)` 嵌套）」+「无左括号时停在右括号/句读前」两条，既不留「（。」也不吞括号后的指标数字（如 `blazedocs-io` 的 513 美元）；② 原行 49 `支付网关 API 直读快照（…）` 前置 `(?:\s*(?:的|来自)\s*)` 一起吃，无括号变体同步收紧，不留「TrustMRR 的，」「收入数字来自，」；③ 规则 53 `记住那句老话：快照不是现值…。` 吃前置逗号并保留句末句号（替换 `。`）；④ `scrub()` 仅对**本模块改过的行**在 `_collapse_punct` 后清句尾孤立连接符 `_TAIL_JUNK`（不含 `：`，避免误伤合法引出下文的冒号）。
+- **效果**：全库 `drafts/` + `out/` 512 个待清洗文件，破损形态（孤立左括号/残句助词/句尾连接符/连号标点）**331 → 0**；`scan` 合计 **635 → 0**；仅剩 5 条 `out/` 已入库/已发布产物的旧有「指标数字丢失」（与本次改动无关，红线 #35 不管）。`meta_scrub.py` dry-run 命中 0 / 跳过 242。
+- **验收**：`scripts/test_meta_scrub.py` 新增 `TestRuleBoundary` 2 项（共 **36 项 OK**），7 条真实原文逐条钉死「一次过守卫 + 红线归零 + 指标数字零丢失 + 精确输出」及正常中文不误伤；同步更新 `TestScrubScope` 3 项旧断言（真实原文已不过破损，改以手工病句/ mock 病句保留守卫拦截覆盖）；`test_gen_thick.py` 17 项同步更新并全绿；`test_publish_guard.py` 82、`test_toutiao_publish.py` 113、`test_platform_tone.py` 17、`test_wechat_text.py` 41、`test_prerender.py` 91、`test_bilibili_publish.py` 148、`test_publish_one.py` 66 全绿；`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「那 5 条旧数字丢失的也一起清掉」）
+
+- **范围**：5 条均在 `out/` 已入库/已发布产物区，按红线 #35「已发布的不管」**不改写产物本身**，从源头收紧 `scripts/meta_scrub.py` 的改写规则，让清洗过程本身不再丢指标数字。
+- **根因与修法**：① `HTML_BLOCK_RULES`（4 条）对整段 `<p>` 无脑整段删，段落里「到快照时点」「是快照不是现值」常是句中短语，把同段 MRR / 收入数字一起带走——改为**只整段删不含指标数字的 `<p>`**，含数字的段落走后续 `RULES` + `TAIL_RE` 定向删元叙述短语（对应 `ai-smart-decor.html` 242 美元、`backlinker-ai/article.html` $19,750/$18,772/$567,492、`picoo/article.html` 15 处、`ai-math-solver-deep.html` $365）；② `TAIL_CLAUSES[1]`（1 条 `mausbot.md` `$25,707`）的前缀可跨指标数字把「第一，$25,707 是快照，不是承诺」整句吞掉——改为前缀只允许「完整日期」形式的数字，不许跨指标数字/货币符号，日期从句仍按原口径整删（保住 `test_双句号病句被收口`）。
+- **效果**：全库 `drafts/` + `out/` 512 个待清洗文件，`scrub_result_safe()` 破损拦截 **0**、`scan` 合计 **635 → 0**、清洗后红线残留 **0**，5 条旧数字丢失全部清零；`meta_scrub.py` dry-run 命中 0 / 跳过 242。
+- **验收**：`scripts/test_meta_scrub.py` 新增 `TestRuleBoundary` 2 项（共 **38 项 OK**），钉死 4 类 HTML 含数字段落保数字 + 纯元叙述 `<p>` 仍整段删 + `TAIL_CLAUSES` 保指标数字；其余 9 个单测全绿（17/82/113/17/41/91/148/66）；`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「其他指标数字也照这个标准筛一遍」）
+
+- **全库宽口径筛查**：把 `_METRIC_NUM` 之外的数字 token（含日期片段、时间窗「30 天」、CSS 样式数字）全量比对 512 个待清洗文件，确认丢失项均为日期/时间窗/CSS 等元叙述载体，业务指标数字丢失 0；进一步按扩展业务口径（倍数 `1.70x`/`3.2 倍`、`262 个活跃订阅`、`729 个订阅`、`17 位用户`、简写 `$1.2K`、币种 CNY/USD/EUR、存储 `GB/MB/TB`、计数单位人/家/款/档/次等）复筛同样 0 丢失。
+- **守卫口径扩展（单一源 `scripts/meta_scrub.py`）**：`_METRIC_NUM` 从「金额 / 万 / 亿 / MRR / ARR / 户 / 个订阅 / % / 千分位」扩展为上述完整业务指标口径，锁死 `scrub_result_safe()` 与 HTML 整段删判据；日期与 CSS 样式数字（如 `2026-10-14`、`font-size:17px`、`rgba(0,0,0,0.9)`）不纳入，避免误拦。
+- **验收**：全库 512 文件按扩展口径 `scrub_result_safe()` 破损/数字丢失 **0**、`scan` 残留 **0**；`scripts/test_meta_scrub.py` 新增 `test_扩展指标数字口径`（共 **39 项 OK**），钉死 11 类指标数字识别+删数字必拦、同数字多次出现删一处也拦、日期/CSS 不误拦；其余 9 个单测全绿（17/82/113/17/41/91/148/66）。
+
+### 补记（12-23，用户「先修第 1 档，真破坏的脚本先别动」→ 确认修第 1 档代码、不批量改写已有稿件）
+
+- **全仓数字口径排查**：对照 `meta_scrub._METRIC_NUM` 与 `draft_case_text._NUM_RE` 扫全部改写/去金额/检测脚本，定位两类真破坏：① `gen_case_drafts.money_text`、`katex_money_fix.fix_text` 漏 `$N[K/M/B]` 简写，真实语料分别有 **46 / 62 个字段**产出「1.27 美元M」病句；② `gen_platform_md._no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money` 的 `[KkMm]` 无边界，把 `$5,014 MRR` 的 `M` 当百万吞掉，产出「每月 RR 的…」，同时漏清 `7.5 万美元`、`2.5 亿美元`、`10K 美元`、`USD/CNY/RMB/EUR`。
+- **修法（只改代码与单测，不跑批量改写、不动已有产物）**：`scripts/meta_scrub.py` 新增去金额 token 单一源 `strip_money_tokens()`，补中文量级（亿美元/万美金/万元）、简写+币种（10K 美元）、币种代码前置（USD 500），并给 `K/M/B` 加 `(?![A-Za-z])` 防吃相邻词首字母；上述三处去金额函数统一委托该单一源；`gen_case_drafts.money_text` 与 `katex_money_fix.MONEY_RE` 把简写单位收进同一条正则，单位始终贴数字（`$1.27M` → `1.27M 美元`），`scan_file()` 保持返回数字字符串列表以兼容 `publish_one._gate_katex`。
+- **验收**：`data/cases.json` + `anti_cases.json` 共 12309 字段精简单句病句 **46/62 → 0**；24 条金额类样本在四处去金额函数中残留 **0**、12 条业务数字（含 `262 个活跃订阅`、`TrustMRR`、`2026-10-14`）误伤 **0**；`scripts/test_meta_scrub.py` 新增 `TestMoneyRewriteTargets` 3 项（共 **42 项 OK**），其余 12 个单测全绿（14/22/87/82/113/17/41/91/148/17/66/77），`check_eol.py` 2202 文件 0 警告。第 2 档（`_METRIC_NUM` 补裸 GB/TB 与「千」）与第 3 档（检测口径统一）本轮未动。
+
+### 补记（12-23，用户「第 2 档也一起修了」→ 补裸容量/中文量级口径，不碰第 3 档检测口径）
+
+- **全库真实语料漏网**：`meta_scrub._METRIC_NUM` 未覆盖裸容量 `5GB` / `9 GB` / `1.5 GB` / `500 TB`（38 处，`data/inbox_archive.json`、`data/longtail_sync.json`、`drafts/newbatch/tencentcloud/ext-ep-020-endless-sky.md`）与中文量级 `3 千` / `4 千` / `6 千`（5 处，`data/cases.json`、`3ak-track-field.md`），合计 40 个 token。
+- **修法**：`_METRIC_NUM` 数字分支补 `千` 与 `GB|MB|TB`（裸数字即可，不再要求货币符号前缀），同步锁死 `scrub_result_safe()` 与 HTML 整段删判据；另修 `scrub()` 兜底 `TAIL_RE` 的跨数字单位拆分——若整从句删除会丢 `_METRIC_NUM`，改为按标点只删其中「带红线词且不含指标数字」的子从句，保证保数字与红线归零同时成立。
+- **验收**：全库 `data`/`drafts`/`out` 真实语料中上述数字形态未覆盖 **40 → 0**；512 个待清洗文件破损拦截 **0**、数字丢失 **0**、`scan` 残留 **0**；`test_meta_scrub.py` 扩展 `test_扩展指标数字口径`（18 条样本含裸容量/「千」+ 同句红线保数字断言，共 **42 项 OK**），其余 12 个单测全绿（17/82/113/17/41/91/148/14/22/87/66/77），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。第 3 档（检测类脚本金额口径统一）未动。
+
+### 补记（12-23，用户「第 3 档也一起修了」→ 检测类金额口径统一、数字守卫委托单一源）
+
+- **金额检测单一源**：`scripts/meta_scrub.py` 新增 `MONEY_DETECT`——只认「钱」（货币符号+数字+可选量级、数字+可选量级+货币单位/代码、币种代码前置、数字与 MRR/ARR 互为语境、模糊巨额），不把「262 个活跃订阅」「100 万用户」「5 万个招聘页」「5GB」「3 千」等规模/容量误判为标题带金额；收入词/月入等语境由各检测脚本按需叠加。
+- **九处检测口径收敛**：`publish_guard.TITLE_MONEY`、`case_name.MONEY_PAT`（叠加独立 MRR/ARR 口径词）、`cover_audit.MONEY`、`prepublish_check.MONEY_RE`、`bili_title_audit.MONEY_RE`、`audit_cover_title.MONEY`、`fix_draft_titles.MONEY_RE`、`bilibili_publish.TITLE_MONEY_RE`、`csdn_rules.TITLE_BLOCK`「标题带金额」与 `platform_tone.tone_issues` 统一委托 `MONEY_DETECT`；顺手去掉 `cover_audit` 与 `bilibili_publish` 语境分支里把「100 万用户」误判成金额的量词漏洞。
+- **数字守卫单一源**：`scrub_jargon._digits` 委托 `meta_scrub._METRIC_NUM`（保留日期识别），补齐此前漏守的 13 类业务指标（倍数、活跃订阅、用户、裸容量、「千」、千分位等），仍不把 `last_30d_revenue` 的字段名 `30` 算作业务数字。
+- **验收**：24 条金额样本在 9 处检测口径 **漏拦 0**；27 条业务数字/规模/品牌名样本 **误拦 0**（原各口径漏拦 6~17/24、部分误拦「100 万用户」）；`test_meta_scrub.py` 新增 `TestMoneyDetectTargets` 3 项（共 **45 项 OK**），其余单测全绿（82/12/10/148/17/17/17/66/113/41/14/22/87，含 `prerender` 91、`make_article` 87），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。

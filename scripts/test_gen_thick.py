@@ -176,5 +176,104 @@ class TestGuards(unittest.TestCase):
         self.assertIn(40.0, nums)
 
 
+# 2026-12-23：gen_thick 6 处 MS.scrub 全部补上 scrub_result_safe，破损回退原文。
+BROKEN_BRACKET = "MRR $492（TrustMRR 从支付网关 API 直读，2026-10-14 同步，RevenueCat (API key)）。"
+BROKEN_PARTICLE = "收入数字来自 TrustMRR 的支付网关 API 直读快照，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。"
+
+
+def fake_section_llm(bodies):
+    """按 prompt 的节号返回对应正文（供 _expand_sections 生产路径单测用）。"""
+    import re as _re
+
+    def _fn(messages, **kw):
+        m = _re.search(r"现在只写第 (\d+) 节", messages[1]["content"])
+        idx = int(m.group(1)) - 1 if m else 0
+        return json.dumps({"body": bodies[idx]}, ensure_ascii=False)
+    return _fn
+
+
+def _patch_broken_scrub(at_call):
+    """让第 at_call 次 MS.scrub 产出「（。」病句，其余走真实实现。
+
+    注入点放在 MS.scrub 而非 _safe_scrub，确保被守卫的 `scrub_result_safe`
+    判定真实运行，从而逐入口钉死「破损回退原文」。
+    """
+    from unittest import mock
+    import meta_scrub as MS
+    real = MS.scrub
+    count = [0]
+
+    def patched(text, is_html=False):
+        count[0] += 1
+        if count[0] == at_call:
+            return text + "（。", 1
+        return real(text, is_html=is_html)
+
+    return mock.patch.object(MS, "scrub", side_effect=patched), count
+
+
+class TestSafeScrub(unittest.TestCase):
+    """生成侧破损守卫：改写引入残句/丢数字则回退原文（与发布侧同口径）。"""
+
+    def test_破损回退原文_给出原因(self):
+        from unittest import mock
+        import meta_scrub as MS
+        # 规则边界收紧后，这两条真实原文一次过守卫，不再需要回退
+        for raw, expect in ((BROKEN_BRACKET, "MRR $492。"),
+                            (BROKEN_PARTICLE, "收入数字来自 TrustMRR，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。")):
+            new, hits, reason = GT._safe_scrub(raw)
+            self.assertEqual(new, expect)
+            self.assertEqual(hits, 1)
+            self.assertEqual(reason, "")
+            self.assertEqual(MS.scan(new), [])
+        # 守卫本身：改写一旦引入破损仍回退原文并给出原因
+        for raw, bad, expect in (
+                ("MRR $492，是快照不是现值。", "MRR $492（。", "孤立左括号"),
+                ("收入数字来自 TrustMRR 的支付网关 API 直读快照，方式是按月订阅。",
+                 "收入数字来自 TrustMRR 的，方式是按月订阅。", "残句助词")):
+            with mock.patch.object(MS, "scrub", return_value=(bad, 1)):
+                new, hits, reason = GT._safe_scrub(raw)
+            self.assertEqual(new, raw, "破损应回退原文")
+            self.assertEqual(hits, 0)
+            self.assertIn(expect, reason)
+
+    def test_正常红线照常改写(self):
+        raw = "到 2026-10-14 的快照时点，收入以公开记录为准。"
+        new, hits, reason = GT._safe_scrub(raw)
+        self.assertEqual(reason, "")
+        self.assertGreater(hits, 0)
+        self.assertNotIn("快照时点", new)
+
+    def test_整篇路径_每处scrub入口都拦破损(self):
+        """expand_with_llm 整篇路径：逐段 N 处 + 成稿兜底 1 处，共 N+1 处。"""
+        from unittest import mock
+        bodies = [thick_body() for _ in range(N)]
+        for at in range(1, N + 2):
+            with self.subTest(at=at):
+                patcher, count = _patch_broken_scrub(at)
+                with patcher:
+                    md, info = GT.expand_with_llm(
+                        "cnblogs", CASE, "# t\n\n薄稿", llm=fake_llm(bodies))
+                self.assertTrue(info.get("ok"), info)
+                self.assertGreaterEqual(count[0], N + 1)
+                self.assertNotIn("（。", md or "", "第 %d 处入口漏了破损守卫" % at)
+
+    def test_fast路径_每处scrub入口都拦破损(self):
+        """_expand_sections 生产路径：单节 1 处 + assemble 3 处，共 4 处。"""
+        from unittest import mock
+        bodies = [thick_body() for _ in range(N)]
+        for at in range(1, 5):
+            with self.subTest(at=at):
+                patcher, count = _patch_broken_scrub(at)
+                with mock.patch.object(GT, "fast_mode", return_value=True), \
+                        mock.patch.object(GT.A, "llm", fake_section_llm(bodies)), \
+                        patcher:
+                    md, info = GT.expand_with_llm(
+                        "cnblogs", CASE, "# t\n\n薄稿", llm=None)
+                self.assertTrue(info.get("ok"), info)
+                self.assertGreaterEqual(count[0], 4)
+                self.assertNotIn("（。", md or "", "第 %d 处入口漏了破损守卫" % at)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

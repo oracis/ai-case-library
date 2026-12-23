@@ -26,6 +26,7 @@
 | `katex` | KaTeX 平台 `$` 把数字吃成公式 | `katex_money_fix.scan_file()` |
 | `tt` | 头条社区规范 block 级命中 | `tt_compliance.scan()` |
 | `genre` | 腾讯云只收技术向：标题带金额/MRR 必被驳 | 本文件 |
+| `tcpromo` | 腾讯云推广引流闸：首段产品名直出 / 下载试用导流话术 / 商业运营视角 | `tc_content_guard.check()` |
 | `title` | 标题超平台上限 / 硬截断 / 空壳模板 / AI 套话 / 金额与 `$` | `publish_guard.scan_title()` |
 | `template` | 管线水印 / 罐头来源句 / 每篇同一串栏目 / 知乎导流 | `publish_guard.scan_content()` |
 | `preflight` | 发前内容质检：注释被 escape 成可见文本 / 公众号裸样式 / 无 h2 / 薄稿（按形态选字数口径） | `publish_preflight.check()` |
@@ -61,6 +62,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -145,14 +147,14 @@ BASE_GATES = ("dedupe", "draft", "link", "title", "template", "preflight",
 EXTRA_GATES = {
     "toutiao": ("tt",),                       # 头条社区规范（11-02 禁言根因）
     "csdn": ("katex", "rules"),               # KaTeX + CSDN 创作规范
-    "tencentcloud": ("katex", "genre", "remote"),   # + 体裁闸 + 远端草稿闸
+    "tencentcloud": ("katex", "genre", "tcpromo", "remote"),  # + 体裁闸 + 引流闸 + 远端草稿闸
     "aliyun": ("katex", "remote"),
 }
 
 # 全量闸的唯一次序。BASE 与 EXTRA 都按这张表归位（声明顺序不影响执行顺序），
 # 新增一道闸必须先在表里登记位置。
 GATE_ORDER = (
-    "dedupe", "draft", "link", "katex", "tt", "genre", "rules",
+    "dedupe", "draft", "link", "katex", "tt", "genre", "tcpromo", "rules",
     "title", "template", "preflight", "cover", "cover_remote", "remote",
 )
 
@@ -245,11 +247,13 @@ def _html_of(path):
     return raw, False
 
 
-def _scrub_pack_before_publish(pack):
-    """发布前把产物正文里的来源元叙述改掉并写回。返回清掉的处数（0=无需改）。
+def _scrub_pack_before_publish(pack, case=None):
+    """真发前把本次待发 pack 的来源元叙述改掉并写回。返回清掉的处数（0=无需改）。
 
-    🚨 单一源：只调 `meta_scrub.scrub()`，不在发布侧另写判据。已发布(out/)不动——
-    这里只处理本次要发的 pack。支持 md / html / note.json（改 body 字段）。
+    🚨 单一源：范围守门 / 改写 / 破损守卫全部委托 `meta_scrub.scrub_file()`，
+    不在发布侧另写判据。已发布(out/ 或 case 已 published)一律不动（红线 #35）；
+    只读探测（run_gates 默认）不调本函数（红线 #13）。
+    支持 md / html / note.json（只改 title/body/desc/content 字段）。
     """
     if not pack:
         return 0
@@ -264,13 +268,12 @@ def _scrub_pack_before_publish(pack):
         paths.append(pack)
     total = 0
     for p in paths:
-        try:
-            old = open(p, encoding="utf-8").read()
-        except OSError:
+        ok, _reason = MS.scrub_target_allowed(p, case=case, pending=True)
+        if not ok:
             continue
-        is_html = p.lower().endswith((".html", ".htm"))
         if p.lower().endswith(".json"):
             try:
+                old = open(p, encoding="utf-8").read()
                 d = json.loads(old)
             except Exception:
                 continue
@@ -279,6 +282,10 @@ def _scrub_pack_before_publish(pack):
                 if isinstance(d.get(k), str):
                     new, h = MS.scrub(d[k])
                     if h:
+                        safe, reason = MS.scrub_result_safe(d[k], new)
+                        if not safe:
+                            print("  ↻ 跳过清洗 %s: %s" % (p, reason))
+                            continue
                         d[k] = new
                         total += h
                         changed = True
@@ -287,11 +294,11 @@ def _scrub_pack_before_publish(pack):
                     json.dump(d, f, ensure_ascii=False, indent=2)
                     f.write("\n")
             continue
-        new, h = MS.scrub(old, is_html=is_html)
-        if h:
-            with open(p, "w", encoding="utf-8", newline="") as f:
-                f.write(new)
-            total += h
+        new, hits, reason = MS.scrub_file(p, case=case, pending=True, apply=True)
+        if reason:
+            print("  ↻ 跳过清洗 %s: %s" % (p, reason))
+            continue
+        total += hits
     return total
 
 
@@ -412,6 +419,29 @@ def _gate_genre(platform, case, pack, **kw):
     if hit:
         return False, "标题含「%s」⇒ 腾讯云只收技术向（商务体两篇全被驳）" % hit[0]
     return True, "技术向标题：%s" % head[:24]
+
+
+def _gate_tcpromo(platform, case, pack, **kw):
+    """腾讯云推广引流闸：官方《内容推荐审核规范》零容忍第 6 条 + 投稿指南。
+
+    判据单一源在 `tc_content_guard.check()`；这里只负责取标题/正文/摘要。
+    此前 genre 闸只查标题金额词，放过了整篇围绕第三方商业工具展开的产品宣传稿
+    （2026-12-22 的 2818056 被机审判「内容包含广告/引流信息」）。
+    """
+    if not pack:
+        return False, "没有产物路径 ⇒ 腾讯云引流闸无法生效（先补稿）"
+    try:
+        import tc_content_guard as TCG
+    except Exception as e:                                 # noqa: BLE001
+        return False, "腾讯云引流判据模块不可用（%s）⇒ 不能当通过" % str(e)[:80]
+    text, is_html, _src = _pack_body(pack)
+    title = G.title_of(pack)
+    body = re.sub(r"<!--.*?-->", "", text or "", flags=re.S)
+    if is_html:
+        body = re.sub(r"<[^>]+>", " ", body)
+    body = re.sub(r"^\s*#{1,6}\s+.*$", "", body or "", flags=re.M).strip()
+    abstract = next((p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()), "")
+    return TCG.check(title, body, abstract)
 
 
 def _gate_cover(platform, case, pack, **kw):
@@ -656,6 +686,7 @@ def _gate_remote(platform, case, pack, draft_override=None, **kw):
 GATE_FN = {
     "dedupe": _gate_dedupe, "draft": _gate_draft, "link": _gate_link,
     "katex": _gate_katex, "tt": _gate_tt, "genre": _gate_genre,
+    "tcpromo": _gate_tcpromo,
     "cover": _gate_cover, "rules": _gate_rules,
     "cover_remote": _gate_cover_remote,
     "title": _gate_title, "template": _gate_template,
@@ -675,15 +706,16 @@ def _all_ok(gates):
 
 
 def run_gates(platform, case, pack, force=False, allow_existing_draft=False,
-              draft_override=None):
-    # 🚨 2026-12-13 用户红线闸：正式发布前，产物正文若含「快照/不是现值/支付网关
-    #    直读/verification=」元叙述，**碰见就改掉**（单一源 meta_scrub.scrub），写回
-    #    pack 后再跑其余闸。已发布的不管；这是发布前的最后一道自动清洗。
-    #    放在所有 gate 之前，保证后面的 template/link 闸读到的就是改后正文。
-    scrub_hits = _scrub_pack_before_publish(pack)
-    if scrub_hits:
-        print("  ↻ 发布前清洗：%s 清掉 %d 处来源元叙述（已写回产物）"
-              % (os.path.basename(str(pack)), scrub_hits))
+              draft_override=None, apply_scrub=False):
+    # 🚨 红线 #13「读函数不许写盘」+ #35「已发布的不管」（2026-12-23 修）：
+    #    run_gates 默认**只读探测**，绝不改写 pack；来源元叙述清洗写盘只在真发
+    #    分支显式调用 _scrub_pack_before_publish(pack, case=case) 时进行。
+    #    旧版在这里无条件写回，导致扫候选闸时误改 5 份已发布 out/articles/*.html。
+    if apply_scrub:
+        scrub_hits = _scrub_pack_before_publish(pack, case=case)
+        if scrub_hits:
+            print("  ↻ 发布前清洗：%s 清掉 %d 处来源元叙述（已写回产物）"
+                  % (os.path.basename(str(pack)), scrub_hits))
     rows = []
     names = GATES.get(platform, ["dedupe", "draft"])
     if not names:
@@ -1385,6 +1417,17 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         print("\n（干跑）将会执行：\n  %s" % " ".join(_q(c) for c in cmd))
         print("\n加 --yes 才真发。")
         return 0
+
+    # 真发前最后一道自动清洗（只在确认真发后写盘；范围/状态/破损守卫在 meta_scrub 单一源）
+    scrub_hits = _scrub_pack_before_publish(pack, case=case)
+    if scrub_hits:
+        print("  ↻ 发布前清洗：清掉 %d 处来源元叙述（已写回本次待发产物）" % scrub_hits)
+        gates = run_gates(platform, case, pack, force=force,
+                          allow_existing_draft=allow_existing,
+                          draft_override=draft_override)
+        if not _all_ok(gates):
+            print("\n✗ 清洗后闸未通过，未执行任何写操作。")
+            return 1
 
     if force:
         print("\n⚠ --force 只绕过 dedupe 闸；title / template / cover / remote 照常硬拦。")

@@ -389,19 +389,33 @@ def _desc_from_text(raw):
         if len(re.sub(r"[^\w\u4e00-\u9fff]", "", cl)) < 3 or _RESIDUE.match(cl):
             continue
         kept.append(cl)
-    out = "，".join(kept)
-    return _tidy_desc(out)
+    out = _tidy_desc("，".join(kept))
+    # 2026-12-23：子句级丢弃 + 拼接后过破损守卫，破损就退掉最后一个子句
+    import meta_scrub as MS
+    if MS.text_edit_safe(raw, out, allow_number_loss=True)[0]:
+        return out
+    while kept:
+        kept.pop()
+        out = _tidy_desc("，".join(kept))
+        if MS.text_edit_safe(raw, out, allow_number_loss=True)[0]:
+            return out
+    return ""
 
 
 def _tidy_desc(s):
-    """把剥掉金额后的残句收拾干净：去空洞介词/标点、压空白。"""
-    s = _REVENUE_PHRASE.sub("", s)
-    s = re.sub(r"[，,]\s*(?:[，,]\s*)+", "，", s)       # 连续逗号压成一个
-    s = re.sub(r"^\s*(?:的|和|与|、|，|,|；|;|·|-|—)+\s*", "", s)
-    s = re.sub(r"\s+(?:的|和|与)\s*$", "", s)
-    s = re.sub(r"[，,、；;·]\s*$", "", s)                  # 结尾悬标点
-    s = re.sub(r"\s{2,}", " ", s).strip()
-    return s
+    """把剥掉金额后的残句收拾干净：去空洞介词/标点、压空白；破损即回退原文。"""
+    import meta_scrub as MS
+
+    def _edit(t):
+        t = _REVENUE_PHRASE.sub("", t)
+        t = re.sub(r"[，,]\s*(?:[，,]\s*)+", "，", t)     # 连续逗号压成一个
+        t = re.sub(r"^\s*(?:的|和|与|、|，|,|；|;|·|-|—)+\s*", "", t)
+        t = re.sub(r"\s+(?:的|和|与)\s*$", "", t)
+        t = re.sub(r"[，,、；;·]\s*$", "", t)              # 结尾悬标点
+        return re.sub(r"\s{2,}", " ", t).strip()
+
+    out, _reason = MS.safe_text_edit(s, _edit, allow_number_loss=True)
+    return out
 
 
 def _strip_name_prefix(text, name):

@@ -1908,5 +1908,68 @@
   "cover": "",
   "via": "cdp-9228",
   "ts": "2026-12-22 12:24:08"
+ },
+ "downconvert-sketchup-files-2026-12-22-1": {
+  "case": "downconvert-sketchup-files",
+  "title": "SketchUp 文件版本转换工具的格式兼容与保真问题",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "367570",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=367570"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-22 16:07:43"
+ },
+ "augora-ai-2026-12-23-1": {
+  "case": "augora-ai",
+  "title": "Augora AI：服务端追踪如何修正广告归因数据",
+  "platforms": {
+   "aliyun": {
+    "ok": false,
+    "err": "查重失败(LOGIN_REQUIRED)⇒拒绝新建"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-23 09:08:31"
+ },
+ "ext-ep-020-endless-sky-2026-12-23-1": {
+  "case": "ext-ep-020-endless-sky",
+  "title": "Endless Sky，用文本定义星图的开源沙盒",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "367832",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=367832"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-23 09:12:00"
+ },
+ "augora-ai-2026-12-23-2": {
+  "case": "augora-ai",
+  "title": "Augora AI：服务端追踪如何修正广告归因数据",
+  "platforms": {
+   "aliyun": {
+    "ok": false,
+    "err": "查重失败(LOGIN_REQUIRED)⇒拒绝新建"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-23 09:45:39"
+ },
+ "augora-ai-2026-12-23-3": {
+  "case": "augora-ai",
+  "title": "Augora AI：服务端追踪如何修正广告归因数据",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1773237",
+    "url": "https://developer.aliyun.com/article/new?edit=1773237#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-23 09:49:08"
  }
 }
