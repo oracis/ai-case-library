@@ -45,12 +45,16 @@ RULES = [
     (r"(?:核验方式|verification)\s*[:：]?\s*verification\s*=\s*\w+", ""),
     (r"[，,]?\s*核验方式\s*verification\s*=\s*\w+", ""),
     (r"数据快照时点为\s*\d{4}-\d{2}-\d{2}", ""),
-    (r"TrustMRR\s*从支付网关\s*API\s*直读[^。；\n]{0,40}", ""),
-    (r"支付网关\s*API\s*直读快照（[^）]{0,30}）[^，。；\n]{0,30}", ""),
+    # 整对括号包住来源说明时连左括号一起吃（允许内层 (API key) 嵌套），否则留下「（。」
+    (r"[（(]\s*TrustMRR\s*从支付网关\s*API\s*直读"
+     r"(?:[^。；\n()]|（[^。；\n）]*）|\([^。；\n)]*\)){0,60}[）)]\s*", ""),
+    (r"TrustMRR\s*从支付网关\s*API\s*直读[^。；\n）)]{0,40}", ""),
+    # 删「…的支付网关 API 直读快照（…）」时连前置「的」一起吃，否则留下「TrustMRR 的，」
+    (r"\s*(?:的|来自)\s*支付网关\s*API\s*直读快照（[^）]{0,30}）[^，。；\n]{0,30}", ""),
     (r"是当时值不是现值", ""),
     (r"这是快照，不是当前值[，。]?", ""),
     (r"数字都是带时点的快照", "数字以公开记录为准"),
-    (r"记住那句老话：快照不是现值[^。]*。", ""),
+    (r"[，,]?\s*记住那句老话：快照不是现值[^。]*。", "。"),
     (r"到\s*\d{4}-\d{2}-\d{2}\s*的快照时点[，,]?", ""),
     (r"到快照时点，", ""),
     (r"（verification\s*=\s*\w+）", ""),
@@ -78,7 +82,7 @@ RULES = [
     (r"这些是快照，不是现值[；。]", ""),
     (r"这些是快照不是现值[；。]", ""),
     (r"从开始到快照时点的累加", "从开始到记录时点的累加"),
-    (r"支付网关\s*API\s*直读快照[^，。；\n]{0,40}", ""),
+    (r"\s*(?:的|来自)\s*支付网关\s*API\s*直读快照[^，。；\n]{0,40}", ""),
     (r"所有金额均为\s*\d{4}-\d{2}-\d{2}\s*支付网关直读快照。", ""),
     (r"数字都是快照，引用前回源核一遍。", "数字以公开记录为准，引用前回源核一遍。"),
     (r"到\s*\d{4}-\d{2}-\d{2}\s*快照时点[，,]?", ""),
@@ -118,6 +122,8 @@ SCAN_PAT = re.compile(
 # （2026-12-19 全库 scrub 预览命中 12 处）。这里统一收口成一个标点。
 # 只收 全角句读 {。，；：}，**不碰** ？！……、ASCII 标点、代码/表格分隔符。
 _PUNCT_RUN = re.compile(r"[。，；：](?:[ \t]*[。，；：])+")
+# 删掉句末从句后残留的句尾孤立连接符（如「本文不预测现值和未来走势，」）
+_TAIL_JUNK = re.compile(r"[，,、；;\-—]+\s*$")
 # 收口时保留哪一个：句末 > 分号 > 冒号 > 逗号（保留语义更强的那个）。
 _PUNCT_PRIORITY = "。；：，"
 
@@ -191,9 +197,9 @@ def scrub(text, is_html=False):
     if len(lines) == len(before):
         for i, line in enumerate(lines):
             if line != before[i]:
-                lines[i] = _collapse_punct(line)
+                lines[i] = _TAIL_JUNK.sub("", _collapse_punct(line))
     else:
-        lines = [_collapse_punct(x) for x in lines]
+        lines = [_TAIL_JUNK.sub("", _collapse_punct(x)) for x in lines]
     work = "\n".join(lines)
     return _restore(work, holds), hits
 

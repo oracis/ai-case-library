@@ -216,10 +216,24 @@ class TestSafeScrub(unittest.TestCase):
     """生成侧破损守卫：改写引入残句/丢数字则回退原文（与发布侧同口径）。"""
 
     def test_破损回退原文_给出原因(self):
-        for raw, expect in ((BROKEN_BRACKET, "孤立左括号"),
-                            (BROKEN_PARTICLE, "残句助词")):
+        from unittest import mock
+        import meta_scrub as MS
+        # 规则边界收紧后，这两条真实原文一次过守卫，不再需要回退
+        for raw, expect in ((BROKEN_BRACKET, "MRR $492。"),
+                            (BROKEN_PARTICLE, "收入数字来自 TrustMRR，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。")):
             new, hits, reason = GT._safe_scrub(raw)
-            self.assertEqual(new, raw, "破损应回退原文：%s" % reason)
+            self.assertEqual(new, expect)
+            self.assertEqual(hits, 1)
+            self.assertEqual(reason, "")
+            self.assertEqual(MS.scan(new), [])
+        # 守卫本身：改写一旦引入破损仍回退原文并给出原因
+        for raw, bad, expect in (
+                ("MRR $492，是快照不是现值。", "MRR $492（。", "孤立左括号"),
+                ("收入数字来自 TrustMRR 的支付网关 API 直读快照，方式是按月订阅。",
+                 "收入数字来自 TrustMRR 的，方式是按月订阅。", "残句助词")):
+            with mock.patch.object(MS, "scrub", return_value=(bad, 1)):
+                new, hits, reason = GT._safe_scrub(raw)
+            self.assertEqual(new, raw, "破损应回退原文")
             self.assertEqual(hits, 0)
             self.assertIn(expect, reason)
 

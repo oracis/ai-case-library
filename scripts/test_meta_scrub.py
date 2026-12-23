@@ -246,19 +246,25 @@ class TestScrubScope(unittest.TestCase):
     def test_破损守卫拦孤立左括号与数字丢失(self):
         raw = "MRR $492（TrustMRR 从支付网关 API 直读，2026-10-14 同步，RevenueCat (API key)）。"
         clean, _h = MS.scrub(raw)
-        safe, reason = MS.scrub_result_safe(raw, clean)
-        self.assertFalse(safe, "应拦住「（。」破损: %s" % clean)
+        # 规则边界收紧后，真实原文一次过守卫，不再靠回退
+        self.assertTrue(MS.scrub_result_safe(raw, clean)[0], clean)
+        self.assertEqual(clean, "MRR $492。")
+        # 守卫本身仍拦得住手工病句与数字丢失
+        safe, reason = MS.scrub_result_safe(raw, "MRR $492（。")
+        self.assertFalse(safe)
         self.assertIn("孤立左括号", reason)
         self.assertFalse(MS.scrub_result_safe("MRR $492，是快照不是现值。", "MRR $100。")[0])
-        self.assertFalse(MS.scrub_result_safe(raw, "MRR $492（。近 30 天收入 $488。。")[0])
 
     def test_破损守卫拦残句助词但不误伤正常中文(self):
         """修②：删掉来源名词短语后剩「TrustMRR 的，」须拦；「是真的，但…」放行。"""
         raw = "收入数字来自 TrustMRR 的支付网关 API 直读快照，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。"
         clean, hits = MS.scrub(raw)
         self.assertEqual(hits, 1)
-        safe, reason = MS.scrub_result_safe(raw, clean)
-        self.assertFalse(safe, "应拦住「TrustMRR 的，」残句: %s" % clean)
+        self.assertTrue(MS.scrub_result_safe(raw, clean)[0], clean)
+        # 守卫直接判病句：仍拦「TrustMRR 的，」
+        safe, reason = MS.scrub_result_safe(
+            raw, "收入数字来自 TrustMRR 的，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。")
+        self.assertFalse(safe)
         self.assertIn("残句助词", reason)
         ok_raw = "数字是真的（有支付网关直读），但「MRR」含义不同。"
         ok_clean, _h = MS.scrub(ok_raw)
@@ -266,19 +272,22 @@ class TestScrubScope(unittest.TestCase):
                         "「数字是真的，但…」属正常中文，不应误伤")
 
     def test_scrub_file破损时拒绝写盘(self):
+        from unittest import mock
         with tempfile.TemporaryDirectory() as tmp:
             fp = os.path.join(tmp, "probe.md")
             raw = "MRR $492（TrustMRR 从支付网关 API 直读，2026-10-14 同步，RevenueCat (API key)）。\n"
             open(fp, "w", encoding="utf-8", newline="").write(raw)
             new, _hits, reason = MS.scrub_file(fp, case="scrub-damage-probe", apply=True)
-            self.assertIsNone(new, reason)
-            self.assertEqual(open(fp, encoding="utf-8").read(), raw, "破损不得写盘")
+            self.assertEqual(new, "MRR $492。\n", "收紧规则后应正常清洗落盘：%s" % reason)
+            self.assertEqual(MS.scan(open(fp, encoding="utf-8").read()), [])
+            # 万一改写引入破损，写盘前守卫仍须拒绝
             fp2 = os.path.join(tmp, "probe2.md")
-            raw2 = "收入数字来自 TrustMRR 的支付网关 API 直读快照，同步日为 2026-11-01。\n"
+            raw2 = "MRR $492，是快照不是现值。\n"
             open(fp2, "w", encoding="utf-8", newline="").write(raw2)
-            new2, _h2, reason2 = MS.scrub_file(fp2, case="scrub-particle-probe", apply=True)
+            with mock.patch.object(MS, "scrub", return_value=("MRR $492（。\n", 1)):
+                new2, _h2, reason2 = MS.scrub_file(fp2, case="scrub-particle-probe", apply=True)
             self.assertIsNone(new2, reason2)
-            self.assertEqual(open(fp2, encoding="utf-8").read(), raw2, "残句不得写盘")
+            self.assertEqual(open(fp2, encoding="utf-8").read(), raw2, "破损不得写盘")
 
     def test_已入库产物不等于已发布真值(self):
         """2026-10-26 反向样本区批量入库的 4 篇从未发布：只保守跳过，不得补 published。"""
@@ -446,6 +455,53 @@ class TestTextEditGuard(unittest.TestCase):
                     t = BP.make_title("long", "<h1>Demo</h1>")
         self.assertTrue(seen, "make_title 未接 safe_clip_text")
         self.assertEqual(t, "一二三四五六七八九十" * 4)
+
+
+class TestRuleBoundary(unittest.TestCase):
+    """2026-12-23：收紧来源句删除边界，让清洗一次过破损守卫（不再靠回退原文）。"""
+
+    # 全库 331 条回退样本里抽出的 6 类真实原文
+    REAL_CASES = (
+        # 规则 48：整对括号（含内层 (API key)）→ 不留「（。」
+        ("实测口径：MRR $348（TrustMRR 从支付网关 API 直读，2026-10-14 同步，"
+         "RevenueCat (API key)）。近 30 天收入 $314、累计 $27,892、付费订阅 49 户。",
+         "实测口径：MRR $348。近 30 天收入 $314、累计 $27,892、付费订阅 49 户。"),
+        # 规则 48：括号后紧跟指标数字 → 数字不得被吞
+        ("先把数字口径摆清楚（TrustMRR 从支付网关 API 直读，最近同步 2026-11-03）："
+         "近 30 天已验证收入 513 美元；累计收入 7,071 美元。",
+         "先把数字口径摆清楚：近 30 天已验证收入 513 美元；累计收入 7,071 美元。"),
+        # 规则 49：前置「的」+ 括号 → 不留「TrustMRR 的，」
+        ("收入数字来自 TrustMRR 的支付网关 API 直读快照（Stripe，API key 方式），同步日为 2026-10-14：",
+         "收入数字来自 TrustMRR，同步日为 2026-10-14："),
+        # 规则 49：前置「来自」+ 括号 → 不留「收入数字来自，」
+        ("收入数字来自支付网关 API 直读快照（Stripe），同步日 2026-10-14，均为该日快照、不是当前实时值：",
+         "收入数字，同步日 2026-10-14，均为该日快照、不是当前实时值："),
+        # 无括号来源句：前置「的」→ 不留「TrustMRR 的，」
+        ("收入数字来自 TrustMRR 的支付网关 API 直读快照，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。",
+         "收入数字来自 TrustMRR，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。"),
+        # 句尾从句删除 → 不留孤立逗号
+        ("本文不预测现值和未来走势，所有金额均为 2026-10-14 支付网关直读快照。",
+         "本文不预测现值和未来走势"),
+        ("而读它的数字时，记住那句老话：快照不是现值，口径不同就不能混着说。",
+         "而读它的数字时。"),
+    )
+
+    def test_真实原文清洗一次过守卫且数字不丢(self):
+        for old, expect in self.REAL_CASES:
+            with self.subTest(old=old[:40]):
+                new, hits = MS.scrub(old)
+                self.assertGreater(hits, 0, "应命中红线词")
+                self.assertEqual(MS.scan(new), [], "清洗后仍有红线词：%s" % new)
+                ok, reason = MS.scrub_result_safe(old, new)
+                self.assertTrue(ok, "清洗引入破损：%s | %s" % (reason, new))
+                self.assertEqual(MS._METRIC_NUM.findall(old), MS._METRIC_NUM.findall(new),
+                                 "指标数字被吞：%s" % new)
+                self.assertEqual(new, expect)
+
+    def test_正常中文不误伤(self):
+        s = "数字是真的，但口径不同就不能混着说。"
+        self.assertEqual(MS.scrub(s)[0], s)
+        self.assertEqual(MS.scan(s), [])
 
 
 if __name__ == "__main__":
