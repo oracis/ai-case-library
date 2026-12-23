@@ -870,5 +870,36 @@ class TestCodeSafeDetection(unittest.TestCase):
         self.assertTrue(BTA.judge("产品定价 242 美元"))
 
 
+class TestChainCodeProtection(unittest.TestCase):
+    """2026-12-23 第 1/2 档残余：同函数后续 re.sub 也沿用代码保护单一源。"""
+
+    SRC = ("SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99 "
+           "-- MRR ARR 月收入`；\n```\n$5,014 MRR\n```\n"
+           "正文 242 美元、MRR 约 $36M。")
+
+    def test_四条改写链路全链路保住代码(self):
+        import gen_platform_md as GM
+        import make_article as MA
+        import tt_compliance as TC
+        for fn in (GM._plain_money, GM._no_money, MA.strip_title_money, TC.strip_money):
+            out = fn(self.SRC)
+            for keep in ("price = $1", "cost = $19.99", "-- MRR ARR 月收入", "$5,014 MRR"):
+                self.assertIn(keep, out, "%s 吃掉了代码内的 %r" % (fn.__qualname__, keep))
+            self.assertIn("正文", out)
+        # _plain_money 是「转中文」而非删除：代码外 $36M → 3600 万美元
+        self.assertIn("3600 万美元", GM._plain_money(self.SRC))
+        for fn in (GM._no_money, MA.strip_title_money, TC.strip_money):
+            out = fn(self.SRC)
+            self.assertNotIn("242 美元", out, fn.__qualname__)
+            self.assertNotIn("36M", out, fn.__qualname__)
+
+    def test_csdn_rules密度检测跳过代码(self):
+        import csdn_rules as CR
+        code_only = "\n".join(["`月收入 定价 订阅 付费 转化率 客单价 收入 营收 变现 MRR $1`"] * 2)
+        self.assertEqual(CR.scan("标题", code_only)["block"], [])
+        self.assertTrue(any(x["rule"] == "商业化叙述过重"
+                            for x in CR.scan("标题", code_only + "\n" + "月收入 定价 订阅 付费 转化率 客单价 收入" * 2)["block"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

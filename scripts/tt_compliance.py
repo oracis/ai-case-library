@@ -637,8 +637,11 @@ def strip_money(t):
     """去掉金额 / 收入指标词。口径与 make_article.strip_title_money 一致。"""
     if not t:
         return ""
+    # 代码保护单一源：金额 token 与后续 MRR/ARR/收入词清理都跑在保护后文本上，
+    # 末尾一次还原，避免行内代码/围栏代码被同链路后续 re.sub 吃掉。
+    body, keep = meta_scrub.protect_code(t)
     # 金额 token 统一走 meta_scrub 单一源（与 make_article.strip_title_money 同口径）
-    s = meta_scrub.strip_money_tokens(t)
+    s = meta_scrub.strip_money_tokens(body)
     s = re.sub(r"(?<![\w])MRR(?!\w)", "", s)
     s = re.sub(r"(?<![\w])ARR(?!\w)", "", s)
     s = re.sub(r"月收(?:入)?|月入|年入", "", s)
@@ -652,7 +655,7 @@ def strip_money(t):
     s = re.sub(r"[、；;]\s*[、；;]", "、", s)
     s = re.sub(r"[，,]\s*[，,]", "，", s)
     s = re.sub(r"[。！？\.!?]+\s*$", "", s.strip())
-    return s.strip(" ，,：:、")
+    return meta_scrub.restore_code(s.strip(" ，,：:、"), keep)
 
 
 _CASE_META = None

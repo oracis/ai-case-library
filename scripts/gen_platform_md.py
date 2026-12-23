@@ -70,20 +70,23 @@ def metric_head(c):
 
 def _plain_money(s):
     """`$18,380`→`18,380 美元`（正文里用；技术平台标题会再被 _no_money 清掉）。"""
-    s = re.sub(r"\$([0-9][0-9.]*)\s*[Mm]\b",
-               lambda m: "%g 万美元" % (float(m.group(1)) * 100), s)
-    s = re.sub(r"\$([0-9][0-9.]*)\s*[Kk]\b",
-               lambda m: "%g 万美元" % (float(m.group(1)) / 10.0), s)
-    s = re.sub(r"\$([0-9][0-9,]*(?:\.[0-9]+)?)", r"\1 美元", s)
-    return s
+    body, keep = MS.protect_code(s)
+    body = re.sub(r"\$([0-9][0-9.]*)\s*[Mm]\b",
+                  lambda m: "%g 万美元" % (float(m.group(1)) * 100), body)
+    body = re.sub(r"\$([0-9][0-9.]*)\s*[Kk]\b",
+                  lambda m: "%g 万美元" % (float(m.group(1)) / 10.0), body)
+    body = re.sub(r"\$([0-9][0-9,]*(?:\.[0-9]+)?)", r"\1 美元", body)
+    return MS.restore_code(body, keep)
 
 
 def _no_money(s):
     """技术平台标题里不许留金额（CSDN 一.10 / 腾讯云驳回单 / 新 title 闸）。"""
-    s = MS.strip_money_tokens(s)
-    s = re.sub(r"(?<!\w)MRR\s*\$?\d*|(?<!\w)ARR\s*\$?\d*", "", s)
-    s = re.sub(r"近\s*30\s*天(?:已验证)?收入\s*", "", s)
-    return re.sub(r"\s{2,}", " ", s).strip(" ，,、：:；;")
+    body, keep = MS.protect_code(s)
+    body = MS.strip_money_tokens(body)
+    body = re.sub(r"(?<!\w)MRR\s*\$?\d*|(?<!\w)ARR\s*\$?\d*", "", body)
+    body = re.sub(r"近\s*30\s*天(?:已验证)?收入\s*", "", body)
+    body = re.sub(r"\s{2,}", " ", body).strip(" ，,、：:；;")
+    return MS.restore_code(body, keep)
 
 
 def _strip_meta(s):
