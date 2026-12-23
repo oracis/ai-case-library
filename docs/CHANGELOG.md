@@ -2648,3 +2648,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **检测侧接代码保护单一源**：`scripts/meta_scrub.py` 新增 `mask_code(text, html=False)`（委托 `protect_code()`），`SCAN_PAT` 的入口 `scan()` 与 `scrub()` 命中数先 mask 再匹配；保留 `MONEY_DETECT` / `SCAN_PAT` 纯正则对象以兼容 10 余处 `.pattern` 拼接调用，把 13 个下游检测调用点统一改为在 `MS.mask_code()` 后的文本上判断——`audit_cover_title`、`bilibili_publish`、`bili_title_push`、`bili_title_audit`、`case_name`、`prerender`、`cover_audit`、`csdn_rules`、`fix_draft_titles`、`platform_tone`、`prepublish_check`、`publish_guard`、`wechat_ai_titles`。
 - **样本不外泄占位符**：`csdn_rules._hits` 的 `sample` 若整段含代码占位符，用 `MS.restore_code()` 还原为可读原文再输出。
 - **验收**：代码内 `$1`/`$19.99`/`$5,014` 及 `# 支付网关 API 直读`、`# 数字是带时点的快照，不是现值` 全部跳过，代码外金额与红线照常命中；全库 1493 文件 `scan` 变化 **0**、`MONEY_DETECT(mask)` 仅 1 处变化（`cod-dex.md` 的 SQL 占位符 `$1` 不再误判为金额）；`scripts/test_meta_scrub.py` 新增 `TestCodeSafeDetection` 2 项（共 **55 项 OK**），其余单测全绿（82/66/12/148/17/33/17/14/9/10/9/11），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「可以，按这个补上，改完再扫一遍」）
+
+- **同链路后续清理接代码保护**：`gen_platform_md._plain_money` / `_no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money` 改为「一次 `protect_code()` → 金额 token 与后续 MRR/ARR/收入词清理全跑在保护后文本 → 一次 `restore_code()`」，不再只在调用 `strip_money_tokens()` 那行保护；`csdn_rules.scan` 商业化叙述密度也走 `MS.mask_code(body)`（与金额密度共用一次 mask）。第 3 档纯标题/字段生成按设计不动。
+- **复扫与验收**：已接保护脚本内剩余正则调用复查无金额/红线口径漏网；全库 1493 文件新旧对照仅差异于代码块内空白与 `cod-dex.md` 的 SQL 占位符 `$1`（旧 `_plain_money` 误改成 `1 美元`，新版保住），新增破损 **0**、落盘 sentinel 泄漏 **0**；`scripts/test_meta_scrub.py` 新增 `TestChainCodeProtection` 2 项（共 **57 项 OK**），其余单测全绿（82/66/12/148/17/33/17/14/22/9/10/9/11），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。

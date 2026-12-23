@@ -566,9 +566,12 @@ def strip_title_money(t):
     """
     if not t:
         return t
+    # 代码保护单一源：金额 token 与后续 MRR/ARR/收入词清理都跑在保护后文本上，
+    # 末尾一次还原，避免行内代码/围栏代码里的 `$1`、MRR 被同链路后续 re.sub 吃掉。
+    body, keep = meta_scrub.protect_code(t)
     # 金额 token 统一走 meta_scrub 单一源（含万/亿、简写+币种、USD/CNY/RMB/EUR）；
     # 简写 K/M/B 带 (?![A-Za-z]) 边界，防 `$5,014 MRR` 被吃成「RR」。
-    s = meta_scrub.strip_money_tokens(t)
+    s = meta_scrub.strip_money_tokens(body)
     # 独立 MRR / ARR（品牌 TrustMRR 已在调用方排除）
     s = re.sub(r"(?<![\w])MRR(?!\w)", "", s)
     s = re.sub(r"(?<![\w])ARR(?!\w)", "", s)
@@ -588,7 +591,7 @@ def strip_title_money(t):
     s = s.strip()
     s = re.sub(r"[。！？\.!?]+\s*$", "", s)
     s = s.strip(" ，,：: ")
-    return s
+    return meta_scrub.restore_code(s, keep)
 
 
 def _clean_title_hook(s):

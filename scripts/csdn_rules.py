@@ -86,12 +86,13 @@ def scan(title, body):
     block = _hits(TITLE_BLOCK, title) + _hits(BODY_BLOCK, body)
     warn = _hits(TITLE_WARN, title) + _hits(BODY_WARN, body)
 
-    money = len(re.findall(r"[$¥€£]\s*\d|\d[\d,.]*\s*(?:美元|万|亿|MRR|ARR)", MS.mask_code(body)))
+    safe_body = MS.mask_code(body)
+    money = len(re.findall(r"[$¥€£]\s*\d|\d[\d,.]*\s*(?:美元|万|亿|MRR|ARR)", safe_body))
     if money > MAX_MONEY_HITS:
         block.append({"rule": "金额密度超限", "spec": "一.4 纯广告",
                       "count": money, "sample": "%d 处 > 上限 %d" % (money, MAX_MONEY_HITS)})
 
-    ads = len(re.findall(r"收入|营收|变现|订阅|定价|付费|转化率|客单价", body))
+    ads = len(re.findall(r"收入|营收|变现|订阅|定价|付费|转化率|客单价", safe_body))
     if ads > MAX_ADS_TAIL:
         block.append({"rule": "商业化叙述过重", "spec": "一.4 纯广告",
                       "count": ads, "sample": "%d 处 > 上限 %d" % (ads, MAX_ADS_TAIL)})
