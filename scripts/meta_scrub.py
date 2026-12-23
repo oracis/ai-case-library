@@ -479,6 +479,31 @@ def scrub_file(path, case=None, pending=False, apply=True, published_ids=None):
     return new, hits, ""
 
 
+# ---------------------------------------------------------------- 去金额 token（单一源）
+# 标题/封面去金额共用：只清金额 token，不碰业务计数（262 个活跃订阅、45 户、1.70x）。
+# 2026-12-23 修：① 补中文量级（亿美元/万美金）、简写+币种（10K 美元）、币种代码前置（USD 500）；
+# ② 简写 K/M/B 后加 (?![A-Za-z])，防把 `$5,014 MRR` 的 M 当百万一起吃成「RR」。
+_MONEY_TOKEN_RULES = (
+    (r"[¥€£$]\s*\d[\d,.]*(?:\s*(?:[KkMmB](?![A-Za-z])|万亿|万|亿))?", ""),
+    (r"\d[\d,.]*\s*(?:万亿美元|万亿美金|亿美元|亿美金|亿元|万美元|万美金|万欧元|万元"
+     r"|美金|美元|英镑|欧元|欧|人民币|元)(?![A-Za-z0-9])", ""),
+    (r"\d[\d,.]*\s*[KkMmB]\s*(?:美元|美金|USD|CNY|RMB|EUR)(?![A-Za-z])", ""),
+    (r"(?:USD|CNY|RMB|EUR)\s*\d[\d,.]*(?:\s*[KkMmB])?(?![A-Za-z])", ""),
+    (r"(?<![A-Za-z0-9])\d[\d,.]*\s*(?:MRR|ARR)(?![A-Za-z])", ""),
+)
+_MONEY_TOKEN_RE = tuple((re.compile(p), q) for p, q in _MONEY_TOKEN_RULES)
+
+
+def strip_money_tokens(s):
+    """清掉标题/封面里的金额 token（单一源，保留非金额业务数字与产品品牌名）。"""
+    if not s:
+        return s
+    out = s
+    for pat, rep in _MONEY_TOKEN_RE:
+        out = pat.sub(rep, out)
+    return out
+
+
 if __name__ == "__main__":
     # CLI：对 drafts/ 未发布草稿批量改（--apply 才写盘）。out/ 产物区不动。
     import argparse

@@ -47,6 +47,7 @@ DEFAULT_OUT = os.path.join(ROOT, "out", "articles")
 # 与 score_china_fit.py / score_solo_fit.py 保持一致；导入失败则用这里的副本兜底
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from text_clean import clean_snapshot_marks, end_sentences, clean_placeholders  # noqa: E402
+import meta_scrub  # noqa: E402  去金额 token 单一源
 
 try:
     from score_china_fit import DIMS as CHINA_DIMS       # noqa: E402
@@ -565,18 +566,15 @@ def strip_title_money(t):
     """
     if not t:
         return t
-    s = t
-    # 货币符号 + 数字（+ 可选 K/M/万）
-    s = re.sub(r"[¥€£$]\s*\d[\d.,]*\s*(?:[KkMm万])?", "", s)
-    # 无符号的金额单位（近1100美元 / 7.5 万欧）
-    s = re.sub(r"\d[\d.,]*\s*(?:美元|英镑|欧元|欧)", "", s)
+    # 金额 token 统一走 meta_scrub 单一源（含万/亿、简写+币种、USD/CNY/RMB/EUR）；
+    # 简写 K/M/B 带 (?![A-Za-z]) 边界，防 `$5,014 MRR` 被吃成「RR」。
+    s = meta_scrub.strip_money_tokens(t)
     # 独立 MRR / ARR（品牌 TrustMRR 已在调用方排除）
     s = re.sub(r"(?<![\w])MRR(?!\w)", "", s)
     s = re.sub(r"(?<![\w])ARR(?!\w)", "", s)
     # 收入词
     s = re.sub(r"月收(?:入)?", "", s)
     s = re.sub(r"月入", "", s)
-    s = re.sub(r"累计\s*[¥€£$]?\d[\d.,]*\s*(?:[KkMm万])?", "累计", s)
     # 清理残留空格与连续标点
     s = re.sub(r"\s+", " ", s)
     # 跨标点类型连续合并：逗号后接顿号/分号 → 逗号（删掉多余的顿号，

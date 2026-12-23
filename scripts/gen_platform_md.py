@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import platform_tone as TONE        # noqa: E402  九平台调性单一源
 import publish_guard as G          # noqa: E402  平台上限单一真理（与发布闸共用）
+import meta_scrub as MS            # noqa: E402  去金额 token 单一源
 
 # 🚨 2026-12-13 用户：「生成器输出只有 600 字。不让它再生成薄稿。」
 #   生成器是纯数据驱动（不调 LLM），615 个 case 里 render 输出中位数 708 字、
@@ -79,8 +80,7 @@ def _plain_money(s):
 
 def _no_money(s):
     """技术平台标题里不许留金额（CSDN 一.10 / 腾讯云驳回单 / 新 title 闸）。"""
-    s = re.sub(r"[¥$€£]\s*\d[\d,.]*\s*(?:[KkMm万亿])?", "", s)
-    s = re.sub(r"\d[\d,.]*\s*(?:万美元|万美金|美金|美元|万元|欧元|英镑)", "", s)
+    s = MS.strip_money_tokens(s)
     s = re.sub(r"(?<!\w)MRR\s*\$?\d*|(?<!\w)ARR\s*\$?\d*", "", s)
     s = re.sub(r"近\s*30\s*天(?:已验证)?收入\s*", "", s)
     return re.sub(r"\s{2,}", " ", s).strip(" ，,、：:；;")
