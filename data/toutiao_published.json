@@ -453,5 +453,12 @@
     "verified_at": "2026-12-22 08:55",
     "gid": "7721925694279647786",
     "title": "VVVVVV，没有跳跃键的跳跃游戏"
+  },
+  {
+    "id": "100percentmarket",
+    "at": "2026-12-23 09:04",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-23 09:04",
+    "gid": "7722298948240605711"
   }
 ]
