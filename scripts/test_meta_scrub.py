@@ -679,5 +679,59 @@ class TestMoneyDetectTargets(unittest.TestCase):
         self.assertEqual(SJ._digits("2026-10-14"), ["2026-10-14"])
 
 
+class TestMoneyRangeRewrite(unittest.TestCase):
+    """2026-12-23：区间金额改写两条函数共用单一源，后半段 `$`/单位不得被吞。"""
+
+    RANGE_CASES = (
+        ("约 $1.3-1.5M", "约 1.3-1.5M 美元"),
+        ("月流水 $280-300K（$3.4-3.6M ARR）", "月流水 280-300K 美元（3.4-3.6M 美元 ARR）"),
+        ("训练计划店（$100-200/天）", "训练计划店（100-200 美元/天）"),
+        ("一次性收 $99–199", "一次性收 99–199 美元"),
+        ("设计师费用 $150-500+", "设计师费用 150-500 美元+"),
+        ("区间 $5~10K", "区间 5~10K 美元"),
+        ("区间 $1—2 万", "区间 1—2 万美元"),
+        ("两端同单位 $1.3M-$2M", "两端同单位 1.3-2M 美元"),
+        ("两端异单位 $1.3M-$200K", "两端异单位 1.3M-200K 美元"),
+    )
+    SINGLE_CASES = (
+        ("$7,306", "7,306 美元"),
+        ("$299/月", "299 美元/月"),
+        ("$1.27M MRR", "1.27M 美元 MRR"),
+        ("$5,014 MRR", "5,014 美元 MRR"),
+        ("$4.6万", "4.6 万美元"),
+        ("\\$84,214", "84,214 美元"),
+        ("$10/月或$30/年", "10 美元/月或30 美元/年"),
+    )
+
+    def test_区间金额两条函数一致且无病句(self):
+        import gen_case_drafts as GCD
+        import katex_money_fix as KX
+        bad = re.compile(r"[\d,.]\s*美元\s*[-~–—]\s*[\d,.]|[\d,.]\s*美元\s*[KMB](?![A-Za-z])")
+        for src, want in self.RANGE_CASES:
+            with self.subTest(src=src):
+                a = GCD.money_text(src)
+                b, n = KX.fix_text(src)
+                self.assertEqual(a, want)
+                self.assertEqual(b, want)
+                self.assertGreaterEqual(n, 1)
+                self.assertIsNone(bad.search(a))
+                self.assertNotIn("$", a)
+
+    def test_单值金额回归不破坏既有口径(self):
+        import gen_case_drafts as GCD
+        import katex_money_fix as KX
+        for src, want in self.SINGLE_CASES:
+            with self.subTest(src=src):
+                self.assertEqual(GCD.money_text(src), want)
+                self.assertEqual(KX.fix_text(src)[0], want)
+
+    def test_scan_file_group1契约保持(self):
+        m = MS.MONEY_REWRITE_RE.search("$280-300K")
+        self.assertEqual(m.group(1), "280")
+        m2 = MS.MONEY_REWRITE_RE.search("$7,306")
+        self.assertEqual(m2.group(1), "7,306")
+        self.assertEqual(MS.money_rewrite_rep(m), "280-300K 美元")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

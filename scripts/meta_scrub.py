@@ -535,6 +535,43 @@ def strip_money_tokens(s):
     return out
 
 
+# ---------------------------------------------------------------- 金额改写（$N → N 美元）单一源
+# 2026-12-23 修：区间金额（`$1.3-1.5M` / `$280-300K` / `$99–199`）旧正则只转前半段，
+# 后半段的 `$` 与简写单位被吞成「1.3 美元-1.5M」病句。区间作为一次整体匹配，
+# 单值分支原样保留；单位后 (?![A-Za-z0-9]) 防把 `$5,014 MRR` 的 M 当百万吃成「RR」。
+# group(1) 仍是左端数字，兼容 katex_money_fix.scan_file() / publish_one._gate_katex。
+MONEY_REWRITE_RE = re.compile(
+    r"\\?\$(?=\d)"
+    r"(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?"
+    r"(?:\s*([-~–—])\s*\\?\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?)?"
+    r"(?![A-Za-z0-9])")
+
+
+def money_rewrite_rep(m):
+    """把 `$N` / `$A-B[KMB]` 整体改写成「N 美元」/「A-B[KMB] 美元」。"""
+    num, cn, en, sep, num2, cn2, en2 = m.groups()
+    if sep is None:
+        if cn:
+            return "%s %s美元" % (num, cn)
+        if en:
+            return "%s%s 美元" % (num, en)
+        return "%s 美元" % num
+    left_unit = cn or en or ""
+    right_unit = cn2 or en2 or ""
+    # 两端同量级时单位只写一次贴右端；不同量级时左端也显式保留
+    if left_unit and (not right_unit or left_unit != right_unit):
+        left = "%s %s" % (num, cn) if cn else num + en
+    else:
+        left = num
+    if cn2:
+        right = "%s %s美元" % (num2, cn2)
+    elif en2:
+        right = "%s%s 美元" % (num2, en2)
+    else:
+        right = "%s 美元" % num2
+    return "%s%s%s" % (left, sep, right)
+
+
 if __name__ == "__main__":
     # CLI：对 drafts/ 未发布草稿批量改（--apply 才写盘）。out/ 产物区不动。
     import argparse
