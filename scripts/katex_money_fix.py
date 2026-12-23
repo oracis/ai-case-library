@@ -41,45 +41,21 @@ import meta_scrub as MS  # noqa: E402
 # 2026-12-23 修：区间金额旧正则只转前半段，后半段单位被吞成「1.3 美元-1.5M」；
 # 与 gen_case_drafts.money_text 共用 meta_scrub 单一源。
 MONEY_RE = MS.MONEY_REWRITE_RE
-FENCE_RE = re.compile(r"```.*?```", re.S)
-INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-SENTINEL = "\x00CODE%d\x00"
-
-
-def _protect(text):
-    """把代码块/行内代码换成占位符，避免被当成金额改写。"""
-    keep = []
-
-    def stash(m):
-        keep.append(m.group(0))
-        return SENTINEL % (len(keep) - 1)
-
-    text = FENCE_RE.sub(stash, text)
-    text = INLINE_CODE_RE.sub(stash, text)
-    return text, keep
-
-
-def _restore(text, keep):
-    for i, s in enumerate(keep):
-        text = text.replace(SENTINEL % i, s)
-    return text
-
-
-def _money_rep(m):
-    return MS.money_rewrite_rep(m)
+FENCE_RE = MS.FENCE_RE
+INLINE_CODE_RE = MS.INLINE_CODE_RE
+SENTINEL = MS.CODE_SENTINEL
+_protect = MS.protect_code
+_restore = MS.restore_code
 
 
 def fix_text(text):
-    """返回 (新文本, 替换次数)。"""
-    body, keep = _protect(text)
-    n = sum(1 for _ in MONEY_RE.finditer(body))
-    body = MONEY_RE.sub(_money_rep, body)
-    return _restore(body, keep), n
+    """返回 (新文本, 替换次数)。改写与代码保护统一委托 meta_scrub 单一源。"""
+    return MS.money_rewrite(text)
 
 
 def scan_file(path):
     text = io.open(path, encoding="utf-8").read()
-    body, _ = _protect(text)
+    body, _ = MS.protect_code(text)
     return [m.group(1) for m in MONEY_RE.finditer(body)]
 
 
