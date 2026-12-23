@@ -371,17 +371,72 @@ def scrub_target_allowed(path, case=None, pending=False, published_ids=None):
     return True, ""
 
 
-def scrub_result_safe(old, new):
-    """写盘前破损守卫：指标数字不丢、不新增孤立左括号/连号标点/残句助词。返回 (ok, reason)。"""
-    if _METRIC_NUM.findall(old) != _METRIC_NUM.findall(new):
+# ── 2026-12-23 通用短文本改写破损守卫（标题/摘要/裁剪/占位共用单一源）──
+# 短文本改写（截断、剥占位、剔金额、裁摘要）同样会留下孤立标点/残句助词；
+# 与正文 scrub 共用同一套「新增破损」判据，只是裁剪类允许数字丢失。
+_TAIL_JUNK_CHECK = re.compile(r"[，,、：:；;·\-—]+$")
+_ASCII_DANGLING_TAIL = re.compile(
+    r"(?i)\s+(?:to|into|and|with|for|of|the|a|an|in|on|by|at|from|or|as|that|is|are|your|our)$")
+_DAMAGE_CHECKS = (
+    (_DANGLING_BRACKET, "出现孤立左括号（如「（。」）"),
+    (_PUNCT_RUN_CHECK, "新增连号标点"),
+    (_DANGLING_PARTICLE, "出现残句助词（如「的，」「来自，」）"),
+    (_TAIL_JUNK_CHECK, "出现句尾孤立连接符"),
+    (_ASCII_DANGLING_TAIL, "出现英文悬空虚词"),
+)
+
+
+def damage_signals(text):
+    """只读体检：返回文本自身带有的破损形态标签（不做前后对比）。"""
+    t = text or ""
+    return [label for pat, label in _DAMAGE_CHECKS if pat.search(t)]
+
+
+def text_edit_safe(old, new, *, allow_number_loss=False):
+    """任意文本改写后破损守卫：只拦「本次新增」的破损，原文自带不误伤。
+
+    返回 (ok, reason)。`allow_number_loss=True` 用于主动裁剪/去金额类
+    （丢数字是预期行为）；正文 scrub 保持 False，锁死指标数字不丢。
+    """
+    if not allow_number_loss and _METRIC_NUM.findall(old) != _METRIC_NUM.findall(new):
         return False, "指标数字丢失"
-    if len(_DANGLING_BRACKET.findall(new)) > len(_DANGLING_BRACKET.findall(old)):
-        return False, "出现孤立左括号（如「（。」）"
-    if len(_PUNCT_RUN_CHECK.findall(new)) > len(_PUNCT_RUN_CHECK.findall(old)):
-        return False, "新增连号标点"
-    if len(_DANGLING_PARTICLE.findall(new)) > len(_DANGLING_PARTICLE.findall(old)):
-        return False, "出现残句助词（如「的，」「来自，」）"
+    for pat, label in _DAMAGE_CHECKS:
+        if len(pat.findall(new)) > len(pat.findall(old)):
+            return False, label
     return True, ""
+
+
+def safe_text_edit(old, edit, *, allow_number_loss=False):
+    """执行 edit(old) 并过 text_edit_safe；破损即回退原文。返回 (new, reason)。"""
+    new = edit(old)
+    if new == old:
+        return old, ""
+    ok, reason = text_edit_safe(old, new, allow_number_loss=allow_number_loss)
+    return (new, "") if ok else (old, reason)
+
+
+def safe_clip_text(old, cand, *, punctuation="，,、；;：:",
+                   trailing="，,、；;：: 的地得—-–"):
+    """裁剪结果过破损守卫；破损就逐步退到上一个分句/干净前缀（标题/摘要共用）。
+
+    只拦「本次裁剪新增」的破损，原文自带不误伤；裁剪允许丢数字。
+    """
+    t = cand
+    for _ in range(64):
+        if not t or text_edit_safe(old, t, allow_number_loss=True)[0]:
+            return t
+        pos = max(t.rfind(x) for x in punctuation)
+        nxt = (t[:pos].rstrip(trailing) if pos >= 8
+               else t[:-1].rstrip(trailing)).rstrip("（(")
+        if nxt == t:
+            return ""
+        t = nxt
+    return ""
+
+
+def scrub_result_safe(old, new):
+    """写盘前破损守卫：指标数字不丢、不新增孤立左括号/连号标点/残句助词等。返回 (ok, reason)。"""
+    return text_edit_safe(old, new)
 
 
 def scrub_file(path, case=None, pending=False, apply=True, published_ids=None):

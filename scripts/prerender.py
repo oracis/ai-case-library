@@ -372,6 +372,12 @@ def _trim_dangling(s):
     return s
 
 
+def _safe_clip(s, out):
+    """裁剪结果过破损守卫（单一源 meta_scrub）；破损就逐步退到干净前缀。"""
+    import meta_scrub as MS
+    return MS.safe_clip_text(s, out, trailing=" ，,、；;：:·|｜—-–（(")
+
+
 def clip_text(s, n, ellipsis=True):
     """把一句话压到 n 个字符，**不切在词的中间**。
 
@@ -398,17 +404,18 @@ def clip_text(s, n, ellipsis=True):
             best = open_at
         out = s[:best].rstrip("。，,、；;：:（(")
         if out:
-            return out
+            return _safe_clip(s, out)
     open_at = _unclosed_open(s, n)               # 没有分句边界：先甩掉半截括号
     if open_at >= max(6, n // 3):
-        return s[:open_at].rstrip("。，,、；;：:（(")
+        return _safe_clip(s, s[:open_at].rstrip("。，,、；;：:（("))
     cut = s[:n - 1] if (len(s) > n and ellipsis) else s[:n]
     while cut and _inside_token(s, len(cut)):
         cut = cut[:-1]
     cut = cut.rstrip("。，,、；;：:（(")
     if not cut:
         return ""
-    return (cut + "…") if ellipsis else _trim_dangling(cut)
+    return (_safe_clip(s, cut + "…") if ellipsis
+            else _safe_clip(s, _trim_dangling(cut)))
 
 
 def title_clauses(s):

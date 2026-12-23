@@ -519,6 +519,15 @@ def scan_title(platform, title, pack=None, published=False):
     elif _DANGLING_TAIL.search(t) and len(t) > 12:
         out.append({"level": "warn", "rule": "标题尾字可疑",
                     "detail": "以「%s」收尾，核一下是不是被切了半个词" % t[-1]})
+    # 2026-12-23：破损形态单一源（meta_scrub.damage_signals）——截断/清洗后
+    # 的「（。」「的，」「，。」与悬空连接符一律拦，已发布只提示（改标题重审）。
+    import meta_scrub as MS
+    _title_damage = MS.damage_signals(t)
+    if _title_damage:
+        out.append({"level": "warn" if published else "block",
+                    "rule": "标题改写破损",
+                    "detail": "命中 %s ⇒ 残句/孤立标点不得发布，先修标题"
+                              % "、".join(_title_damage)})
 
     if TITLE_DASH.search(t):
         out.append({"level": "warn" if published else "block",

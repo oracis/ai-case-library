@@ -157,7 +157,11 @@ def strip_placeholders(text):
     s = s.strip()
     if not _MEANINGFUL.search(s):
         return ""
-    return _DANGLING_TAIL.sub("", s)
+    out = _DANGLING_TAIL.sub("", s)
+    # 2026-12-23：删占位后过破损守卫（单一源 meta_scrub），破损即回退原文
+    import meta_scrub as MS
+    ok, _reason = MS.text_edit_safe(text, out)
+    return out if ok else text.strip()
 
 
 def clean_placeholders(obj, fields=("one_liner", "what_it_does"),
