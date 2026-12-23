@@ -154,8 +154,8 @@
   "gojiberryai": {
     "title": "盯住「谁在换工作」：信号驱动线索系统的三个工程问题",
     "tc_draft": "341947",
-    "tc_state": "published",
-    "tc_state_at": "2026-11-06 13:57",
+    "tc_state": "deleted",
+    "tc_state_at": "2026-11-09 20:17",
     "updated": "2026-11-06 13:57:00",
     "tc_article": "2777761"
   },
@@ -224,8 +224,8 @@
   },
   "autoreels-ai": {
     "tc_draft": "342800",
-    "tc_state": "published",
-    "tc_state_at": "2026-11-09 11:14",
+    "tc_state": "deleted",
+    "tc_state_at": "2026-12-14 20:18",
     "tc_article": "2779407",
     "updated": "2026-11-09 11:14:02"
   },
@@ -484,9 +484,9 @@
   "easymix": {
     "tc_draft": "",
     "updated": "2026-12-08 21:45",
-    "tc_state": "stopped",
+    "tc_state": "draft",
     "title": "音频处理流水线的工程取舍：从分轨修正到响度归一",
-    "tc_state_at": "2026-12-08 21:37"
+    "tc_state_at": "2026-12-08 21:47"
   },
   "__community__1736803": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_ff9a661357e1470f89fe08fd9176bff1.png",
@@ -690,8 +690,8 @@
   "stan": {
     "title": "多商户结算的分账一致性：从回调去重到履约幂等",
     "tc_draft": "",
-    "tc_state": "stopped",
-    "tc_state_at": "2026-12-08 21:38",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-08 21:47",
     "updated": "2026-12-08 21:45"
   },
   "__community__1699076": {
@@ -892,8 +892,8 @@
     "al_state_at": "2026-12-22 12:17",
     "updated": "2026-12-22 12:24:08",
     "tc_draft": "367410",
-    "tc_state": "rejected",
-    "tc_state_at": "2026-12-22 12:24",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-22 12:55",
     "al_article": "1803562",
     "al_url": "https://developer.aliyun.com/article/1803562",
     "al_published_at": "2026-12-22 12:17",
