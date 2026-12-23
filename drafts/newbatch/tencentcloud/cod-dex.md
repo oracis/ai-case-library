@@ -70,7 +70,7 @@ CREATE TABLE progress_event (
 );
 ```
 
-派生逻辑放在读取时或异步物化：`SELECT DISTINCT lesson_id FROM progress_event WHERE user_id = $1`。勋章同理——它是「某组事件同时满足」的规则，规则变化时可以重放历史事件重算，而不是写死一个 `badge_awarded` 布尔值。
+派生逻辑放在读取时或异步物化：`SELECT DISTINCT lesson_id FROM progress_event WHERE user_id = :user_id`。勋章同理——它是「某组事件同时满足」的规则，规则变化时可以重放历史事件重算，而不是写死一个 `badge_awarded` 布尔值。
 
 这条路线的额外好处是可审计：用户说「我明明做完了」，你能拿出事件时间线，而不是对着一个布尔值各说各话。
 
