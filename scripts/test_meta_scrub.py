@@ -756,5 +756,36 @@ class TestMoneyRangeRewrite(unittest.TestCase):
             self.assertEqual(KX.scan_file(fp), ["1.3", "99"])
 
 
+class TestScrubCodeProtection(unittest.TestCase):
+    """2026-12-23：正文 scrub 接代码保护单一源，但不把裸 <pre> 当代码。"""
+
+    def test_代码内红线句原样保留且代码外照常清洗(self):
+        src = ("实测口径：`pay_gateway_api_direct = True  # 支付网关 API 直读`；"
+               "近 30 天收入 242 美元（数字是带时点的快照，不是现值）。\n"
+               "```python\n# 数字是带时点的快照，不是现值\nx = verification_status\n```\n"
+               "累计 7,071 美元（支付网关 API 直读）。")
+        new, hits = MS.scrub(src)
+        self.assertGreater(hits, 0)
+        self.assertIn("# 支付网关 API 直读`", new)
+        self.assertIn("# 数字是带时点的快照，不是现值\nx = verification_status", new)
+        self.assertNotIn("数字是带时点的快照，不是现值）。", new)
+        self.assertNotIn("累计 7,071 美元（支付网关 API 直读）", new)
+        self.assertIn("242 美元", new)
+        self.assertIn("7,071 美元", new)
+        self.assertEqual(MS.scrub_result_safe(src, new), (True, ""))
+
+    def test_html_code保护但裸pre不保护(self):
+        src = ("<p>正文 242 美元（数字是带时点的快照，不是现值）</p>"
+               "<code>数字是带时点的快照，不是现值</code>"
+               "<pre>订阅制：收入由 TrustMRR 通过支付网关 API 直读，非截图自报。</pre>")
+        new, hits = MS.scrub(src, is_html=True)
+        self.assertGreater(hits, 0)
+        self.assertIn("<p>正文 242 美元（数字以公开记录为准）</p>", new)
+        self.assertIn("<code>数字是带时点的快照，不是现值</code>", new)
+        self.assertIn("通过", new.split("<pre>")[1])
+        self.assertNotIn("支付网关 API 直读", new)
+        self.assertEqual(MS.scrub_result_safe(src, new), (True, ""))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
