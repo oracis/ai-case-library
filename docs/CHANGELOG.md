@@ -2549,4 +2549,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
   - **CSDN 占位页澄清**：用户截图中的「占位标题 / 占位正文」是 9224 残留的空白编辑页 `editor.csdn.net/md/`，非线上文章；线上 `172927078` 匿名 GET 200 / 201287B / 标题与正文命中 / 「占位」0 次，已按 target id 关掉该空白 tab。
   - **公众号**：首轮 `wechat_publish.py send` 等 300s 超时未认，但管理员扫码后实际已发表（草稿 100001263 变 deleted，重跑 send 报打不开草稿编辑页）。`wechat_publish.py sync` 只读报告确认已发表列表命中「游戏厅：Lichess」`appmsg_id=2247485236`、取 `content_url=https://mp.weixin.qq.com/s/_rGajB6JNaHUlAk3WZA4og`，在 9222 登录态浏览器回读 `#js_content` 1406 字且标题命中（无代理匿名 GET 被「环境异常」拦，按登录态回读口径）。单条落账 `wechat_published.json`（92 条，含 `published_appmsgid=2247485236`）+ db `platform_posts` INSERT 一行（`published_at=2026-12-23 09:38`）。
   - **阿里云**：扫码后 cookie 已有 `login_aliyunid`/`yunpk` 但登录页未自动跳，reload 登录页后进入 `developer.aliyun.com/article/new#/`；`yun_draft_cdp.py --reuse-existing` 建草稿 1773237（2471 字、镜像回读一致），`publish_one.py --platform aliyun --al-draft 1773237 --yes` 发表为 1804055；约 2 分钟后 `yun_state.py` 匿名回读 200 / 65390B / 标题命中 / 无审核横幅 ⇒ 调 `yun_state.record_publish` 单条 UPDATE 落 `published_at=2026-12-23 09:53:09`。
-- **提交前核对**：`out/articles/` 下 5 份**已发布** HTML 被 `meta_scrub` 误删来源句（留下「（。」破损），按红线 #35「已发布的不管」从 HEAD 还原；`data/yun_finalize.json` 大范围 diff 实为 JSON 重排（+2 键、0 删除、0 值变更）；预览二维码伴随文件 `全平台发布-2.miora` 按 #385 口径不提交。工作日志 `.workbuddy/memory/2026-12-23.md` 已记全链路。
+- **提交前核对**：`out/articles/` 下 5 份**已发布** HTML 被 `meta_scrub` 误删来源句（留下「（。」破损），按红线 #35「已发布的不管」从 HEAD 还原；`data/yun_finalize.json` 大范围 diff 实为 JSON 重排（+2 键、0 删除、0 值变更）。工作日志 `.workbuddy/memory/2026-12-23.md` 已记全链路。
+
+### 补记（09:58，用户「其实是把 .miora 也提交」）
+
+- 延续 #388「`.miora` 画布伴随文件入库」口径，把本轮展示两张扫码二维码产生的伴随文件 `全平台发布-2.miora` 一并提交进 main；覆盖 #385「`.miora` 不提交」的旧口径（本条正文原「不提交」表述以此补记为准）。未改动任何台账或业务文件。
