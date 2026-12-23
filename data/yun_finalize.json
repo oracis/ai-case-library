@@ -249,16 +249,16 @@
   "flodesk": {
     "title": "「无限发送」的邮件平台，实际在做的是送达率工程",
     "tc_draft": "345642",
-    "tc_state": "draft",
-    "tc_state_at": "2026-11-13 08:23",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-13 08:27",
     "updated": "2026-11-13 08:27:16",
     "tc_article": "2783001"
   },
   "refactoringui": {
     "title": "卖给开发者的设计书：没有试用层的内容产品怎么定价与交付",
     "tc_draft": "343506",
-    "tc_state": "draft",
-    "tc_state_at": "2026-11-09 22:46",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-09 13:01",
     "updated": "2026-12-09 13:01:54",
     "tc_article": "2806327"
   },
@@ -298,7 +298,7 @@
   "ext-ep-009-lichess": {
     "title": "Lichess，免费无广告的国际象棋",
     "tc_draft": "345626",
-    "tc_state": "draft",
+    "tc_state": "published",
     "tc_state_at": "2026-11-13 07:22",
     "updated": "2026-11-13 07:26:26",
     "tc_article": "2782968"
@@ -400,16 +400,16 @@
   "magicslides-app": {
     "title": "借别人的编辑器交付：AI 生成演示文稿的插件架构、结构化输出与排版兜底",
     "tc_draft": "349134",
-    "tc_state": "draft",
-    "tc_state_at": "2026-11-19 13:52",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-19 13:57",
     "updated": "2026-11-19 13:57:38",
     "tc_article": "2788361"
   },
   "ext-ep-014-the-battle-for-wesnoth": {
     "title": "六边形战棋怎么算：读韦诺之战的地形规则",
     "tc_draft": "350586",
-    "tc_state": "draft",
-    "tc_state_at": "2026-11-20 07:48",
+    "tc_state": "published",
+    "tc_state_at": "2026-11-22 13:23",
     "updated": "2026-11-22 13:23:47",
     "tc_article": "2790481"
   },
@@ -617,8 +617,8 @@
   "ext-top-arcade-78": {
     "title": "78 个开源街机仓库的结构对比：引擎派与裸写派",
     "tc_draft": "358583",
-    "tc_state": "draft",
-    "tc_state_at": "2026-12-06 18:50",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-06 18:52",
     "updated": "2026-12-06 18:53:44",
     "tc_article": "2803494",
     "al_draft": "1748019",
@@ -667,8 +667,8 @@
   "advanced-gsc-mcp": {
     "title": "把 Search Console 接进对话：一个 MCP 服务的接口设计账",
     "tc_draft": "366530",
-    "tc_state": "draft",
-    "tc_state_at": "2026-12-07 23:25",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-21 08:42",
     "updated": "2026-12-21 08:42:15",
     "tc_article": "2816417"
   },
@@ -705,8 +705,8 @@
   "ext-ep-016-supertuxkart": {
     "title": "分仓构建的工程约束：一个开源竞速项目怎么把代码与资源拼成游戏",
     "tc_draft": "360468",
-    "tc_state": "draft",
-    "tc_state_at": "2026-12-09 13:50",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-09 13:51",
     "updated": "2026-12-09 13:51:53",
     "tc_article": "2806362"
   },
@@ -764,8 +764,8 @@
   "ext-ep-017-shattered-pixel-dungeon": {
     "title": "Shattered Pixel Dungeon：开源像素地牢",
     "tc_draft": "363345",
-    "tc_state": "draft",
-    "tc_state_at": "2026-12-15 08:57",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-15 08:58",
     "updated": "2026-12-15 08:58:50",
     "tc_article": "2810837",
     "al_draft": "1760289",
@@ -829,8 +829,8 @@
   "tool-site-teardown": {
     "title": "采集器设计笔记：有界抓取、正则静默失败与跨源求交的假阳性",
     "tc_draft": "365866",
-    "tc_state": "draft",
-    "tc_state_at": "2026-12-19 00:37",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-19 00:40",
     "updated": "2026-12-19 00:40:50",
     "tc_article": "2815352"
   },
