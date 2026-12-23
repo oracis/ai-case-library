@@ -213,6 +213,9 @@ _METRIC_NUM = re.compile(
     r"|(?<!\d)\d{1,3}(?:,\d{3})+(?!\d))")
 _DANGLING_BRACKET = re.compile(r"[（(]\s*[。，；：]")
 _PUNCT_RUN_CHECK = re.compile(r"[。，；：][ \t]*[。，；：]")
+# 删掉「支付网关 API 直读快照」等名词短语后残留的助词/介词+标点，如「来自 TrustMRR 的，方式是…」；
+# 「的，」只限英文/数字品牌名后（如 `TrustMRR 的，`），避免误伤「数字是真的，但…」这类正常中文。
+_DANGLING_PARTICLE = re.compile(r"(?:[A-Za-z][\w.\-]*\s*的|来自|由|通过|从|为)\s*[，,；;。]")
 
 
 def _published_case_ids():
@@ -271,8 +274,48 @@ def _committed_out_artifacts():
         return set()
 
 
+# 平台变体后缀：drafts/deep/<case>-bili2.md 等改写稿按真实 case 查已发布真值。
+# 仅当剥壳后的名字确实存在于 cases.json 才剥，避免误伤以这些词结尾的真实 case_id。
+_PLATFORM_VARIANT = re.compile(
+    r"-(bili2|bilibili2|bili|bilibili|b2|xhs|xiaohongshu|zhihu|toutiao|csdn"
+    r"|cnblogs|aliyun|tencentcloud|wechat)$")
+_KNOWN_CASE_IDS = None
+
+
+def _known_case_ids():
+    """cases.json 中的真实 case_id 集合（进程内缓存，只读）。"""
+    global _KNOWN_CASE_IDS
+    if _KNOWN_CASE_IDS is None:
+        p = os.path.join(ROOT, "data", "cases.json")
+        try:
+            d = json.load(open(p, encoding="utf-8"))
+            if isinstance(d, list):
+                _KNOWN_CASE_IDS = set(
+                    str(x.get("id")) for x in d if isinstance(x, dict) and x.get("id"))
+            elif isinstance(d, dict):
+                _KNOWN_CASE_IDS = set(str(k) for k in d.keys())
+            else:
+                _KNOWN_CASE_IDS = set()
+        except Exception:
+            _KNOWN_CASE_IDS = set()
+    return _KNOWN_CASE_IDS
+
+
+def _strip_platform_variant(name):
+    """剥掉已知平台变体后缀；剥后不在 cases.json 则保留原名。"""
+    m = _PLATFORM_VARIANT.search(name)
+    if not m:
+        return name
+    base = name[:m.start()]
+    return base if base in _known_case_ids() else name
+
+
 def case_of_path(path):
-    """从产物路径推断 case_id；推不出返回空串。"""
+    """从产物路径推断真实 case_id；推不出返回空串。
+
+    对 `drafts/deep/<case>-bili2.md` 这类平台变体稿，先剥平台后缀再返回真实
+    case_id，让 `_published_case_ids()` 能按台账真值命中（红线 #35）。
+    """
     try:
         rel = os.path.relpath(os.path.abspath(path), ROOT).replace("\\", "/")
     except ValueError:
@@ -281,10 +324,11 @@ def case_of_path(path):
     stem = os.path.splitext(parts[-1])[0]
     if parts[0] == "out" and len(parts) >= 3:
         if parts[1] == "articles":
-            return stem[:-6] if stem.endswith("-cover") else stem
-        return parts[2]
+            s = stem[:-6] if stem.endswith("-cover") else stem
+            return _strip_platform_variant(s)
+        return _strip_platform_variant(parts[2])
     if parts[0] == "drafts" and len(parts) >= 2:
-        return stem
+        return _strip_platform_variant(stem)
     return ""
 
 
@@ -328,13 +372,15 @@ def scrub_target_allowed(path, case=None, pending=False, published_ids=None):
 
 
 def scrub_result_safe(old, new):
-    """写盘前破损守卫：指标数字不丢、不新增孤立左括号或连号标点。返回 (ok, reason)。"""
+    """写盘前破损守卫：指标数字不丢、不新增孤立左括号/连号标点/残句助词。返回 (ok, reason)。"""
     if _METRIC_NUM.findall(old) != _METRIC_NUM.findall(new):
         return False, "指标数字丢失"
     if len(_DANGLING_BRACKET.findall(new)) > len(_DANGLING_BRACKET.findall(old)):
         return False, "出现孤立左括号（如「（。」）"
     if len(_PUNCT_RUN_CHECK.findall(new)) > len(_PUNCT_RUN_CHECK.findall(old)):
         return False, "新增连号标点"
+    if len(_DANGLING_PARTICLE.findall(new)) > len(_DANGLING_PARTICLE.findall(old)):
+        return False, "出现残句助词（如「的，」「来自，」）"
     return True, ""
 
 

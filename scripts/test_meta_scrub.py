@@ -252,6 +252,19 @@ class TestScrubScope(unittest.TestCase):
         self.assertFalse(MS.scrub_result_safe("MRR $492，是快照不是现值。", "MRR $100。")[0])
         self.assertFalse(MS.scrub_result_safe(raw, "MRR $492（。近 30 天收入 $488。。")[0])
 
+    def test_破损守卫拦残句助词但不误伤正常中文(self):
+        """修②：删掉来源名词短语后剩「TrustMRR 的，」须拦；「是真的，但…」放行。"""
+        raw = "收入数字来自 TrustMRR 的支付网关 API 直读快照，方式是 Dodo Payments 的 API key，同步日为 2026-11-01。"
+        clean, hits = MS.scrub(raw)
+        self.assertEqual(hits, 1)
+        safe, reason = MS.scrub_result_safe(raw, clean)
+        self.assertFalse(safe, "应拦住「TrustMRR 的，」残句: %s" % clean)
+        self.assertIn("残句助词", reason)
+        ok_raw = "数字是真的（有支付网关直读），但「MRR」含义不同。"
+        ok_clean, _h = MS.scrub(ok_raw)
+        self.assertTrue(MS.scrub_result_safe(ok_raw, ok_clean)[0],
+                        "「数字是真的，但…」属正常中文，不应误伤")
+
     def test_scrub_file破损时拒绝写盘(self):
         with tempfile.TemporaryDirectory() as tmp:
             fp = os.path.join(tmp, "probe.md")
@@ -260,6 +273,12 @@ class TestScrubScope(unittest.TestCase):
             new, _hits, reason = MS.scrub_file(fp, case="scrub-damage-probe", apply=True)
             self.assertIsNone(new, reason)
             self.assertEqual(open(fp, encoding="utf-8").read(), raw, "破损不得写盘")
+            fp2 = os.path.join(tmp, "probe2.md")
+            raw2 = "收入数字来自 TrustMRR 的支付网关 API 直读快照，同步日为 2026-11-01。\n"
+            open(fp2, "w", encoding="utf-8", newline="").write(raw2)
+            new2, _h2, reason2 = MS.scrub_file(fp2, case="scrub-particle-probe", apply=True)
+            self.assertIsNone(new2, reason2)
+            self.assertEqual(open(fp2, encoding="utf-8").read(), raw2, "残句不得写盘")
 
     def test_已入库产物不等于已发布真值(self):
         """2026-10-26 反向样本区批量入库的 4 篇从未发布：只保守跳过，不得补 published。"""
@@ -274,6 +293,24 @@ class TestScrubScope(unittest.TestCase):
                 self.assertFalse(ok, "%s (pending=%s) 应保守跳过: %s" % (rel, pending, reason))
                 if pending:
                     self.assertIn("已入库产物", reason)
+
+    def test_case_of_path剥平台变体后缀(self):
+        """drafts/deep/<case>-bili2.md 等变体稿按真实 case 查已发布真值（#35）。"""
+        self.assertIn("cooldock", MS._known_case_ids())
+        for variant, real in (("cooldock-bili2", "cooldock"),
+                              ("mausbot-bili2", "mausbot"),
+                              ("uizze-bili2", "uizze")):
+            fp = os.path.join(ROOT, "drafts", "deep", variant + ".md")
+            self.assertTrue(os.path.isfile(fp), fp)
+            self.assertEqual(MS.case_of_path(fp), real)
+            self.assertIn(real, MS._published_case_ids())
+            ok, reason = MS.scrub_target_allowed(fp)
+            self.assertFalse(ok, "%s 应因真实 case 已发布而跳过" % variant)
+            self.assertIn("已发布", reason)
+        # 剥后不在 cases.json 则保留原名，不误伤
+        self.assertEqual(
+            MS.case_of_path(os.path.join(ROOT, "drafts/deep/no-such-case-bili2.md")),
+            "no-such-case-bili2")
 
     def test_case_of_path(self):
         self.assertEqual(MS.case_of_path(os.path.join(ROOT, "out/articles/100percentmarket.md")),
