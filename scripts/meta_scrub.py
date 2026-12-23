@@ -196,7 +196,22 @@ def scrub(text, is_html=False):
             continue
         new_line = line
         for rx in TAIL_RE:
-            new_line = rx.sub("", new_line)
+            cand = rx.sub("", new_line)
+            if _METRIC_NUM.findall(cand) == _METRIC_NUM.findall(new_line):
+                new_line = cand
+                continue
+            # 兜底从句跨过「6 千个订阅」等数字+单位时，不许整段吞；
+            # 只删其中「带红线词且不含指标数字」的子从句（保数字 + 红线归零）。
+            def _drop_red_clauses(m, _rx=rx):
+                kept = []
+                for part in re.split(r"(?<=[，,；;])", m.group(0)):
+                    if SCAN_PAT.search(part) and not _METRIC_NUM.search(part):
+                        continue
+                    kept.append(part)
+                return "".join(kept)
+            cand2 = rx.sub(_drop_red_clauses, new_line)
+            if _METRIC_NUM.findall(cand2) == _METRIC_NUM.findall(new_line):
+                new_line = cand2
         new_line = re.sub(r"[，,]\s*[，,]", "，", new_line)
         new_line = re.sub(r"^[，,；;]\s*", "", new_line)
         lines[i] = new_line
@@ -223,11 +238,11 @@ _FORBIDDEN_DIRS = ("data", "docs", ".selftest_backup", ".git", "tmp")
 _ALLOWED_ROOTS = ("drafts", "out")
 # 指标数字（不含日期/CSS）：删除元叙述不许动这些数字。
 # 2026-12-23 扩展口径：原仅金额/户/个订阅/%，现补倍数 x/倍、活跃订阅/用户/付费用户、
-# 其它币种与简写 K/M/B/GB/MB/TB，以及人/家/款/档/次等业务计数单位。
+# 其它币种与简写 K/M/B，以及人/家/款/档/次等业务计数单位、中文量级「千」与裸容量 GB/MB/TB。
 _METRIC_NUM = re.compile(
     r"(?:[$¥€£]\s*\d[\d,\.]*(?:\s*(?:[KMB]|GB|MB|TB))?"
-    r"|\d[\d,\.]*\s*(?:美元|万|亿|元|MRR|ARR|户|个?活跃订阅|个?订阅|个?付费用户"
-    r"|位?用户|人|家|款|档|次|倍|x|X|K|M|B|USD|CNY|RMB|EUR|%)"
+    r"|\d[\d,\.]*\s*(?:美元|万|亿|千|元|MRR|ARR|户|个?活跃订阅|个?订阅|个?付费用户"
+    r"|位?用户|人|家|款|档|次|倍|x|X|GB|MB|TB|K|M|B|USD|CNY|RMB|EUR|%)"
     r"|(?<!\d)\d{1,3}(?:,\d{3})+(?!\d))")
 _DANGLING_BRACKET = re.compile(r"[（(]\s*[。，；：]")
 _PUNCT_RUN_CHECK = re.compile(r"[。，；：][ \t]*[。，；：]")
