@@ -77,15 +77,16 @@
     "cover_url": "",
     "abstract": "Codédex 做互动式编程学习：课程被包装成「冒险旅程」（Start your coding adventure），覆盖 HTML/CSS/JavaScript/Python/React 等，每课配",
     "community": "云原生",
-    "updated": "2026-11-03 11:49:48",
-    "tc_draft": "",
-    "tc_article": "",
-    "tc_state": "deleted",
-    "tc_state_at": "2026-11-03 11:32",
+    "updated": "2026-12-23 16:45:30",
+    "tc_draft": "368223",
+    "tc_article": "2819109",
+    "tc_state": "draft",
+    "tc_state_at": "2026-12-23 16:40",
     "tc_old_rejected_deleted": "2773642",
-    "tc_note": "技术向重写后过审上线（原商务稿 2773642 已删）；封面经 update_cover 重新上传并校验缩略图变更。 ｜ [2026-12-23 人工清账] 清台账以便重发，线上 2774554 未删",
+    "tc_note": "技术向重写后过审上线（原商务稿 2773642 已删）；封面经 update_cover 重新上传并校验缩略图变更。 ｜ [2026-12-23 人工清账] 旧文 2774554 已删进回收站，新文 2819109 已上线",
     "tc_cover": "https://developer.qcloudimg.com/http-save/yehe-12743977/a22373d83a1d4bd9f24ae0c4519c057b.jpg",
-    "tc_cover_at": "2026-11-03 12:05"
+    "tc_cover_at": "2026-11-03 12:05",
+    "title": "交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控"
   },
   "__community__1701663": {
     "community": "云原生",

@@ -2661,3 +2661,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **删旧文**：腾讯云登录态接口 `POST /developer/api/common/delete-content {objId:2774554, module:1, forever:0}` 把 cod-dex 旧文《交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控》移入回收站。删前前置断言：2774554 在 `hostStatus=2` 且标题逐字相符、已发布 58 / 回收站 20。
 - **双回读**：删后 `articleList` 全部 62→61、已发布 58→57、回收站 20→21，2774554 从全部/已发布消失且出现在回收站；匿名公开页 `/developer/article/2774554` 由 `200`（命中标题）变为 `404`。其他文章未受影响；台账上一条清账动作保持不变（`state='deleted'`），三份 JSON 中「线上 2774554 未删」为 16:29 清账时快照，本轮已真删。
 - **当前态**：腾讯云线上 cod-dex 同题稿 0 篇，重发新稿后即为「只留一篇」。
+
+### 补记（12-23，用户「重发新稿吧，先上传草稿再提交」）
+
+- **① 上传草稿**：`sync_longtail.py --case cod-dex --platforms tencentcloud --via cdp --file drafts/newbatch/tencentcloud/cod-dex.md` 建出 `draftId=368223`；云端 `getUserArticleDrafts.plain` 3058 字与本地厚稿尾部一致（编辑器首屏只渲染 1140 字，不是薄稿）。台账 `platform_posts` id=4966 由清账态 `state='deleted'` 单条 UPDATE 置 `state='draft'` 并写入 `draft_id=368223`，让 `check_dupe(allow_existing_draft=True)` 按 PRD #113 放行复用。
+- **② 提交发表**：`publish_one --platform tencentcloud --case cod-dex --tc-draft 368223 --yes --no-recheck-audit` 12 道闸全绿，产出 `articleId=2819109`，封面落库 `https://developer.qcloudimg.com/http-save/yehe-12743977/3787f4a8e8adc09fa5c5285a`；`yun_state.record_publish` 按匿名公开页把 db 置 `state=published`、`remote_id=2819109`、`published_at=2026-12-23 16:45:31`。
+- **双回读**：匿名页 `/developer/article/2819109` HTTP 200、59133 bytes、标题命中、审核横幅 False，中段「判定：不要只比字符串」与尾句「不必每加一课就找工程改一次代码」均命中（正文完整）；登录态 `hostStatus=2` 已发布 58 条中同题恰好 **1 篇**（2819109）。三份 JSON 镜像同步：`publish_manifest.json` 同条 `state=published` + `remote_id/url/published_at/draft_id`（保留 `cleared_*` 留证）、`longtail_sync.json` 批次补 `articleId/state/published_at`、`yun_finalize.json` 修正 `tc_note`「未删」过期备注。`check_dupe('tencentcloud','cod-dex')` 转为 `published` 防重发；`test_publish_guard` 82 项 OK、`check_eol.py` 2202 文件 0 警告。
