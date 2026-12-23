@@ -74,8 +74,9 @@ _LEAD_IN = re.compile(
 def money_hits(name):
     """返回展示名里命中的金额/收入词片段（空 list = 干净）。"""
     s = str(name or "")
+    safe = MS.mask_code(s)
     return [m.group(0) for pat in (MONEY_PAT, MONEY_WORD_PAT)
-            for m in pat.finditer(s)]
+            for m in pat.finditer(safe)]
 
 
 def clean_display_name(name):

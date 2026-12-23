@@ -112,7 +112,7 @@ def audit_html(c):
     problems = []
     # 1) 金额残留（只在可见文本里查）
     vis = visible_text(html)
-    hits = set(MONEY.findall(vis))
+    hits = set(MONEY.findall(MS.mask_code(vis)))
     if hits:
         problems.append("MONEY:%s" % sorted(hits))
     # 2) desc 行与 cover_desc() 一致性

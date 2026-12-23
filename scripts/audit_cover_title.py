@@ -106,7 +106,7 @@ def main():
                 probs.append("英文")
             if len(d) > COVER_MAX:
                 probs.append("超长%d字" % len(d))
-            if MONEY.search(d):
+            if MONEY.search(MS.mask_code(d)):
                 probs.append("含金额")
             if FILLER.search(d):
                 probs.append("营销套话")

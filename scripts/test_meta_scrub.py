@@ -818,5 +818,57 @@ class TestStripMoneyCodeProtection(unittest.TestCase):
             self.assertIn("262 个活跃订阅", out, fn.__qualname__)
 
 
+class TestCodeSafeDetection(unittest.TestCase):
+    """2026-12-23 第 3 档：SCAN_PAT / MONEY_DETECT 检测口径接代码保护单一源。"""
+
+    def test_scan与MONEY_DETECT跳过代码但代码外照常命中(self):
+        src = ("SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99 "
+               "# 支付网关 API 直读`；\n"
+               "```python\n# 数字是带时点的快照，不是现值\narr = [$5,014]\n```\n"
+               "正文 242 美元（支付网关 API 直读，不是现值）。")
+        safe = MS.mask_code(src)
+        self.assertNotIn("# 支付网关 API 直读", safe)
+        self.assertNotIn("$5,014", safe)
+        self.assertEqual(MS.scan(src), ["支付网关 API 直读", "不是现值"])
+        hits = [m.group(0) for m in MS.MONEY_DETECT.finditer(safe)]
+        self.assertEqual(hits, ["242 美元"])
+        # 纯正文无代码时 mask_code 是恒等变换
+        plain = "正文 242 美元（支付网关 API 直读）。"
+        self.assertEqual(MS.mask_code(plain), plain)
+        self.assertEqual(MS.scan(plain), ["支付网关 API 直读"])
+        # HTML <code> 保护、裸 <pre> 不保护（与 scrub 一致）
+        html = "<p>正文 $19.99（不是现值）</p><code>price = $1 # 支付网关 API 直读</code><pre>不是现值</pre>"
+        self.assertEqual(MS.scan(html, html=True), ["不是现值"])
+        self.assertEqual([m.group(0) for m in MS.MONEY_DETECT.finditer(MS.mask_code(html, html=True))],
+                         ["$19.99"])
+
+    def test_下游检测链路均不误判代码内金额(self):
+        import case_name as CN
+        import prepublish_check as PC
+        import wechat_ai_titles as WAT
+        import platform_tone as PT
+        import publish_guard as PG
+        import csdn_rules as CR
+        import bili_title_audit as BTA
+        import bili_title_push as BTP
+        src = "SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99`；正文 242 美元。"
+        code_title = "查询 `price = $1 AND cost = $19.99` 的实现"
+        self.assertEqual(CN.money_hits(src), ["242 美元"])
+        self.assertTrue(PC.has_money(src))
+        self.assertTrue(WAT.has_money(src))
+        self.assertFalse(PC.has_money(code_title))
+        self.assertFalse(WAT.has_money(code_title))
+        self.assertFalse(BTP._strip_money(code_title))
+        self.assertNotIn("含金额", BTA.judge(code_title))
+        self.assertEqual(PT.tone_issues("csdn", code_title, ""), [])
+        self.assertEqual(PG.scan_content("csdn", "标题 242 美元\n" + src), [])
+        self.assertEqual(CR.scan(code_title, src)["block"], [])
+        self.assertNotIn("\x00", str(CR.scan(code_title, src)))
+        # 代码外金额仍照常拦
+        self.assertIn("技术平台标题带金额", PT.tone_issues("csdn", "产品定价 242 美元", ""))
+        self.assertTrue(BTP._strip_money("产品定价 242 美元"))
+        self.assertTrue(BTA.judge("产品定价 242 美元"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

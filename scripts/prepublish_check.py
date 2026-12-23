@@ -73,7 +73,7 @@ def ratio_ok(size, target, tol=RATIO_TOL):
 
 
 def has_money(text):
-    return bool(MONEY_RE.search(text or ""))
+    return bool(MONEY_RE.search(MS.mask_code(text or "")))
 
 
 def load_case(cid):
