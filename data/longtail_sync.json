@@ -447,14 +447,14 @@
  "cod-dex-2026-11-01-1": {
   "case": "cod-dex",
   "title": "云原生视角下的独立产品增长：Codédex",
-  "platforms": {
-   "tencentcloud": {
-    "ok": false,
-    "err": "等不到腾讯云编辑器（#cdc-rich-editor 不出现）"
-   }
-  },
+  "platforms": {},
   "via": "cdp-9228",
-  "ts": "2026-11-01 13:31:43"
+  "ts": "2026-11-01 13:31:43",
+  "cleared_tencentcloud": {
+   "ok": false,
+   "err": "等不到腾讯云编辑器（#cdc-rich-editor 不出现）"
+  },
+  "cleared_reason": "[2026-12-23 人工清账] 清台账重发；线上文章 2774554 未删"
  },
  "chessigma-2026-11-01-2": {
   "case": "chessigma",
@@ -497,15 +497,15 @@
  "cod-dex-2026-11-01-4": {
   "case": "cod-dex",
   "title": "云原生视角下的独立产品增长：Codédex",
-  "platforms": {
-   "tencentcloud": {
-    "ok": true,
-    "draftId": "338752",
-    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338752"
-   }
-  },
+  "platforms": {},
   "via": "cdp-9228",
-  "ts": "2026-11-01 14:45:45"
+  "ts": "2026-11-01 14:45:45",
+  "cleared_tencentcloud": {
+   "ok": true,
+   "draftId": "338752",
+   "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338752"
+  },
+  "cleared_reason": "[2026-12-23 人工清账] 清台账重发；线上文章 2774554 未删"
  },
  "chessigma-2026-11-02-1": {
   "case": "chessigma",
@@ -582,18 +582,18 @@
  "cod-dex-2026-11-03-2": {
   "case": "cod-dex",
   "title": "交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控",
-  "platforms": {
-   "tencentcloud": {
-    "ok": true,
-    "draftId": "339491",
-    "published": true,
-    "state": "审核中",
-    "tag": "架构设计"
-   }
-  },
+  "platforms": {},
   "via": "cdp-9228",
   "ts": "2026-11-03 00:49:59",
-  "note": "按腾讯云「只收技术向」重写后新建草稿；旧商务稿（$84K MRR）在「未通过」区留档"
+  "note": "按腾讯云「只收技术向」重写后新建草稿；旧商务稿（$84K MRR）在「未通过」区留档",
+  "cleared_tencentcloud": {
+   "ok": true,
+   "draftId": "339491",
+   "published": true,
+   "state": "审核中",
+   "tag": "架构设计"
+  },
+  "cleared_reason": "[2026-12-23 人工清账] 清台账重发；线上文章 2774554 未删"
  },
  "ext-ep-001-super-mario-bros-2026-11-03-1": {
   "case": "ext-ep-001-super-mario-bros",

@@ -1122,12 +1122,14 @@
     "tencentcloud": {
       "at": "2026-11-09 20:17:38",
       "attempt": 0,
-      "draft_id": "339491",
+      "draft_id": "",
       "error": "| longtail_key=cod-dex-2026-11-03-2 ‖ [11-09 #118 腾讯云对账] published ⇒ published。变更：published_at:''→'2026-11-03 00:49:04', remote_id:''→'2774554', title:'draftId=338752'→'交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338752'→'https://cloud.tencent.com/developer/article/2774554'。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
-      "remote_id": "2774554",
-      "state": "published",
+      "state": "deleted",
       "title": "交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控",
-      "url": "https://cloud.tencent.com/developer/article/2774554"
+      "cleared_at": "2026-12-23 16:29",
+      "cleared_note": "人工清账以便重发；线上 2774554 未删",
+      "cleared_remote_id": "2774554",
+      "cleared_url": "https://cloud.tencent.com/developer/article/2774554"
     },
     "toutiao": {
       "at": "2026-11-01 17:17",
