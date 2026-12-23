@@ -498,6 +498,46 @@ class TestRuleBoundary(unittest.TestCase):
                                  "指标数字被吞：%s" % new)
                 self.assertEqual(new, expect)
 
+    def test_HTML整段删_保住段内指标数字(self):
+        """2026-12-23：旧 4 条 out/ HTML 数字丢失——整段 <p> 只在不含指标数字时才删。"""
+        cases = (
+            ("<p>收费结构是典型的消费者订阅：到快照时点，当前 MRR 为 242 美元，来自 26 个活跃订阅。</p>"
+             "<p>这是快照不是现值。</p>",
+             "<p>收费结构是典型的消费者订阅：当前 MRR 为 242 美元，来自 26 个活跃订阅。</p>"),
+            ("<p>这个产品 2023 年 7 月上线，到 2026-10-14 的快照时点，MRR $19,750、付费订阅 45 户、"
+             "近 30 天收入 $18,772、累计 $567,492。</p>",
+             "<p>这个产品 2023 年 7 月上线，MRR $19,750、付费订阅 45 户、近 30 天收入 $18,772、累计 $567,492。</p>"),
+            ("<p>钱分两条轨收：订阅两档，Pro 每月 19 美元、Business 每月 49 美元；到快照时点，"
+             "支付网关直读的月度经常性收入为 301 美元，来自 17 个活跃订阅。</p>",
+             "<p>钱分两条轨收：订阅两档，Pro 每月 19 美元、Business 每月 49 美元；月度经常性收入为 301 美元，"
+             "来自 17 个活跃订阅。</p>"),
+            ("<p>⚠ 队列缓存值是 2026-10-15 采集时的快照（当时 $365），与上述实测不同；本条以实测为准，"
+             "读数字务必带时点。上面这些数字都是 2026-10-14 的快照，不是当前实时值，收入是快照不是现值。</p>",
+             "<p>⚠ 队列缓存值是 2026-10-15 采集时的快照（当时 $365），与上述实测不同；本条以实测为准，"
+             "读数字务必带时点。</p>"),
+        )
+        for old, expect in cases:
+            with self.subTest(old=old[:40]):
+                new, hits = MS.scrub(old, is_html=True)
+                self.assertGreater(hits, 0)
+                self.assertEqual(MS.scan(new), [])
+                self.assertEqual(MS._METRIC_NUM.findall(old), MS._METRIC_NUM.findall(new))
+                self.assertTrue(MS.scrub_result_safe(old, new)[0], new)
+                self.assertEqual(new, expect)
+        # 纯元叙述 <p> 无指标数字：仍整段删（保住 HTML_BLOCK_RULES 原有作用）
+        pure = "<p>数据时点：以下数字为 2026-10-14 支付网关快照，是快照不是现值。</p><p>正文保留。</p>"
+        self.assertEqual(MS.scrub(pure, is_html=True)[0], "<p>正文保留。</p>")
+
+    def test_句尾从句删_保住指标数字(self):
+        """旧 out/articles/mausbot.md 数字丢失：TAIL_CLAUSES 前缀不跨指标数字。"""
+        old = "第一，$25,707 是快照，不是承诺。订阅生意退订随时发生，这里看到的是 12 月 6 日这一天的口径。"
+        new, hits = MS.scrub(old)
+        self.assertGreater(hits, 0)
+        self.assertEqual(MS.scan(new), [])
+        self.assertEqual(MS._METRIC_NUM.findall(old), MS._METRIC_NUM.findall(new))
+        self.assertTrue(MS.scrub_result_safe(old, new)[0], new)
+        self.assertEqual(new, "第一，$25,707。订阅生意退订随时发生，这里看到的是 12 月 6 日这一天的口径。")
+
     def test_正常中文不误伤(self):
         s = "数字是真的，但口径不同就不能混着说。"
         self.assertEqual(MS.scrub(s)[0], s)

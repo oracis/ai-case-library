@@ -96,7 +96,10 @@ RULES = [
 TAIL_CLAUSES = [
     r"[^。；\n]{0,40}?(?:这些数字|上面这些数字|所有金额|收入数字|数字)[^。；\n]{0,20}?"
     r"(?:来自|均为|为)[^。；\n]{0,40}?(?:支付网关|支付记录)\s*(?:API\s*)?直读[^。；\n]{0,30}",
-    r"[^。；\n]{0,60}?(?:是快照|不是现值|快照直读值)[^。；\n]{0,40}",
+    # 前缀只允许「完整日期」形式的数字，不允许跨指标数字/货币符号，
+    # 避免把「$25,707 是快照，不是承诺」整句吞掉丢数字；日期从句仍按原口径整删
+    r"(?:(?:\d{4}-\d{1,2}-\d{1,2})|(?!\d|[$¥€£])[^。；\n]){0,60}?"
+    r"(?:是快照|不是现值|快照直读值)[^。；\n]{0,40}",
     r"[^。；\n]{0,60}?到\s*\d{4}-\d{2}-\d{2}\s*的快照时点[^。；\n]{0,40}",
     r"[^。；\n]{0,40}?(?:支付网关|支付记录)\s*(?:API\s*)?直读快照[^。；\n]{0,40}",
     r"[^。；\n]{0,40}?数据是\s*\d{4}-\d{2}-\d{2}\s*的支付网关快照[^。；\n]{0,30}",
@@ -177,8 +180,13 @@ def scrub(text, is_html=False):
     work, holds = _without_comments(text)
     before = work.split("\n")
     if is_html:
+        # 整段 <p> 只在「不含指标数字」时才删；含数字的段落交给后续 RULES
+        # 定向删元叙述短语，避免整段带走 MRR / 收入等事实数字（2026-12-23）。
         for pat, rep in HTML_BLOCK_RULES:
-            work = re.sub(pat, rep, work)
+            def _keep_metric_p(m, _pat=pat, _rep=rep):
+                block = m.group(0)
+                return block if _METRIC_NUM.search(block) else re.sub(_pat, _rep, block)
+            work = re.sub(pat, _keep_metric_p, work)
     for pat, rep in RULES:
         work = re.sub(pat, rep, work)
     # 兜底：逐行切掉仍带红线词的从句（保留同一句里的数字/判断）。
