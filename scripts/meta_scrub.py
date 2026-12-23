@@ -198,35 +198,190 @@ def scrub(text, is_html=False):
     return _restore(work, holds), hits
 
 
+# ── 2026-12-23 批量 scrub 排除范围（红线 #13 读函数不许写盘 / #35 已发布的不管）──
+# 事故：把 publish_one.run_gates 当只读探测扫候选闸时，_scrub_pack_before_publish
+# 顺手改写了 5 份已发布 out/articles/*.html，留下「（。」破损。以下单一源守门。
+import json  # noqa: E402
+import os    # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_FORBIDDEN_DIRS = ("data", "docs", ".selftest_backup", ".git", "tmp")
+_ALLOWED_ROOTS = ("drafts", "out")
+# 指标数字（不含日期）：删除元叙述不许动这些数字
+_METRIC_NUM = re.compile(
+    r"(?:[$¥€£]\s*\d[\d,\.]*|\d[\d,\.]*\s*(?:美元|万|亿|MRR|ARR|户|个订阅|%)"
+    r"|(?<!\d)\d{1,3}(?:,\d{3})+(?!\d))")
+_DANGLING_BRACKET = re.compile(r"[（(]\s*[。，；：]")
+_PUNCT_RUN_CHECK = re.compile(r"[。，；：][ \t]*[。，；：]")
+
+
+def _published_case_ids():
+    """已发布 case 真值：data/ledger.db（只读）+ data/*_published.json。"""
+    ids = set()
+    db = os.path.join(ROOT, "data", "ledger.db")
+    if os.path.isfile(db):
+        import sqlite3
+        uri = "file:%s?mode=ro" % db.replace("\\", "/")
+        try:
+            con = sqlite3.connect(uri, uri=True)
+        except sqlite3.OperationalError:
+            con = sqlite3.connect(db)
+        try:
+            for (cid,) in con.execute(
+                    "select distinct case_id from platform_posts where state='published'"):
+                if cid:
+                    ids.add(str(cid))
+        except sqlite3.DatabaseError:
+            pass
+        finally:
+            con.close()
+    data = os.path.join(ROOT, "data")
+    if os.path.isdir(data):
+        for fn in os.listdir(data):
+            if not fn.endswith("_published.json"):
+                continue
+            try:
+                d = json.load(open(os.path.join(data, fn), encoding="utf-8"))
+            except Exception:
+                continue
+            if isinstance(d, dict):
+                ids.update(str(k) for k in d.keys())
+            elif isinstance(d, list):
+                for x in d:
+                    if isinstance(x, dict) and x.get("id"):
+                        ids.add(str(x["id"]))
+    return ids
+
+
+def _committed_out_files():
+    """git 中已入库的 out/ 产物集合：已发布产物必然已提交，本轮待发新稿尚未入库。"""
+    try:
+        import subprocess
+        s = subprocess.check_output(
+            ["git", "ls-files", "out/"], cwd=ROOT, stderr=subprocess.DEVNULL)
+        return set(x.replace("\\", "/") for x in s.decode("utf-8", "replace").splitlines() if x)
+    except Exception:
+        return set()
+
+
+def case_of_path(path):
+    """从产物路径推断 case_id；推不出返回空串。"""
+    try:
+        rel = os.path.relpath(os.path.abspath(path), ROOT).replace("\\", "/")
+    except ValueError:
+        return ""
+    parts = rel.split("/")
+    stem = os.path.splitext(parts[-1])[0]
+    if parts[0] == "out" and len(parts) >= 3:
+        if parts[1] == "articles":
+            return stem[:-6] if stem.endswith("-cover") else stem
+        return parts[2]
+    if parts[0] == "drafts" and len(parts) >= 2:
+        return stem
+    return ""
+
+
+def scrub_target_allowed(path, case=None, pending=False, published_ids=None):
+    """判断某文件是否允许 scrub 写盘，返回 (ok, reason)。
+
+    规则（2026-12-23 用户确认）：
+      1. 白名单目录：仓库内只允许 drafts/ 与「本次待发 pack」的 out/；
+         data/、docs/、.selftest_backup/、.git/、tmp/ 一律禁写；
+      2. 状态真值优先于路径：case 已在 ledger.db / *_published.json 中 published ⇒ 硬跳过；
+         历史产物可能未在台账登记姓名，故 out/ 下已 git 入库的文件同样判「已发布」；
+      3. out/ 默认只读，只有显式 pending=True 且既未发布、也未入库才放行；
+      4. 仓库外路径（单测临时目录）仅受第 2 条约束。
+    """
+    ap = os.path.abspath(path)
+    cid = str(case or "") or case_of_path(ap)
+    if cid:
+        pub = _published_case_ids() if published_ids is None else published_ids
+        if cid in pub:
+            return False, "case %s 已发布，按红线 #35 不管" % cid
+    try:
+        rel = os.path.relpath(ap, ROOT).replace("\\", "/")
+        in_root = os.path.commonpath([ROOT, ap]) == ROOT
+    except ValueError:
+        in_root = False
+        rel = ""
+    if not in_root:
+        return True, ""
+    parts = rel.split("/")
+    head = parts[0]
+    if head in _FORBIDDEN_DIRS:
+        return False, "禁写目录 %s/" % head
+    if head not in _ALLOWED_ROOTS:
+        return False, "仅允许 drafts/ 或本次待发 out/，不是 %s/" % head
+    if head == "out":
+        if not pending:
+            return False, "out/ 已发布区默认只读（本次待发需显式 pending）"
+        if rel in _committed_out_files():
+            return False, "out/ 已入库产物按红线 #35 不管"
+    return True, ""
+
+
+def scrub_result_safe(old, new):
+    """写盘前破损守卫：指标数字不丢、不新增孤立左括号或连号标点。返回 (ok, reason)。"""
+    if _METRIC_NUM.findall(old) != _METRIC_NUM.findall(new):
+        return False, "指标数字丢失"
+    if len(_DANGLING_BRACKET.findall(new)) > len(_DANGLING_BRACKET.findall(old)):
+        return False, "出现孤立左括号（如「（。」）"
+    if len(_PUNCT_RUN_CHECK.findall(new)) > len(_PUNCT_RUN_CHECK.findall(old)):
+        return False, "新增连号标点"
+    return True, ""
+
+
+def scrub_file(path, case=None, pending=False, apply=True, published_ids=None):
+    """统一写盘入口：范围守门 + 确定性改写 + 破损守卫。返回 (new_text_or_None, hits, reason)。"""
+    ok, reason = scrub_target_allowed(
+        path, case=case, pending=pending, published_ids=published_ids)
+    if not ok:
+        return None, 0, reason
+    try:
+        old = open(path, encoding="utf-8").read()
+    except OSError as e:
+        return None, 0, "读失败: %s" % e
+    new, hits = scrub(old, is_html=path.lower().endswith((".html", ".htm")))
+    if new == old:
+        return old, 0, ""
+    safe, reason = scrub_result_safe(old, new)
+    if not safe:
+        return None, 0, reason
+    if apply:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(new)
+    return new, hits, ""
+
+
 if __name__ == "__main__":
     # CLI：对 drafts/ 未发布草稿批量改（--apply 才写盘）。已发布 out/ 不动。
     import argparse
     import difflib
-    import os
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="落地写盘（默认只 dry-run）")
     a = ap.parse_args()
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    drafts = os.path.join(root, "drafts")
+    drafts = os.path.join(ROOT, "drafts")
+    pub = _published_case_ids()
     changed = []
+    skipped = []
     for dp, dns, fns in os.walk(drafts):
         for fn in fns:
             if not fn.endswith((".md", ".html", ".json")):
                 continue
             fp = os.path.join(dp, fn)
-            try:
-                old = open(fp, encoding="utf-8").read()
-            except Exception:
+            new, hits, reason = scrub_file(
+                fp, pending=False, apply=a.apply, published_ids=pub)
+            if new is None:
+                if reason:
+                    skipped.append((os.path.relpath(fp, ROOT), reason))
                 continue
-            new, _h = scrub(old, is_html=fp.endswith(".html"))
+            old = open(fp, encoding="utf-8").read()
             if new != old:
-                changed.append((os.path.relpath(fp, root), old, new))
-    print("drafts/ 命中文件:", len(changed), "(out/ 发布产物按用户要求不动)")
+                changed.append((os.path.relpath(fp, ROOT), old, new))
+    print("drafts/ 命中文件:", len(changed), "跳过:", len(skipped),
+          "(out/ 发布产物按用户要求不动)")
     for rel, old, new in changed:
         print("\n###", rel)
         for line in list(difflib.unified_diff(old.split("\n"), new.split("\n"), lineterm=""))[:10]:
             print("   ", line[:170])
-        if a.apply:
-            with open(os.path.join(root, rel), "w", encoding="utf-8", newline="") as f:
-                f.write(new)
     print("\n" + ("已落地写盘: %d 个文件" % len(changed) if a.apply else "[dry-run] 未写盘"))

@@ -114,8 +114,9 @@ class TestPublishGate(unittest.TestCase):
     def test_已发布out目录不在批量清理范围(self):
         """CLI 批量脚本只扫 drafts/，不碰 out/。"""
         src = open(os.path.join(ROOT, "scripts", "meta_scrub.py"), encoding="utf-8").read()
-        self.assertIn('drafts = os.path.join(root, "drafts")', src)
-        self.assertNotIn('os.walk(os.path.join(root, "out"))', src)
+        self.assertIn("os.walk(drafts)", src)
+        self.assertNotIn("os.walk(os.path.join(ROOT, \"out\"))", src)
+        self.assertNotIn("os.walk(os.path.join(root, \"out\"))", src)
 
 
 class TestPunctCollapse(unittest.TestCase):
@@ -181,6 +182,92 @@ class TestPunctCollapse(unittest.TestCase):
         t = "数据时点是 2026-10-14 的支付网关快照。逐项照录：近 30 天收入 2,179 美元。"
         c, _ = MS.scrub(t)
         self.assertEqual(re.findall(r"\d[\d,\.]*", t), re.findall(r"\d[\d,\.]*", c))
+
+
+class TestScrubScope(unittest.TestCase):
+    """2026-12-23 批量 scrub 排除范围：白名单目录 + 状态真值 + 破损守卫 + 读写分离。"""
+
+    PUBLISHED_HTML = (
+        "out/articles/ai-cover-music-video.html",
+        "out/articles/clawbox.html",
+        "out/articles/dope-data.html",
+        "out/articles/fit-it-on.html",
+        "out/articles/flowy.html",
+    )
+
+    def test_目录白名单与out只读(self):
+        drafts = os.path.join(ROOT, "drafts", "newbatch", "cnblogs", "never-published-probe.md")
+        out = os.path.join(ROOT, "out", "articles", "never-published-probe.html")
+        self.assertTrue(MS.scrub_target_allowed(drafts)[0])
+        ok, reason = MS.scrub_target_allowed(out)
+        self.assertFalse(ok, reason)
+        self.assertIn("只读", reason)
+        self.assertTrue(MS.scrub_target_allowed(out, pending=True)[0])
+        for bad in ("data/ledger.db", "docs/CHANGELOG.md", "tmp/a.md", ".selftest_backup/a.json"):
+            ok, reason = MS.scrub_target_allowed(os.path.join(ROOT, bad))
+            self.assertFalse(ok, "%s 应禁写: %s" % (bad, reason))
+
+    def test_已发布case硬跳过_五份真实HTML(self):
+        """红线 #35：这 5 份是今天被误改的已发布产物，任何路径都不得再写盘。"""
+        pub = MS._published_case_ids()
+        committed = MS._committed_out_files()
+        for rel in self.PUBLISHED_HTML:
+            fp = os.path.join(ROOT, rel)
+            self.assertTrue(os.path.isfile(fp), rel)
+            self.assertIn(rel, committed, "%s 应已在 git 入库" % rel)
+            cid = MS.case_of_path(fp)
+            self.assertTrue(cid in pub or rel in committed,
+                            "%s 应命中已发布真值或已入库产物" % rel)
+            for pending in (False, True):
+                ok, reason = MS.scrub_target_allowed(fp, pending=pending)
+                self.assertFalse(ok, "%s (pending=%s) 应跳过: %s" % (rel, pending, reason))
+            self.assertEqual(PO._scrub_pack_before_publish(fp, case=cid), 0, rel)
+
+    def test_run_gates只读探测不改已发布产物(self):
+        """事故复现钉死：扫候选闸不得改写 5 份已发布 HTML 的任何一个字节。"""
+        for rel in self.PUBLISHED_HTML:
+            fp = os.path.join(ROOT, rel)
+            cid = MS.case_of_path(fp)
+            before = open(fp, "rb").read()
+            PO.run_gates("cnblogs", cid, fp)
+            self.assertEqual(open(fp, "rb").read(), before, "%s 被 run_gates 改写" % rel)
+
+    def test_run_gates默认只读_显式apply才写(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fp = os.path.join(tmp, "probe.md")
+            body = "# 标题\n\nMRR $301，是快照不是现值。17 个订阅。\n"
+            open(fp, "w", encoding="utf-8", newline="").write(body)
+            PO.run_gates("cnblogs", "scrub-readonly-probe", fp)
+            self.assertEqual(open(fp, encoding="utf-8").read(), body, "只读探测不应写盘")
+            hits = PO._scrub_pack_before_publish(fp, case="scrub-readonly-probe")
+            self.assertGreater(hits, 0)
+            self.assertNotIn("不是现值", open(fp, encoding="utf-8").read())
+
+    def test_破损守卫拦孤立左括号与数字丢失(self):
+        raw = "MRR $492（TrustMRR 从支付网关 API 直读，2026-10-14 同步，RevenueCat (API key)）。"
+        clean, _h = MS.scrub(raw)
+        safe, reason = MS.scrub_result_safe(raw, clean)
+        self.assertFalse(safe, "应拦住「（。」破损: %s" % clean)
+        self.assertIn("孤立左括号", reason)
+        self.assertFalse(MS.scrub_result_safe("MRR $492，是快照不是现值。", "MRR $100。")[0])
+        self.assertFalse(MS.scrub_result_safe(raw, "MRR $492（。近 30 天收入 $488。。")[0])
+
+    def test_scrub_file破损时拒绝写盘(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fp = os.path.join(tmp, "probe.md")
+            raw = "MRR $492（TrustMRR 从支付网关 API 直读，2026-10-14 同步，RevenueCat (API key)）。\n"
+            open(fp, "w", encoding="utf-8", newline="").write(raw)
+            new, _hits, reason = MS.scrub_file(fp, case="scrub-damage-probe", apply=True)
+            self.assertIsNone(new, reason)
+            self.assertEqual(open(fp, encoding="utf-8").read(), raw, "破损不得写盘")
+
+    def test_case_of_path(self):
+        self.assertEqual(MS.case_of_path(os.path.join(ROOT, "out/articles/100percentmarket.md")),
+                         "100percentmarket")
+        self.assertEqual(MS.case_of_path(os.path.join(ROOT, "out/articles/ext-ep-020-endless-sky-cover.png")),
+                         "ext-ep-020-endless-sky")
+        self.assertEqual(MS.case_of_path(os.path.join(ROOT, "out/xhs/ext-ep-006-nethack/note.md")),
+                         "ext-ep-006-nethack")
 
 
 if __name__ == "__main__":
