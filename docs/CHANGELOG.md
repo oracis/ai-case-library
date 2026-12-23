@@ -2684,3 +2684,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 全库查 `tc_state` 仅 `data/yun_finalize.json` 有实际状态数据（其余为脚本代码与文档引用）；对照 `ledger.db` 腾讯云 64 行，发现 29 个 case 此前**缺 `tc_state` 字段**（其中 4 个连 JSON 条目都没有：`klar`、`sleek-design`、`anyapi`、`downconvert-sketchup-files`）。
 - 按同一流程补齐：29 条 `tc_state` 取 db `state`（27 `published` / 1 `rejected` / 1 `draft`），`tc_state_at` 取 `(published_at or updated_at)[:16]`；未改 `tc_article`/`tc_draft` 等既有字段。
 - 验收：db 腾讯云 **64/64** 行在 `yun_finalize.json` 均有 `tc_state` 且与真值一致，差异 **0**；JSON 往返格式一致、行尾 2202 文件 0 警告，七道闸全过。
+
+### 补记（12-23，用户「那 3 条和 2 条也按同样流程对一遍」）
+
+- **`publish_manifest.json` 3 条 `draft_saved` 按 db 真值对齐**：`easymix` → `draft` 且清残留 `draft_id=353117`（四次驳回草稿号已在 `note` 留证）；`refactoringui` → `published` 并补 `remote_id=2806327`、`published_at=2026-12-09 13:01:55`、`url=https://cloud.tencent.com/developer/article/2806327`；`sleek-design` → `draft`（编辑器地址与 db 一致，保留）。`draft_saved` 旧枚举自此清零。
+- **`yun_finalize.json` 2 条字段对齐**：`shipfast.tc_article` `2772404→2772402`（#118 对账已更正，历史 `tc_note` 留证不改）；`upvoty.tc_draft` `""→338085`（#118 对账确认）。
+- **连带清掉上轮补齐暴露的 7 处同型差异**：`klar`/`anyapi`/`downconvert-sketchup-files` 补 `tc_article`/`tc_draft`（db 真值）；`ext-ep-012-openra.tc_draft` 清串号 `338084`（db 11-20 已裁定该号实属 sleek-design）。
+- 验收：`publish_manifest.tencentcloud.state`、`yun_finalize.tc_state`/`tc_article`/`tc_draft` 与 db 腾讯云 **64/64 行全部零差异**；两份 JSON 往返格式一致、行尾 2202 文件 0 警告，七道闸全过。
