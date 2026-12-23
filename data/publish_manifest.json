@@ -1483,10 +1483,10 @@
     "tencentcloud": {
       "at": "2026-11-25 09:05",
       "attempt": 0,
-      "draft_id": "353117",
+      "draft_id": "",
       "note": "11-25 提交成功 articleId=2792910（草稿 351973）；匿名公开页 404 ⇒ 按三态落 auditing，待审核通过回读转 published ‖ [2026-11-25 13:00 对账] 改稿重发的 2793275 也被驳回（内容包含广告/引流信息，驳回摘要引用正文第一段产品自我介绍）⇒ state=draft、清 remote_id 以便重发；旧稿 2792910 同因驳回，两条 articleId 都留档 ‖ [2026-11-26] 第三次驳回 article 2794842（管理态 rejected，理由仍是广告/引流，摘要引用改后首句）⇒ 产品名本身触发，不再重试。 ‖ [2026-11-26 改稿] 产品名写法已改（首句品牌定义→中性工程切入，正文不再出现 easyMix 品牌名）；修正上一轮误写的非法 state=rejected→draft、清残留 remote_id=2794842（article 号留在本行追溯）。改稿后可重发，是否真发由用户确认。 ‖ [2026-11-26 第四次驳回] 草稿 353117 → 文章 2794871 第四次驳回（广告/引流，摘要引用改后新首句）⇒ 不再重试；补账（发布命令 SIGTERM 未写台账）。要再发须先删 2794871 并彻底改写法。",
       "remote_id": "",
-      "state": "draft_saved",
+      "state": "draft",
       "title": "从分轨到母带：一次上传出成品的混音链路怎么搭",
       "url": ""
     },
@@ -4350,9 +4350,11 @@
       "attempt": 0,
       "draft_id": "343506",
       "error": "| longtail_key=refactoringui-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'先有受众，后做书：一个写给程序员的设计书是怎么卖起来的', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338082'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过） ‖ [11-09 #122] 338082 被误删后重建：新 draft_id=343506，平台 plain 2420 字、本地 42 行正文 100%% 命中、title 与本地 h1 一致（旧稿不可恢复，本地 drafts/newbatch/tencentcloud/refactoringui.md 为源）",
-      "state": "draft_saved",
+      "state": "published",
       "title": "卖给开发者的设计书：没有试用层的内容产品怎么定价与交付",
-      "url": "https://cloud.tencent.com/developer/article/write-new?draftId=343506"
+      "url": "https://cloud.tencent.com/developer/article/2806327",
+      "remote_id": "2806327",
+      "published_at": "2026-12-09 13:01:55"
     },
     "zhihu": {
       "at": "2026-11-22 10:55:35",
@@ -4647,7 +4649,7 @@
       "at": "2026-11-09 21:32:35",
       "attempt": 0,
       "error": "| longtail_key=sleek-design-2026-10-30-1 ‖ [11-09 #118 腾讯云对账] published ⇒ draft。变更：state:'published'→'draft', title:''→'三周搭出来的 AI 设计工具：零付费营销是怎么起量的', url:'https://cloud.tencent.com/developer/article/write-new?draftId=338084'→''。（判据只看平台接口：已发布 hostStatus=2 / 草稿箱 getUserArticleDrafts；降级行清空 remote_id 是必须的 —— check_dupe 把非空 remote_id 当已发过）",
-      "state": "draft_saved",
+      "state": "draft",
       "title": "生成一整套风格一致的界面：设计 token、中间表示与多目标导出",
       "url": "https://cloud.tencent.com/developer/article/write-new?draftId=338084"
     },

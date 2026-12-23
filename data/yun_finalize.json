@@ -6,7 +6,7 @@
   },
   "upvoty": {
     "al_draft": "1696290",
-    "tc_draft": "",
+    "tc_draft": "338085",
     "community": "云原生",
     "cover_url": "",
     "updated": "2026-10-28 20:42:43",
@@ -27,7 +27,7 @@
     "al_published_at": "2026-10-30 12:15:00",
     "tc_draft": "338031",
     "tc_state": "published",
-    "tc_article": "2772404",
+    "tc_article": "2772402",
     "tc_published_at": "2026-10-30 12:50:00",
     "note": "阿里云软文换技术稿后发表；tc 338031 已发表（审核中）",
     "tc_note": "发表被「请选择文章标签」拦 → 用户授权自拟标签 → React value setter + input 事件 + onKeyDown Enter 实际已建 chip（前端框架/next.js/前端/React/Next.js/SaaS 共 6 个，早期判据选择器 tag-item 写错漏检）；确认发布后弹「发布成功！文章正在审核中，审核通过前仅自己可见」，article 2772404",
@@ -360,7 +360,7 @@
     "published_at": null
   },
   "ext-ep-012-openra": {
-    "tc_draft": "338084",
+    "tc_draft": "",
     "tc_article": "2785068",
     "updated": "2026-11-16 09:58:19",
     "tc_state": "published",
@@ -967,7 +967,9 @@
   },
   "klar": {
     "tc_state": "published",
-    "tc_state_at": "2026-11-11 08:49"
+    "tc_state_at": "2026-11-11 08:49",
+    "tc_article": "2781011",
+    "tc_draft": "338080"
   },
   "sleek-design": {
     "tc_state": "draft",
@@ -975,10 +977,14 @@
   },
   "anyapi": {
     "tc_state": "published",
-    "tc_state_at": "2026-12-04 07:49"
+    "tc_state_at": "2026-12-04 07:49",
+    "tc_article": "2801529",
+    "tc_draft": "357381"
   },
   "downconvert-sketchup-files": {
     "tc_state": "published",
-    "tc_state_at": "2026-12-22 16:29"
+    "tc_state_at": "2026-12-22 16:29",
+    "tc_article": "2818056",
+    "tc_draft": "367570"
   }
 }
