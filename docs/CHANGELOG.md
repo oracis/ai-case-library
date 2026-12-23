@@ -2671,5 +2671,5 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 ### 补记（12-23，用户「提交，推远端」：yun_finalize 存量 tc_state 对齐）
 
 - 承上条顺带全表对账：`data/yun_finalize.json` 中另有 10 条 `tc_state` 停在 `draft`，而 `ledger.db` 同 case 腾讯云已 `published` 且 `tc_article` 与 `remote_id` 逐条相符（`flodesk`、`refactoringui`、`ext-ep-009-lichess`、`magicslides-app`、`ext-ep-014-the-battle-for-wesnoth`、`ext-top-arcade-78`、`advanced-gsc-mcp`、`ext-ep-016-supertuxkart`、`ext-ep-017-shattered-pixel-dungeon`、`tool-site-teardown`）。
-- 只改 JSON 镜像、不动 db：10 条 `tc_state: draft→published`，其中 9 条 `tc_state_at` 同步为 db `published_at` 的前 16 位（`ext-ep-009-lichess` 原值与 db 一致无需改）。`harperai` 虽 `tc_article=2803547` 但 db 仍 `draft`，保持不动；其余 4 条反向/其他状态漂移（`gojiberryai`、`autoreels-ai`、`easymix`、`stan`、`ext-ep-019-vvvvvv`）属历史存量、本轮未动。
+- 只改 JSON 镜像、不动 db：10 条 `tc_state: draft→published`，其中 9 条 `tc_state_at` 同步为 db `published_at` 的前 16 位（`ext-ep-009-lichess` 原值与 db 一致无需改）。`harperai` 虽 `tc_article=2803547` 但 db 仍 `draft`，保持不动；其余 5 条反向/其他状态漂移（`gojiberryai`、`autoreels-ai`、`easymix`、`stan`、`ext-ep-019-vvvvvv`）属历史存量、本轮未动。
 - 验收：JSON 合法、10 条 `tc_state/tc_state_at/tc_article` 与 db 真值逐字段一致，七道闸全过。
