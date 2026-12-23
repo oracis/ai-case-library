@@ -178,6 +178,9 @@ def scrub(text, is_html=False):
     if not hits:
         return text, 0
     work, holds = _without_comments(text)
+    # 代码保护单一源：围栏/行内代码（及 HTML <code>）内的注释与字符串不是文案，
+    # 不参与红线改写；保护在注释占位之后、还原在注释还原之前，两个 sentinel 互不冲突。
+    work, code_holds = protect_code(work, html=is_html)
     before = work.split("\n")
     if is_html:
         # 整段 <p> 只在「不含指标数字」时才删；含数字的段落交给后续 RULES
@@ -224,7 +227,7 @@ def scrub(text, is_html=False):
     else:
         lines = [_TAIL_JUNK.sub("", _collapse_punct(x)) for x in lines]
     work = "\n".join(lines)
-    return _restore(work, holds), hits
+    return _restore(restore_code(work, code_holds), holds), hits
 
 
 # ── 2026-12-23 批量 scrub 排除范围（红线 #13 读函数不许写盘 / #35 已发布的不管）──
@@ -552,14 +555,21 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 CODE_SENTINEL = "\x00CODE%d\x00"
 
 
-def protect_code(text):
-    """把围栏/行内代码换成占位符，返回 (保护后文本, 原文列表)。"""
+# 只保护 <code>：本项目 <pre> 有两种用法——公众号 teardown 的代码块内容全在 <code> 里，
+# 而小红书 out/xhs/index.html 用裸 <pre> 包裹普通正文排版；若一并保护会漏洗正文红线。
+_HTML_CODE_RE = re.compile(r"<code\b[^>]*>.*?</code>", re.S | re.I)
+
+
+def protect_code(text, html=False):
+    """把围栏/行内代码（html=True 时含 <code>）换成占位符，返回 (保护后文本, 原文列表)。"""
     keep = []
 
     def stash(m):
         keep.append(m.group(0))
         return CODE_SENTINEL % (len(keep) - 1)
 
+    if html:
+        text = _HTML_CODE_RE.sub(stash, text)
     text = FENCE_RE.sub(stash, text)
     text = INLINE_CODE_RE.sub(stash, text)
     return text, keep

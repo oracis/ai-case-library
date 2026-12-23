@@ -2631,3 +2631,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **代码保护单一源**：`scripts/meta_scrub.py` 承接原 `katex_money_fix` 的围栏/行内代码保护逻辑（`FENCE_RE`、`INLINE_CODE_RE`、`CODE_SENTINEL`、`protect_code()`、`restore_code()`），并新增 `money_rewrite(text)` → `(新文本, 替换次数)`，一次完成「保护代码 → 金额改写 → 还原代码」；`katex_money_fix` 保留兼容别名，改写与扫描均委托单一源。
 - **修掉既有差异**：`gen_case_drafts.money_text` 改为委托 `MS.money_rewrite()`，不再把行内代码里的 SQL 占位符 `WHERE user_id = $1`（`drafts/newbatch/tencentcloud/cod-dex.md`）误改写成 `1 美元`；`katex_money_fix.scan_file()` 同步沿用代码保护，`publish_one._gate_katex` 不把代码里的 `$1` 当遗留金额。
 - **验收**：全库 75549 行复验两函数结果不一致 **1 → 0**、区间金额病句 **0**；`cod-dex.md` 的 `` `... user_id = $1` `` 两条函数均原样保留且 `scan_file()` 命中 0；`scripts/test_meta_scrub.py` 新增 `test_代码保护单一源`（覆盖行内代码、围栏代码、保护/还原可逆、`scan_file` 跳过代码，共 **49 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「可以，按这个顺序改，先改 scrub」）
+
+- **正文 scrub 接代码保护单一源**：`scripts/meta_scrub.py` 的 `scrub()` 在 `_without_comments()` 之后调 `protect_code(work, html=is_html)`，末尾先 `restore_code()` 再 `_restore()`，两个 sentinel（`\x00CODE%d\x00` / `\x00%d\x00`）互不冲突；`protect_code()` 扩展 `html=True` 分支保护 `<code>`。
+- **裸 `<pre>` 不保护的实测依据**：全库 `<code>` 59 块均为真实代码/命令；`<pre>` 分两类——公众号 teardown 的代码块内容全部包在 `<code>` 内（`<code>` 外文本为空），而 `out/xhs/index.html` 用 74 个裸 `<pre>` 包裹小红书普通正文排版。若把 `<pre>` 一并保护会漏洗正文红线（`scan` 残留 2 处），故只保护 `<code>`。
+- **验收**：代码内红线句原样保留、代码外照常清洗且指标数字零丢失；全库 1493 文件 `scrub_result_safe` 破损 **0**、数字丢失 **0**、`scan` 残留 **0**；`scripts/test_meta_scrub.py` 新增 `TestScrubCodeProtection` 2 项（共 **51 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。下一步按序处理 `strip_money_tokens()`。
