@@ -140,6 +140,23 @@ def _parse_section(raw):
     return ""
 
 
+def _safe_scrub(text):
+    """meta_scrub 单一源 + 写盘前破损守卫（2026-12-23）：改写引入残句则回退原文。
+
+    返回 (new_text, hits, reason)。与 publish_one._scrub_pack_before_publish /
+    meta_scrub.scrub_file 同口径：`hits=0` 且 `reason` 非空表示被守卫拦下，
+    原文原样保留，绝不把「（。」「TrustMRR 的，」这类病句带进成稿。
+    """
+    import meta_scrub as MS
+    new, hits = MS.scrub(text)
+    if not hits:
+        return text, 0, ""
+    safe, reason = MS.scrub_result_safe(text, new)
+    if not safe:
+        return text, 0, reason
+    return new, hits, ""
+
+
 def section_prompt(platform, case, headings, idx, attempt=1, prev_n=0,
                    bad_nums=None, bad_words=None):
     heads = "\n".join("%d. %s" % (i + 1, h) for i, h in enumerate(headings))
@@ -162,7 +179,6 @@ def section_prompt(platform, case, headings, idx, attempt=1, prev_n=0,
 def _gen_one_section(platform, case, headings, idx, fn, force_short=0):
     """生成单节：解析→scrub→硬红线→数字守卫→字数下限→套话检查，坏则只重试本节。"""
     import gen_platform_md as GM
-    import meta_scrub as MS
     calls = 0
     prev_n = force_short or 0
     bad_nums = None
@@ -185,7 +201,7 @@ def _gen_one_section(platform, case, headings, idx, fn, force_short=0):
             prev_n, bad_nums, bad_words = 0, None, None
             continue
         body = _scrub(body)
-        body, _h = MS.scrub(body)
+        body, _h, _sr = _safe_scrub(body)
         ghosts = check_numbers(body, case)
         if ghosts:
             last_err = "出现素材里没有的数字"
@@ -211,7 +227,6 @@ def _gen_one_section(platform, case, headings, idx, fn, force_short=0):
 def _expand_sections(platform, case, headings, fn):
     """按节并行扩写（fast 默认路径）。返回 (md, info)。"""
     import gen_platform_md as GM
-    import meta_scrub as MS
     from concurrent.futures import ThreadPoolExecutor
     n_sec = len(headings)
     bodies = [None] * n_sec
@@ -247,7 +262,7 @@ def _expand_sections(platform, case, headings, fn):
         i, err = bad
         return None, {"error": "第 %d 节扩写失败：%s" % (i + 1, err), "calls": total_calls}
     md = assemble(platform, case, bodies)
-    md, scrub_hits = MS.scrub(md)
+    md, scrub_hits, _sr = _safe_scrub(md)
     n = GM.body_char_count(md)
     if n < GM.MIN_THICK_CHARS:
         # 挑出偏短的节，只重写这些节一次（仍并行），凑不够就如实失败
@@ -261,7 +276,7 @@ def _expand_sections(platform, case, headings, fn):
                 return None, {"error": "第 %d 节补写失败：%s" % (i + 1, err),
                               "calls": total_calls}
             md = assemble(platform, case, bodies)
-            md, h2 = MS.scrub(md)
+            md, h2, _sr = _safe_scrub(md)
             scrub_hits += h2
             n = GM.body_char_count(md)
     if n < GM.MIN_THICK_CHARS:
@@ -282,7 +297,7 @@ def _expand_sections(platform, case, headings, fn):
                 if GM.body_char_count(md_c) >= GM.MIN_THICK_CHARS:
                     bodies = new_bodies
                     md = md_c
-                    md, h2 = MS.scrub(md)
+                    md, h2, _sr = _safe_scrub(md)
                     scrub_hits += h2
                     n = GM.body_char_count(md)
         except Exception as e:
@@ -598,11 +613,10 @@ def expand_with_llm(platform, case, thin_md, llm=None):
         bodies = [_scrub(b) for b in bodies]
         # ② 用户硬红线：碰见就改掉（单一源 meta_scrub.scrub），不是废稿重试。
         #    数字守卫（③）仍独立——编数字不能被"改措辞"掩盖，必须重试。
-        import meta_scrub as MS
         scrubbed = []
         scrub_hits = 0
         for b in bodies:
-            cb, h = MS.scrub(b)
+            cb, h, _sr = _safe_scrub(b)
             scrubbed.append(cb)
             scrub_hits += h
         bodies = scrubbed
@@ -656,7 +670,7 @@ def expand_with_llm(platform, case, thin_md, llm=None):
                 deai_info = {"deai": "skip", "reason": "模块异常：%s" % e}
         md = assemble(platform, case, bodies)
         # ⑥ 成稿全文兜底：模板 opening/closing 万一有红线词，统一走 meta_scrub 改掉
-        md, h2 = MS.scrub(md)
+        md, h2, _sr = _safe_scrub(md)
         scrub_hits += h2
         n = GM.body_char_count(md)
         if n < GM.MIN_THICK_CHARS:                    # meta_scrub 删字后仍须够厚
