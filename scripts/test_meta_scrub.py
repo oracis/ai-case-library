@@ -787,5 +787,36 @@ class TestScrubCodeProtection(unittest.TestCase):
         self.assertEqual(MS.scrub_result_safe(src, new), (True, ""))
 
 
+class TestStripMoneyCodeProtection(unittest.TestCase):
+    """2026-12-23 第 2 档：strip_money_tokens 接代码保护单一源。"""
+
+    def test_代码内金额原样保留且代码外照常清除(self):
+        src = ("SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99`；"
+               "定价 242 美元、262 个活跃订阅。\n"
+               "```js\nconst arr = [$5,014, 99];\n```\n"
+               "月流水 $36M 美元。")
+        out = MS.strip_money_tokens(src)
+        self.assertIn("price = $1 AND cost = $19.99`", out)
+        self.assertIn("const arr = [$5,014, 99];", out)
+        self.assertNotIn("242 美元", out)
+        self.assertNotIn("$36M", out)
+        self.assertIn("262 个活跃订阅", out)
+        self.assertEqual(MS.damage_signals(out), [])
+
+    def test_html_code保护与三条下游链路继承(self):
+        import gen_platform_md as GM
+        import make_article as MA
+        import tt_compliance as TC
+        html = "<p>定价 $36M 美元</p><code>price = $19.99</code>"
+        self.assertIn("<code>price = $19.99</code>", MS.strip_money_tokens(html, html=True))
+        self.assertNotIn("<code>price = $19.99</code>", MS.strip_money_tokens(html))
+        src = "SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99`；定价 242 美元、262 个活跃订阅"
+        for fn in (GM._no_money, MA.strip_title_money, TC.strip_money):
+            out = fn(src)
+            self.assertIn("price = $1 AND cost = $19.99`", out, fn.__qualname__)
+            self.assertNotIn("242 美元", out, fn.__qualname__)
+            self.assertIn("262 个活跃订阅", out, fn.__qualname__)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
