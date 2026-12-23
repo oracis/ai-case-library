@@ -2554,3 +2554,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 ### 补记（09:58，用户「其实是把 .miora 也提交」）
 
 - 延续 #388「`.miora` 画布伴随文件入库」口径，把本轮展示两张扫码二维码产生的伴随文件 `全平台发布-2.miora` 一并提交进 main；覆盖 #385「`.miora` 不提交」的旧口径（本条正文原「不提交」表述以此补记为准）。未改动任何台账或业务文件。
+
+## #393 批量 scrub 排除范围固化 + 读写分离 + 破损守卫（12-23，用户「批量 scrub 的排除范围怎么定，给个规则」→「按这个规则改代码并补单测」）
+
+- **根因**：#392 提交前发现的 5 份已发布 `out/articles/*.html` 来源句被删、留下「（。」破损，并非 `meta_scrub.py --apply` 所为（CLI 本就只扫 `drafts/`），而是把 `publish_one.run_gates()` 当只读探测扫候选闸时，其开头无条件调 `_scrub_pack_before_publish(pack)` 写回产物，同时踩红线 #13「读函数不许写盘」与 #35「已发布的不管」。
+- **五条规则（单一源 `scripts/meta_scrub.py`）**：① 白名单目录——仓库内只允许 `drafts/` 与「本次待发 pack」的 `out/`，`data/`/`docs/`/`.selftest_backup/`/`.git/`/`tmp/` 禁写；② 状态真值优先于路径——`data/ledger.db`（只读 URI）+ `data/*_published.json` 命中 `published` 即硬跳过，且 `out/` 下已 `git ls-files` 入库的历史产物同样判已发布（覆盖 4 个未在台账登记姓名的历史 case）；③ `out/` 默认只读，仅显式 `pending=True` 且未发布、未入库才放行；④ 写盘前破损守卫 `scrub_result_safe()` 锁死指标数字不丢、不新增孤立左括号（`（。`）与连号标点；⑤ CLI 默认 dry-run、`--apply` 输出命中与跳过统计，不碰台账。统一写盘入口 `scrub_file()` 收口范围校门、改写、守卫与 `newline=""`。
+- **发布侧读写分离**：`publish_one.run_gates(..., apply_scrub=False)` 默认只读探测不写盘；`_scrub_pack_before_publish(pack, case=case)` 委托 `meta_scrub.scrub_target_allowed` / `scrub_file` 单一源、JSON 仍只改 `title/body/desc/content`；仅在 `publish_one` 真发分支（`--yes` 且闸全过后）显式清洗写盘，若清洗后重跑闸不过则拦下不发布。
+- **验收**：`scripts/test_meta_scrub.py` 新增 `TestScrubScope` 7 项（共 24 项 OK），钉死目录白名单、5 份真实已发布 HTML 双路径跳过、`run_gates` 逐字节不改这 5 份、默认只读/显式 apply、破损守卫拦「（。」与数字丢失、仓库内 `case_of_path` 推断；`scripts/test_publish_one.py` 66 项 OK；`meta_scrub.py` dry-run 命中 3 个未发布草稿、跳过 239 个全因「case 已发布」、破损守卫误伤 0。全量 `run_all_tests.py` 因本轮 9222/9223/9224/9228 CDP 浏览器 hold 到期退出，`test_bilibili_publish` 反复「拉已发表列表失败」耗时 47min，已停掉未计验收，与本次改动无关。
