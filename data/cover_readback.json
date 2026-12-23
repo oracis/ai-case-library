@@ -216,6 +216,15 @@
    "state": "unknown"
   }
  },
+ "cod-dex": {
+  "tencentcloud": {
+   "at": "2026-12-23 16:45:31",
+   "evidence": "线上文章 2819109 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/3787f4a8e8adc09fa5c5285a901777a5.jpg",
+   "remote_id": "2819109",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "coral": {
   "tencentcloud": {
    "at": "2026-11-17 10:36:57",
