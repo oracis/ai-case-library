@@ -52,6 +52,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import atomicio                      # noqa: E402
+import meta_scrub as MS              # noqa: E402  指标数字单一源
 
 CASES_PATH = os.path.join(ROOT, "data", "cases.json")
 BACKUP_DIR = os.path.join(ROOT, "_backups", "jargon-2026-11-05")
@@ -299,12 +300,7 @@ def _digits(s):
     `last_30d_revenue` 换成「近 30 天收入」后少了一个 `30`，整个 apply 被误判成
     「改动了数字」而中止。要守的不是「字符串里每个数字」，而是「读者会去核对的
     那些数字」—— 金额、比例、日期、有效订阅数这类带单位的数。"""
-    out = []
-    out += re.findall(r"[$¥€£]\s?[\d,.]+", s)
-    out += re.findall(r"[\d,.]+%", s)
-    out += re.findall(r"20\d{2}-\d{2}-\d{2}", s)
-    out += re.findall(r"[\d,]+\.\d+", s)
-    return out
+    return MS._METRIC_NUM.findall(s) + re.findall(r"20\d{2}-\d{2}-\d{2}", s)
 
 
 def residual_after_scrub(cases):

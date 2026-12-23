@@ -2612,3 +2612,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **全库真实语料漏网**：`meta_scrub._METRIC_NUM` 未覆盖裸容量 `5GB` / `9 GB` / `1.5 GB` / `500 TB`（38 处，`data/inbox_archive.json`、`data/longtail_sync.json`、`drafts/newbatch/tencentcloud/ext-ep-020-endless-sky.md`）与中文量级 `3 千` / `4 千` / `6 千`（5 处，`data/cases.json`、`3ak-track-field.md`），合计 40 个 token。
 - **修法**：`_METRIC_NUM` 数字分支补 `千` 与 `GB|MB|TB`（裸数字即可，不再要求货币符号前缀），同步锁死 `scrub_result_safe()` 与 HTML 整段删判据；另修 `scrub()` 兜底 `TAIL_RE` 的跨数字单位拆分——若整从句删除会丢 `_METRIC_NUM`，改为按标点只删其中「带红线词且不含指标数字」的子从句，保证保数字与红线归零同时成立。
 - **验收**：全库 `data`/`drafts`/`out` 真实语料中上述数字形态未覆盖 **40 → 0**；512 个待清洗文件破损拦截 **0**、数字丢失 **0**、`scan` 残留 **0**；`test_meta_scrub.py` 扩展 `test_扩展指标数字口径`（18 条样本含裸容量/「千」+ 同句红线保数字断言，共 **42 项 OK**），其余 12 个单测全绿（17/82/113/17/41/91/148/14/22/87/66/77），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。第 3 档（检测类脚本金额口径统一）未动。
+
+### 补记（12-23，用户「第 3 档也一起修了」→ 检测类金额口径统一、数字守卫委托单一源）
+
+- **金额检测单一源**：`scripts/meta_scrub.py` 新增 `MONEY_DETECT`——只认「钱」（货币符号+数字+可选量级、数字+可选量级+货币单位/代码、币种代码前置、数字与 MRR/ARR 互为语境、模糊巨额），不把「262 个活跃订阅」「100 万用户」「5 万个招聘页」「5GB」「3 千」等规模/容量误判为标题带金额；收入词/月入等语境由各检测脚本按需叠加。
+- **九处检测口径收敛**：`publish_guard.TITLE_MONEY`、`case_name.MONEY_PAT`（叠加独立 MRR/ARR 口径词）、`cover_audit.MONEY`、`prepublish_check.MONEY_RE`、`bili_title_audit.MONEY_RE`、`audit_cover_title.MONEY`、`fix_draft_titles.MONEY_RE`、`bilibili_publish.TITLE_MONEY_RE`、`csdn_rules.TITLE_BLOCK`「标题带金额」与 `platform_tone.tone_issues` 统一委托 `MONEY_DETECT`；顺手去掉 `cover_audit` 与 `bilibili_publish` 语境分支里把「100 万用户」误判成金额的量词漏洞。
+- **数字守卫单一源**：`scrub_jargon._digits` 委托 `meta_scrub._METRIC_NUM`（保留日期识别），补齐此前漏守的 13 类业务指标（倍数、活跃订阅、用户、裸容量、「千」、千分位等），仍不把 `last_30d_revenue` 的字段名 `30` 算作业务数字。
+- **验收**：24 条金额样本在 9 处检测口径 **漏拦 0**；27 条业务数字/规模/品牌名样本 **误拦 0**（原各口径漏拦 6~17/24、部分误拦「100 万用户」）；`test_meta_scrub.py` 新增 `TestMoneyDetectTargets` 3 项（共 **45 项 OK**），其余单测全绿（82/12/10/148/17/17/17/66/113/41/14/22/87，含 `prerender` 91、`make_article` 87），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。

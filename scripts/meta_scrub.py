@@ -244,6 +244,22 @@ _METRIC_NUM = re.compile(
     r"|\d[\d,\.]*\s*(?:美元|万|亿|千|元|MRR|ARR|户|个?活跃订阅|个?订阅|个?付费用户"
     r"|位?用户|人|家|款|档|次|倍|x|X|GB|MB|TB|K|M|B|USD|CNY|RMB|EUR|%)"
     r"|(?<!\d)\d{1,3}(?:,\d{3})+(?!\d))")
+
+# 金额检测单一源（2026-12-23 第 3 档）：只认「钱」，不把「262 个活跃订阅」
+# 「100 万用户」「5 万个招聘页」「5GB」等规模/容量误判成标题带金额。
+# 收入词/月入等语境由各检测脚本按需叠加，不进本判据。
+_MONEY_UNIT = r"(?:美元|美金|美刀|块钱|元(?!素|数据)|人民币|USD|CNY|RMB|EUR|GBP)"
+_MONEY_SCALE = r"(?:[KMB]|万|亿|千)"
+MONEY_DETECT = re.compile(
+    r"(?:"
+    r"\\?[$¥€£￥]\s*\d[\d,\.]*(?:\s*" + _MONEY_SCALE + r")?(?![A-Za-z])"
+    r"|\d[\d,\.]*\s*(?:" + _MONEY_SCALE + r"\s*)?" + _MONEY_UNIT + r"(?![A-Za-z])"
+    r"|\b(?:USD|CNY|RMB|EUR|GBP)\s*\d[\d,\.]*(?:\s*" + _MONEY_SCALE + r")?\b"
+    r"|\d[\d,\.]*\s*(?:" + _MONEY_SCALE + r"\s*)?(?:MRR|ARR)\b"
+    r"|\b(?:MRR|ARR)\s*(?:\\?[$¥€£￥]\s*)?\d[\d,\.]*(?:\s*" + _MONEY_SCALE + r")?\b"
+    r"|(?:百万|千万|十万|亿)\s*(?:年薪|美元|美金|元)"
+    r"|(?:几|数|十几|几十|上百|上千)\s*[百万千亿]?\s*(?:美元|美金|元|刀)"
+    r")", re.I)
 _DANGLING_BRACKET = re.compile(r"[（(]\s*[。，；：]")
 _PUNCT_RUN_CHECK = re.compile(r"[。，；：][ \t]*[。，；：]")
 # 删掉「支付网关 API 直读快照」等名词短语后残留的助词/介词+标点，如「来自 TrustMRR 的，方式是…」；

@@ -65,10 +65,12 @@ PUB_PORT = int(os.environ.get("CDP_BILI_PORT", 9223))
 BILI_TITLE_OVERRIDES = os.path.join(ROOT, "data", "bili_title_overrides.json")
 # 判据要「有货币符号」或「明确营收语境」，不能只看数字 ——
 # 「B2B 团队的 AI GTM」里的 B2、「盯 5 万个企业招聘页」里的 5 万都不是金额。
+import meta_scrub as MS  # noqa: E402  金额识别单一源
+
 TITLE_MONEY_RE = re.compile(
-    r"[\$￥€£¥]"                       # 货币符号
-    r"|(?:月收|年收|成交|流水|营收)"                # 营收语境词
-    r"|\d[\d.,]*\s*(?:万|亿)(?![个位条件件人台次份])"    # 30万 / 1.5亿，排除量词
+    MS.MONEY_DETECT.pattern
+    + r"|(?:月收|年收|成交|流水|营收)"              # 营收语境词
+    + r"|\d[\d.,]*\s*(?:万|亿)(?![个位条件件人台次份用户订阅粉条页])"  # 30万 / 1.5亿，排除规模量词
 )
 
 

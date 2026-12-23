@@ -28,7 +28,13 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MONEY_RE = re.compile(r"[$＄]\s?\d|\d+\s*(美元|美金|刀)|\bMRR\b|\bARR\b", re.I)
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import meta_scrub as MS  # noqa: E402  金额识别单一源
+
+MONEY_RE = re.compile(MS.MONEY_DETECT.pattern + r"|\b(?:MRR|ARR)\b", re.I)
 SEP_RE = re.compile(r"[：:，,——-]")
 
 

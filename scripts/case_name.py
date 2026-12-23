@@ -25,12 +25,17 @@ Show HN 又会重来。
 """
 from __future__ import annotations
 
+import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import meta_scrub as MS  # noqa: E402  金额识别单一源
 
 # ------------------------------------------------------------------ 判据
 #: 标题里不许出现的金额（2026-11-06 定，与 test_prerender「全库标题不含金额」
 #: 用的是同一份）。`prerender.MONEY_PAT` / `MONEY_WORD_PAT` 直接引用这里。
-MONEY_PAT = re.compile(r"[$¥€£￥]\s*\d|\b(?:MRR|ARR)\b", re.I)
+MONEY_PAT = re.compile(MS.MONEY_DETECT.pattern + r"|\b(?:MRR|ARR)\b", re.I)
 MONEY_WORD_PAT = re.compile(r"收入|营收|客单价|单价|定价|月费|年费|流水|买断")
 
 # ------------------------------------------------------------------ 剥离

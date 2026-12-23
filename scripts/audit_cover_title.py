@@ -41,7 +41,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 CJK = re.compile(r"[一-鿿]")
-MONEY = re.compile(r"[\$￥€£]\s*\d|\d\s*(美元|美金|刀|万)")
+import meta_scrub as MS  # noqa: E402  金额识别单一源
+
+MONEY = MS.MONEY_DETECT
 # 营销套话：过了机器门禁但不该直接发（实测智谱初稿 7/16 命中）
 FILLER = re.compile(r"神器|助您|助你|轻松|打造|速成|赋能|一站式|无忧")
 
