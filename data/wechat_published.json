@@ -930,5 +930,13 @@
     "published_appmsgid": "2247485236",
     "url": "https://mp.weixin.qq.com/s/_rGajB6JNaHUlAk3WZA4og",
     "note": "｜publish模式自动发表，新 appmsgid=2247485236；已发表列表命中 + 公开页登录态回读正文 1406 字"
+  },
+  "mausbot": {
+    "title": "桌面代理把重复操作做成订阅生意的形态拆解",
+    "status": "published",
+    "published_at": "2026-12-24 12:56",
+    "appmsgid": "100001602",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485251",
+    "verified_at": "2026-12-24 12:56"
   }
 }
