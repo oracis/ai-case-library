@@ -1972,22 +1972,48 @@
   "via": "cdp-9228",
   "ts": "2026-12-23 09:49:08"
  },
-  "cod-dex-2026-12-23-1": {
-   "case": "cod-dex",
-   "title": "交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控",
-   "platforms": {
-    "tencentcloud": {
-     "ok": true,
-     "draftId": "368223",
-     "articleId": "2819109",
-     "url": "https://cloud.tencent.com/developer/article/2819109",
-     "state": "published",
-     "published_at": "2026-12-23 16:45:31"
-    }
-   },
+ "cod-dex-2026-12-23-1": {
+  "case": "cod-dex",
+  "title": "交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "368223",
+    "articleId": "2819109",
+    "url": "https://cloud.tencent.com/developer/article/2819109",
+    "state": "published",
+    "published_at": "2026-12-23 16:45:31"
+   }
+  },
   "category": "人工智能",
   "cover": "https://case.ydtgo.top/covers/cod-dex.png",
   "via": "cdp-9228",
   "ts": "2026-12-23 16:40:43"
+ },
+ "ext-ep-020-endless-sky-2026-12-24-1": {
+  "case": "ext-ep-020-endless-sky",
+  "title": "Endless Sky，用文本定义星图的开源沙盒",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1776202",
+    "url": "https://developer.aliyun.com/article/new?edit=1776202#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-24 12:51:41"
+ },
+ "ext-ep-021-veloren-2026-12-24-1": {
+  "case": "ext-ep-021-veloren",
+  "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "368646",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=368646"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-24 12:58:23"
  }
 }

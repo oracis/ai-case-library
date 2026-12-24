@@ -2704,3 +2704,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **发表后自动拦截**：`scripts/publish_one.py` 在 `run()` 的发布子进程返回 0 后调 `_check_mirror_after_publish()`，复用 `ledger_mirror_check.run()` 同一口径只读全扫；漂移或异常均返回 1 拦截，并明确「文章可能已上线；拦截的是台账镜像，不是发表本身」+ `--apply` 修法。文件头补说明。
 - **CI 同口径**：`.github/workflows/ci.yml` 新增 `ledger_mirror` 步骤（`--check` + 6 项单测）并纳入 backend 汇总，防止绕过本地钩子。
 - **验收**：`test_publish_one` 新增 4 项（零差异放行 / 漂移拦截含修法 / 对账异常也拦 / 钩子与依赖清单已挂接），`test_publish_one test_ledger_mirror_check` 共 76 项 OK；真实台账 `--check` 64 行零差异、`install_hooks.py --check` 依赖齐备、行尾 2204 文件 0 警告。受控演练：临时把 `cod-dex.tc_state` 改成 `draft` 后，`.githooks/pre-commit` rc=1 且在第 6/7 道报 `draft → published`，`_check_mirror_after_publish()` 返回 1；还原后文件 sha256 与演练前一致。
+
+## #394 全平台发布 10 家 9 发 1 审 + 腾讯云新游戏稿 + 清理 4 条历史驳回（12-24，用户「全平台发布」→「继续」→ 截图「四个未通过怎么处理」）
+
+- 十平台档期（公众号/小红书/知乎走 AI case，其余 7 家走游戏线）：`publish_slot.py` 排期 + `publish_one --all --gen` 干跑定位缺口，按「见无稿先补稿再发」逐平台补齐产物后真发。
+- **已发 9 家（均按双回读判据落账）**：公众号 `mausbot`（草稿 appmsgid 100001602 → 真 id 2247485251，公开页 200 / 3.97MB / 标题与首尾段命中，管理员扫码完成）；B站一号 `ext-ep-019-vvvvvv`（54535039）；B站二号 `ext-ep-020-endless-sky`（54535002）；博客园 `ext-ep-020-endless-sky`（24065830，公开页 200 命中）；CSDN `ext-ep-020-endless-sky`（172997301，公开页 200 命中）；知乎 `podawaa`（2119412444560897298）；小红书 `picoo`；阿里云 `ext-ep-020-endless-sky`（草稿 1776202 → 1804850，过审后匿名 GET 200 / 66646B / 标题命中 / 无审核横幅）；腾讯云新稿 `ext-ep-021-veloren`（草稿 368646 → 2819782，匿名 GET 200 / 59053B / 标题命中 / 无横幅）。**头条 `ext-ep-020-endless-sky` 已提交待审核**（`auditing`，未计入 published）。
+- **补稿与产物**：第 20 期游戏仓缺母版，补 `D:/open-source-games/content/ep-020-endless-sky/article-free.md` 与 `scripts/_oneoff/build_game_pack.py`（标题单一源 `data/toutiao_titles.json`、专属封面、调性注释、全平台产物派生）；补第 20 期全平台 md/html、小红书 `picoo` 与知乎 `podawaa` 厚稿（LLM 扩写 + 来源元叙述清洗）；补 B站二号专属封面 `out/toutiao/ext-ep-020-endless-sky-b2/cover.png`。
+- **腾讯云新写游戏稿（源稿耗尽、不轮空）**：`ext-ep-021-veloren`「Veloren，用 Rust 拆分客户端与服务器的体素 RPG」，2771 字工程拆解（Cargo.toml 26 个 crate、specs ECS、wgpu 27、quinn QUIC、构建 profile 分层），事实全部核自官方仓库；ImageGen 生成专属封面（1920×1097、4.85MB、占位判据零命中）。
+- **腾讯云 4 条历史「未通过」清理（用户确认「清空这 4 条」）**：`2805764`（`stan`）与 `2792910`（`easymix`）系 12-08 用户裁定永久停手的黑名单稿；`2791861`（OpenRCT2）与 `2791816`（Mindustry）是旧版驳回残留，对应 case 均已改稿重发成功（2793279 / 2793283）。逐条调用 `delete-content`（`forever:0` 进回收站），页面回读「未通过 0」。
+- **台账收口**：CSDN `remote_id` 补 172997301；公众号 `mausbot` 本地标题回填为线上真标题「桌面代理把重复操作做成订阅生意的形态拆解」、`published_appmsgid=2247485251` 记在 `wechat_standalone.json`；`data/yun_finalize.json` 补末尾换行后 `ledger_mirror_check.py --apply` 对齐 2 处镜像差异，全表零差异。

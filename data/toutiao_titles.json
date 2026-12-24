@@ -92,6 +92,12 @@
   },
   "ext-ep-020-endless-sky": {
     "title": "Endless Sky，用文本定义星图的开源沙盒",
+    "xhs_title": "Endless Sky：文本星图沙盒",
     "summary": "GPL v3 的沙盒太空探索游戏，星系、货品、势力与任务由 data/ 下的文本数据定义，CMake presets 覆盖三平台构建，SDL2/SDL3 与系统库可切换。"
+  },
+  "ext-ep-021-veloren": {
+    "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+    "summary": "Rust 工作区按共享 ECS、QUIC 协议层、wgpu 客户端与独立世界生成拆分，提供单人内嵌服务与构建 profile 分层。",
+    "xhs_title": "Veloren：体素 RPG 的 Rust 架构"
   }
 }
