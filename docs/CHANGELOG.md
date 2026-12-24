@@ -2723,3 +2723,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **51CTO 网页端发布链路**：`scripts/_oneoff/cto_cdp_draft.py` 走 `blog.51cto.com/blogger/publish?old=1`（WuKong 编辑器），默认只建草稿并回读式样；修 `scripts/_oneoff/oschina_fix_body.py:esc_inline()` 支持行内 `code`→`<code>` 与 `**bold**`→`<strong>`，裸反引号/裸星号归零。实测踩坑并固化两点：① `#title` 由 Vue 双向绑定，JS value setter 不更新 `window.submitForm.title` / `$VM.title.titleValue`，自动保存把标题写回「无标题文章」，须真实键盘输入；② 发布是两步，点 `#submitForm`「确认」仅 `changeDialogData()` 写基础信息并移除 `baseinfo` 类，再点一次才发 `/blogger/publish`。发布前断言标题与「开源」分类，防 #37 错标题事故。
 - **回读与台账口径（红线 #18）**：51CTO `Veloren 的 Rust 工作区：客户端与服务器的职责边界`（`u_17834927/15202713`）文章管理按标题命中、登录态公开页正文完整，但状态「待审核」且匿名页为 EdgeOne JS 挑战；思否 `1190000048483411` 登录态可读、匿名页 `410 Gone`；OSCHINA `19852185`/`19852191` 仍驳回待编辑部回复。三平台均记 `auditing`、不写 `published_at`；`platform_posts` 新增 51CTO 行 8372、`longtail_sync.json` 增 `ext-ep-021-veloren-2026-12-24-4`，`ledger_mirror_check --check` 全表零差异。
 
+### 补记（12-24，用户「把 tmp 里的两张 PNG 一起归档到 docs/」）
+
+- 将画布引用的两张截图 `tmp/oschina_draft.png`（401154 B，sha256 `79dbb96b522e33bc…`）、`tmp/segmentfault_draft.png`（119708 B，sha256 `f134a6c2b01196b6…`）归档至 `docs/` 同名文件；`分析CSDN同步助手支持平台.miora` 内两处 `tmp/...` 引用同步改为 `docs/...`（396→398 B，NUL 结尾字符串、魔数与尾标记不变），画布可脱离 `tmp/` 打开。`tmp/` 原件保留，供 `tmp/oschina_draft.miora` 等临时画布继续引用。
+
