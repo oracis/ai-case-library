@@ -42,6 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import case_name as _CN                              # noqa: E402  金额判据单一源
+import meta_scrub as MS                              # noqa: E402  代码保护单一源
 from text_clean import clean_snapshot_marks          # noqa: E402
 
 CASE_DIR = "case"                 # 案例页所在的子目录
@@ -374,7 +375,6 @@ def _trim_dangling(s):
 
 def _safe_clip(s, out):
     """裁剪结果过破损守卫（单一源 meta_scrub）；破损就逐步退到干净前缀。"""
-    import meta_scrub as MS
     return MS.safe_clip_text(s, out, trailing=" ，,、；;：:·|｜—-–（(")
 
 

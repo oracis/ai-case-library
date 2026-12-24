@@ -70,9 +70,9 @@ class TestEscapeSwitch(unittest.TestCase):
         """逃生开关打开 ⇒ run() 内部把全部平台并成一条串行 lane。"""
         seen = []
 
-        def fake(platform, yes, extra, timeout, log_path):
+        def fake(platform, yes, extra, timeout):
             seen.append(platform)
-            return {"platform": platform, "rc": 0, "seconds": 0.0, "log": ""}
+            return {"platform": platform, "rc": 0, "seconds": 0.0}
 
         with mock.patch.dict(os.environ, {"CASE_LIB_PUBLISH_PARALLEL": "0"}), \
                 mock.patch.object(PP, "_run_platform", fake):
@@ -106,8 +106,7 @@ class TestYesGate(unittest.TestCase):
             cmds.append(list(cmd))
             return FakePopen(cmd, **kw)
 
-        with mock.patch.object(PP.subprocess, "Popen", fake_popen), \
-                mock.patch.object(PP, "LOG_DIR", tempfile.mkdtemp()):
+        with mock.patch.object(PP.subprocess, "Popen", fake_popen):
             rc, res = PP.run(["cnblogs"], yes=yes)
         self.assertEqual(rc, 0)
         return cmds
@@ -134,12 +133,12 @@ class TestHumanLane(unittest.TestCase):
         spans = []
         lock = threading.Lock()
 
-        def fake(platform, yes, extra, timeout, log_path):
+        def fake(platform, yes, extra, timeout):
             t0 = time.time()
             time.sleep(0.25)
             with lock:
                 spans.append((platform, t0, time.time()))
-            return {"platform": platform, "rc": 0, "seconds": 0.25, "log": ""}
+            return {"platform": platform, "rc": 0, "seconds": 0.25}
 
         with mock.patch.object(PP, "_run_platform", fake):
             rc, _ = PP.run(["wechat", "aliyun", "cnblogs"], yes=False)
@@ -156,12 +155,12 @@ class TestHumanLane(unittest.TestCase):
         spans = []
         lock = threading.Lock()
 
-        def fake(platform, yes, extra, timeout, log_path):
+        def fake(platform, yes, extra, timeout):
             t0 = time.time()
             time.sleep(0.25)
             with lock:
                 spans.append((platform, t0, time.time()))
-            return {"platform": platform, "rc": 0, "seconds": 0.25, "log": ""}
+            return {"platform": platform, "rc": 0, "seconds": 0.25}
 
         with mock.patch.object(PP, "_run_platform", fake):
             PP.run(["cnblogs", "zhihu", "csdn"], yes=False)
