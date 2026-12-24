@@ -8,7 +8,8 @@
 #   3/7 写入源（check_write_eol）         —— 看「原因」：open() 没给 newline=
 #   4/7 公众号回归（check_wechat_regress）—— #js_editor 整容器读写 / 短链少字符
 #   5/7 B站回归（test_bilibili_publish）  —— 发布幂等 / 认亲 / 表格转换，139 项
-#   6/7 真值闸（check_store_bypass）      —— 绕过 case_store/candidate_store 直写 data 真值
+#   6/7 真值闸（check_store_bypass + ledger_mirror_check）
+#                                         —— 绕过 store 直写真值 / 腾讯云 JSON 镜像与 db 漂移
 #   7/7 入口样板（check_bootstrap）       —— 新增脚本手写 ROOT/sys.path 样板（P1-1）
 #
 # 每道闸的详细说明见被调用脚本的文件头，这里只放「怎么修」。
@@ -178,6 +179,25 @@ if ! STORE_OUT="$($PY -X utf8 scripts/check_store_bypass.py --staged 2>&1)"; the
     exit 1
 fi
 echo "✓ [6/7] 真值闸 — $(printf '%s\n' "$STORE_OUT" | tr -d '\r' | tail -n 1)"
+
+# ⑥-b 腾讯云镜像对账（2026-12-23，#393 补记）：真值闸的「镜像面」。
+#   ledger.db 是唯一真值；yun_finalize.json / publish_manifest.json 与它漂移过
+#   十多轮（tc_state、tc_article、tc_draft、state、remote_id、draft_id）。
+#   每次提交都跑：只读、不到 0.1s，不按改动面跳过 —— 手工改账或发稿漏写镜像
+#   都能在提交前拦住，不会等下一轮才发现。
+if ! MIRROR_OUT="$($PY -X utf8 scripts/ledger_mirror_check.py --check 2>&1)"; then
+    echo "$MIRROR_OUT"
+    echo ""
+    echo "──────────────────────────────────────────────────────────"
+    echo "闸 6/7 未过：腾讯云 JSON 镜像与 ledger.db 真值不一致。"
+    echo "  · 修法 → python -X utf8 scripts/ledger_mirror_check.py --apply"
+    echo "    （按 db 全量修复 6 字段 + 写后重扫确认幂等；历史 note/留证不动）"
+    echo "  · 若 db 本身错了，先改 db 真值再 --apply，别直接改 JSON"
+    echo "  · 确认无关想跳过 → git commit --no-verify（后果自负）"
+    echo "──────────────────────────────────────────────────────────"
+    exit 1
+fi
+echo "✓ [6/7] 真值闸 · 镜像 — $(printf '%s\n' "$MIRROR_OUT" | tr -d '\r' | tail -n 1)"
 
 # ⑦ 入口样板闸（2026-12-14，P1-1）：新增脚本一律 `from _bootstrap import ...`，
 # 不许再手写 `__file__` 上跳两层 / `HERE` / `sys.path.insert` 样板（口径分叉 +

@@ -61,6 +61,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import ai_verify as A                                  # noqa: E402
 import atomicio                                        # noqa: E402
 import clean_title_caliber as C                         # noqa: E402
+import meta_scrub as MS                                 # noqa: E402  代码保护单一源
 import publish_guard as G                              # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -97,7 +98,7 @@ MONEY = G.TITLE_MONEY
 
 
 def has_money(t):
-    return bool(MONEY.search(t or ""))
+    return bool(MONEY.search(MS.mask_code(t or "")))
 
 
 # 工商信息噪声：部分 `one_liner` / `what_it_does` 带「由 X 于 2026 年创立」

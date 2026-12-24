@@ -31,57 +31,31 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS not in sys.path:
+    sys.path.insert(0, _SCRIPTS)
+import meta_scrub as MS  # noqa: E402
 
-# `$` + 数字（可带千分位与小数、中文量级或 K/M/B 简写）：
-# $7,306 / $199 / $9.99 / \$84,214 / $4.6万 / $1.27M
-# 2026-12-23 修：旧正则只吃数字，$1.27M 被改成「1.27 美元M」病句；
-# 单位后加 (?![A-Za-z0-9]) 防把 `$5,014 MRR` 的 M 当百万一起吃成「RR」。
-MONEY_RE = re.compile(
-    r"\\?\$(?=\d)(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?(?![A-Za-z0-9])")
-FENCE_RE = re.compile(r"```.*?```", re.S)
-INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-SENTINEL = "\x00CODE%d\x00"
-
-
-def _protect(text):
-    """把代码块/行内代码换成占位符，避免被当成金额改写。"""
-    keep = []
-
-    def stash(m):
-        keep.append(m.group(0))
-        return SENTINEL % (len(keep) - 1)
-
-    text = FENCE_RE.sub(stash, text)
-    text = INLINE_CODE_RE.sub(stash, text)
-    return text, keep
-
-
-def _restore(text, keep):
-    for i, s in enumerate(keep):
-        text = text.replace(SENTINEL % i, s)
-    return text
-
-
-def _money_rep(m):
-    num, cn, en = m.group(1), m.group(2), m.group(3)
-    if cn:
-        return "%s %s美元" % (num, cn)
-    if en:
-        return "%s%s 美元" % (num, en)
-    return "%s 美元" % num
+# `$` + 数字（可带千分位与小数、中文量级、K/M/B 简写及区间金额）：
+# $7,306 / $199 / $9.99 / \$84,214 / $4.6万 / $1.27M / $1.3-1.5M
+# 2026-12-23 修：区间金额旧正则只转前半段，后半段单位被吞成「1.3 美元-1.5M」；
+# 与 gen_case_drafts.money_text 共用 meta_scrub 单一源。
+MONEY_RE = MS.MONEY_REWRITE_RE
+FENCE_RE = MS.FENCE_RE
+INLINE_CODE_RE = MS.INLINE_CODE_RE
+SENTINEL = MS.CODE_SENTINEL
+_protect = MS.protect_code
+_restore = MS.restore_code
 
 
 def fix_text(text):
-    """返回 (新文本, 替换次数)。"""
-    body, keep = _protect(text)
-    n = sum(1 for _ in MONEY_RE.finditer(body))
-    body = MONEY_RE.sub(_money_rep, body)
-    return _restore(body, keep), n
+    """返回 (新文本, 替换次数)。改写与代码保护统一委托 meta_scrub 单一源。"""
+    return MS.money_rewrite(text)
 
 
 def scan_file(path):
     text = io.open(path, encoding="utf-8").read()
-    body, _ = _protect(text)
+    body, _ = MS.protect_code(text)
     return [m.group(1) for m in MONEY_RE.finditer(body)]
 
 

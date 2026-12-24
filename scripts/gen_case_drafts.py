@@ -46,6 +46,10 @@ import time
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS not in sys.path:
+    sys.path.insert(0, _SCRIPTS)
+import meta_scrub as MS  # noqa: E402
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "drafts", "newbatch")
 
@@ -143,28 +147,17 @@ def _sources(c, limit=3):
     return "、".join(out) or "公开资料"
 
 
-# 2026-12-23 修：简写金额 $1.2K / $1.27M / $2.4B 旧正则只吃数字，产出「1.27 美元M」病句；
-# 单位后加 (?![A-Za-z0-9]) 防把 `$5,014 MRR` 的 M 当百万一起吃成「RR」。
-_MONEY_TOK = re.compile(
-    r"\$\s?(\d[\d,.]*)\s*(?:([万亿])|([KMB]))?(?![A-Za-z0-9])")
+# 2026-12-23 修：金额改写（含区间金额）统一委托 meta_scrub 单一源，
+# 简写 `$1.27M` → `1.27M 美元`、区间 `$1.3-1.5M` → `1.3-1.5M 美元`，
+# 单位始终贴数字；`(?![A-Za-z0-9])` 防把 `$5,014 MRR` 吃成「RR」。
+_MONEY_TOK = MS.MONEY_REWRITE_RE
 
 
 def money_text(t):
-    """`$7,306` → `7,306 美元`；`$299/月` → `299 美元/月`；`$1.27M` → `1.27M 美元`。
-
-    ⚠ 2026-11-30 修：源摘要里存在 `$4.6万` / `$150万` 这种「美元符号 + 中文量级」的
-    写法，旧正则只吃到数字部分，产出 `4.6 美元 万`（量级被甩到「美元」后面）。
-    ⚠ 2026-12-23 修：把中文量级与 K/M/B 简写收进同一条正则，单位始终贴在数字后。
+    """`$7,306` → `7,306 美元`；`$299/月` → `299 美元/月`；`$1.27M` → `1.27M 美元`；
+    `$1.3-1.5M` → `1.3-1.5M 美元`。改写与代码保护均与 katex_money_fix 共用单一源。
     """
-    def _rep(m):
-        num, cn, en = m.group(1), m.group(2), m.group(3)
-        if cn:
-            return "%s %s美元" % (num, cn)
-        if en:
-            return "%s%s 美元" % (num, en)
-        return "%s 美元" % num
-
-    return _MONEY_TOK.sub(_rep, str(t))
+    return MS.money_rewrite(str(t))[0]
 
 
 # ---------------------------------------------------------------- 标题

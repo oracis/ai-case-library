@@ -362,5 +362,18 @@
     "send_reason": "已发表列表出现新记录，标题一致",
     "url": "https://mp.weixin.qq.com/s/A-NPiIsoGPgY5iZ-DlFveg",
     "verified_at": "2026-12-18 21:10"
+  },
+  "mausbot": {
+    "title": "桌面代理把重复操作做成订阅生意的形态拆解",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-24 12:56",
+    "status": "published",
+    "appmsgid": "100001602",
+    "file": "mausbot.html",
+    "published_appmsgid": "2247485251",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
   }
 }

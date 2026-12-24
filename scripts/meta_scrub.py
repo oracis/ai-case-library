@@ -159,9 +159,15 @@ def _restore(text, holds):
     return text
 
 
-def scan(text):
-    """返回命中证据串列表（去重、保序）。空列表 = 干净。"""
+def mask_code(text, html=False):
+    """检测侧单一源：把围栏/行内代码（html=True 含 <code>）换成占位符，只留可扫描文案。"""
+    return protect_code(text or "", html=html)[0]
+
+
+def scan(text, html=False):
+    """返回命中证据串列表（去重、保序）。空列表 = 干净；跳过注释与代码。"""
     clean, _ = _without_comments(text)
+    clean = mask_code(clean, html=html)
     out = []
     for m in SCAN_PAT.finditer(clean):
         if m.group(0) not in out:
@@ -178,6 +184,9 @@ def scrub(text, is_html=False):
     if not hits:
         return text, 0
     work, holds = _without_comments(text)
+    # 代码保护单一源：围栏/行内代码（及 HTML <code>）内的注释与字符串不是文案，
+    # 不参与红线改写；保护在注释占位之后、还原在注释还原之前，两个 sentinel 互不冲突。
+    work, code_holds = protect_code(work, html=is_html)
     before = work.split("\n")
     if is_html:
         # 整段 <p> 只在「不含指标数字」时才删；含数字的段落交给后续 RULES
@@ -224,7 +233,7 @@ def scrub(text, is_html=False):
     else:
         lines = [_TAIL_JUNK.sub("", _collapse_punct(x)) for x in lines]
     work = "\n".join(lines)
-    return _restore(work, holds), hits
+    return _restore(restore_code(work, code_holds), holds), hits
 
 
 # ── 2026-12-23 批量 scrub 排除范围（红线 #13 读函数不许写盘 / #35 已发布的不管）──
@@ -525,14 +534,91 @@ _MONEY_TOKEN_RULES = (
 _MONEY_TOKEN_RE = tuple((re.compile(p), q) for p, q in _MONEY_TOKEN_RULES)
 
 
-def strip_money_tokens(s):
-    """清掉标题/封面里的金额 token（单一源，保留非金额业务数字与产品品牌名）。"""
+def strip_money_tokens(s, html=False):
+    """清掉标题/封面里的金额 token（单一源，保留非金额业务数字与产品品牌名，跳过代码）。"""
     if not s:
         return s
-    out = s
+    body, keep = protect_code(s, html=html)
     for pat, rep in _MONEY_TOKEN_RE:
-        out = pat.sub(rep, out)
-    return out
+        body = pat.sub(rep, body)
+    return restore_code(body, keep)
+
+
+# ---------------------------------------------------------------- 金额改写（$N → N 美元）单一源
+# 2026-12-23 修：区间金额（`$1.3-1.5M` / `$280-300K` / `$99–199`）旧正则只转前半段，
+# 后半段的 `$` 与简写单位被吞成「1.3 美元-1.5M」病句。区间作为一次整体匹配，
+# 单值分支原样保留；单位后 (?![A-Za-z0-9]) 防把 `$5,014 MRR` 的 M 当百万吃成「RR」。
+# group(1) 仍是左端数字，兼容 katex_money_fix.scan_file() / publish_one._gate_katex。
+MONEY_REWRITE_RE = re.compile(
+    r"\\?\$(?=\d)"
+    r"(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?"
+    r"(?:\s*([-~–—])\s*\\?\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:([万亿])|([KMB]))?)?"
+    r"(?![A-Za-z0-9])")
+
+# 代码保护单一源：围栏/行内代码里的 `$1`（SQL 占位符）、`$HOME` 不是钱，不参与金额改写。
+FENCE_RE = re.compile(r"```.*?```", re.S)
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+CODE_SENTINEL = "\x00CODE%d\x00"
+
+
+# 只保护 <code>：本项目 <pre> 有两种用法——公众号 teardown 的代码块内容全在 <code> 里，
+# 而小红书 out/xhs/index.html 用裸 <pre> 包裹普通正文排版；若一并保护会漏洗正文红线。
+_HTML_CODE_RE = re.compile(r"<code\b[^>]*>.*?</code>", re.S | re.I)
+
+
+def protect_code(text, html=False):
+    """把围栏/行内代码（html=True 时含 <code>）换成占位符，返回 (保护后文本, 原文列表)。"""
+    keep = []
+
+    def stash(m):
+        keep.append(m.group(0))
+        return CODE_SENTINEL % (len(keep) - 1)
+
+    if html:
+        text = _HTML_CODE_RE.sub(stash, text)
+    text = FENCE_RE.sub(stash, text)
+    text = INLINE_CODE_RE.sub(stash, text)
+    return text, keep
+
+
+def restore_code(text, keep):
+    """按 protect_code 的占位符顺序还原代码原文。"""
+    for i, s in enumerate(keep):
+        text = text.replace(CODE_SENTINEL % i, s)
+    return text
+
+
+def money_rewrite_rep(m):
+    """把 `$N` / `$A-B[KMB]` 整体改写成「N 美元」/「A-B[KMB] 美元」。"""
+    num, cn, en, sep, num2, cn2, en2 = m.groups()
+    if sep is None:
+        if cn:
+            return "%s %s美元" % (num, cn)
+        if en:
+            return "%s%s 美元" % (num, en)
+        return "%s 美元" % num
+    left_unit = cn or en or ""
+    right_unit = cn2 or en2 or ""
+    # 两端同量级时单位只写一次贴右端；不同量级时左端也显式保留
+    if left_unit and (not right_unit or left_unit != right_unit):
+        left = "%s %s" % (num, cn) if cn else num + en
+    else:
+        left = num
+    if cn2:
+        right = "%s %s美元" % (num2, cn2)
+    elif en2:
+        right = "%s%s 美元" % (num2, en2)
+    else:
+        right = "%s 美元" % num2
+    return "%s%s%s" % (left, sep, right)
+
+
+def money_rewrite(text):
+    """`$N` → `N 美元`（含区间金额），跳过围栏/行内代码。返回 (新文本, 替换次数)。"""
+    body, keep = protect_code(text)
+    n = sum(1 for _ in MONEY_REWRITE_RE.finditer(body))
+    body = MONEY_REWRITE_RE.sub(money_rewrite_rep, body)
+    return restore_code(body, keep), n
 
 
 if __name__ == "__main__":

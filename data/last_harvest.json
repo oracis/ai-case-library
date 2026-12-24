@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-23 06:48:01",
-  "added": 54,
+  "ran_at": "2026-12-24 06:56:19",
+  "added": 55,
   "by_source": {
-    "hn": 45,
-    "trustmrr": 9
+    "hn": 43,
+    "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 54,
-  "archive_total": 4238,
+  "archived_this_run": 55,
+  "archive_total": 4293,
   "top": [
     {
-      "name": "Servyvo",
-      "headline": "MRR $323，TrustMRR 第 5802 名",
+      "name": "RankClips",
+      "headline": "MRR $457，TrustMRR 第 4093 名",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/servyvo"
+      "url": "https://trustmrr.com/startup/rankclips"
     },
     {
-      "name": "Jobs24x",
-      "headline": "近 30 天收入 $699",
+      "name": "Remodex",
+      "headline": "MRR $813，TrustMRR 第 1456 名",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "开发者工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/jobs24x"
+      "url": "https://trustmrr.com/startup/remodex"
     },
     {
-      "name": "CancelLoop",
-      "headline": "近 30 天收入 $499",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/cancelloop"
-    },
-    {
-      "name": "GTA VI Manual",
-      "headline": "近 30 天收入 $3,070",
-      "heat": 0,
-      "category": "Games",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/gta-vi-manual"
-    },
-    {
-      "name": "BacklinkUpSEO",
-      "headline": "近 30 天收入 $1,517",
+      "name": "overrank SEO",
+      "headline": "近 30 天收入 $16,044",
       "heat": 0,
       "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/backlinkupseo"
+      "url": "https://trustmrr.com/startup/overrank-seo"
     },
     {
-      "name": "Hyvector",
-      "headline": "未获取",
-      "heat": 45,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://news.ycombinator.com/item?id=51003559"
+      "name": "MobileDetailing.io",
+      "headline": "累计收入 $26（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "交易市场",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/mobiledetailing-io"
     },
     {
-      "name": "Self-hosted web scraping engine that bypasses any captcha and challenge",
-      "headline": "未获取",
-      "heat": 27,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/germondai/trawl"
+      "name": "Sydedock",
+      "headline": "累计收入 $333（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/sydedock"
     },
     {
-      "name": "Kitbash-UI, UI component library for your software dev factories",
+      "name": "Vendeclip",
+      "headline": "近 30 天收入 $388",
+      "heat": 0,
+      "category": "未分类",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/vendeclip"
+    },
+    {
+      "name": "Phos",
+      "headline": "近 30 天收入 $340",
+      "heat": 0,
+      "category": "创作者经济",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/phos"
+    },
+    {
+      "name": "S.H.I.T. a tool to work on specs with agents",
       "headline": "未获取",
-      "heat": 17,
+      "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/plattegruber/kitbash-ui"
+      "url": "https://shit.observer"
     }
   ]
 }

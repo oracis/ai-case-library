@@ -679,5 +679,227 @@ class TestMoneyDetectTargets(unittest.TestCase):
         self.assertEqual(SJ._digits("2026-10-14"), ["2026-10-14"])
 
 
+class TestMoneyRangeRewrite(unittest.TestCase):
+    """2026-12-23：区间金额改写两条函数共用单一源，后半段 `$`/单位不得被吞。"""
+
+    RANGE_CASES = (
+        ("约 $1.3-1.5M", "约 1.3-1.5M 美元"),
+        ("月流水 $280-300K（$3.4-3.6M ARR）", "月流水 280-300K 美元（3.4-3.6M 美元 ARR）"),
+        ("训练计划店（$100-200/天）", "训练计划店（100-200 美元/天）"),
+        ("一次性收 $99–199", "一次性收 99–199 美元"),
+        ("设计师费用 $150-500+", "设计师费用 150-500 美元+"),
+        ("区间 $5~10K", "区间 5~10K 美元"),
+        ("区间 $1—2 万", "区间 1—2 万美元"),
+        ("两端同单位 $1.3M-$2M", "两端同单位 1.3-2M 美元"),
+        ("两端异单位 $1.3M-$200K", "两端异单位 1.3M-200K 美元"),
+    )
+    SINGLE_CASES = (
+        ("$7,306", "7,306 美元"),
+        ("$299/月", "299 美元/月"),
+        ("$1.27M MRR", "1.27M 美元 MRR"),
+        ("$5,014 MRR", "5,014 美元 MRR"),
+        ("$4.6万", "4.6 万美元"),
+        ("\\$84,214", "84,214 美元"),
+        ("$10/月或$30/年", "10 美元/月或30 美元/年"),
+    )
+
+    def test_区间金额两条函数一致且无病句(self):
+        import gen_case_drafts as GCD
+        import katex_money_fix as KX
+        bad = re.compile(r"[\d,.]\s*美元\s*[-~–—]\s*[\d,.]|[\d,.]\s*美元\s*[KMB](?![A-Za-z])")
+        for src, want in self.RANGE_CASES:
+            with self.subTest(src=src):
+                a = GCD.money_text(src)
+                b, n = KX.fix_text(src)
+                self.assertEqual(a, want)
+                self.assertEqual(b, want)
+                self.assertGreaterEqual(n, 1)
+                self.assertIsNone(bad.search(a))
+                self.assertNotIn("$", a)
+
+    def test_单值金额回归不破坏既有口径(self):
+        import gen_case_drafts as GCD
+        import katex_money_fix as KX
+        for src, want in self.SINGLE_CASES:
+            with self.subTest(src=src):
+                self.assertEqual(GCD.money_text(src), want)
+                self.assertEqual(KX.fix_text(src)[0], want)
+
+    def test_scan_file_group1契约保持(self):
+        m = MS.MONEY_REWRITE_RE.search("$280-300K")
+        self.assertEqual(m.group(1), "280")
+        m2 = MS.MONEY_REWRITE_RE.search("$7,306")
+        self.assertEqual(m2.group(1), "7,306")
+        self.assertEqual(MS.money_rewrite_rep(m), "280-300K 美元")
+
+    def test_代码保护单一源(self):
+        """SQL 占位符 `$1` 与围栏代码里的 `$` 在两条改写函数中都原样保留。"""
+        import gen_case_drafts as GCD
+        import katex_money_fix as KX
+        src = ("派生逻辑：`SELECT DISTINCT lesson_id FROM progress_event WHERE user_id = $1`；"
+               "区间 $1.3-1.5M；\n```sql\nSELECT * FROM t WHERE id = $2;\n```\n"
+               "另有 $99–199。")
+        want = ("派生逻辑：`SELECT DISTINCT lesson_id FROM progress_event WHERE user_id = $1`；"
+                "区间 1.3-1.5M 美元；\n```sql\nSELECT * FROM t WHERE id = $2;\n```\n"
+                "另有 99–199 美元。")
+        self.assertEqual(GCD.money_text(src), want)
+        self.assertEqual(KX.fix_text(src), (want, 2))
+        body, keep = MS.protect_code(src)
+        self.assertEqual(len(keep), 2)
+        self.assertEqual(MS.restore_code(body, keep), src)
+        # scan_file 同样跳过代码占位符（_gate_katex 契约）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            fp = os.path.join(td, "probe.md")
+            with open(fp, "w", encoding="utf-8", newline="") as f:
+                f.write(src)
+            self.assertEqual(KX.scan_file(fp), ["1.3", "99"])
+
+
+class TestScrubCodeProtection(unittest.TestCase):
+    """2026-12-23：正文 scrub 接代码保护单一源，但不把裸 <pre> 当代码。"""
+
+    def test_代码内红线句原样保留且代码外照常清洗(self):
+        src = ("实测口径：`pay_gateway_api_direct = True  # 支付网关 API 直读`；"
+               "近 30 天收入 242 美元（数字是带时点的快照，不是现值）。\n"
+               "```python\n# 数字是带时点的快照，不是现值\nx = verification_status\n```\n"
+               "累计 7,071 美元（支付网关 API 直读）。")
+        new, hits = MS.scrub(src)
+        self.assertGreater(hits, 0)
+        self.assertIn("# 支付网关 API 直读`", new)
+        self.assertIn("# 数字是带时点的快照，不是现值\nx = verification_status", new)
+        self.assertNotIn("数字是带时点的快照，不是现值）。", new)
+        self.assertNotIn("累计 7,071 美元（支付网关 API 直读）", new)
+        self.assertIn("242 美元", new)
+        self.assertIn("7,071 美元", new)
+        self.assertEqual(MS.scrub_result_safe(src, new), (True, ""))
+
+    def test_html_code保护但裸pre不保护(self):
+        src = ("<p>正文 242 美元（数字是带时点的快照，不是现值）</p>"
+               "<code>数字是带时点的快照，不是现值</code>"
+               "<pre>订阅制：收入由 TrustMRR 通过支付网关 API 直读，非截图自报。</pre>")
+        new, hits = MS.scrub(src, is_html=True)
+        self.assertGreater(hits, 0)
+        self.assertIn("<p>正文 242 美元（数字以公开记录为准）</p>", new)
+        self.assertIn("<code>数字是带时点的快照，不是现值</code>", new)
+        self.assertIn("通过", new.split("<pre>")[1])
+        self.assertNotIn("支付网关 API 直读", new)
+        self.assertEqual(MS.scrub_result_safe(src, new), (True, ""))
+
+
+class TestStripMoneyCodeProtection(unittest.TestCase):
+    """2026-12-23 第 2 档：strip_money_tokens 接代码保护单一源。"""
+
+    def test_代码内金额原样保留且代码外照常清除(self):
+        src = ("SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99`；"
+               "定价 242 美元、262 个活跃订阅。\n"
+               "```js\nconst arr = [$5,014, 99];\n```\n"
+               "月流水 $36M 美元。")
+        out = MS.strip_money_tokens(src)
+        self.assertIn("price = $1 AND cost = $19.99`", out)
+        self.assertIn("const arr = [$5,014, 99];", out)
+        self.assertNotIn("242 美元", out)
+        self.assertNotIn("$36M", out)
+        self.assertIn("262 个活跃订阅", out)
+        self.assertEqual(MS.damage_signals(out), [])
+
+    def test_html_code保护与三条下游链路继承(self):
+        import gen_platform_md as GM
+        import make_article as MA
+        import tt_compliance as TC
+        html = "<p>定价 $36M 美元</p><code>price = $19.99</code>"
+        self.assertIn("<code>price = $19.99</code>", MS.strip_money_tokens(html, html=True))
+        self.assertNotIn("<code>price = $19.99</code>", MS.strip_money_tokens(html))
+        src = "SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99`；定价 242 美元、262 个活跃订阅"
+        for fn in (GM._no_money, MA.strip_title_money, TC.strip_money):
+            out = fn(src)
+            self.assertIn("price = $1 AND cost = $19.99`", out, fn.__qualname__)
+            self.assertNotIn("242 美元", out, fn.__qualname__)
+            self.assertIn("262 个活跃订阅", out, fn.__qualname__)
+
+
+class TestCodeSafeDetection(unittest.TestCase):
+    """2026-12-23 第 3 档：SCAN_PAT / MONEY_DETECT 检测口径接代码保护单一源。"""
+
+    def test_scan与MONEY_DETECT跳过代码但代码外照常命中(self):
+        src = ("SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99 "
+               "# 支付网关 API 直读`；\n"
+               "```python\n# 数字是带时点的快照，不是现值\narr = [$5,014]\n```\n"
+               "正文 242 美元（支付网关 API 直读，不是现值）。")
+        safe = MS.mask_code(src)
+        self.assertNotIn("# 支付网关 API 直读", safe)
+        self.assertNotIn("$5,014", safe)
+        self.assertEqual(MS.scan(src), ["支付网关 API 直读", "不是现值"])
+        hits = [m.group(0) for m in MS.MONEY_DETECT.finditer(safe)]
+        self.assertEqual(hits, ["242 美元"])
+        # 纯正文无代码时 mask_code 是恒等变换
+        plain = "正文 242 美元（支付网关 API 直读）。"
+        self.assertEqual(MS.mask_code(plain), plain)
+        self.assertEqual(MS.scan(plain), ["支付网关 API 直读"])
+        # HTML <code> 保护、裸 <pre> 不保护（与 scrub 一致）
+        html = "<p>正文 $19.99（不是现值）</p><code>price = $1 # 支付网关 API 直读</code><pre>不是现值</pre>"
+        self.assertEqual(MS.scan(html, html=True), ["不是现值"])
+        self.assertEqual([m.group(0) for m in MS.MONEY_DETECT.finditer(MS.mask_code(html, html=True))],
+                         ["$19.99"])
+
+    def test_下游检测链路均不误判代码内金额(self):
+        import case_name as CN
+        import prepublish_check as PC
+        import wechat_ai_titles as WAT
+        import platform_tone as PT
+        import publish_guard as PG
+        import csdn_rules as CR
+        import bili_title_audit as BTA
+        import bili_title_push as BTP
+        src = "SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99`；正文 242 美元。"
+        code_title = "查询 `price = $1 AND cost = $19.99` 的实现"
+        self.assertEqual(CN.money_hits(src), ["242 美元"])
+        self.assertTrue(PC.has_money(src))
+        self.assertTrue(WAT.has_money(src))
+        self.assertFalse(PC.has_money(code_title))
+        self.assertFalse(WAT.has_money(code_title))
+        self.assertFalse(BTP._strip_money(code_title))
+        self.assertNotIn("含金额", BTA.judge(code_title))
+        self.assertEqual(PT.tone_issues("csdn", code_title, ""), [])
+        self.assertEqual(PG.scan_content("csdn", "标题 242 美元\n" + src), [])
+        self.assertEqual(CR.scan(code_title, src)["block"], [])
+        self.assertNotIn("\x00", str(CR.scan(code_title, src)))
+        # 代码外金额仍照常拦
+        self.assertIn("技术平台标题带金额", PT.tone_issues("csdn", "产品定价 242 美元", ""))
+        self.assertTrue(BTP._strip_money("产品定价 242 美元"))
+        self.assertTrue(BTA.judge("产品定价 242 美元"))
+
+
+class TestChainCodeProtection(unittest.TestCase):
+    """2026-12-23 第 1/2 档残余：同函数后续 re.sub 也沿用代码保护单一源。"""
+
+    SRC = ("SQL：`SELECT * FROM t WHERE price = $1 AND cost = $19.99 "
+           "-- MRR ARR 月收入`；\n```\n$5,014 MRR\n```\n"
+           "正文 242 美元、MRR 约 $36M。")
+
+    def test_四条改写链路全链路保住代码(self):
+        import gen_platform_md as GM
+        import make_article as MA
+        import tt_compliance as TC
+        for fn in (GM._plain_money, GM._no_money, MA.strip_title_money, TC.strip_money):
+            out = fn(self.SRC)
+            for keep in ("price = $1", "cost = $19.99", "-- MRR ARR 月收入", "$5,014 MRR"):
+                self.assertIn(keep, out, "%s 吃掉了代码内的 %r" % (fn.__qualname__, keep))
+            self.assertIn("正文", out)
+        # _plain_money 是「转中文」而非删除：代码外 $36M → 3600 万美元
+        self.assertIn("3600 万美元", GM._plain_money(self.SRC))
+        for fn in (GM._no_money, MA.strip_title_money, TC.strip_money):
+            out = fn(self.SRC)
+            self.assertNotIn("242 美元", out, fn.__qualname__)
+            self.assertNotIn("36M", out, fn.__qualname__)
+
+    def test_csdn_rules密度检测跳过代码(self):
+        import csdn_rules as CR
+        code_only = "\n".join(["`月收入 定价 订阅 付费 转化率 客单价 收入 营收 变现 MRR $1`"] * 2)
+        self.assertEqual(CR.scan("标题", code_only)["block"], [])
+        self.assertTrue(any(x["rule"] == "商业化叙述过重"
+                            for x in CR.scan("标题", code_only + "\n" + "月收入 定价 订阅 付费 转化率 客单价 收入" * 2)["block"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

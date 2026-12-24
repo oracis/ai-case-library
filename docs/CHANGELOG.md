@@ -2619,3 +2619,97 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **九处检测口径收敛**：`publish_guard.TITLE_MONEY`、`case_name.MONEY_PAT`（叠加独立 MRR/ARR 口径词）、`cover_audit.MONEY`、`prepublish_check.MONEY_RE`、`bili_title_audit.MONEY_RE`、`audit_cover_title.MONEY`、`fix_draft_titles.MONEY_RE`、`bilibili_publish.TITLE_MONEY_RE`、`csdn_rules.TITLE_BLOCK`「标题带金额」与 `platform_tone.tone_issues` 统一委托 `MONEY_DETECT`；顺手去掉 `cover_audit` 与 `bilibili_publish` 语境分支里把「100 万用户」误判成金额的量词漏洞。
 - **数字守卫单一源**：`scrub_jargon._digits` 委托 `meta_scrub._METRIC_NUM`（保留日期识别），补齐此前漏守的 13 类业务指标（倍数、活跃订阅、用户、裸容量、「千」、千分位等），仍不把 `last_30d_revenue` 的字段名 `30` 算作业务数字。
 - **验收**：24 条金额样本在 9 处检测口径 **漏拦 0**；27 条业务数字/规模/品牌名样本 **误拦 0**（原各口径漏拦 6~17/24、部分误拦「100 万用户」）；`test_meta_scrub.py` 新增 `TestMoneyDetectTargets` 3 项（共 **45 项 OK**），其余单测全绿（82/12/10/148/17/17/17/66/113/41/14/22/87，含 `prerender` 91、`make_article` 87），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「抽几条金额本体被误删的，我核对下」→「修吧，两条改写函数的正则一起改」）
+
+- **抽查发现的现版缺口**：`gen_case_drafts.money_text` 与 `katex_money_fix.fix_text` 对区间金额只转前半段，把后半段的 `$` 与简写单位吞成病句——真实语料 4081 行命中 **29 行 / 25 文件**，如 `drafts/bilibili/pdfai.md` `$1.3-1.5M` → `1.3 美元-1.5M`、`drafts/juejin/headshotpro.md` `$280-300K` → `280 美元-300K`、`drafts/toutiao/3ak-track-field.md` `$100-200/天` → `100 美元-200/天`、`out/articles/ai-toolbox.md` `$99–199` → `99 美元–199`；同期 4 条去金额链路同口径扫 4081 行命中 0。
+- **修法（两条改写函数共用单一源，不改已有产物）**：`scripts/meta_scrub.py` 新增 `MONEY_REWRITE_RE` + `money_rewrite_rep()`——区间作为一次整体匹配（支持 `-`/`~`/`–`/`—`、右端可选 `$`、中文量级与 K/M/B 简写），两端同量级时单位只写一次贴右端、异量级时左端保留；单值分支沿用既有格式；`group(1)` 仍是左端数字，兼容 `katex_money_fix.scan_file()` / `publish_one._gate_katex`。`gen_case_drafts.money_text` 与 `katex_money_fix.MONEY_RE`/`_money_rep` 统一委托该单一源，只改代码与单测、未批量改写稿子。
+- **验收**：全库 75549 行真实语料复验两条函数区间金额病句 **29 → 0**、两函数结果一致；`$1.3-1.5M` → `1.3-1.5M 美元`、`$280-300K（$3.4-3.6M ARR）` → `280-300K 美元（3.4-3.6M 美元 ARR）`、`$1—2 万` → `1—2 万美元`、`$1.27M MRR` → `1.27M 美元 MRR`、`$5,014 MRR` → `5,014 美元 MRR` 均正确；`scripts/test_meta_scrub.py` 新增 `TestMoneyRangeRewrite` 3 项（共 **48 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「好，把代码保护也收进单一源」）
+
+- **代码保护单一源**：`scripts/meta_scrub.py` 承接原 `katex_money_fix` 的围栏/行内代码保护逻辑（`FENCE_RE`、`INLINE_CODE_RE`、`CODE_SENTINEL`、`protect_code()`、`restore_code()`），并新增 `money_rewrite(text)` → `(新文本, 替换次数)`，一次完成「保护代码 → 金额改写 → 还原代码」；`katex_money_fix` 保留兼容别名，改写与扫描均委托单一源。
+- **修掉既有差异**：`gen_case_drafts.money_text` 改为委托 `MS.money_rewrite()`，不再把行内代码里的 SQL 占位符 `WHERE user_id = $1`（`drafts/newbatch/tencentcloud/cod-dex.md`）误改写成 `1 美元`；`katex_money_fix.scan_file()` 同步沿用代码保护，`publish_one._gate_katex` 不把代码里的 `$1` 当遗留金额。
+- **验收**：全库 75549 行复验两函数结果不一致 **1 → 0**、区间金额病句 **0**；`cod-dex.md` 的 `` `... user_id = $1` `` 两条函数均原样保留且 `scan_file()` 命中 0；`scripts/test_meta_scrub.py` 新增 `test_代码保护单一源`（覆盖行内代码、围栏代码、保护/还原可逆、`scan_file` 跳过代码，共 **49 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「可以，按这个顺序改，先改 scrub」）
+
+- **正文 scrub 接代码保护单一源**：`scripts/meta_scrub.py` 的 `scrub()` 在 `_without_comments()` 之后调 `protect_code(work, html=is_html)`，末尾先 `restore_code()` 再 `_restore()`，两个 sentinel（`\x00CODE%d\x00` / `\x00%d\x00`）互不冲突；`protect_code()` 扩展 `html=True` 分支保护 `<code>`。
+- **裸 `<pre>` 不保护的实测依据**：全库 `<code>` 59 块均为真实代码/命令；`<pre>` 分两类——公众号 teardown 的代码块内容全部包在 `<code>` 内（`<code>` 外文本为空），而 `out/xhs/index.html` 用 74 个裸 `<pre>` 包裹小红书普通正文排版。若把 `<pre>` 一并保护会漏洗正文红线（`scan` 残留 2 处），故只保护 `<code>`。
+- **验收**：代码内红线句原样保留、代码外照常清洗且指标数字零丢失；全库 1493 文件 `scrub_result_safe` 破损 **0**、数字丢失 **0**、`scan` 残留 **0**；`scripts/test_meta_scrub.py` 新增 `TestScrubCodeProtection` 2 项（共 **51 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告。下一步按序处理 `strip_money_tokens()`。
+
+### 补记（12-23，用户「继续，strip_money_tokens() 也按这个顺序改」）
+
+- **去金额接代码保护单一源**：`scripts/meta_scrub.py` 的 `strip_money_tokens(s, html=False)` 在跑 `_MONEY_TOKEN_RE` 之前调 `protect_code(s, html=html)`、末尾 `restore_code()`，与 `money_rewrite()` / `scrub()` 同一保护口径；三条下游链路（`gen_platform_md._no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money`）自动继承。
+- **验收**：行内代码 `SELECT ... price = $1 AND cost = $19.99`、围栏 `const arr = [$5,014, 99]`、HTML `<code>price = $19.99</code>`（html=True）均原样保留，代码外金额照常清除、业务数字零误伤；全库 1493 文件与旧版输出仅 1 处差异（`drafts/newbatch/tencentcloud/cod-dex.md` 保住 SQL 占位符 `$1`），破损 **0**、指标数字零变化；`scripts/test_meta_scrub.py` 新增 `TestStripMoneyCodeProtection` 2 项（共 **53 项 OK**），其余单测全绿（14/66/17），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「继续，MONEY_DETECT 和 SCAN_PAT 也按这个顺序改」）
+
+- **检测侧接代码保护单一源**：`scripts/meta_scrub.py` 新增 `mask_code(text, html=False)`（委托 `protect_code()`），`SCAN_PAT` 的入口 `scan()` 与 `scrub()` 命中数先 mask 再匹配；保留 `MONEY_DETECT` / `SCAN_PAT` 纯正则对象以兼容 10 余处 `.pattern` 拼接调用，把 13 个下游检测调用点统一改为在 `MS.mask_code()` 后的文本上判断——`audit_cover_title`、`bilibili_publish`、`bili_title_push`、`bili_title_audit`、`case_name`、`prerender`、`cover_audit`、`csdn_rules`、`fix_draft_titles`、`platform_tone`、`prepublish_check`、`publish_guard`、`wechat_ai_titles`。
+- **样本不外泄占位符**：`csdn_rules._hits` 的 `sample` 若整段含代码占位符，用 `MS.restore_code()` 还原为可读原文再输出。
+- **验收**：代码内 `$1`/`$19.99`/`$5,014` 及 `# 支付网关 API 直读`、`# 数字是带时点的快照，不是现值` 全部跳过，代码外金额与红线照常命中；全库 1493 文件 `scan` 变化 **0**、`MONEY_DETECT(mask)` 仅 1 处变化（`cod-dex.md` 的 SQL 占位符 `$1` 不再误判为金额）；`scripts/test_meta_scrub.py` 新增 `TestCodeSafeDetection` 2 项（共 **55 项 OK**），其余单测全绿（82/66/12/148/17/33/17/14/9/10/9/11），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+
+### 补记（12-23，用户「可以，按这个补上，改完再扫一遍」）
+
+- **同链路后续清理接代码保护**：`gen_platform_md._plain_money` / `_no_money`、`make_article.strip_title_money`、`tt_compliance.strip_money` 改为「一次 `protect_code()` → 金额 token 与后续 MRR/ARR/收入词清理全跑在保护后文本 → 一次 `restore_code()`」，不再只在调用 `strip_money_tokens()` 那行保护；`csdn_rules.scan` 商业化叙述密度也走 `MS.mask_code(body)`（与金额密度共用一次 mask）。第 3 档纯标题/字段生成按设计不动。
+- **复扫与验收**：已接保护脚本内剩余正则调用复查无金额/红线口径漏网；全库 1493 文件新旧对照仅差异于代码块内空白与 `cod-dex.md` 的 SQL 占位符 `$1`（旧 `_plain_money` 误改成 `1 美元`，新版保住），新增破损 **0**、落盘 sentinel 泄漏 **0**；`scripts/test_meta_scrub.py` 新增 `TestChainCodeProtection` 2 项（共 **57 项 OK**），其余单测全绿（82/66/12/148/17/33/17/14/22/9/10/9/11），`meta_scrub.py` dry-run 命中 0 / 跳过 242，`check_eol.py` 2202 文件 0 警告，`rewrite_ledger.py --check` OK。
+- **源头去 `$1`（用户「cod-dex.md 那个 SQL 占位符先改掉」）**：`drafts/newbatch/tencentcloud/cod-dex.md:73` 的行内 SQL 由 `WHERE user_id = $1` 改为命名参数 `WHERE user_id = :user_id`（保持参数化查询语义，不再出现 `$1`）；改后 `MONEY_DETECT(mask)`、`scan`、`katex_money_fix.scan_file`、`damage_signals` 全为 0，`test_meta_scrub.py` 57 项 OK、`check_eol.py` 2202 文件 0 警告。
+- **清 cod-dex 腾讯云台账以便重发（用户「要清台账重发，按 UPDATE 那版给我」）**：`platform_posts` id=4966 一条 UPDATE 置 `state='deleted'` 并清空 `remote_id`/`url`/`draft_id`/`published_at`，note 追加清账说明（线上文章 2774554 未删）；同步三份 JSON 镜像——`longtail_sync.json` 3 个批次的 `tencentcloud` 键移入 `cleared_tencentcloud` 留证、`publish_manifest.json` 同条 `state='deleted'` 且原 `remote_id`/`url` 移入 `cleared_*`、`yun_finalize.json` 清 `tc_article`/`tc_draft` 并置 `tc_state='deleted'`。`check_dupe('tencentcloud','cod-dex')` 由 `published` 转为 `ok=True`；`publish_one --platform tencentcloud --case cod-dex` 干跑 12 道闸中 11 通过，仅 `remote` 因尚无新远端草稿 id 待 `--upload` 上传。
+
+### 补记（12-23，用户「线上只留一篇，帮我在腾讯云侧把旧文处理掉」）
+
+- **删旧文**：腾讯云登录态接口 `POST /developer/api/common/delete-content {objId:2774554, module:1, forever:0}` 把 cod-dex 旧文《交互式编程课程的运行时设计：代码执行沙箱、事件溯源进度与内容权限门控》移入回收站。删前前置断言：2774554 在 `hostStatus=2` 且标题逐字相符、已发布 58 / 回收站 20。
+- **双回读**：删后 `articleList` 全部 62→61、已发布 58→57、回收站 20→21，2774554 从全部/已发布消失且出现在回收站；匿名公开页 `/developer/article/2774554` 由 `200`（命中标题）变为 `404`。其他文章未受影响；台账上一条清账动作保持不变（`state='deleted'`），三份 JSON 中「线上 2774554 未删」为 16:29 清账时快照，本轮已真删。
+- **当前态**：腾讯云线上 cod-dex 同题稿 0 篇，重发新稿后即为「只留一篇」。
+
+### 补记（12-23，用户「重发新稿吧，先上传草稿再提交」）
+
+- **① 上传草稿**：`sync_longtail.py --case cod-dex --platforms tencentcloud --via cdp --file drafts/newbatch/tencentcloud/cod-dex.md` 建出 `draftId=368223`；云端 `getUserArticleDrafts.plain` 3058 字与本地厚稿尾部一致（编辑器首屏只渲染 1140 字，不是薄稿）。台账 `platform_posts` id=4966 由清账态 `state='deleted'` 单条 UPDATE 置 `state='draft'` 并写入 `draft_id=368223`，让 `check_dupe(allow_existing_draft=True)` 按 PRD #113 放行复用。
+- **② 提交发表**：`publish_one --platform tencentcloud --case cod-dex --tc-draft 368223 --yes --no-recheck-audit` 12 道闸全绿，产出 `articleId=2819109`，封面落库 `https://developer.qcloudimg.com/http-save/yehe-12743977/3787f4a8e8adc09fa5c5285a`；`yun_state.record_publish` 按匿名公开页把 db 置 `state=published`、`remote_id=2819109`、`published_at=2026-12-23 16:45:31`。
+- **双回读**：匿名页 `/developer/article/2819109` HTTP 200、59133 bytes、标题命中、审核横幅 False，中段「判定：不要只比字符串」与尾句「不必每加一课就找工程改一次代码」均命中（正文完整）；登录态 `hostStatus=2` 已发布 58 条中同题恰好 **1 篇**（2819109）。三份 JSON 镜像同步：`publish_manifest.json` 同条 `state=published` + `remote_id/url/published_at/draft_id`（保留 `cleared_*` 留证）、`longtail_sync.json` 批次补 `articleId/state/published_at`、`yun_finalize.json` 修正 `tc_note`「未删」过期备注，并补正 `tc_state: draft→published`、`tc_state_at: 16:40→2026-12-23 16:45:31` 与 db 真值对齐。`check_dupe('tencentcloud','cod-dex')` 转为 `published` 防重发；`test_publish_guard` 82 项 OK、`check_eol.py` 2202 文件 0 警告。
+
+### 补记（12-23，用户「提交，推远端」：yun_finalize 存量 tc_state 对齐）
+
+- 承上条顺带全表对账：`data/yun_finalize.json` 中另有 10 条 `tc_state` 停在 `draft`，而 `ledger.db` 同 case 腾讯云已 `published` 且 `tc_article` 与 `remote_id` 逐条相符（`flodesk`、`refactoringui`、`ext-ep-009-lichess`、`magicslides-app`、`ext-ep-014-the-battle-for-wesnoth`、`ext-top-arcade-78`、`advanced-gsc-mcp`、`ext-ep-016-supertuxkart`、`ext-ep-017-shattered-pixel-dungeon`、`tool-site-teardown`）。
+- 只改 JSON 镜像、不动 db：10 条 `tc_state: draft→published`，其中 9 条 `tc_state_at` 同步为 db `published_at` 的前 16 位（`ext-ep-009-lichess` 原值与 db 一致无需改）。`harperai` 虽 `tc_article=2803547` 但 db 仍 `draft`，保持不动；其余 5 条反向/其他状态漂移（`gojiberryai`、`autoreels-ai`、`easymix`、`stan`、`ext-ep-019-vvvvvv`）见下一条补记，已一并对齐。
+- 验收：JSON 合法、10 条 `tc_state/tc_state_at/tc_article` 与 db 真值逐字段一致，七道闸全过。
+
+### 补记（12-23，用户「其他漂移的 tc_state 也一起对齐」）
+
+- `data/yun_finalize.json` 剩余 5 条 `tc_state` 全部按 `ledger.db` 真值对齐：`gojiberryai` / `autoreels-ai` `published→deleted`（回收站，历史 `tc_article` 保留作证据）；`easymix` / `stan` `stopped→draft`；`ext-ep-019-vvvvvv` `rejected→draft`。5 条 `tc_state_at` 同步为 db `updated_at` 前 16 位（状态变更时刻）。
+- 验收：全表 `tc_state` 与 db 不一致 **0**；`tc_article`/`tc_draft` 另发现 2 处非状态字段差异（`shipfast` `2772404` vs db `2772402`、`upvoty` `tc_draft` 空 vs db `338085`），属历史存量、本轮未动。JSON 合法、行尾 2202 文件 0 警告，七道闸全过。
+
+### 补记（12-23，用户「其他 tc_state 也按这个流程对齐」）
+
+- 全库查 `tc_state` 仅 `data/yun_finalize.json` 有实际状态数据（其余为脚本代码与文档引用）；对照 `ledger.db` 腾讯云 64 行，发现 29 个 case 此前**缺 `tc_state` 字段**（其中 4 个连 JSON 条目都没有：`klar`、`sleek-design`、`anyapi`、`downconvert-sketchup-files`）。
+- 按同一流程补齐：29 条 `tc_state` 取 db `state`（27 `published` / 1 `rejected` / 1 `draft`），`tc_state_at` 取 `(published_at or updated_at)[:16]`；未改 `tc_article`/`tc_draft` 等既有字段。
+- 验收：db 腾讯云 **64/64** 行在 `yun_finalize.json` 均有 `tc_state` 且与真值一致，差异 **0**；JSON 往返格式一致、行尾 2202 文件 0 警告，七道闸全过。
+
+### 补记（12-23，用户「那 3 条和 2 条也按同样流程对一遍」）
+
+- **`publish_manifest.json` 3 条 `draft_saved` 按 db 真值对齐**：`easymix` → `draft` 且清残留 `draft_id=353117`（四次驳回草稿号已在 `note` 留证）；`refactoringui` → `published` 并补 `remote_id=2806327`、`published_at=2026-12-09 13:01:55`、`url=https://cloud.tencent.com/developer/article/2806327`；`sleek-design` → `draft`（编辑器地址与 db 一致，保留）。`draft_saved` 旧枚举自此清零。
+- **`yun_finalize.json` 2 条字段对齐**：`shipfast.tc_article` `2772404→2772402`（#118 对账已更正，历史 `tc_note` 留证不改）；`upvoty.tc_draft` `""→338085`（#118 对账确认）。
+- **连带清掉上轮补齐暴露的 7 处同型差异**：`klar`/`anyapi`/`downconvert-sketchup-files` 补 `tc_article`/`tc_draft`（db 真值）；`ext-ep-012-openra.tc_draft` 清串号 `338084`（db 11-20 已裁定该号实属 sleek-design）。
+- 验收：`publish_manifest.tencentcloud.state`、`yun_finalize.tc_state`/`tc_article`/`tc_draft` 与 db 腾讯云 **64/64 行全部零差异**；两份 JSON 往返格式一致、行尾 2202 文件 0 警告，七道闸全过。
+
+### 补记（12-23，用户「做吧，把那个收口脚本写出来」：台账镜像收口脚本）
+
+- 新增 `scripts/ledger_mirror_check.py`（默认只读 `--check`，`--apply` 按 db 全量修复，`--json` 机器可读）与 `scripts/test_ledger_mirror_check.py`（6 项 OK）。一次定死唯一契约：以 `ledger.db.platform_posts(platform='tencentcloud')` 为真值，严格对齐 `yun_finalize.json` 的 `tc_state`/`tc_article`/`tc_draft` 与 `publish_manifest.json` 的 `tencentcloud.state`/`remote_id`/`draft_id`；仅新建 `tc_state` 时补一次 `tc_state_at=(published_at or updated_at)[:16]`。
+- 明确排除（避免战场扩大）：历史 `note`/`error` 留证、既有 `tc_state_at` 与 `tc_published_at`、`publish_manifest.published_at`/`url` 历史口径差、顶层非 case 键 `"tencentcloud"`、快照备份。`--apply` 写盘前做 `indent=2 + LF + 末尾换行` 格式守卫，非规范文件直接拒绝，避免整本重排；写后重扫确认幂等。
+- 验收：真实台账 `--check` 为 db 64 行 / 差异 0 / 孤儿 0；6 项单测覆盖零差异幂等、六字段一次修完、新建补时间戳、历史留证不动、非规范与 CRLF 格式守卫。提交 `afb2dad`；随后按用户要求挂进七道闸与发表后链路，见下方补记。
+
+### 补记（12-23，用户「挂进七道闸，发表后自动拦截」：镜像对账自动化）
+
+- **提交前七道闸（不新增编号，并入 6/7 真值闸的镜像面）**：`.githooks/pre-commit` 在第 6 道 `check_store_bypass` 后每次都跑 `scripts/ledger_mirror_check.py --check`（只读、<0.1s，不按改动面跳过）；有漂移即 `闸 6/7 未过`，打印逐条 DIFF 并给修法 `ledger_mirror_check.py --apply`（强调 db 本身错了先改 db，别直接改 JSON）。头注释 6/7 说明同步更新；`scripts/install_hooks.py --check` 依赖清单补 `ledger_mirror_check.py`。
+- **发表后自动拦截**：`scripts/publish_one.py` 在 `run()` 的发布子进程返回 0 后调 `_check_mirror_after_publish()`，复用 `ledger_mirror_check.run()` 同一口径只读全扫；漂移或异常均返回 1 拦截，并明确「文章可能已上线；拦截的是台账镜像，不是发表本身」+ `--apply` 修法。文件头补说明。
+- **CI 同口径**：`.github/workflows/ci.yml` 新增 `ledger_mirror` 步骤（`--check` + 6 项单测）并纳入 backend 汇总，防止绕过本地钩子。
+- **验收**：`test_publish_one` 新增 4 项（零差异放行 / 漂移拦截含修法 / 对账异常也拦 / 钩子与依赖清单已挂接），`test_publish_one test_ledger_mirror_check` 共 76 项 OK；真实台账 `--check` 64 行零差异、`install_hooks.py --check` 依赖齐备、行尾 2204 文件 0 警告。受控演练：临时把 `cod-dex.tc_state` 改成 `draft` 后，`.githooks/pre-commit` rc=1 且在第 6/7 道报 `draft → published`，`_check_mirror_after_publish()` 返回 1；还原后文件 sha256 与演练前一致。
+
+## #394 全平台发布 10 家 9 发 1 审 + 腾讯云新游戏稿 + 清理 4 条历史驳回（12-24，用户「全平台发布」→「继续」→ 截图「四个未通过怎么处理」）
+
+- 十平台档期（公众号/小红书/知乎走 AI case，其余 7 家走游戏线）：`publish_slot.py` 排期 + `publish_one --all --gen` 干跑定位缺口，按「见无稿先补稿再发」逐平台补齐产物后真发。
+- **已发 9 家（均按双回读判据落账）**：公众号 `mausbot`（草稿 appmsgid 100001602 → 真 id 2247485251，公开页 200 / 3.97MB / 标题与首尾段命中，管理员扫码完成）；B站一号 `ext-ep-019-vvvvvv`（54535039）；B站二号 `ext-ep-020-endless-sky`（54535002）；博客园 `ext-ep-020-endless-sky`（24065830，公开页 200 命中）；CSDN `ext-ep-020-endless-sky`（172997301，公开页 200 命中）；知乎 `podawaa`（2119412444560897298）；小红书 `picoo`；阿里云 `ext-ep-020-endless-sky`（草稿 1776202 → 1804850，过审后匿名 GET 200 / 66646B / 标题命中 / 无审核横幅）；腾讯云新稿 `ext-ep-021-veloren`（草稿 368646 → 2819782，匿名 GET 200 / 59053B / 标题命中 / 无横幅）。**头条 `ext-ep-020-endless-sky` 已提交待审核**（`auditing`，未计入 published）。
+- **补稿与产物**：第 20 期游戏仓缺母版，补 `D:/open-source-games/content/ep-020-endless-sky/article-free.md` 与 `scripts/_oneoff/build_game_pack.py`（标题单一源 `data/toutiao_titles.json`、专属封面、调性注释、全平台产物派生）；补第 20 期全平台 md/html、小红书 `picoo` 与知乎 `podawaa` 厚稿（LLM 扩写 + 来源元叙述清洗）；补 B站二号专属封面 `out/toutiao/ext-ep-020-endless-sky-b2/cover.png`。
+- **腾讯云新写游戏稿（源稿耗尽、不轮空）**：`ext-ep-021-veloren`「Veloren，用 Rust 拆分客户端与服务器的体素 RPG」，2771 字工程拆解（Cargo.toml 26 个 crate、specs ECS、wgpu 27、quinn QUIC、构建 profile 分层），事实全部核自官方仓库；ImageGen 生成专属封面（1920×1097、4.85MB、占位判据零命中）。
+- **腾讯云 4 条历史「未通过」清理（用户确认「清空这 4 条」）**：`2805764`（`stan`）与 `2792910`（`easymix`）系 12-08 用户裁定永久停手的黑名单稿；`2791861`（OpenRCT2）与 `2791816`（Mindustry）是旧版驳回残留，对应 case 均已改稿重发成功（2793279 / 2793283）。逐条调用 `delete-content`（`forever:0` 进回收站），页面回读「未通过 0」。
+- **台账收口**：CSDN `remote_id` 补 172997301；公众号 `mausbot` 本地标题回填为线上真标题「桌面代理把重复操作做成订阅生意的形态拆解」、`published_appmsgid=2247485251` 记在 `wechat_standalone.json`；`data/yun_finalize.json` 补末尾换行后 `ledger_mirror_check.py --apply` 对齐 2 处镜像差异，全表零差异。

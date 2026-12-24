@@ -43,6 +43,10 @@
 必须按 `VERIFY_HINT` 回读（腾讯云 `tc_manage.py status`、CSDN `csdn_list_drafts.py`）。
 本地有 PNG ≠ 封面已设置 —— 2026-11-04 CSDN 三篇草稿就是这么裸着进去的。
 
+发表后还有一道 `_check_mirror_after_publish()`：只读调用 `ledger_mirror_check.run()`，
+确认 `yun_finalize.json` / `publish_manifest.json` 与 `ledger.db` 零差异，漂移即拦截并
+返回 1（与 pre-commit 第 6/7 道真值闸同一口径）。
+
 ## 用法
 
     python scripts/publish_one.py                     # 今日计划（只读，不碰浏览器）
@@ -1443,10 +1447,43 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
     if rc == 0:
         print("复核：%s" % VERIFY_HINT.get(platform, "—"))
         _note_kind(platform, case)
+        if _check_mirror_after_publish(platform, case):
+            return 1
     else:
         print("失败先别重跑：%s" % VERIFY_HINT.get(platform, "—"))
         print("（「发布成功」唯一判据是远端列表按标题命中；脚本报错也可能其实成功了）")
     return 0 if rc == 0 else 1
+
+
+def _check_mirror_after_publish(platform, case):
+    """发表后自动拦截（2026-12-23，#393 补记）：镜像必须与 ledger.db 零差异。
+
+    发稿是台账漂移的高发点 —— 平台脚本写了 db 却漏写 yun_finalize.json /
+    publish_manifest.json，下一轮发稿才被判重或状态对账翻出来。这里复用
+    `ledger_mirror_check.run()` 的同一口径只读全扫，漂移即判本次发布流程失败
+    （**文章可能已上线**，提示里必须说清「拦截的是台账镜像，不是发表本身」）。
+    """
+    try:
+        import ledger_mirror_check as MC                       # noqa: PLC0415
+        rc, diffs, _ = MC.run()
+    except Exception as e:                                     # noqa: BLE001
+        print("⛔ 发表后镜像对账异常：%s" % str(e)[:160])
+        print("  文章可能已上线，请人工跑 python -X utf8 scripts/ledger_mirror_check.py --check")
+        return 1
+    if rc:
+        print("⛔ 发表后镜像对账未过（%s / %s，%d 处漂移）："
+              % (platform, case, len(diffs)))
+        for d in diffs[:20]:
+            print("   DIFF %s/%s.%s: %s → %s"
+                  % (d["scope"], d["case"], d["field"],
+                     d["old"] or "(空)", d["new"] or "(空)"))
+        if len(diffs) > 20:
+            print("   ... 另有 %d 处" % (len(diffs) - 20))
+        print("  文章可能已上线；拦截的是台账镜像，修法 → "
+              "python -X utf8 scripts/ledger_mirror_check.py --apply")
+        return 1
+    print("✓ 发表后镜像对账：db 与两份 JSON 零差异")
+    return 0
 
 
 def _note_kind(platform, case):
