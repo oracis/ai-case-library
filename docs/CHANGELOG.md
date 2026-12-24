@@ -2726,4 +2726,5 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 ### 补记（12-24，用户「把 tmp 里的两张 PNG 一起归档到 docs/」）
 
 - 将画布引用的两张截图 `tmp/oschina_draft.png`（401154 B，sha256 `79dbb96b522e33bc…`）、`tmp/segmentfault_draft.png`（119708 B，sha256 `f134a6c2b01196b6…`）归档至 `docs/` 同名文件；`分析CSDN同步助手支持平台.miora` 内两处 `tmp/...` 引用同步改为 `docs/...`（396→398 B，NUL 结尾字符串、魔数与尾标记不变），画布可脱离 `tmp/` 打开。`tmp/` 原件保留，供 `tmp/oschina_draft.miora` 等临时画布继续引用。
+- 全库 `.miora` 扫净其余 6 处 `tmp/` 引用：归档 4 张现存图片到 `docs/`（`aliyun_login.png` 4699 B、`wechat_verify.png` 37082 B、`openra-preview.png` 856396 B、`vvvvvv-preview.png` 738397 B，sha256 与原件一致），并同步改 `全平台发布.miora`（369→371 B）、`全平台发布-2.miora`（384→380 B）、`全平台发布流程.miora`（401→389 B）的路径字段。`全平台发布.miora` 引用的 `tmp/aliyun_qr.png` 与 `tmp/aliyun_qr_new.png` 为早期登录瞬时二维码、原件已不存在，仅把路径切到 `docs/` 以去掉 `tmp/` 依赖（不伪造替代图）。全库 9 份 `.miora` 现 `tmp` 命中 0。
 
