@@ -48,10 +48,12 @@ ChromeCDP，登录态在 chrome-debug-profile ⇒ 用 9223」）。同一个浏�
 - 逃生开关：`CASE_LIB_PUBLISH_PARALLEL=0` ⇒ 退回全串行（等价旧 `--all`）。
 """
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -61,8 +63,13 @@ HERE = SCRIPTS                     # 兼容旧字段名（本模块内 PUBLISH_O
 
 PY = sys.executable or "python"
 PUBLISH_ONE = os.path.join(HERE, "publish_one.py")
-LOG_DIR = os.path.join(ROOT, "tmp", "publish_parallel")
-HUMAN_LOCK = os.path.join(ROOT, "tmp", ".publish_human_lane.lock")
+# 人工道锁放系统临时区（按仓库路径取短 hash 防多仓撞名）：不往工作区 tmp/ 落文件，
+# file_lock 退出时自动删除锁文件；并行日志只带前缀打到终端，不再落盘。
+HUMAN_LOCK = os.path.join(
+    tempfile.gettempdir(),
+    "ai-case-library-publish-human-%s.lock"
+    % hashlib.sha256(ROOT.encode("utf-8")).hexdigest()[:10],
+)
 
 # 平台 → lane（浏览器）。新增平台必须在这里登记，缺登记会在 plan() 里报错，
 # 不许默默塞进某条 lane。
@@ -159,8 +166,8 @@ def _emit(prefix, line):
         sys.stdout.flush()
 
 
-def _run_platform(platform, yes, extra, timeout, log_path):
-    """跑一个平台的 publish_one 子进程；输出同时落日志与带前缀的终端。"""
+def _run_platform(platform, yes, extra, timeout):
+    """跑一个平台的 publish_one 子进程；输出带前缀打到终端，不落日志文件。"""
     cmd = [PY, "-X", "utf8", PUBLISH_ONE, "--platform", platform]
     cmd += list(extra or [])
     if yes:
@@ -168,42 +175,38 @@ def _run_platform(platform, yes, extra, timeout, log_path):
     t0 = time.time()
     rc = 1
     try:
-        with open(log_path, "w", encoding="utf-8", newline="") as lf:
-            proc = subprocess.Popen(
-                cmd, cwd=ROOT, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                errors="replace",
-                env=dict(os.environ, NO_PROXY="*", no_proxy="*",
-                         PYTHONUNBUFFERED="1"))
-            for line in proc.stdout:
-                lf.write(line)
-                _emit(platform, line.rstrip("\n"))
-            try:
-                rc = proc.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                rc = 124
-                _emit(platform, "✗ 超时 %ds，已杀子进程" % timeout)
+        proc = subprocess.Popen(
+            cmd, cwd=ROOT, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+            errors="replace",
+            env=dict(os.environ, NO_PROXY="*", no_proxy="*",
+                     PYTHONUNBUFFERED="1"))
+        for line in proc.stdout:
+            _emit(platform, line.rstrip("\n"))
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            rc = 124
+            _emit(platform, "✗ 超时 %ds，已杀子进程" % timeout)
     except OSError as e:
         _emit(platform, "✗ 起子进程失败：%s" % e)
         rc = 127
-    return {"platform": platform, "rc": rc, "seconds": round(time.time() - t0, 1),
-            "log": log_path}
+    return {"platform": platform, "rc": rc, "seconds": round(time.time() - t0, 1)}
 
 
-def _run_lane(lane, platforms, yes, extra, timeout, stamp):
+def _run_lane(lane, platforms, yes, extra, timeout):
     """一条 lane：组内串行。人工平台额外抢全局人工道。"""
     out = []
     for p in platforms:
-        log_path = os.path.join(LOG_DIR, "%s-%s.log" % (stamp, p))
         if p in HUMAN_PLATFORMS:
             _emit(p, "👤 人工道：%s（等前一个人工平台跑完）" % HUMAN_NOTE[p])
             import atomicio
             with _human_lock:
                 with atomicio.file_lock(HUMAN_LOCK, timeout=float(timeout) + 600):
-                    out.append(_run_platform(p, yes, extra, timeout, log_path))
+                    out.append(_run_platform(p, yes, extra, timeout))
         else:
-            out.append(_run_platform(p, yes, extra, timeout, log_path))
+            out.append(_run_platform(p, yes, extra, timeout))
     return out
 
 
@@ -214,8 +217,6 @@ def run(platforms, yes=False, workers=None, extra=(), timeout=900):
     闸 + 打印将执行的命令），**不产生任何写操作**。
     """
     groups = lanes_for(platforms)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    os.makedirs(LOG_DIR, exist_ok=True)
 
     if not parallel_enabled():
         # 逃生开关：按**传入顺序**全串行（等价旧的 `--all` 循环），不重排。
@@ -226,11 +227,11 @@ def run(platforms, yes=False, workers=None, extra=(), timeout=900):
     t0 = time.time()
     if n == 1:
         for lane, plats in groups:
-            results += _run_lane(lane, plats, yes, extra, timeout, stamp)
+            results += _run_lane(lane, plats, yes, extra, timeout)
     else:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=n) as ex:
-            futs = [ex.submit(_run_lane, lane, plats, yes, extra, timeout, stamp)
+            futs = [ex.submit(_run_lane, lane, plats, yes, extra, timeout)
                     for lane, plats in groups]
             for f in futs:
                 results += f.result()
@@ -239,8 +240,8 @@ def run(platforms, yes=False, workers=None, extra=(), timeout=900):
     print("\n并行发布结果（总墙钟 %.1fs，%s）" % (
         wall, "真发" if yes else "干跑"))
     for r in sorted(results, key=lambda x: x["platform"]):
-        print("  %-13s rc=%-3d %6.1fs  %s" % (
-            r["platform"], r["rc"], r["seconds"], r["log"]))
+        print("  %-13s rc=%-3d %6.1fs" % (
+            r["platform"], r["rc"], r["seconds"]))
     rc = 0
     for r in results:
         rc |= int(r["rc"] or 0)
