@@ -218,13 +218,9 @@ def rebrand_text(s, cid):
             continue
         # 5) 节标题「档案」→「基本信息」，并在它**前面**插入技术节
         if SEC2_OLD in raw and tech:
-            out.append((h2_style or '<h2 style="font-size:18px;line-height:1.5;'
-                                    'color:#111;margin:30px 0 12px;'
-                                    'padding-left:10px;'
-                                    'border-left:4px solid #2f6fed">')
-                       + SEC1_NEW + "</h2>")
-            out.append((p_style or '<p style="line-height:1.75;font-size:16px;'
-                                   'color:#333;margin:0 0 16px">') + tech + "</p>")
+            from platform_style import GAME_H2_OPEN, GAME_P_OPEN
+            out.append((h2_style or GAME_H2_OPEN) + SEC1_NEW + "</h2>")
+            out.append((p_style or GAME_P_OPEN) + tech + "</p>")
             stat["tech"] += 1
             raw = raw.replace(SEC2_OLD, SEC2_NEW)
             stat["item"] += 1
