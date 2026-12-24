@@ -2015,5 +2015,58 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-24 12:58:23"
+ },
+ "ext-ep-021-veloren-2026-12-24-2": {
+  "case": "ext-ep-021-veloren",
+  "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+  "platforms": {
+   "oschina": {
+    "ok": true,
+    "draftId": "3389009",
+    "url": "https://my.oschina.net/u/9772446/blog/19852185",
+    "state": "auditing",
+    "note": "按 OSCHINA 规范改稿重发：补问题复现+6 段示例代码、从 h2 起、零外链/CSS、勾选原创+博客分类「技术架构」；机审仍未通过，已提交人工复审，未获公开页回读不算 published；已私信 @OSCHINA 编辑部人工申诉（私信发送成功+消息页回读确认），等待人工答复"
+   }
+  },
+  "category": "人工智能",
+  "cover": "D:\\ai-case-library\\out\\toutiao\\ext-ep-021-veloren\\cover.png",
+  "ts": "2026-12-24 13:28:34"
+ },
+ "ext-ep-021-veloren-2026-12-24-3": {
+  "case": "ext-ep-021-veloren",
+  "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+  "platforms": {
+   "segmentfault": {
+    "ok": true,
+    "draftId": "1220000048483235",
+    "url": "https://segmentfault.com/a/1190000048483411",
+    "state": "auditing"
+   }
+  },
+  "category": "人工智能",
+  "cover": "D:\\ai-case-library\\out\\toutiao\\ext-ep-021-veloren\\cover.png",
+  "ts": "2026-12-24 13:33:36"
+ },
+ "downconvert-sketchup-files-2026-12-24": {
+  "case": "downconvert-sketchup-files",
+  "title": "三维模型文件的跨版本迁移：能力集差异与语义保真",
+  "platforms": {
+   "oschina": {
+    "ok": true,
+    "draftId": "3389009",
+    "url": "https://my.oschina.net/u/9772446/blog/19852191",
+    "state": "auditing",
+    "note": "按 OSCHINA 规范改稿重发：补问题复现+3 段示例代码、从 h2 起、零外链/CSS、勾选原创+博客分类「工程实践」；机审仍未通过，已在人工审核队列，未获公开页回读不算 published；已私信 @OSCHINA 编辑部人工申诉（私信发送成功+消息页回读确认），等待人工答复"
+   }
+  }
+ },
+ "ext-ep-021-veloren-2026-12-24-4": {
+  "51cto": {
+   "ok": true,
+   "draftId": "2136287",
+   "url": "https://blog.51cto.com/u_17834927/15202713",
+   "state": "auditing",
+   "note": "CDP 发布提交成功（/blogger/publish 带正确标题），文章管理列表按标题命中、状态待审核；公开页被 EdgeOne 安全验证拦截，未获公开页正文回读，按红线 #18 记 auditing 不写 published_at"
+  }
  }
 }

@@ -44,6 +44,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts", "_oneoff"))
 
 from _probe_csdn_sync import MCP          # noqa: E402
 from csdn_publish import split_md         # noqa: E402
+import platform_style as PS              # noqa: E402
 
 LEDGER = os.path.join(ROOT, "data", "longtail_sync.json")
 # 长尾池默认平台：两朵云（有 finalize 收尾）+ 思否（2026-10-28 用户定案先进
@@ -290,6 +291,31 @@ def _run_via_cdp(args, case, title, body, cover_url):
           "--al-draft <aid> --tc-draft <did>" % case)
 
 
+def remember_mcp_drafts(case, title, ok):
+    """MCP 通道成功后同步登记 platform_posts（与 _run_via_cdp 同口径）。
+
+    🚨 publish_one 的 remote 闸只读 SQLite，只写 longtail_sync.json 会被判
+    「没建过」⇒ 重复建稿。state='draft' 时 upsert_post 自动不带 published_at，
+    且状态只许前进、不会盖掉已 published 的行。
+    """
+    import db as DB
+    hits = [(pid, info) for pid, info in (ok or {}).items() if info.get("ok")]
+    if not hits:
+        return 0
+    conn = DB.get_conn()
+    try:
+        for pid, info in hits:
+            DB.upsert_post(conn, case, pid, {
+                "state": "draft", "draft_id": str(info.get("draftId") or ""),
+                "title": title, "url": info.get("url") or "",
+                "note": "via csdn-sync-mcp",
+            })
+            print("  ✓ 台账登记 %s 草稿 id=%s（db 已同步）" % (pid, info.get("draftId")))
+    finally:
+        DB.close_conn()
+    return len(hits)
+
+
 def main():
     ap = argparse.ArgumentParser(description="长尾平台草稿同步（自动带封面/分类/标签）")
     ap.add_argument("--case", help="案例 id（对应 drafts/wechat/<case>.md）")
@@ -431,6 +457,11 @@ def main():
         args.platforms = [x for x in args.platforms if x in authed]
         print("平台登录态 OK:", args.platforms)
 
+        # 技术社区走 Markdown 原生渲染（实测开源中国/思否无裸反引号与可见注释）；
+        # 落盘前过 platform_style 单一源做确定性式样规范化（剥 h1/体检注释/围栏补语言）。
+        if args.platforms and all(PS.profile(p)["mode"] == "markdown"
+                                  for p in args.platforms):
+            body = PS.normalize_markdown(args.platforms[0], body)
         payload = {
             "idempotencyKey": key,
             "platforms": args.platforms,
@@ -476,6 +507,7 @@ def main():
     for pid, info in ok.items():
         mark = "✓" if info.get("ok") else "✗"
         print("%s %s draftId=%s %s" % (mark, pid, info.get("draftId"), info.get("url", "")))
+    remember_mcp_drafts(case, title, ok)
     print("\n⚠ 人工收尾（MCP 不支持的字段）→ 用 --finalize 自动补：")
     print("  python scripts/sync_longtail.py --finalize --case %s "
           "--tc-draft <id> --al-draft <aid> [--community 云原生]" % case)
