@@ -1,5 +1,7 @@
 # 一次发布多平台
 
+> **现行口径（2026-12-25，#399）**：现役 **13 平台 / 6 条 lane**（原 10 家 + 阶段 B 并入的开源中国 `oschina` / 思否 `segmentfault` / 51CTO `51cto`）。长尾三家共用 `cdp:9333`（`chrome-oschina-profile`）同 lane 串行，`publish_one.build_cmd()` 统一指向 `scripts/longtail_publish.py`：发前过厚度/元叙述/标题/开源中国发稿规范闸，发后按 `VERIFY_HINT` 双回读，未过一律记 `auditing` 不写 `published_at`。阶段 A 调研与设计见 `docs/LONGTAIL_EXPANSION_PLAN.md`。
+
 2026-09-29 定稿。参考 [Wechatsync](https://github.com/wechatsync/Wechatsync)
 与[这篇 CSDN 文章](https://blog.csdn.net/fzil001/article/details/160228873)，
 但**只抄它们对的部分**。

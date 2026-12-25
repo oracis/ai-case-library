@@ -291,10 +291,14 @@ class TestScrubScope(unittest.TestCase):
             self.assertEqual(open(fp2, encoding="utf-8").read(), raw2, "破损不得写盘")
 
     def test_已入库产物不等于已发布真值(self):
-        """2026-10-26 反向样本区批量入库的 4 篇从未发布：只保守跳过，不得补 published。"""
+        """2026-10-26 反向样本区批量入库的 4 篇中余下 3 篇从未发布：只保守跳过。
+
+        `fit-it-on` 于 2026-12-25 B站二号真发（54550122）后已进已发布真值，
+        故从本清单移出（#398/#399 基线同步），其余 3 篇断言不变。
+        """
         pub = MS._published_case_ids()
         committed = MS._committed_out_artifacts()
-        for cid in ("ai-cover-music-video", "dope-data", "fit-it-on", "flowy"):
+        for cid in ("ai-cover-music-video", "dope-data", "flowy"):
             rel = "out/articles/%s.html" % cid
             self.assertNotIn(cid, pub, "%s 不在已发布真值里" % cid)
             self.assertIn(rel, committed, "%s 应属已入库产物" % rel)

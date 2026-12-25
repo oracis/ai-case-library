@@ -59,7 +59,11 @@ class PlatformTable(unittest.TestCase):
 
     # ---- 2026-12-14 P0-2：GATES = BASE_GATES + EXTRA_GATES，行为逐平台不变
     def test_gates_match_baseline_20261214(self):
-        """重构前 10 个平台的闸清单原样冻结：顺序与内容都不许变。"""
+        """重构前 10 个平台的闸清单原样冻结：顺序与内容都不许变。
+
+        阶段 B 并入长尾三平台后，本用例继续锁住原 10 家逐平台不变；
+        新三家的闸清单由 `test_longtail_stage_b.py` 单独锁。
+        """
         baseline = {
             "wechat": ["dedupe", "draft", "link", "title", "template", "preflight",
                        "cover", "cover_remote"],
@@ -83,7 +87,8 @@ class PlatformTable(unittest.TestCase):
             "aliyun": ["dedupe", "draft", "link", "katex", "title", "template",
                        "preflight", "cover", "cover_remote", "remote"],
         }
-        self.assertEqual(P.GATES, baseline)
+        for key, want in baseline.items():
+            self.assertEqual(P.GATES[key], want, "%s 的闸清单相对基线变了" % key)
 
     def test_gates_single_source_base_plus_extra(self):
         """GATES 必须是 BASE ∪ EXTRA 按 GATE_ORDER 拼出来的，且平台无洞。"""

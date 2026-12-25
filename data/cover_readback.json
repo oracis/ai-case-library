@@ -905,6 +905,15 @@
    "state": "ok"
   }
  },
+ "macwall": {
+  "csdn": {
+   "at": "2026-12-25 12:47:07",
+   "evidence": "publish-time coverImage=https://i-blog.csdnimg.cn/direct/75ce087ef6214ebe8fa6ef0d95322ba2.png",
+   "remote_id": "173051011",
+   "source": "publish-time",
+   "state": "ok"
+  }
+ },
  "magicslides-app": {
   "aliyun": {
    "at": "2026-11-23 14:57:51",
@@ -960,6 +969,15 @@
    "at": "2026-11-08 15:07:49",
    "evidence": "线上文章 2779001 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/c5fb8eb1c215a1f9e0fd92bbbb932669.jpg",
    "remote_id": "2779001",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
+ "publbee": {
+  "aliyun": {
+   "at": "2026-12-25 12:52:42",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_098fada941fd4b85b87018ff4bd1c8c6.png",
+   "remote_id": "1805549",
    "source": "yun_finalize",
    "state": "ok"
   }

@@ -97,7 +97,11 @@ GAMES_ROOT = os.environ.get("GAMES_ROOT", r"D:/open-source-games")
 # --gen 可按需生成 AI 稿的平台（= gen_case_drafts.PLATFORMS，腾讯云/阿里云技术向
 # 稿另有流程不在内）。注意 aliyun 在 gen 里能出「商业拆解」骨架，但要走
 # 腾讯云体裁口径时仍需人工技术向重写 —— 现在阿里云过审口径与博客园一致，先放行。
-GEN_PLATFORMS = ("cnblogs", "zhihu", "csdn", "aliyun")
+GEN_PLATFORMS = ("cnblogs", "zhihu", "csdn", "aliyun",
+                 "oschina", "segmentfault", "51cto")
+
+# 阶段 B（2026-12-25）：长尾三平台统一走 `longtail_publish.py` 薄封装
+LONGTAIL_PLATFORMS = ("oschina", "segmentfault", "51cto")
 GEN_SCRIPT = os.path.join(SCRIPTS, "gen_case_drafts.py")
 
 # 平台 → 平台稿文件名（游戏仓 content/<slug>/platform/<file>）
@@ -105,6 +109,7 @@ GAME_FILE = {
     "wechat": "wechat.md", "toutiao": "toutiao.md", "xhs": "xhs.md",
     "bilibili": "bilibili.md", "cnblogs": "cnblogs.md", "zhihu": "zhihu.md",
     "csdn": "csdn.md", "tencentcloud": "tencentcloud.md", "aliyun": "aliyun.md",
+    "oschina": "oschina.md", "segmentfault": "segmentfault.md", "51cto": "51cto.md",
     # 🚨 二号**发布时不读这个文件**：它走 bridge 从免费变体（article-free.md）
     #   生成 `out/articles/<cid>-b2.html`。这里登记只为「平台表不留洞」
     #   （test_publish_one 要求每平台四张表齐全），改了它不影响二号发布。
@@ -127,6 +132,9 @@ TERMINAL = {
     "csdn": "published",
     "tencentcloud": "published",
     "aliyun": "published",
+    "oschina": "published",        # 阶段 B：统一薄封装存草稿→核对→发表→双回读→落账
+    "segmentfault": "published",
+    "51cto": "published",
 }
 
 # 每平台必过的闸（顺序即执行顺序）
@@ -212,6 +220,14 @@ VERIFY_HINT = {
     "csdn": "python scripts/csdn_publish.py list --query <标题片段>",
     "tencentcloud": "脚本内已校验封面落库；python scripts/tc_manage.py status",
     "aliyun": "data/yun_finalize.json 的 al_draft；公开文章页复核",
+    "oschina": "创作中心文章管理按标题命中 + 匿名无头渲染公开页正文可见且无"
+               "『未通过/审核中』横幅（匿名 GET 是 SPA 壳，不可当正文证据；"
+               "账号级风控需人工申诉后复核），双回读通过才记 published",
+    "segmentfault": "登录态专栏文章页按标题命中且正文可见 + 匿名公开页正文回读"
+                    "（匿名 404/410 多为审核态或 WAF，按红线 #18 保持 auditing）",
+    "51cto": "创作中心文章管理『公开』列表按标题命中、待审核(0)/未通过(0) + "
+             "匿名公开页正文回读（匿名页遇 EdgeOne JS 挑战时须如实记挑战，"
+             "不可把 200 当正文证据）",
 }
 
 MONEY_WORDS = ("MRR", "mrr", "月入", "月收入", "营收", "ARR", "美金", "美元",
@@ -848,6 +864,13 @@ def build_cmd(platform, case, pack, yes, draft_override=None,
         c = cover_of(case)
         if c:
             cmd += ["--cover", c]
+    elif platform in LONGTAIL_PLATFORMS:
+        # 阶段 B（LONGTAIL_EXPANSION_PLAN §3）：统一薄封装在 9333 登录态下
+        # 完成「存草稿 → 核对 → 发表 → 双回读 → 记 db」，不许绕过回读判据。
+        cmd = s("longtail_publish.py", "--case", case, "--platform", platform,
+                "--file", pack)
+        if yes:
+            cmd.append("--yes")
     else:
         raise SystemExit("未知平台：%s" % platform)
     cmd = [os.path.normpath(c) for c in cmd]

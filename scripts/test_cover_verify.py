@@ -157,11 +157,12 @@ class TestArticleBinding(_Tmp):
 
 class TestCapability(unittest.TestCase):
 
-    def test_matrix_covers_all_ten(self):
-        """九平台 + B站二号（同一平台两个账号，各占一个发布位）。"""
-        self.assertEqual(len(CV.CAP), 10)
+    def test_matrix_covers_all_thirteen(self):
+        """十平台 + B站二号（同平台两账号）+ 阶段 B 长尾三平台。"""
+        self.assertEqual(len(CV.CAP), 13)
         for p in ("wechat", "toutiao", "xhs", "bilibili", "bilibili2", "cnblogs",
-                  "zhihu", "csdn", "tencentcloud", "aliyun"):
+                  "zhihu", "csdn", "tencentcloud", "aliyun",
+                  "oschina", "segmentfault", "51cto"):
             self.assertIn(p, CV.CAP)
 
     def test_none_and_local_are_not_ok(self):

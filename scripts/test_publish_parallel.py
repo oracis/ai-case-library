@@ -28,15 +28,16 @@ from multiplatform import state as S                           # noqa: E402
 
 
 class TestLanes(unittest.TestCase):
-    def test_十个平台分五条lane(self):
+    def test_十三个平台分六条lane(self):
         groups = PP.lanes_for(list(PP.LANE_OF))
-        self.assertEqual(len(groups), 5)
+        self.assertEqual(len(groups), 6)
         by_lane = dict(groups)
         self.assertEqual(by_lane["cdp:9223"], ["toutiao", "xhs", "bilibili"])
         self.assertEqual(by_lane["cdp:9224"], ["bilibili2", "csdn"])
         self.assertEqual(by_lane["cdp:9228"], ["tencentcloud", "aliyun"])
         self.assertEqual(by_lane["cdp:9222"], ["wechat"])
         self.assertEqual(by_lane["rest"], ["cnblogs", "zhihu"])
+        self.assertEqual(by_lane["cdp:9333"], ["oschina", "segmentfault", "51cto"])
 
     def test_同浏览器平台必须同lane(self):
         """头条/小红书/B站一号共用 9223 —— 拆开并行就是互相抢 tab。"""

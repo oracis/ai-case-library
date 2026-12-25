@@ -54,7 +54,9 @@ DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "drafts", "newbatch")
 
 # 本脚本能出的平台。tencentcloud 故意不在里面（见模块 docstring）。
-PLATFORMS = ("cnblogs", "zhihu", "csdn", "aliyun")
+# 阶段 B（2026-12-25）并入长尾三平台，与 publish_one.GEN_PLATFORMS 单一源一致。
+PLATFORMS = ("cnblogs", "zhihu", "csdn", "aliyun",
+             "oschina", "segmentfault", "51cto")
 
 # KaTeX 平台：一段里 ≥2 个 `$` 会把中间整段吃成公式 ⇒ 一律写「美元」。
 # cnblogs / zhihu 是纯富文本，`$` 原样（与存量大稿一致）。
@@ -69,6 +71,9 @@ TITLE_HINT = {
     "csdn": "技术社区（CSDN）读者：标题落在工程实现或取舍上，可以直接点出技术手段",
     "zhihu": "知乎读者：标题可以是「一个小产品怎么赚钱」这种商业拆解口吻，但不要浮夸",
     "aliyun": "阿里云开发者社区读者：标题落在云资源/成本结构/工程实践上",
+    "oschina": "开源中国读者：标题落在可复现的工程问题与解决路径上，禁营销案例口吻",
+    "segmentfault": "思否读者：标题落在排查路径与实现取舍上，像一道技术问答",
+    "51cto": "51CTO 读者：标题落在结构设计与关键实现上，避免广告式功能罗列",
 }
 
 SYS_GUARD = (
@@ -79,7 +84,8 @@ SYS_GUARD = (
 )
 
 # 每个平台需要几个 `##` 栏目。改这里必须同步改 render() 里的 h(i) 序号。
-SECTION_SLOTS = {"cnblogs": 4, "csdn": 4, "zhihu": 5, "aliyun": 4}
+SECTION_SLOTS = {"cnblogs": 4, "csdn": 4, "zhihu": 5, "aliyun": 4,
+                 "oschina": 4, "segmentfault": 4, "51cto": 4}
 
 SYS_SECTIONS = (
     "只输出 %d 行小标题，每行一个，不要序号、不要 #、不要引号、不要解释。"
@@ -354,7 +360,7 @@ def render(platform, c, title, sections=None):
     credit = "<!-- 核对用来源：%s（%s 快照，仅写稿人可见，勿进正文）。 -->" % (
         src, stamp or "抓取日")
 
-    if platform in ("cnblogs", "csdn"):
+    if platform in ("cnblogs", "csdn", "oschina", "segmentfault", "51cto"):
         body = [h(0, "这个产品是什么"), what]
         if head:
             body += ["", "公开口径：%s。" % head.rstrip("。")]
@@ -406,12 +412,28 @@ def header(platform, c, title):
 
 
 def write_one(platform, c, title, dry=False, sections=None):
-    """返回落盘路径；dry 时返回空串。"""
+    """返回落盘路径；dry 时返回空串。
+
+    🚨 红线 #34（2026-12-13 用户「生成器不许再产出薄稿」）：本路径此前绕过
+    `gen_platform_md` 的厚度闸，直接落 700~800 字模板稿，随后被发布闸以薄稿拦下。
+    现在落盘前一律验正文厚度，不足 2000 字自动走 `gen_thick.expand_with_llm`
+    （单一源，含去 AI 味/数字守卫/元叙述 scrub/调性体检），仍不达标就**拒绝写盘**。
+    """
+    from gen_platform_md import body_char_count, ensure_tone_comments, guard_thickness
     text = (header(platform, c, title) + "\n"
             + render(platform, c, title, sections=sections) + "\n")
+    if body_char_count(text) < 2000:
+        import gen_thick
+        thick, info = gen_thick.expand_with_llm(platform, c, text)
+        if not thick:
+            raise SystemExit("薄稿拒绝落盘：%s/%s 自动扩写失败（%s）"
+                             % (platform, c.get("id"), info))
+        text = thick
+    block = guard_thickness(platform, c.get("id"), text)
+    if block:
+        raise SystemExit("薄稿拒绝落盘：%s" % block["detail"])
     # 🚨 调性体检注释：与 gen_platform_md 落盘路径同一单一源，标题旁 + 文末
     #    各一份，幂等（2026-12-13 用户「其他生成器也照这个补上注释」）。
-    from gen_platform_md import ensure_tone_comments
     text = ensure_tone_comments(platform, c, text)
     if dry:
         print("\n" + "=" * 70 + "\n" + text)

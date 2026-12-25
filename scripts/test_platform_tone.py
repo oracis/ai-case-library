@@ -36,24 +36,25 @@ CASE = {
 
 
 class TestToneProfile(unittest.TestCase):
-    def test_nine_platforms_declared(self):
-        self.assertEqual(len(TONE.TONE), 9)
+    def test_twelve_platforms_declared(self):
+        self.assertEqual(len(TONE.TONE), 12)
         for p in ("wechat", "toutiao", "xhs", "bilibili", "zhihu",
-                  "cnblogs", "csdn", "tencentcloud", "aliyun"):
+                  "cnblogs", "csdn", "tencentcloud", "aliyun",
+                  "oschina", "segmentfault", "51cto"):
             self.assertIn(p, TONE.TONE)
             for k in ("voice", "title_style", "opening", "sections",
                       "closing", "forbid", "limit"):
                 self.assertIn(k, TONE.TONE[p], "%s 缺 %s" % (p, k))
 
-    def test_five_text_skeletons_are_distinct(self):
+    def test_eight_text_skeletons_are_distinct(self):
         sk = TONE.skeletons()
         vals = [sk[p] for p in TONE.TEXT_PLATFORMS]
         self.assertEqual(len(set(vals)), len(vals),
-                         "五文本平台不能共用同一串栏目")
+                         "八文本平台不能共用同一串栏目")
 
     def test_openings_are_distinct(self):
         ops = [TONE.profile(p)["opening"] for p in TONE.TEXT_PLATFORMS]
-        self.assertEqual(len(set(ops)), len(ops), "五平台开场白不能共用")
+        self.assertEqual(len(set(ops)), len(ops), "八平台开场白不能共用")
 
     def test_fingerprint_ignores_watermark_but_catches_same_body(self):
         a = "# 标题 A\n\n> 平台：tencentcloud ｜ 状态：本地稿\n\n同一个正文。\n"

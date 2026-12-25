@@ -159,6 +159,12 @@ def _title_tpl(platform, c, hook):
         return "%s 的架构取舍：状态、幂等与成本（%s）" % (hook, name)
     if platform == "aliyun":
         return "%s：负载形状怎么反过来约束架构（%s）" % (hook, name)
+    if platform == "oschina":
+        return "工程问题 %s 的排查与回归（%s）" % (hook, name)
+    if platform == "segmentfault":
+        return "%s：排查路径与实现取舍（%s）" % (hook, name)
+    if platform == "51cto":
+        return "%s：结构设计与关键实现（%s）" % (hook, name)
     return "%s：%s" % (name, hook)
 
 

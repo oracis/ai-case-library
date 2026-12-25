@@ -16,9 +16,10 @@ ChromeCDP，登录态在 chrome-debug-profile ⇒ 用 9223」）。同一个浏�
 | `cdp:9223` | 头条 / 小红书 / B站一号 | chrome-debug-profile |
 | `cdp:9224` | B站二号 / CSDN | chrome-bili2-profile / CSDN |
 | `cdp:9228` | 腾讯云 / 阿里云 | chrome-yun-profile |
+| `cdp:9333` | 开源中国 / 思否 / 51CTO | chrome-oschina-profile（阶段 B） |
 | `rest` | 博客园 / 知乎 | 纯 API，无浏览器 |
 
-**lane 内串行、lane 间并行**。十个平台 ⇒ 5 条 lane，理论吞吐上限 ≈ 5x。
+**lane 内串行、lane 间并行**。十三个平台 ⇒ 6 条 lane，理论吞吐上限 ≈ 6x。
 
 ## 人工门禁另抢一条「人工道」
 
@@ -84,6 +85,10 @@ LANE_OF = {
     "aliyun": "cdp:9228",
     "cnblogs": "rest",
     "zhihu": "rest",
+    # 阶段 B：三家登录态共用 chrome-oschina-profile（9333），必须同 lane 串行
+    "oschina": "cdp:9333",
+    "segmentfault": "cdp:9333",
+    "51cto": "cdp:9333",
 }
 
 LANE_NOTE = {
@@ -91,6 +96,7 @@ LANE_NOTE = {
     "cdp:9223": "头条/小红书/B站一号（chrome-debug-profile 9223）",
     "cdp:9224": "B站二号/CSDN（9224）",
     "cdp:9228": "腾讯云/阿里云（chrome-yun-profile 9228）",
+    "cdp:9333": "开源中国/思否/51CTO（chrome-oschina-profile 9333）",
     "rest": "博客园/知乎（纯 API，无浏览器）",
 }
 
@@ -102,7 +108,7 @@ HUMAN_NOTE = {
 }
 
 # lane 的固定顺序：人工平台放最后，避免一上来就弹窗抢人。
-LANE_ORDER = ("rest", "cdp:9228", "cdp:9224", "cdp:9223", "cdp:9222")
+LANE_ORDER = ("rest", "cdp:9228", "cdp:9224", "cdp:9223", "cdp:9333", "cdp:9222")
 
 _print_lock = threading.Lock()
 _human_lock = threading.Lock()          # 进程内互斥（跨进程靠 atomicio 文件锁）

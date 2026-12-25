@@ -356,5 +356,11 @@
     "title": "Endless Sky，用文本定义星图的开源沙盒",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/172997301",
     "ts": "2026-12-24 12:45:59"
+  },
+  "macwall": {
+    "article_id": null,
+    "title": "Mac 4K 动态壁纸的渲染管线与能耗约束：从视频解码到多屏切换",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/173051011",
+    "ts": "2026-12-25 12:45:11"
   }
 }

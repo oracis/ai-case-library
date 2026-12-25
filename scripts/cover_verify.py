@@ -147,6 +147,25 @@ CAP = {
         "why": "finalize_aliyun() 的 putDraft 复核里有 coverUrl，原实现只打印不判定，"
                "2026-11-05 补成写台账",
     },
+    # 阶段 B（2026-12-25）：阶段 A 实测三家均无稳定可读的独立封面字段 ——
+    # 开源中国发布弹窗无封面字段/隐藏上传未触发；思否 POST /gateway/image 挂起；
+    # 51CTO 由编辑器自动取封面。统一按 none 登记（不是 unknown 蒙混），
+    # 本地专属封面仍由 COVER_REQUIRED 强制，发布后由 VERIFY_HINT 回读核对。
+    "oschina": {
+        "mode": "none", "probe": None, "field": "",
+        "why": "发布弹窗无封面字段、编辑器隐藏上传未触发；阶段 A 实测封面上传受阻，"
+               "本地专属封面由 COVER_REQUIRED 强制，发布后在创作中心文章列表核对",
+    },
+    "segmentfault": {
+        "mode": "none", "probe": None, "field": "",
+        "why": "阶段 A 实测 DOM.setFileInputFiles 后 POST /gateway/image 挂起无响应；"
+               "本地专属封面由 COVER_REQUIRED 强制，发布后在专栏文章页核对",
+    },
+    "51cto": {
+        "mode": "none", "probe": None, "field": "",
+        "why": "发布弹窗封面由平台自动选取，无独立可回读字段；"
+               "本地专属封面由 COVER_REQUIRED 强制，发布后在创作中心文章管理核对",
+    },
 }
 
 PLATFORMS = tuple(CAP)

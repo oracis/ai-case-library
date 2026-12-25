@@ -152,10 +152,14 @@
     "title": "CDDA，末日丧尸生存 Roguelike",
     "desc": "Cataclysm: Dark Days Ahead，开源Roguelike游戏，后末日世界背景，需编译源码及自备素材。",
     "tag": "游戏厅",
-    "published_at": "2026-10-31 21:09",
-    "status": "draft",
+    "published_at": "2026-12-25 12:51",
+    "status": "published",
     "appmsgid": "100001274",
-    "file": "article.html"
+    "file": "article.html",
+    "published_appmsgid": "2247485252",
+    "publish_type": "publish",
+    "sent_via": "reconcile",
+    "note": "2026-12-25 管理员扫码后已发表：远端草稿箱 100001274 已移出、已发表列表按标题命中 appmsg_id=2247485252；send 轮询因扫码弹窗期 CDP 上下文切换报错退出，按远端列表补账"
   },
   "ext-ep-001-super-mario-bros": {
     "title": "游戏厅：Super Mario Bros",

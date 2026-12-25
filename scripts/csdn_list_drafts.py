@@ -32,7 +32,9 @@ import chrome_cdp_launch as L          # noqa: E402
 import csdn_publish as C               # noqa: E402
 import wechat_publish as wp            # noqa: E402
 
-PORT = 9224
+# CSDN 登录态在 chrome-csdn-profile，按 login_guard 注册表配 9226；
+# 9224 是 B站二号（chrome-bili2-profile），拿它开 CSDN profile 会顶掉登录态。
+PORT = int(os.environ.get("CDP_CSDN_PORT") or 9226)
 URL = "https://mp.csdn.net/mp_blog/manage/article?spm=1010.2135.3001.4476"
 
 HOOK = r"""(function(){

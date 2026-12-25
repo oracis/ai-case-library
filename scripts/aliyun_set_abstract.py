@@ -43,6 +43,41 @@ def set_abstract(cdp, text):
     return cdp.eval(ABSTRACT_JS % json.dumps(text, ensure_ascii=False))
 
 
+BODY_JS = """(()=>{
+  var seen=[], out=[];
+  ['.mditor textarea.textarea','#article-editor'].forEach(function(s){
+    var e=document.querySelector(s);
+    if (!e || seen.indexOf(e)>=0) return;
+    seen.push(e);
+    var setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set;
+    setter.call(e, %s);
+    e.dispatchEvent(new Event('input',{bubbles:true}));
+    e.dispatchEvent(new Event('change',{bubbles:true}));
+    out.push(s+':'+e.value.length);
+  });
+  return out.join(' | ');
+})()"""
+
+READ_BODY_JS = """(()=>{const e=document.querySelector('.mditor textarea.textarea');
+  return e?e.value:'NO_FIELD';})()"""
+
+
+def set_body(cdp, text):
+    return cdp.eval(BODY_JS % json.dumps(text, ensure_ascii=False))
+
+
+def load_body_file(path):
+    """读正文文件；剥前导调性注释与单行标题，避免把标题写进正文。"""
+    import re as _re
+    txt = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    txt = _re.sub(r"^\s*<!--.*?-->\s*", "", txt, flags=_re.S)
+    txt = _re.sub(r"\s*<!--\s*调性体检：[^-]*-->\s*$", "", txt)
+    lines = txt.split("\n")
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    return "\n".join(lines).strip() + "\n"
+
+
 DIAG_JS = """(()=>{
   const vis = e => !!(e.offsetWidth || e.offsetHeight);
   const btns = [...document.querySelectorAll('button')].filter(vis)
@@ -181,12 +216,15 @@ def main():
     ap.add_argument("--no-verify", action="store_true",
                     help="不自动回读公开页（默认回读）")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--body-file", default="",
+                    help="可选：同时就地替换正文（用于修复正文首段被硬截断）")
     ap.add_argument("--captcha-wait", type=int, default=600)
     ap.add_argument("--headed", action="store_true")
     a = ap.parse_args()
 
     if len(a.abstract) > 300:
         raise SystemExit("✗ 摘要 %d 字，超阿里云 300 字上限" % len(a.abstract))
+    body = load_body_file(a.body_file) if a.body_file else None
 
     proc, cdp = F._connect(headed=a.headed or True)
     url = "https://developer.aliyun.com/article/new/cloudnative?publish=%s" % a.aid
@@ -203,6 +241,16 @@ def main():
             raise SystemExit("✗ 已发布正文没带出来，停手（不点发布）")
         old = cdp.eval(READ_JS)
         print("  旧摘要: %s" % (str(old)[:60] + ("…" if old and len(str(old)) > 60 else "")))
+        if body is not None:
+            if state["body"] == 0:
+                raise SystemExit("✗ 正文没带出来，不替换")
+            print("  旧正文首段: %s" % (cdp.eval(READ_BODY_JS) or "").split("\n")[0][:80])
+            bgot = set_body(cdp, body)
+            print("  正文写入: %s" % bgot)
+            bnow = cdp.eval(READ_BODY_JS)
+            if bnow != body:
+                raise SystemExit("✗ 正文回读不一致，停手")
+            print("  新正文首段: %s" % bnow.split("\n")[0][:80])
         got = set_abstract(cdp, a.abstract)
         print("  写入后长度: %s" % got)
         if got != len(a.abstract):

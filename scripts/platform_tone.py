@@ -135,11 +135,60 @@ TONE = {
         "forbid": ["标题带金额", "与腾讯云稿逐字相同", "编造未公开的内部实现"],
         "limit": 100,
     },
+    # 阶段 B（2026-12-25）：长尾三平台并入主排期，调性按技术社区规范分层，
+    # 三家骨架与现有五平台互不重复（见 test_platform_tone 骨架唯一性锁）。
+    "oschina": {
+        "label": "开源中国",
+        "voice": "开发者笔记：问题复现 → 解决思路 → 落地方案 → 回归验证，"
+                 "从特性/架构/逻辑原理切入，不写产品营销案例",
+        "title_style": "engineering",
+        "opening": "从一次具体的工程问题切入：{what_short}\n\n"
+                   "下面按复现、思路、方案、验证的顺序记一遍，附可对照的代码与命令。",
+        "sections": [("问题怎么复现", "what"),
+                     ("解决思路", "playbook"),
+                     ("落地方案与代码", "metric"),
+                     ("回归验证与边界", "why")],
+        "closing": "以上是公开资料能支撑的工程结论；{name} 未公开的实现不作推断。",
+        "forbid": ["标题带金额/月入", "站外链接与联系方式", "额外 CSS 与来源行",
+                   "商业案例展示口吻（社区规范第五章）"],
+        "limit": 100,
+    },
+    "segmentfault": {
+        "label": "思否 SegmentFault",
+        "voice": "技术问答向：现象与约束 → 排查路径 → 可运行实现 → 坑位回归；"
+                 "直给工程判断，不铺商业背景",
+        "title_style": "engineering",
+        "opening": "先把要解决的问题和边界说清楚：{what_short}\n\n"
+                   "按排查路径往下拆，每一步都给可复核的依据。",
+        "sections": [("现象与约束", "what"),
+                     ("排查路径", "playbook"),
+                     ("可运行的实现", "metric"),
+                     ("回归与坑位", "why")],
+        "closing": "结论落在可复现的工程动作上；{name} 的其它实现细节以公开记录为准。",
+        "forbid": ["标题带金额/MRR", "营销 CTA 与导流", "空泛心得", "批量同质稿"],
+        "limit": 100,
+    },
+    "51cto": {
+        "label": "51CTO 博客",
+        "voice": "技术博客向：背景与目标 → 结构设计 → 关键实现 → 验证与总结；"
+                 "面向工程实践，重结构图与流程拆解",
+        "title_style": "engineering",
+        "opening": "这篇文章梳理一组可落地的设计取舍：{what_short}\n\n"
+                   "先交代目标与约束，再逐层拆结构与实现。",
+        "sections": [("背景与目标", "what"),
+                     ("结构设计", "playbook"),
+                     ("关键实现", "metric"),
+                     ("验证与总结", "why")],
+        "closing": "把上述结构落到实测与回归上，{name} 未公开的部分不作臆测。",
+        "forbid": ["标题带金额/月入", "站外联系方式", "广告式功能罗列", "同质化标题"],
+        "limit": 100,
+    },
 }
 
-# 五个文本平台由 gen_platform_md 生成；另四个（社交/图文）各有独立生成器，
+# 八个文本平台由 gen_platform_md 生成；另四个（社交/图文）各有独立生成器，
 # 调性规范写在上面，供体检与人工改稿对照。
-TEXT_PLATFORMS = ("zhihu", "cnblogs", "csdn", "tencentcloud", "aliyun")
+TEXT_PLATFORMS = ("zhihu", "cnblogs", "csdn", "tencentcloud", "aliyun",
+                  "oschina", "segmentfault", "51cto")
 
 
 def profile(platform):
@@ -171,7 +220,7 @@ def tone_issues(platform, title, body):
             out.append("知乎导流/联系方式")
         if re.search(r"^#\s*一个海外小产品怎么赚钱", body, re.M):
             out.append("知乎空壳模板标题")
-    if platform in ("csdn", "tencentcloud", "aliyun", "cnblogs", "zhihu"):
+    if platform in TEXT_PLATFORMS:
         if MS.MONEY_DETECT.search(MS.mask_code(title)) or re.search(r"月入|月收入", title):
             out.append("技术平台标题带金额")
     if platform == "tencentcloud":

@@ -3891,9 +3891,28 @@ def send_one(cdp, c, appmsgid, tok, home_tid=None, dry=False, notify=False,
         clicks, hinted, last_nag = 0, False, 0.0
         unver_n = 0          # 连续 unverified 轮数，见下方宽限期注释
         last = "还没动静"
+
+        def _eval_through_ctx_loss(fn):
+            """扫码弹窗期间页面可能换 execution context，重连当前 target 后续等。
+            2026-12-25 实测：弹「微信验证」后轮询报 -32000 Cannot find context
+            with specified id，直接抛错会让扫码白扫；重连 tid 即可继续。
+            """
+            try:
+                return fn()
+            except RuntimeError as e:
+                if "Cannot find context" not in str(e) and "CDP 协议错误" not in str(e):
+                    raise
+                try:
+                    cdp.connect_target(tid)
+                    return fn()
+                except Exception as e2:                     # noqa: BLE001
+                    print("  [等待扫码] 页面上下文切换，重连后继续等：%s"
+                          % str(e2)[:100], flush=True)
+                    return None
+
         while time.time() < deadline:
             time.sleep(4)
-            scan = _scan_dialog_text(cdp)
+            scan = _eval_through_ctx_loss(lambda: _scan_dialog_text(cdp))
             if scan:
                 now = time.time()
                 if not hinted:
@@ -3908,7 +3927,7 @@ def send_one(cdp, c, appmsgid, tok, home_tid=None, dry=False, notify=False,
                     print("    …还在等扫码（还剩 %ds）"
                           % int(deadline - now))
                 continue
-            if _send_dialog_text(cdp) is not None and clicks < 2:
+            if _eval_through_ctx_loss(lambda: _send_dialog_text(cdp)) is not None and clicks < 2:
                 for txt in ("继续发表", "发表", "确认"):
                     rr = _click_in_dialog(cdp, txt)
                     if isinstance(rr, str) and rr.startswith("CLICKED"):

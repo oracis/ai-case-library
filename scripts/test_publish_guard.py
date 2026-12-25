@@ -38,7 +38,7 @@ class Caliber(unittest.TestCase):
         for k, v in (("toutiao", 30), ("xhs", 20), ("wechat", 64), ("bilibili", 80)):
             self.assertEqual(G.TITLE_MAX[k], v)
 
-    def test_all_nine_platforms_in_tables(self):
+    def test_all_platforms_in_tables(self):
         keys = {k for k, _ in S.PLATFORMS}
         for table in (G.TITLE_MAX, G.COVER_REQUIRED):
             self.assertTrue(keys <= set(table), "平台表有洞：%s" % (keys - set(table)))
