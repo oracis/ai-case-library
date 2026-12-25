@@ -50,10 +50,16 @@
     "title": "游戏厅：Minetest",
     "desc": "C++/Lua 开源体素沙盒，类似我的世界，支持自定义方块与模组，源码编译，素材自备。",
     "tag": "游戏厅",
-    "published_at": "2026-10-31 21:13",
-    "status": "draft",
+    "published_at": "2026-12-25 14:54",
+    "status": "published",
     "appmsgid": "100001285",
-    "file": "article.html"
+    "file": "article.html",
+    "published_appmsgid": "2247485253",
+    "publish_type": "masssend",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "published_url": "https://mp.weixin.qq.com/s/sA7rOD7K0FGGubsNY6NokQ",
+    "note": "群发（--notify）后 appmsgid 变脸为 2247485253；已发表列表按标题命中 + 公开页正文 2431 字回读；匿名 curl 遭微信环境异常验证，用登录态浏览器回读"
   },
   "ep-002-2048": {
     "title": "游戏厅：2048",
