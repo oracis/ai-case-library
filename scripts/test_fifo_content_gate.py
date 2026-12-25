@@ -77,6 +77,16 @@ class Guard(unittest.TestCase):
         self.assertEqual([b["rule"] for b in v["blocks"]], ["正文与标题都拿不到"])
         self.assertIn("正文与标题都拿不到", v["detail"])
 
+    def test_local_sources_covers_ext_ep_variant(self):
+        """游戏厅产物以 ext-ep-* 命名，闸按 ep-* case 反查也要找得到。"""
+        paths = F.local_sources("wechat", "ep-011-minetest")
+        self.assertIn(os.path.join(ROOT, "out", "articles",
+                                   "ext-ep-011-minetest.html"), paths)
+        # 反查同一组源，不带重复项
+        rev = F.local_sources("wechat", "ext-ep-011-minetest")
+        self.assertEqual(set(rev), set(paths))
+        self.assertEqual(len(rev), len(set(rev)))
+
     def test_local_source_unreadable_is_blocked(self):
         """本地有这份稿、却一个字节读不出来 ⇒ 是「该验没验」，不是「没问题」。"""
         with tempfile.TemporaryDirectory() as d:

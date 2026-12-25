@@ -7,11 +7,24 @@
 <p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">游戏目标取决于模式：创造模式下资源无限，专注自由建造；生存模式则需要采集木材、石头等资源，合成工具，应对环境并存活下去。用鼠标移动视角，WASD 移动，左键挖掘、右键放置方块，打开物品栏可查看与合成物品。新手提示：生存模式开局先撸树、做木镐、挖石头，按合成表逐步升级工具；也可以先在创造模式熟悉手感，再挑战生存。</p>
 <h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">它用什么技术做的</h2>
 <p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">引擎用 C++：体素世界的数据结构、区块加载、渲染、网络同步都在这一层；玩法层用 Lua——加方块、加工具、写一整套新游戏模式，全都通过 Lua API 挂进去。所以同一个引擎能跑出完全不同的游戏。想学「怎么把引擎和玩法解耦」，这是开源沙盒里最典型的样本。</p>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">具体分工是：C++ 侧负责地图存储、区块网格、渲染、网络协议、玩家物理和 Lua 运行时绑定；Lua 侧负责节点定义、物品、合成、掉落、生物、界面与命令。默认游戏「Minetest Game」本身就是一堆 Lua mod，跟第三方 mod 地位完全一样。官方玩法不享受引擎特权，这一点很关键：如果官方玩法走私有通道，第三方扩展永远会被卡住。</p>
+<h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">区块存储：为什么是 16×16×16</h2>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">地图被切成 MapBlock，每边 16 个节点。选这个数字不是随便定的：16³ = 4096 个节点，按每节点 2 字节（类型加参数）算约 8KB，一压缩就很小；它刚好是 16 位坐标能寻址的块内偏移，x、y、z 各占 4 bit。渲染、网络同步、磁盘存储、内存缓存全部以块为单位，粒度统一。工程上的教训很通用：网格类系统一定要让渲染粒度、存储粒度、同步粒度对齐，三者一旦不一致，就会出现「改一个方块要重传一整片」「存档要跨块拼接」这类连锁麻烦。</p>
+<h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">mod 的注册式 API</h2>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">mod 不改引擎代码，靠的是注册回调：通过 core.register_node 注册一个节点，把名称、贴图、分组和 on_dig、on_rightclick 这类行为作为字段挂进去。这套设计有三个要点值得对照：一是注册表而非继承，引擎维护一张「名称到定义」的表，不要求扩展者写类，接入门槛低；二是能力分组（groups），例如 cracky = 3 表示可被镐挖、硬度为 3，工具只需判断分组，不需要知道具体是哪种方块，这是面向能力而非面向类型的设计；三是回调而不是全局事件总线，每个节点自带行为，天然更适合并行处理。</p>
+<h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">沙箱边界与网络协议</h2>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">Lua 与引擎跑在同一进程，这意味着 mod 动作空间大，也意味着一个死循环 mod 能卡死整个服务端。引擎的应对是运行时保护：全局步进回调有执行预算，超时会记录并告警；地图操作走引擎 API，mod 不能直接改内存里的区块；网络包由引擎序列化，mod 只能填内容。但这不是进程级硬隔离，对单机够用，对公共服务器就是风险，所以不少公共服会自己加 mod 白名单。选同进程还是独立进程，是插件系统绕不开的取舍：前者性能好、能力全，后者隔离好但序列化成本和延迟更高。Minetest 选了前者，因为它要的是方块级高频调用。</p>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">网络协议同样是二进制、按块增量同步：玩家进入视野时下发整块，块内变更只发节点坐标加新内容，块内容带序列化版本号便于客户端缓存。实时沙盒必须这样设计，玩家每挖一个方块就发一次文本格式请求，带宽很快就会撑不住。</p>
+<h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">读代码与编译的入口</h2>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">想顺着源码读，可以先看 src/mapblock.cpp 了解块的序列化格式，再看 src/script/lua_api 下 Lua 绑定怎么落到 C++，然后翻 builtin/game 和官方 mod 目录，看引擎究竟对外提供了哪些能力。编译侧依赖 Irrlicht 做渲染、SQLite 或 LevelDB 存地图、LuaJIT、zlib 与 OpenAL；Windows 下用 CMake 加 vcpkg 配环境，第一次编译通常要花掉一个下午，Lua API 文档也散落在 doc/lua_api.md，版本间存在破坏性变更。</p>
 <h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">基本信息</h2>
 <p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">· 一句话简介：无限世界方块沙盒游戏，含生存与合成要素</p>
-<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">· 源码：<a href="https://github.com/minetest/minetest" style="color:#2f6fed;text-decoration:none;word-break:break-all">Minetest</a></p>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">· 源码：<a href="https://github.com/minetest/minetest" style="color:#2f6fed;text-decoration:none;word-break:break-all">Minetest</a>（现名 Luanti，许可证 LGPL 2.1+，以仓库为准）</p>
+<h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">能搬走的设计</h2>
+<p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">官方玩法也走插件通道，保证接口不被私有需求扭曲；按能力分组而不是按类型硬编码判断，扩展点才能自然生长；渲染、存储、同步三个粒度对齐，省掉大量边界问题；插件系统先想清楚隔离级别，别等出了事故再补。这四条不只适用于游戏引擎，任何需要第三方扩展的平台产品都会撞上同一组约束。</p>
 <h2 style="font-size:18px;line-height:1.5;color:#111;margin:30px 0 12px;padding-left:10px;border-left:4px solid #2f6fed">版权与免责</h2>
 <p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">· 每一条的源码许可证以<strong>各自仓库</strong>为准，二次分发与商用前请逐条核对。</p>
 <p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">· 本文只讨论项目与代码，不托管任何游戏文件，也不提供素材包。</p>
 <p style="line-height:1.75;font-size:16px;color:#333;margin:0 0 16px">· 代码与素材版权归各自作者所有，本文仅作技术介绍。</p>
 <p style="line-height:1.7;font-size:14px;color:#888;margin:0 0 6px">一个用 C++/Lua 写的开源体素沙盒，被称为「开源版我的世界」，能自己加方块、加模组、搭服务器。源码都在各自仓库里，需自行编译，部分需自备原版素材。</p>
+<!-- 调性体检：通过（wechat，硬禁忌 0 项） -->

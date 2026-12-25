@@ -938,5 +938,14 @@
     "appmsgid": "100001602",
     "note": "｜publish模式自动发表，新 appmsgid=2247485251",
     "verified_at": "2026-12-24 12:56"
+  },
+  "ep-011-minetest": {
+    "title": "游戏厅：Minetest",
+    "status": "published",
+    "published_at": "2026-12-25 14:54",
+    "appmsgid": "100001285",
+    "note": "｜masssend模式自动发表，新 appmsgid=2247485253",
+    "verified_at": "2026-12-25 14:54",
+    "published_url": "https://mp.weixin.qq.com/s/sA7rOD7K0FGGubsNY6NokQ"
   }
 }

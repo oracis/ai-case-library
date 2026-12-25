@@ -2778,3 +2778,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **线上原地修复**：复查发现 `#abstractContent` 已写入完整 85 字摘要，但文章处于「未能通过审核」匿名 404，且正文首段仍是「…按月」残句。给 `scripts/aliyun_set_abstract.py` 增 `--body-file`（`load_body_file` 剥前导调性注释 / `# ` 标题 / 文末体检注释，native setter 同步写 `.mditor textarea.textarea` 与 `#article-editor` 并回读一致），一次提交同时修正正文首段与摘要；点击「发布文章」+ 确认框后跳 `/article/1805549`，`last-modified=2026-12-25 14:40:44`。登录态回读 `div.article-desc` 为完整 85 字「…按月订阅交付。」、正文首段为「…按月订阅的方式交付。」，页面状态「内容审核中，请耐心等待」；匿名页须待审核通过后生效，已挂只读轮询观察。配套 `scripts/_oneoff/aliyun_abstract_wait.py` 供复审解禁后原地修简介。
 - **验收**：311 项相关单测 + `test_longtail_stage_b` 12 项全绿；`ledger_mirror_check --check` 全表零差异；LF / 末尾换行 / `py_compile` 全过；本轮 `git add` 5 个新增脚本，`check_tmp_leaks` ④ 恢复 OK。
 
+## #402 公众号 Minetest 正文源补齐 + 群发（12-25，用户「先补好 Minetest 的正文源，再发」）
+
+- **正文源断链定位**：`fifo_content_gate.local_sources()` 按 `ep-011-minetest` 反查 `out/articles/ep-011-*.html`，但游戏厅产物实际以 `ext-ep-011-minetest.html` 命名，`norm_id` 只做 `ext-` → 裸号单向归一 ⇒ `checked=False`「找不到正文源」。改为同时试 `n` 与 `"ext-" + n`（去重复用），`test_fifo_content_gate.test_local_sources_covers_ext_ep_variant` 钉死双向同解。
+- **薄稿原地补厚（红线 #28/#31/#34）**：`out/articles/ext-ep-011-minetest.html` 由 747 可见字补到 **2173 字**，素材全部取自本地已有厚稿 `drafts/newbatch/juejin/minetest.md`（C++ / Lua 分工、`MapBlock` 16×16×16、`core.register_node` 注册式 API、同进程沙箱边界、二进制增量同步、读码与编译入口），`meta_scrub` / `publish_guard.scan_content` / `platform_tone.tone_issues` 全零命中；`_oneoff/wechat_draft_rewrite.py` 走官方 `_set_body` 原地替换草稿 `100001285`，平台正文回读 **2324 字**、形态闸 `block 0 / warn 0`。
+- **群发与双回读（红线 #18/#25）**：`wechat_fifo.py --go --notify --timeout 600` 群发《游戏厅：Minetest》（推粉丝、占每日 1 次额度），管理员扫码后已发表，新 `appmsg_id=2247485253`（草稿 `100001285` 消失），远端已发表列表按标题命中；公开页 `https://mp.weixin.qq.com/s/sA7rOD7K0FGGubsNY6NokQ` 登录态回读标题与正文 2431 字、关键段落全命中（匿名 curl 遭微信「环境异常」验证，沿用登录态回读）。`data/wechat_standalone.json`、`data/wechat_published.json` 与真库 `platform_posts` 回填线上真标题「游戏厅：Minetest」、`published_appmsgid=2247485253`、`published_url`，`ledger_mirror_check --check` 全表零差异。
+
+

@@ -107,8 +107,9 @@ def local_sources(platform, case):
     ids = [c]
     try:
         n = G.norm_id(c)
-        if n and n != c:
-            ids.append(n)
+        for cand in (n, "ext-" + n if n else ""):
+            if cand and cand not in ids:
+                ids.append(cand)
     except Exception:                                    # noqa: BLE001
         pass
     out = []
