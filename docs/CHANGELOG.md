@@ -2735,3 +2735,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **验收**：全量重跑 152 绿 + `test_harvest_sync` 因机器挂起期间临时仓库 `git commit -m seed` 60s 超时（首轮 86.7s rc=0），单独复跑 `scripts.test_harvest_sync` 12 项全过（75.1s）⇒ **153/153 全部验证通过**；真值 `ledger.db + 64 个 data/*.json` 指纹一致、零污染。`test_publish_parallel` 17 项全过、`publish_parallel.py --plan` 正常（5 lane / 10 平台）、全平台干跑 10 平台均因 CDP 9222/9223/9224/9228/9333 全关被拦（环境前置未启动，非链路断裂）；`check_tmp_leaks.py` rc=0，3 个改动文件 LF 无 CRLF、py_compile OK。
 - **清理收尾（延续 #395 补记）**：`tmp/` 243 文件 / 88.91 MiB → 0，另清顶层残留 4 文件 / 101 KiB、2 空目录、临时 profile 副本与备份精确重复 20 份（18.69 MiB）；活跃登录态与备份归档主体不动。
 
+
+## #397 全平台发布（12-25）：标题归一 + 薄稿补厚 + 公众号草稿原地改稿；知乎/小红书/博客园已发
+
+- **标题单一源修复（红线 #37/#39）**：公众号 `ext-ep-010` 游戏仓母版 `article-free.md` h1「游戏厅：Cataclysm: Dark Days Ahead」→ `CDDA，末日丧尸生存 Roguelike`；小红书 `ext-ep-019` 产物 `note.json`「游戏厅第19期：VVVVVV」→ `VVVVVV，没有跳跃键的跳跃游戏`，`note.md` 从游戏仓 `platform/xhs.md` 重新同步（907 → 2393 字，`note.json` body 按段落边界裁到 930 字）；知乎 `ext-ep-018` 游戏仓 `platform/zhihu.md` h1 全角冒号版 → canonical 标题。
+- **薄稿补厚（红线 #31/#34）**：`ext-ep-010` 母版 1336 字用新增 `scripts/_oneoff/expand_game_article.py`（素材卡 + 按节 LLM 扩写，主端点过载时切 `glm-4-flash`，带数字守卫 / `meta_scrub` / `GM.ensure_tone_comments`）扩到 2825 字并重建 `out/articles` html/md 与 `out/toutiao` 产物；AI case 薄稿用新增 `scripts/_oneoff/thicken_draft.py` 走 `gen_thick.expand_with_llm` 补到 2000+（`cnblogs/homy` 2117 字、`csdn/macwall` 2330 字、`aliyun/publbee` 2436 字）。
+- **公众号草稿原位改稿（红线 #28/#39）**：新增 `scripts/_oneoff/wechat_draft_rewrite.py`，打开 appmsgid `100001274` 后 `_set_editor(0)` 改标题（OK:21）、`_set_body` 整篇替换正文（API_OK:3230）、点「保存为草稿」并 `read_draft_body` 独立回读（3230 字、标题命中）；`data/wechat_standalone.json` 标题同步为 canonical。`wechat_fifo.py --go` 对账选中该条（最久未发），FIFO 形态闸过（3230 字 / block 0）；两次确认点击后 300s 内未完成扫码验证，台账不记 published，草稿仍在箱内（标题已是 canonical），待管理员扫码重试。
+- **已发 3 家（双回读）**：知乎 `ext-ep-018-the-powder-toy` → article_id `2119739326800065729`（登录态已发表列表命中 + 草稿箱移出）；小红书 `ext-ep-019-vvvvvv`（`xhs_publish` 页面跳 `/publish/success`，`xhs_published.json` 记 `2026-12-25 10:21`）；博客园 `homy` → post_id `24074588`（`https://www.cnblogs.com/thing-explainer/p/24074588`）。
+- **未发与阻塞（如实记）**：CSDN `macwall` 被 `csdn_rules` 拦（金额密度 4 处 > 上限 3、商业化叙述 21 处 > 上限 6，katex 已修 4 处）；阿里云 `publbee` 封面已托管、`--upload` 走 9228 CDP 报「等不到阿里云编辑器（#title 不出现）」，失败批次记录已从 `data/longtail_sync.json` 移除；B站一号/二号 FIFO 未发（一号最久草稿 `345679` 实为已发表的 chessigma 旧草稿，未敢盲发；`cod-dex` 仍薄稿 1444 字）；头条 `ext-ep-020-endless-sky` 仍 `auditing`（已发列表复核未命中）；腾讯云只收技术向稿、未重写。
+- **环境与台账**：重起 9222/9223/9224/9228/9333 五个 CDP 实例（9222/9223/9224/9228 登录 cookie 在，9333 不在 `login_guard.ACCOUNTS`）；`ledger_mirror_check --check` 全表零差异。
