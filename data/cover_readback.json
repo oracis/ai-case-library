@@ -1092,6 +1092,13 @@
    "source": "yun_finalize",
    "state": "ok"
   },
+  "tencentcloud": {
+   "at": "2026-12-25 12:23:39",
+   "evidence": "公开文章 2821143 数据 pic=https://developer.qcloudimg.com/http-save/yehe-12743977/f9e09659a2db16c0597808b494fbe3b7.jpg（发表时 yun_finalize 已判封面落库）",
+   "remote_id": "2821143",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "wechat": {
    "at": "2026-11-30 12:10:42",
    "evidence": "线上已发表列表 appmsgid=2247485051 标题=把 AI 建站工具生成的网站转成 WordPress，是一个工程师就能接住的生意 url=https://mp.weixin.qq.com/s/Mrsu2s9GAZjF1S_N7Sgxhw；公众号脚本不上封面（CAP wechat mode=none，个人号默认首图），无可回读独立字段 ⇒ none，非现场封面回读",

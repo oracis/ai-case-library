@@ -2068,5 +2068,20 @@
    "state": "auditing",
    "note": "CDP 发布提交成功（/blogger/publish 带正确标题），文章管理列表按标题命中、状态待审核；公开页被 EdgeOne 安全验证拦截，未获公开页正文回读，按红线 #18 记 auditing 不写 published_at"
   }
+ },
+ "wpconvert-ai-convert-ai-sites-to-wordpress-2026-12-25-1": {
+  "case": "wpconvert-ai-convert-ai-sites-to-wordpress",
+  "title": "把 AI 建站产物迁回 WordPress：DOM 抽取、资源重写与区块映射的工程约束",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "369310",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=369310"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/wpconvert-ai-convert-ai-sites-to-wordpress.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-25 11:16:42"
  }
 }

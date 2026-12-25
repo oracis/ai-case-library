@@ -182,7 +182,9 @@ def ledger_set(case, **kv):
     rec["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
     d[case] = rec
     from atomicio import write_json                    # noqa: PLC0415
-    write_json(LEDGER, d)
+    # 行尾规范（红线 #11）：indent=2 + LF + 末尾换行。缺末尾换行会被
+    # ledger_mirror_check 的格式守卫拒绝（12-25 实测），--apply 修不了镜像。
+    write_json(LEDGER, d, newline="\n", trailing_newline=True)
     if not case.startswith("__community__"):           # 社区偏好记录不进 db
         _db_sync(case, rec)
     return rec
