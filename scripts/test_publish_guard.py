@@ -718,21 +718,29 @@ class CoverAndCmd(unittest.TestCase):
         import os
         from unittest import mock
 
+        # 深紫底+圆弧+居中文字旧模板（ratio=0.00998, uniq=256, ent=6.743）：
+        # 线上 ep-013 已补为真实截图专属封面，故用历史统计值钉死判据，不依赖旧图。
         p = os.path.join(G.ROOT, "out", "toutiao", "ext-ep-013-0-a-d", "cover.png")
         self.assertTrue(os.path.isfile(p))
-        sha = hashlib.sha256(open(p, "rb").read()).hexdigest()
-        self.assertNotIn(sha, G.PLACEHOLDER_COVER_SHA256)
-        self.assertTrue(G.is_generic_placeholder_cover(p))
-        self.assertTrue(G.is_placeholder_cover(p))
-        with mock.patch.object(G, "cover_of", return_value=p):
-            r = G.check_cover("toutiao", "ext-ep-013-0-a-d")
-            self.assertFalse(r["ok"])
-            self.assertIn("占位图", r["detail"])
+        self.assertNotIn(hashlib.sha256(open(p, "rb").read()).hexdigest(),
+                         G.PLACEHOLDER_COVER_SHA256)
+        with mock.patch.object(G, "_png_idat_stats",
+                               return_value=(6.743, 256, 7.847, 0.00998)):
+            self.assertTrue(G.is_generic_placeholder_cover(p))
+            with mock.patch.object(G, "cover_of", return_value=p):
+                r = G.check_cover("toutiao", "ext-ep-013-0-a-d")
+                self.assertFalse(r["ok"])
+                self.assertIn("占位图", r["detail"])
+        self.assertFalse(G.is_placeholder_cover(p), "ep-013 已补为真实专属封面")
 
-        # 蓝顶斜纹模板（ratio=0.01605, uniq=235）同样命中 C
+        # 蓝顶斜纹旧模板（ratio=0.01605, uniq=235）同样命中 C；
+        # 线上 ep-016 已换成真实截图专属封面，故用历史统计值钉死判据，不依赖旧图。
+        with mock.patch.object(G, "_png_idat_stats",
+                               return_value=(6.102, 235, 5.862, 0.01605)):
+            self.assertTrue(G.is_generic_placeholder_cover("old_ep016.png"))
         p2 = os.path.join(G.ROOT, "out", "articles", "ext-ep-016-supertuxkart-cover.png")
         self.assertTrue(os.path.isfile(p2))
-        self.assertTrue(G.is_generic_placeholder_cover(p2))
+        self.assertFalse(G.is_placeholder_cover(p2), "ep-016 已补为真实专属封面")
 
         # 阈值边界：ratio 抬过 0.018 或 uniq 低于 200 不命中 C
         with mock.patch.object(G, "_png_idat_stats", return_value=(6.743, 256, 7.847, 0.01801)):
@@ -747,14 +755,15 @@ class CoverAndCmd(unittest.TestCase):
     def test_real_game_covers_pass_and_old_generic_caught(self):
         """真实游戏专属封面零误杀；旧 2511B 通用图与同模板封面照样拦。
 
-        2026-12-25 目视复核把 ext-ep-016-supertuxkart-cover.png 从 ok 移到 bad：
-        它是 13055B 蓝顶+橙斜纹通用模板，零案例元素，此前靠熵值逃逸 A/B，
-        现由判据 C（ratio<0.018 & uniq>=200）拦住。
+        2026-12-25 先目视复核把 ext-ep-016-supertuxkart-cover.png（13055B 蓝顶
+        +橙斜纹通用模板）判为 bad；随后已用真实赛道截图 + 标题压字补成专属封面，
+        故移回 ok。模板形态由 test_low_ratio_high_uniq_template_caught 的历史
+        统计值钉死，防止判据 C 回退。
         """
-        ok = ("out/articles/ext-ep-019-vvvvvv-cover.png",)
+        ok = ("out/articles/ext-ep-019-vvvvvv-cover.png",
+              "out/articles/ext-ep-016-supertuxkart-cover.png")
         bad = ("tmp/covers/old_geometric/vvvvvv_bili.png",
-               "out/articles/aera-browser-cover.png",
-               "out/articles/ext-ep-016-supertuxkart-cover.png")
+               "out/articles/aera-browser-cover.png")
         for rel in ok:
             p = os.path.join(G.ROOT, rel)
             if os.path.isfile(p):
