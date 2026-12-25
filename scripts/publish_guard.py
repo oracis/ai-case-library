@@ -769,6 +769,14 @@ def is_generic_placeholder_cover(path):
     # B：600×360 纯色+单色带通用图（2511/2546B：ratio≈0.0114, uniq≈192, mid≈5.45）
     if ratio < 0.012 and uniq < 200 and mid < 5.6:
         return True
+    # C：同模板低压缩比 + 高字节种类（2026-12-25 全库回归）：
+    # 深紫/深蓝底 + 右上圆弧 + 居中案例名文字（3840×2160 / 2160×2880 / 4800×2700）
+    # 与蓝顶斜纹（1200×675）模板封面：文字/斜纹把 ent 抬到 6.1~7.4、uniq 235~256，
+    # 绕过 A/B，但 IDAT/像素比仍极低（0.00847~0.01798）；非命中区最低 0.01801。
+    # 真案例专属画面（ImageGen，如 ext-ep-019-vvvvvv-cover.png ratio=1.5959）
+    # 含细节纹理，ratio 明显更高，全库零误杀。
+    if ratio < 0.018 and uniq >= 200:
+        return True
     return False
 
 
