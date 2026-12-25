@@ -709,11 +709,15 @@
     "tc_article": "2816417"
   },
   "wpconvert-ai-convert-ai-sites-to-wordpress": {
-    "title": "把 AI 生成的站点迁到 WordPress：一个转换服务的负载与成本账",
+    "title": "把 AI 建站产物迁回 WordPress：DOM 抽取、资源重写与区块映射的工程约束",
     "al_draft": "1751057",
     "al_state": "draft",
     "al_state_at": "2026-12-08 20:56",
-    "updated": "2026-12-08 20:56:30"
+    "updated": "2026-12-25 12:10:56",
+    "tc_draft": "369310",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-25 11:16",
+    "tc_article": "2821143"
   },
   "__community__1751057": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_a472bda1d5d5465e8f1d3a13a1889b27.png",

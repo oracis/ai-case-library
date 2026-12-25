@@ -460,5 +460,12 @@
     "evidence": "api_send_readback",
     "verified_at": "2026-12-23 09:04",
     "gid": "7722298948240605711"
+  },
+  {
+    "id": "ext-ep-020-endless-sky",
+    "at": "2026-12-25 12:19",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-25 12:19",
+    "gid": "7723090960611164708"
   }
 ]
