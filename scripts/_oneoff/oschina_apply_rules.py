@@ -36,6 +36,19 @@ def wait_editor(c, timeout=25):
     return ""
 
 
+def apply_title(c, title):
+    """用 native setter 写标题（Vue/AntD 双向绑定，直赋 value 不会进表单）。"""
+    return c.eval("""((t)=>{
+      const e=document.querySelector('input[placeholder*=标题], .title-input');
+      if(!e) return 'NO_TITLE';
+      const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+      s.call(e,t);
+      e.dispatchEvent(new Event('input',{bubbles:true}));
+      e.dispatchEvent(new Event('change',{bubbles:true}));
+      return e.value===t ? 'OK' : 'TITLE_MISMATCH';
+    })(__TITLE_JSON__)""".replace("__TITLE_JSON__", json.dumps(title, ensure_ascii=False)))
+
+
 def apply_body(c, kind, body):
     if kind == "markdown":
         js = """(function(txt){
@@ -175,9 +188,10 @@ def main():
     args = ap.parse_args()
 
     raw = open(args.file, encoding="utf-8").read()
+    title, body = PS.split_title_body(raw)
     body = PS.normalize_markdown("oschina", raw)
-    print("source:", args.file, "md_len:", len(body), "h2:", body.count("## "),
-          "fences:", body.count("```") // 2, flush=True)
+    print("source:", args.file, "title:", title, "md_len:", len(body),
+          "h2:", body.count("## "), "fences:", body.count("```") // 2, flush=True)
 
     c = _CDP(PORT)
     c.open(EDIT % args.aid)
@@ -187,6 +201,8 @@ def main():
         print("ERROR: editor not ready", flush=True)
         c.close()
         return 1
+    if title:
+        print("TITLE:", apply_title(c, title), flush=True)
     print("APPLY:", apply_body(c, kind, body), flush=True)
     time.sleep(4)
     print("READBACK:", json.dumps(readback_body(c, kind), ensure_ascii=False), flush=True)

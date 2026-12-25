@@ -3,6 +3,7 @@
 > 目标：在**不写新 CDP 逆向**的前提下，把 CSDN 同步助手 Chrome 扩展已支持、但我们现役档期未接入的三个技术社区（开源中国、思否 SegmentFault、51CTO）接进案例库分发链路。
 > 依据：`sync.csdn.net` 官网支持平台清单（19 项，含网易号）、`_调研_腾讯云阿里云接入.md` 第一节、`scripts/sync_longtail.py`、`scripts/publish_slot.py`、`scripts/publish_one.py`。
 > 分两阶段：**A 草稿通道先跑通并攒够验证样本 → B 达标后升格进主链路**。阶段 A 不动现役十入口，零回归风险。
+> **状态（2026-12-25，#399）**：用户裁定按本方案推进阶段 B，已先补单测（`scripts/test_longtail_stage_b.py`）并逐处改单一源并入主排期，现为 13 平台 / 6 条 lane；§2.5 的「每平台 ≥3 篇」仍作为**后续质量观察门槛**，不再阻塞排期登记。三家 CDP 发布由 `scripts/longtail_publish.py` 统一薄封装委托阶段 A 已验证脚本，首次经 `publish_one` 真发时须现场复核 9333 弹窗与回读判据。
 
 ---
 

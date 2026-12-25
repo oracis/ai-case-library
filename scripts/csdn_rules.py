@@ -116,10 +116,16 @@ def clean(body):
 
 
 def read_md(path):
-    """取 (title, body)：首行 `# 标题`，正文不含标题行。"""
+    """取 (title, body)：首个 `# 标题`，正文不含标题行。
+
+    成稿路径统一在标题上方附 `<!-- 调性体检：... -->` 注释，先剥掉前导
+    HTML 注释行再取标题，否则标题闸会读到空标题、漏检标题夸张/金额等规则。
+    """
     with open(path, encoding="utf-8") as f:
         md = f.read()
     lines = md.split("\n")
+    while lines and lines[0].strip().startswith("<!--") and "-->" in lines[0]:
+        lines = lines[1:]
     title = ""
     if lines and lines[0].startswith("# "):
         title = lines[0][2:].strip()

@@ -1003,5 +1003,18 @@
     "updated": "2026-12-24 12:59:34",
     "tc_state": "published",
     "tc_state_at": "2026-12-24 12:59"
+  },
+  "publbee": {
+    "title": "Publbee：面向 KDP 作者的推广工具，形态与边界",
+    "al_draft": "1776869",
+    "al_state": "draft",
+    "al_state_at": "2026-12-25 12:50",
+    "updated": "2026-12-25 12:50:20"
+  },
+  "__community__1776869": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_098fada941fd4b85b87018ff4bd1c8c6.png",
+    "updated": "2026-12-25 12:52:42",
+    "published": "1805549",
+    "published_at": "2026-12-25 12:52:42"
   }
 }

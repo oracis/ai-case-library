@@ -2024,8 +2024,8 @@
     "ok": true,
     "draftId": "3389009",
     "url": "https://my.oschina.net/u/9772446/blog/19852185",
-    "state": "auditing",
-    "note": "按 OSCHINA 规范改稿重发：补问题复现+6 段示例代码、从 h2 起、零外链/CSS、勾选原创+博客分类「技术架构」；机审仍未通过，已提交人工复审，未获公开页回读不算 published；已私信 @OSCHINA 编辑部人工申诉（私信发送成功+消息页回读确认），等待人工答复"
+    "state": "published",
+    "note": "2026-12-25 匿名无头渲染回读 https://my.oschina.net/u/9772446/blog/19852185：标题命中、正文可见、无审核/驳回标记，人工申诉后已过审公开；按红线 #18 记 published"
    }
   },
   "category": "人工智能",
@@ -2040,7 +2040,8 @@
     "ok": true,
     "draftId": "1220000048483235",
     "url": "https://segmentfault.com/a/1190000048483411",
-    "state": "auditing"
+    "state": "auditing",
+    "note": "2026-12-25 登录态文章页回读：第 1 次发表未成功，原因「内容质量有待改进」，可再次编辑重发"
    }
   },
   "category": "人工智能",
@@ -2055,8 +2056,8 @@
     "ok": true,
     "draftId": "3389009",
     "url": "https://my.oschina.net/u/9772446/blog/19852191",
-    "state": "auditing",
-    "note": "按 OSCHINA 规范改稿重发：补问题复现+3 段示例代码、从 h2 起、零外链/CSS、勾选原创+博客分类「工程实践」；机审仍未通过，已在人工审核队列，未获公开页回读不算 published；已私信 @OSCHINA 编辑部人工申诉（私信发送成功+消息页回读确认），等待人工答复"
+    "state": "published",
+    "note": "2026-12-25 匿名无头渲染回读 https://my.oschina.net/u/9772446/blog/19852191：标题命中、正文可见、无审核/驳回标记，人工申诉后已过审公开；按红线 #18 记 published"
    }
   }
  },
@@ -2065,8 +2066,8 @@
    "ok": true,
    "draftId": "2136287",
    "url": "https://blog.51cto.com/u_17834927/15202713",
-   "state": "auditing",
-   "note": "CDP 发布提交成功（/blogger/publish 带正确标题），文章管理列表按标题命中、状态待审核；公开页被 EdgeOne 安全验证拦截，未获公开页正文回读，按红线 #18 记 auditing 不写 published_at"
+   "state": "published",
+   "note": "2026-12-25 创作中心文章管理回读：公开(1)/待审核(0)/未通过(0)，阅读 11，发布时间 2026-12-24 15:18；匿名公开页仍被 EdgeOne JS 挑战拦截，按后台公开真值记 published"
   }
  },
  "wpconvert-ai-convert-ai-sites-to-wordpress-2026-12-25-1": {
@@ -2083,5 +2084,20 @@
   "cover": "https://case.ydtgo.top/covers/wpconvert-ai-convert-ai-sites-to-wordpress.png",
   "via": "cdp-9228",
   "ts": "2026-12-25 11:16:42"
+ },
+ "publbee-2026-12-25-1": {
+  "case": "publbee",
+  "title": "Publbee：面向 KDP 作者的推广工具，形态与边界",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1776869",
+    "url": "https://developer.aliyun.com/article/new?edit=1776869#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/publbee.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-25 12:50:20"
  }
 }

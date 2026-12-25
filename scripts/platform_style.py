@@ -196,7 +196,7 @@ def normalize_markdown(platform, text):
 def split_title_body(text):
     """从 Markdown 抽出 (标题, 正文)；无标题时标题返回空串。"""
     lines = (text or "").splitlines()
-    while lines and not lines[0].strip():
+    while lines and (not lines[0].strip() or lines[0].lstrip().startswith("<!--")):
         lines.pop(0)
     if lines and re.match(r"^#\s+\S", lines[0]):
         return re.sub(r"^#\s+", "", lines[0]).strip(), "\n".join(lines[1:]).strip()
