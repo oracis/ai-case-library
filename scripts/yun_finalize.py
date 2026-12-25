@@ -182,7 +182,9 @@ def ledger_set(case, **kv):
     rec["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
     d[case] = rec
     from atomicio import write_json                    # noqa: PLC0415
-    write_json(LEDGER, d)
+    # 行尾规范（红线 #11）：indent=2 + LF + 末尾换行。缺末尾换行会被
+    # ledger_mirror_check 的格式守卫拒绝（12-25 实测），--apply 修不了镜像。
+    write_json(LEDGER, d, newline="\n", trailing_newline=True)
     if not case.startswith("__community__"):           # 社区偏好记录不进 db
         _db_sync(case, rec)
     return rec
@@ -1586,10 +1588,22 @@ def first_paragraph(body, limit=300):
       2026-11-06 晚：这句已从 106 份存量稿删掉（游戏仓 `strip_column_line.py`，
       PRD #75）—— 删后抽 ep-004/008/011 实测摘要仍是讲项目本身的段落。
       表里的「栏目」「每期只讲」**保留作防御**：平台草稿箱和外部来稿还可能有旧稿。
+
+    🚨 2026-12-25 补：旧实现 `return p[:limit]` 按字数硬切，且照收残句。
+      publbee 导语本身是「…按月」的断句，被原样塞进阿里云「简介」，
+      读者看到一句被截断的话。现在只在句末标点收束，首段不完整就顺延
+      拼下一段，超长也截到 limit 内最后一个句末标点，绝不交出残句。
     """
     import re
     BOILER = ("栏目", "每期只讲", "本文介绍", "先说清楚", "这里只有源码",
               "不用付费解锁", "以下是正文")
+    SENT_END = "。！？.!?；;"
+
+    def _end_pos(s):
+        return max(s.rfind(c) for c in SENT_END)
+
+    buf = ""
+    joined = 0
     for para in body.split("\n"):
         p = para.strip()
         if not p or p.startswith("#") or p.startswith("!["):
@@ -1598,8 +1612,15 @@ def first_paragraph(body, limit=300):
             continue
         if any(k in p for k in BOILER):
             continue
-        p = re.sub(r"[*`\[\]]|\[([^\]]*)\]\([^)]*\)", r"\1", p)
-        return p[:limit]
+        p = re.sub(r"[*`\[\]]|\[([^\]]*)\]\([^)]*\)", r"\1", p).strip()
+        buf = (buf + " " + p).strip() if buf else p
+        joined += 1
+        if _end_pos(buf) >= 0:
+            head = buf[:limit]
+            hpos = _end_pos(head)
+            return head[:hpos + 1].strip() if hpos >= 0 else ""
+        if joined >= 3 or len(buf) >= limit:
+            return ""
     return ""
 
 

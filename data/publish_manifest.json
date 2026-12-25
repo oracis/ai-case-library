@@ -1087,13 +1087,14 @@
       "url": "https://developer.aliyun.com/article/1778138"
     },
     "bilibili": {
-      "at": "2026-11-01 13:24",
+      "at": "2026-12-25 11:12 草稿箱→发布（send-draft）",
       "attempt": 2,
       "draft_id": "345680",
       "note": "｜更新草稿 aid=345664（draft/add 回读校验通过）｜更新草稿 aid=345680（draft/add 回读校验通过）",
-      "remote_id": "345680",
-      "state": "draft_saved",
-      "title": "Codédex：把学编程包装成「冒险旅程」的互动课程平台，免",
+      "published_at": "2026-12-25 11:12",
+      "remote_id": "54550008",
+      "state": "published",
+      "title": "Codédex：把学编程包装成「冒险旅程」的互动课程平台",
       "url": ""
     },
     "cnblogs": {
@@ -2780,6 +2781,15 @@
       "published_at": "2026-12-03 14:53",
       "state": "published",
       "title": "fastwrite.io：提升学术写作"
+    }
+  },
+  "fit-it-on": {
+    "bilibili2": {
+      "at": "2026-12-25 11:15 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-25 11:15",
+      "remote_id": "54550122",
+      "state": "published",
+      "title": "Fit It On：把商品图变成模特上身图的 AI 时尚平台"
     }
   },
   "flodesk": {

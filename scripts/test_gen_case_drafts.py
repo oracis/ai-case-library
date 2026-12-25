@@ -78,10 +78,17 @@ class ToneComment(unittest.TestCase):
 
     def test_write_one落盘带注释且幂等(self):
         import tempfile
+        import gen_thick
+        thin = G.header("cnblogs", CASE, "一个产品说明式标题") + "\n" + \
+            G.render("cnblogs", CASE, "一个产品说明式标题")
+        thick = thin + "\n" + "工程细节与可复核动作。" * 180
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(G, "OUT", tmp):
+            with mock.patch.object(G, "OUT", tmp), \
+                 mock.patch.object(gen_thick, "expand_with_llm",
+                                   return_value=(thick, {"calls": 1})) as ex:
                 p = G.write_one("cnblogs", CASE, "一个产品说明式标题")
                 out = open(p, encoding="utf-8").read()
+                ex.assert_called_once()
         self.assertIn("<!-- 调性体检：", out, "gen_case_drafts 成稿没附注释")
         self.assertEqual(out.count("<!-- 调性体检："), 2, "应标题旁+文末各一份")
         # markdown 标题旁：注释在 # 标题 上方
@@ -89,6 +96,17 @@ class ToneComment(unittest.TestCase):
         self.assertRegex(out, r"<!-- 调性体检：[^\n]*-->\s*\n# ", "标题旁缺注释")
         # 注释不污染正文/不计字数：去掉注释后正文原样
         self.assertNotIn("调性体检", _re.sub(r"<!--.*?-->", "", out, flags=_re.S))
+
+    def test_write_one扩写失败则拒绝落薄稿(self):
+        import tempfile
+        import gen_thick
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(G, "OUT", tmp), \
+                 mock.patch.object(gen_thick, "expand_with_llm",
+                                   return_value=(None, {"error": "LLM 不可用"})):
+                with self.assertRaises(SystemExit):
+                    G.write_one("cnblogs", CASE, "一个产品说明式标题")
+                self.assertEqual(os.listdir(tmp), [], "薄稿不许落盘")
 
     def test_dry也走同一注释源(self):
         text = G.header("cnblogs", CASE, "标题") + "\n" + G.render("cnblogs", CASE, "标题")

@@ -69,6 +69,9 @@ TITLE_MAX = {
     "csdn": 100,
     "tencentcloud": 100,
     "aliyun": 100,
+    "oschina": 100,
+    "segmentfault": 100,
+    "51cto": 100,
 }
 
 # 标题禁破折号（2026-11-10 用户裁定）。中文破折号 / 连接号 / 双连字符一律拦：
@@ -87,7 +90,8 @@ TITLE_EPISODE = re.compile(r"第\s*\d+\s*期")
 KATEX_PLATFORMS = ("csdn", "tencentcloud", "aliyun")
 
 # 技术社区：标题禁金额、正文禁通篇商业叙述、禁机械模板（CSDN 有驳回单）
-TECH_PLATFORMS = ("csdn", "cnblogs", "zhihu", "tencentcloud", "aliyun")
+TECH_PLATFORMS = ("csdn", "cnblogs", "zhihu", "tencentcloud", "aliyun",
+                  "oschina", "segmentfault", "51cto")
 
 # 标题禁金额（2026-11-04 用户口径）：**所有平台的所有标题**都不出现金额，
 # 不只是技术平台。理由有两条 —— ① 标题应该是「产品是什么、解决什么问题」的
@@ -116,7 +120,8 @@ MONEY_METRIC = re.compile(r"MRR|月经常性收入|年化收入|年经常性收�
 
 # 所有平台都要求有封面资源（用户 2026-11-04：「封面有可能没设置」）
 COVER_REQUIRED = ("wechat", "toutiao", "xhs", "bilibili", "bilibili2", "cnblogs",
-                  "zhihu", "csdn", "tencentcloud", "aliyun")
+                  "zhihu", "csdn", "tencentcloud", "aliyun",
+                  "oschina", "segmentfault", "51cto")
 
 # 「已发表」态：命中就不许再发
 PUBLISHED_STATES = ("published", "auditing", "blocked", "审核中")

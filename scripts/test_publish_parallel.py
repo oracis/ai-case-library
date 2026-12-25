@@ -28,15 +28,16 @@ from multiplatform import state as S                           # noqa: E402
 
 
 class TestLanes(unittest.TestCase):
-    def test_十个平台分五条lane(self):
+    def test_十三个平台分六条lane(self):
         groups = PP.lanes_for(list(PP.LANE_OF))
-        self.assertEqual(len(groups), 5)
+        self.assertEqual(len(groups), 6)
         by_lane = dict(groups)
         self.assertEqual(by_lane["cdp:9223"], ["toutiao", "xhs", "bilibili"])
         self.assertEqual(by_lane["cdp:9224"], ["bilibili2", "csdn"])
         self.assertEqual(by_lane["cdp:9228"], ["tencentcloud", "aliyun"])
         self.assertEqual(by_lane["cdp:9222"], ["wechat"])
         self.assertEqual(by_lane["rest"], ["cnblogs", "zhihu"])
+        self.assertEqual(by_lane["cdp:9333"], ["oschina", "segmentfault", "51cto"])
 
     def test_同浏览器平台必须同lane(self):
         """头条/小红书/B站一号共用 9223 —— 拆开并行就是互相抢 tab。"""
@@ -70,9 +71,9 @@ class TestEscapeSwitch(unittest.TestCase):
         """逃生开关打开 ⇒ run() 内部把全部平台并成一条串行 lane。"""
         seen = []
 
-        def fake(platform, yes, extra, timeout, log_path):
+        def fake(platform, yes, extra, timeout):
             seen.append(platform)
-            return {"platform": platform, "rc": 0, "seconds": 0.0, "log": ""}
+            return {"platform": platform, "rc": 0, "seconds": 0.0}
 
         with mock.patch.dict(os.environ, {"CASE_LIB_PUBLISH_PARALLEL": "0"}), \
                 mock.patch.object(PP, "_run_platform", fake):
@@ -106,8 +107,7 @@ class TestYesGate(unittest.TestCase):
             cmds.append(list(cmd))
             return FakePopen(cmd, **kw)
 
-        with mock.patch.object(PP.subprocess, "Popen", fake_popen), \
-                mock.patch.object(PP, "LOG_DIR", tempfile.mkdtemp()):
+        with mock.patch.object(PP.subprocess, "Popen", fake_popen):
             rc, res = PP.run(["cnblogs"], yes=yes)
         self.assertEqual(rc, 0)
         return cmds
@@ -134,12 +134,12 @@ class TestHumanLane(unittest.TestCase):
         spans = []
         lock = threading.Lock()
 
-        def fake(platform, yes, extra, timeout, log_path):
+        def fake(platform, yes, extra, timeout):
             t0 = time.time()
             time.sleep(0.25)
             with lock:
                 spans.append((platform, t0, time.time()))
-            return {"platform": platform, "rc": 0, "seconds": 0.25, "log": ""}
+            return {"platform": platform, "rc": 0, "seconds": 0.25}
 
         with mock.patch.object(PP, "_run_platform", fake):
             rc, _ = PP.run(["wechat", "aliyun", "cnblogs"], yes=False)
@@ -156,12 +156,12 @@ class TestHumanLane(unittest.TestCase):
         spans = []
         lock = threading.Lock()
 
-        def fake(platform, yes, extra, timeout, log_path):
+        def fake(platform, yes, extra, timeout):
             t0 = time.time()
             time.sleep(0.25)
             with lock:
                 spans.append((platform, t0, time.time()))
-            return {"platform": platform, "rc": 0, "seconds": 0.25, "log": ""}
+            return {"platform": platform, "rc": 0, "seconds": 0.25}
 
         with mock.patch.object(PP, "_run_platform", fake):
             PP.run(["cnblogs", "zhihu", "csdn"], yes=False)

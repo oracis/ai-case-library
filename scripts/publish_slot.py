@@ -71,6 +71,10 @@ PLATFORMS = [
     ("csdn", "CSDN"),
     ("tencentcloud", "腾讯云"),
     ("aliyun", "阿里云"),
+    # 阶段 B（2026-12-25）：长尾三平台并入主排期，见 LONGTAIL_EXPANSION_PLAN §3。
+    ("oschina", "开源中国"),
+    ("segmentfault", "思否"),
+    ("51cto", "51CTO"),
 ]
 
 # 单日发布上限。带「实测」的来自被平台挡过的真实报错，其余是保守值。
@@ -87,6 +91,10 @@ DAILY_QUOTA = {
     "csdn": 2,          # 实测 400300011「今天发表文章数量已达到限制的2篇」
     "tencentcloud": 3,  # 社区积分细则 901380：每日 3 次
     "aliyun": 1,        # 保守
+    # 阶段 B：三家新号/风控敏感，先按每平台 1 篇保守限速
+    "oschina": 1,
+    "segmentfault": 1,
+    "51cto": 1,
 }
 
 KIND_LABEL = {"ai": "AI case", "game": "游戏"}
@@ -406,6 +414,9 @@ READERS = {
     "csdn": _rows_csdn,
     "tencentcloud": lambda: _rows_yun("tencentcloud"),
     "aliyun": lambda: _rows_yun("aliyun"),
+    "oschina": lambda: _rows_list("oschina"),
+    "segmentfault": lambda: _rows_list("segmentfault"),
+    "51cto": lambda: _rows_list("51cto"),
 }
 
 
@@ -450,6 +461,9 @@ PACK = {
     "csdn": ("drafts/newbatch/csdn", "md"),
     "tencentcloud": ("drafts/newbatch/tencentcloud", "md"),
     "aliyun": ("drafts/newbatch/aliyun", "md"),
+    "oschina": ("drafts/newbatch/oschina", "md"),
+    "segmentfault": ("drafts/newbatch/segmentfault", "md"),
+    "51cto": ("drafts/newbatch/51cto", "md"),
 }
 
 
@@ -462,7 +476,8 @@ GAMES_ROOT = os.environ.get("GAMES_ROOT", r"D:/open-source-games")
 # ⚠ 头条/小红书/B站**不算**：它们 `--case` 打开的是 out/<平台>/<case>/ 那套
 # 二版产物（标题模板 + 配图），游戏仓的 md 不能顶替 —— 记进来会让档期以为
 # 「有稿」然后发布时打空。
-MD_FILE_PLATFORMS = ("csdn", "cnblogs", "zhihu", "tencentcloud", "aliyun")
+MD_FILE_PLATFORMS = ("csdn", "cnblogs", "zhihu", "tencentcloud", "aliyun",
+                     "oschina", "segmentfault", "51cto")
 
 
 def game_pack(platform, case_id):

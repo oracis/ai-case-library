@@ -216,7 +216,9 @@ tencentcloud 记了 4 个批次）。JSON 台账与 SQLite 双写口径见 `docs
 - **排期**：`virality_score = 纠错数×2 + 金额量级 + 象限 + EDITORIAL_WEIGHT`。
 - **占位文案清理**：`text_clean.clean_placeholders` 只动会外显的 `one_liner`/`what_it_does`/`corrections[].claim`；判空用 `[0-9A-Za-z\u4e00-\u9fff]`（真实事故：曾把正常句尾的「。」吃掉）；尾部清理只收连接符 `，,、：；;·-—`。
 
-### 4.8 多平台分发（v3 起为四平台，现为九平台入口；替代 v2 的「公众号管线」单节）
+### 4.8 多平台分发（v3 起为四平台，现为十三入口；替代 v2 的「公众号管线」单节）
+
+> **现行口径（2026-12-25，#399）**：阶段 B 已把长尾三平台（开源中国 `oschina` / 思否 `segmentfault` / 51CTO `51cto`）并入主排期，现役为 **13 平台 / 6 条 lane**（`publish_slot.PLATFORMS`、`publish_parallel.LANE_OF`、`publish_one.TERMINAL` 为单一源；长尾三家共用 `cdp:9333` 的 `chrome-oschina-profile` 串行，统一经 `scripts/longtail_publish.py` 薄封装发前闸与红线 #18 双回读）。下文 4.8.1 能力矩阵及历史数字保留当时实测快照，不回改。
 
 #### 4.8.1 能力矩阵（2026-10-17/18 实测；后续新增平台与冻结状态见 `docs/CHANGELOG.md` 各轮发布条目）
 

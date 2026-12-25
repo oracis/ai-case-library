@@ -2015,5 +2015,89 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-24 12:58:23"
+ },
+ "ext-ep-021-veloren-2026-12-24-2": {
+  "case": "ext-ep-021-veloren",
+  "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+  "platforms": {
+   "oschina": {
+    "ok": true,
+    "draftId": "3389009",
+    "url": "https://my.oschina.net/u/9772446/blog/19852185",
+    "state": "published",
+    "note": "2026-12-25 匿名无头渲染回读 https://my.oschina.net/u/9772446/blog/19852185：标题命中、正文可见、无审核/驳回标记，人工申诉后已过审公开；按红线 #18 记 published"
+   }
+  },
+  "category": "人工智能",
+  "cover": "D:\\ai-case-library\\out\\toutiao\\ext-ep-021-veloren\\cover.png",
+  "ts": "2026-12-24 13:28:34"
+ },
+ "ext-ep-021-veloren-2026-12-24-3": {
+  "case": "ext-ep-021-veloren",
+  "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+  "platforms": {
+   "segmentfault": {
+    "ok": true,
+    "draftId": "1220000048483235",
+    "url": "https://segmentfault.com/a/1190000048483411",
+    "state": "auditing",
+    "note": "2026-12-25 登录态文章页回读：第 1 次发表未成功，原因「内容质量有待改进」，可再次编辑重发"
+   }
+  },
+  "category": "人工智能",
+  "cover": "D:\\ai-case-library\\out\\toutiao\\ext-ep-021-veloren\\cover.png",
+  "ts": "2026-12-24 13:33:36"
+ },
+ "downconvert-sketchup-files-2026-12-24": {
+  "case": "downconvert-sketchup-files",
+  "title": "三维模型文件的跨版本迁移：能力集差异与语义保真",
+  "platforms": {
+   "oschina": {
+    "ok": true,
+    "draftId": "3389009",
+    "url": "https://my.oschina.net/u/9772446/blog/19852191",
+    "state": "published",
+    "note": "2026-12-25 匿名无头渲染回读 https://my.oschina.net/u/9772446/blog/19852191：标题命中、正文可见、无审核/驳回标记，人工申诉后已过审公开；按红线 #18 记 published"
+   }
+  }
+ },
+ "ext-ep-021-veloren-2026-12-24-4": {
+  "51cto": {
+   "ok": true,
+   "draftId": "2136287",
+   "url": "https://blog.51cto.com/u_17834927/15202713",
+   "state": "published",
+   "note": "2026-12-25 创作中心文章管理回读：公开(1)/待审核(0)/未通过(0)，阅读 11，发布时间 2026-12-24 15:18；匿名公开页仍被 EdgeOne JS 挑战拦截，按后台公开真值记 published"
+  }
+ },
+ "wpconvert-ai-convert-ai-sites-to-wordpress-2026-12-25-1": {
+  "case": "wpconvert-ai-convert-ai-sites-to-wordpress",
+  "title": "把 AI 建站产物迁回 WordPress：DOM 抽取、资源重写与区块映射的工程约束",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "369310",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=369310"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/wpconvert-ai-convert-ai-sites-to-wordpress.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-25 11:16:42"
+ },
+ "publbee-2026-12-25-1": {
+  "case": "publbee",
+  "title": "Publbee：面向 KDP 作者的推广工具，形态与边界",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1776869",
+    "url": "https://developer.aliyun.com/article/new?edit=1776869#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/publbee.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-25 12:50:20"
  }
 }

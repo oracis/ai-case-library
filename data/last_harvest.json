@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-24 06:56:19",
-  "added": 55,
+  "ran_at": "2026-12-25 07:16:05",
+  "added": 56,
   "by_source": {
-    "hn": 43,
-    "trustmrr": 12
+    "hn": 45,
+    "trustmrr": 11
   },
   "inbox_total": 400,
-  "archived_this_run": 55,
-  "archive_total": 4293,
+  "archived_this_run": 56,
+  "archive_total": 4349,
   "top": [
     {
-      "name": "RankClips",
-      "headline": "MRR $457，TrustMRR 第 4093 名",
+      "name": "Evolya",
+      "headline": "MRR $7,265，TrustMRR 第 722 名",
+      "heat": 0,
+      "category": "Health & Fitness",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/evolya"
+    },
+    {
+      "name": "DualBook",
+      "headline": "近 30 天收入 $197",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/rankclips"
+      "url": "https://trustmrr.com/startup/dual-book"
     },
     {
-      "name": "Remodex",
-      "headline": "MRR $813，TrustMRR 第 1456 名",
+      "name": "LiveLocks",
+      "headline": "近 30 天收入 $185",
       "heat": 0,
-      "category": "开发者工具",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/remodex"
+      "url": "https://trustmrr.com/startup/livelocks"
     },
     {
-      "name": "overrank SEO",
-      "headline": "近 30 天收入 $16,044",
-      "heat": 0,
-      "category": "营销工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/overrank-seo"
-    },
-    {
-      "name": "MobileDetailing.io",
-      "headline": "累计收入 $26（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "heat": 0,
-      "category": "交易市场",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/mobiledetailing-io"
-    },
-    {
-      "name": "Sydedock",
-      "headline": "累计收入 $333（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Swivora",
+      "headline": "近 30 天收入 $468",
       "heat": 0,
       "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/sydedock"
+      "url": "https://trustmrr.com/startup/swivora"
     },
     {
-      "name": "Vendeclip",
-      "headline": "近 30 天收入 $388",
+      "name": "Swish Maxx",
+      "headline": "近 30 天收入 $263",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/swish-maxx"
+    },
+    {
+      "name": "Mytapper",
+      "headline": "累计收入 $200（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "交易市场",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/mytapper"
+    },
+    {
+      "name": "PaperKin",
+      "headline": "TrustMRR 收录（收入未公开）",
       "heat": 0,
       "category": "未分类",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/vendeclip"
+      "url": "https://trustmrr.com/startup/paperkin"
     },
     {
-      "name": "Phos",
-      "headline": "近 30 天收入 $340",
+      "name": "Intergalactic Services Unlimited",
+      "headline": "近 30 天收入 $250",
       "heat": 0,
-      "category": "创作者经济",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/phos"
-    },
-    {
-      "name": "S.H.I.T. a tool to work on specs with agents",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://shit.observer"
+      "url": "https://trustmrr.com/startup/intergalacticunlimited"
     }
   ]
 }

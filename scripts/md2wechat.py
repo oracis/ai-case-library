@@ -32,38 +32,26 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ---------------------------------------------------------------- 样式口径
-FONT = ("-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',"
-        "sans-serif")
-MONO = "Consolas,Monaco,'Courier New',monospace"
+# 单一源在 platform_style.py；本模块只取 wechat 档，保持同名常量兼容既有调用。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from platform_style import FONT, MONO, inline_style as _inline_style  # noqa: E402
 
-S_SHELL = "font-family:%s;color:#2b2b2b;font-size:16px;line-height:1.85;letter-spacing:.2px;" % FONT
-S_H1 = "font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;"
-S_H2 = ("font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;"
-        "border-left:3px solid #e5b567;")
-S_H3 = "font-size:16px;font-weight:700;margin:22px 0 10px;color:#1f2328;"
-S_P = "font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;"
-S_QUOTE = ("font-size:17px;line-height:1.8;margin:0 0 18px;padding:12px 14px;"
-           "background:#f6f8fa;border-left:3px solid #d0d7de;color:#57606a;")
-S_PRE = ("background:#f6f8fa;border:1px solid #eaeef2;border-radius:6px;"
-         "padding:14px 16px;margin:0 0 16px;font-size:14px;line-height:1.6;"
-         "white-space:pre-wrap;word-break:break-word;font-family:%s;"
-         "color:#1f2328;" % MONO)
-S_UL = ("font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);"
-        "margin:0 0 14px;padding-left:22px;")
-S_LI = "margin:0 0 8px;"
-# 注意：这条**不是** %-格式串，所以宽度写成单个 %。早先误写成 100%%，CSS 无
-# 效，表格退回内容宽度（实测 4 列表格只占页面 1/3），肉眼像「被缩进过」。
-S_TABLE = ("border-collapse:collapse;width:100%;table-layout:fixed;"
-           "font-size:15px;line-height:1.6;margin:0 0 18px;")
-S_TH = ("border:1px solid #d0d7de;background:#f6f8fa;padding:8px 10px;"
-        "font-weight:700;text-align:left;word-break:break-word;")
-S_TD = ("border:1px solid #d0d7de;padding:8px 10px;vertical-align:top;"
-        "word-break:break-word;")
-S_CODE = ("font-family:%s;font-size:15px;background:#f6f8fa;"
-          "border:1px solid #eaeef2;border-radius:4px;padding:1px 5px;"
-          "color:#0a3069;word-break:break-word;" % MONO)
-S_STRONG = "font-weight:700;color:#1f2328;"
-S_HR = "border:none;border-top:1px solid #e1e4e8;margin:28px 0 18px;"
+_S = _inline_style("wechat")
+S_SHELL = _S["S_SHELL"]
+S_H1 = _S["S_H1"]
+S_H2 = _S["S_H2"]
+S_H3 = _S["S_H3"]
+S_P = _S["S_P"]
+S_QUOTE = _S["S_QUOTE"]
+S_PRE = _S["S_PRE"]
+S_UL = _S["S_UL"]
+S_LI = _S["S_LI"]
+S_TABLE = _S["S_TABLE"]
+S_TH = _S["S_TH"]
+S_TD = _S["S_TD"]
+S_CODE = _S["S_CODE"]
+S_STRONG = _S["S_STRONG"]
+S_HR = _S["S_HR"]
 
 CJK = re.compile(r"[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]")
 
