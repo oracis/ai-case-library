@@ -1271,5 +1271,45 @@ class TestHeadlessGuard(unittest.TestCase):
         self.assertIn("userAgent", src)
 
 
+class CoverImageShot(unittest.TestCase):
+    """2026-12-25 红线 #38 / 判据 C：真实游戏截图背景 + 标题压字。"""
+
+    def test_cover_image_renders_photo_layers_and_inlines_data_url(self):
+        import base64
+        import tempfile
+        from unittest import mock
+        sample = b"\x89PNG\r\n\x1a\n" + b"fake-for-inline-only"
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(sample)
+            p = f.name
+        try:
+            html = tp.tt_cover_html({"id": "ext-ep-013-0-a-d",
+                                     "name": "0 A.D.，开源版帝国时代",
+                                     "cover_image": p})
+            self.assertIn('class="photo"', html)
+            self.assertIn('class="shade"', html)
+            self.assertIn("data:image/png;base64," + base64.b64encode(sample).decode(),
+                          html)
+            self.assertNotIn('class="glow"', html)
+            # 无 cover_image 保持旧模板一字不变
+            plain = tp.tt_cover_html({"id": "ext-ep-013-0-a-d",
+                                      "name": "0 A.D.，开源版帝国时代"})
+            self.assertIn('class="glow"', plain)
+            self.assertNotIn('class="photo"', plain)
+        finally:
+            os.unlink(p)
+
+    def test_tall_cover_scales_font_and_padding(self):
+        from unittest import mock
+        with mock.patch.object(tp, "TT_COVER_W", 1080), \
+             mock.patch.object(tp, "TT_COVER_H", 1440):
+            html = tp.tt_cover_html({"id": "ext-ep-004-quake",
+                                     "name": "Quake，1999 年开源的雷神之锤",
+                                     "cover_desc": "经典FPS重现"})
+            self.assertIn("width:1080px;height:1440px", html)
+            self.assertIn("padding:0 50px", html)
+            self.assertIn(".name{font-size:63px", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

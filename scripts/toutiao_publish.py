@@ -1117,15 +1117,47 @@ def tt_cover_html(c):
             desc_size = 33
         # 字越大行间距越松
         gap = 34 if name_size >= 140 else 26
+    # 2026-12-25（红线 #38 / 判据 C）：案例专属截图背景模式。
+    # 游戏厅等案例有真实游戏画面时，把 cover_image（本地路径或 data URL）铺满画布，
+    # 叠深色渐变保证缩略图压字可读，替代「纯色底 + 右上圆弧 + 居中文字」模板。
+    # 无 cover_image 时保持下面的纯色模板一字不变（向后兼容全部存量案例）。
+    bg = c.get("cover_image") or ""
+    if bg and not bg.startswith("data:"):
+        import base64 as _b64
+        import mimetypes as _mt
+        with open(bg, "rb") as _f:
+            _raw = _f.read()
+        _mime = _mt.guess_type(bg)[0] or "image/png"
+        bg = "data:%s;base64,%s" % (_mime, _b64.b64encode(_raw).decode("ascii"))
+    if bg:
+        photo = (".photo{position:absolute;inset:0;background-image:url(\"%s\");"
+                 "background-size:cover;background-position:center;}"
+                 ".shade{position:absolute;inset:0;background:linear-gradient("
+                 "180deg,rgba(6,10,20,.22) 0%%,rgba(6,10,20,.62) 58%%,"
+                 "rgba(6,10,20,.88) 100%%);}"
+                 ".name,.desc{text-shadow:0 4px 24px rgba(0,0,0,.85),"
+                 "0 1px 3px rgba(0,0,0,.9);}" % bg)
+        layers = '<div class="photo"></div><div class="shade"></div>'
+        desc_color = "#f4f7fb"
+    else:
+        photo = (".glow{position:absolute;right:-260px;top:-260px;width:720px;"
+                 "height:720px;border-radius:50%%;background:%(BAND)s;opacity:.55;}" % {"BAND": band})
+        layers = '<div class="glow"></div>'
+        desc_color = ac
+    # 竖版封面（如 1080x1440 小红书卡）按画布宽度等比缩字号与边距，
+    # 1920 横版 k=1，旧行为一字不变。
+    k = min(1.0, TT_COVER_W / 1920.0)
+    pad = int(90 * k)
+    name_size, desc_size, gap = (int(name_size * k), int(desc_size * k),
+                                 int(gap * k))
     return (
         '<!doctype html><html><head><meta charset="utf-8"><style>'
         "*{margin:0;padding:0;box-sizing:border-box;}"
         "html,body{width:%(W)dpx;height:%(H)dpx;}"
         'body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;'
         "background:%(BASE)s;color:#fff;display:flex;flex-direction:column;"
-        "padding:0 90px;position:relative;overflow:hidden;}"
-        ".glow{position:absolute;right:-260px;top:-260px;width:720px;"
-        "height:720px;border-radius:50%%;background:%(BAND)s;opacity:.55;}"
+        "padding:0 %(PAD)dpx;position:relative;overflow:hidden;}"
+        "%(PHOTO)s"
         ".main{flex:1;display:flex;flex-direction:column;justify-content:center;"
         "align-items:center;text-align:center;position:relative;min-height:0;"
         "gap:%(GAP)dpx;}"
@@ -1134,14 +1166,15 @@ def tt_cover_html(c):
         ".desc{font-size:%(DSIZE)dpx;font-weight:500;color:%(AC)s;line-height:1.45;"
         "max-height:2.95em;overflow:hidden;}"
         "</style></head><body>"
-        '<div class="glow"></div>'
+        "%(LAYERS)s"
         '<div class="main">'
         '<div class="name fit">%(NAME)s</div>'
         "%(DESCBLOCK)s"
         "</div>"
         "</body></html>"
-        % {"W": TT_COVER_W, "H": TT_COVER_H, "BASE": base, "BAND": band,
-           "AC": ac, "NAME": esc(name), "NSIZE": name_size,
+        % {"W": TT_COVER_W, "H": TT_COVER_H, "BASE": base, "PAD": pad,
+           "PHOTO": photo, "LAYERS": layers, "AC": desc_color,
+           "NAME": esc(name), "NSIZE": name_size,
            "DSIZE": desc_size, "GAP": gap,
            "DESCBLOCK": desc_block})
 
