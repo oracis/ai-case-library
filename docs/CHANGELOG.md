@@ -2784,4 +2784,6 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **薄稿原地补厚（红线 #28/#31/#34）**：`out/articles/ext-ep-011-minetest.html` 由 747 可见字补到 **2173 字**，素材全部取自本地已有厚稿 `drafts/newbatch/juejin/minetest.md`（C++ / Lua 分工、`MapBlock` 16×16×16、`core.register_node` 注册式 API、同进程沙箱边界、二进制增量同步、读码与编译入口），`meta_scrub` / `publish_guard.scan_content` / `platform_tone.tone_issues` 全零命中；`_oneoff/wechat_draft_rewrite.py` 走官方 `_set_body` 原地替换草稿 `100001285`，平台正文回读 **2324 字**、形态闸 `block 0 / warn 0`。
 - **群发与双回读（红线 #18/#25）**：`wechat_fifo.py --go --notify --timeout 600` 群发《游戏厅：Minetest》（推粉丝、占每日 1 次额度），管理员扫码后已发表，新 `appmsg_id=2247485253`（草稿 `100001285` 消失），远端已发表列表按标题命中；公开页 `https://mp.weixin.qq.com/s/sA7rOD7K0FGGubsNY6NokQ` 登录态回读标题与正文 2431 字、关键段落全命中（匿名 curl 遭微信「环境异常」验证，沿用登录态回读）。`data/wechat_standalone.json`、`data/wechat_published.json` 与真库 `platform_posts` 回填线上真标题「游戏厅：Minetest」、`published_appmsgid=2247485253`、`published_url`，`ledger_mirror_check --check` 全表零差异。
 
+### 补记
 
+- 整理本轮修闸与补稿的完整改动清单为 `docs/MINETEST_GATE_FIX.md`（7 个文件 / 修闸 2 + 补稿 1 + 原地替换与群发落账 4、验收清单、文件总表），不新开编号。
