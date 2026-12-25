@@ -2794,3 +2794,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 ### 补记
 
 - 整理本轮修闸与补稿的完整改动清单为 `docs/MINETEST_GATE_FIX.md`（7 个文件 / 修闸 2 + 补稿 1 + 原地替换与群发落账 4、验收清单、文件总表），不新开编号。
+
+## #403 publish_guard 补判据 C：同模板低 ratio + 高 uniq（12-25，用户「先给 publish_guard 补那条判据，全库回归后再处理」）
+
+- **判据 C**：`scripts/publish_guard.py:is_generic_placeholder_cover()` 在 A（极低熵纯几何）、B（低 ratio + 低 uniq + 低 mid）之后新增 `if ratio < 0.018 and uniq >= 200: return True`。针对深紫/深蓝底 + 右上圆弧 + 居中案例名文字（3840×2160 / 2160×2880 / 4800×2700）与蓝顶橙斜纹（1200×675）同模板封面：文字/斜纹把 IDAT 熵抬到 6.1~7.4、uniq 抬到 235~256，此前绕过 A/B；但 IDAT/像素比仍只有 0.00847~0.01798（非命中区最低 0.01801，阈值正好落在自然断点）。
+- **全库回归（真实调用逐张复算）**：主仓 + 游戏仓共 841 张 PNG，旧判据 19 命中 → 新判据 189 命中（C 新增 170，A/B 19 全保留），预测与实算 `mismatch=0`；新增命中按尺寸为 3840×2160 103、2160×2880 64、1200×675 2、4800×2700 1，全部为模板家族，ImageGen 真案例专属封面零误杀（锚点 `ext-ep-019-vvvvvv-cover.png` ratio=1.5959 不命中）。目视复核确认此前被当成真封面的 `out/articles/ext-ep-016-supertuxkart-cover.png`（13055B 蓝顶斜纹）确属模板，已从旧测试的 `ok` 移到 `bad`。
+- **单测**：`scripts/test_publish_guard.py` 新增 `test_low_ratio_high_uniq_template_caught`（真实模板锚点 + `check_cover` 拦截 + 蓝顶斜纹 + ratio/uniq 阈值边界 + 真封面不误杀），修正 `test_real_game_covers_pass_and_old_generic_caught` 过时断言；`test_publish_guard.py` 83 项全绿，`run_all_tests.py` 155 文件 0 失败、真值指纹零污染。
+- **未处理的存量**：189 张命中（含游戏仓 `content/` 7 张：ep-013/014/015/016/017/018 的 `cover.png` 与 `ep-004-quake/xhs-1.png`）均未删除或替换，按用户口径待全库回归报告后再定处理范围与方式。

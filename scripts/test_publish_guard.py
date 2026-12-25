@@ -707,12 +707,54 @@ class CoverAndCmd(unittest.TestCase):
             with mock.patch.object(G, "cover_of", return_value=p):
                 self.assertFalse(G.check_cover("toutiao", "any-case")["ok"])
 
+    def test_low_ratio_high_uniq_template_caught(self):
+        """同模板低 ratio + 高 uniq 判据 C：文字/斜纹抬熵的模板封面照样拦。
+
+        2026-12-25 全库 841 张 PNG 回归：C 分支新增命中 170 张（ratio
+        0.00847~0.01798, uniq 235~256），全部为「深紫底+圆弧+居中文字」或
+        蓝顶斜纹同模板家族；非命中区最低 0.01801，ImageGen 真专属封面零误杀。
+        """
+        import hashlib
+        import os
+        from unittest import mock
+
+        p = os.path.join(G.ROOT, "out", "toutiao", "ext-ep-013-0-a-d", "cover.png")
+        self.assertTrue(os.path.isfile(p))
+        sha = hashlib.sha256(open(p, "rb").read()).hexdigest()
+        self.assertNotIn(sha, G.PLACEHOLDER_COVER_SHA256)
+        self.assertTrue(G.is_generic_placeholder_cover(p))
+        self.assertTrue(G.is_placeholder_cover(p))
+        with mock.patch.object(G, "cover_of", return_value=p):
+            r = G.check_cover("toutiao", "ext-ep-013-0-a-d")
+            self.assertFalse(r["ok"])
+            self.assertIn("占位图", r["detail"])
+
+        # 蓝顶斜纹模板（ratio=0.01605, uniq=235）同样命中 C
+        p2 = os.path.join(G.ROOT, "out", "articles", "ext-ep-016-supertuxkart-cover.png")
+        self.assertTrue(os.path.isfile(p2))
+        self.assertTrue(G.is_generic_placeholder_cover(p2))
+
+        # 阈值边界：ratio 抬过 0.018 或 uniq 低于 200 不命中 C
+        with mock.patch.object(G, "_png_idat_stats", return_value=(6.743, 256, 7.847, 0.01801)):
+            self.assertFalse(G.is_generic_placeholder_cover("any.png"))
+        with mock.patch.object(G, "_png_idat_stats", return_value=(6.743, 199, 7.847, 0.00998)):
+            self.assertFalse(G.is_generic_placeholder_cover("any.png"))
+        # 真案例专属封面不误杀
+        real = os.path.join(G.ROOT, "out", "articles", "ext-ep-019-vvvvvv-cover.png")
+        self.assertTrue(os.path.isfile(real))
+        self.assertFalse(G.is_placeholder_cover(real))
+
     def test_real_game_covers_pass_and_old_generic_caught(self):
-        """真实游戏专属封面零误杀；旧 2511B 通用图与已知深蓝占位图照样拦。"""
-        ok = ("out/articles/ext-ep-019-vvvvvv-cover.png",
-              "out/articles/ext-ep-016-supertuxkart-cover.png")
+        """真实游戏专属封面零误杀；旧 2511B 通用图与同模板封面照样拦。
+
+        2026-12-25 目视复核把 ext-ep-016-supertuxkart-cover.png 从 ok 移到 bad：
+        它是 13055B 蓝顶+橙斜纹通用模板，零案例元素，此前靠熵值逃逸 A/B，
+        现由判据 C（ratio<0.018 & uniq>=200）拦住。
+        """
+        ok = ("out/articles/ext-ep-019-vvvvvv-cover.png",)
         bad = ("tmp/covers/old_geometric/vvvvvv_bili.png",
-               "out/articles/aera-browser-cover.png")
+               "out/articles/aera-browser-cover.png",
+               "out/articles/ext-ep-016-supertuxkart-cover.png")
         for rel in ok:
             p = os.path.join(G.ROOT, rel)
             if os.path.isfile(p):
