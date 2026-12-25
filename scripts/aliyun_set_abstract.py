@@ -26,6 +26,23 @@ import time
 
 import yun_finalize as F
 
+TITLE_JS = """(()=>{const t=document.querySelector('#title');
+  if(!t) return 'NO_FIELD';
+  t.focus();
+  const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+  s.call(t, %s);
+  t.dispatchEvent(new Event('input',{bubbles:true}));
+  t.dispatchEvent(new Event('change',{bubbles:true}));
+  return t.value.length;})()"""
+
+READ_TITLE_JS = """(()=>{const t=document.querySelector('#title');
+  return t?t.value:'NONE';})()"""
+
+
+def set_title(cdp, text):
+    return cdp.eval(TITLE_JS % json.dumps(text, ensure_ascii=False))
+
+
 ABSTRACT_JS = """(()=>{const t=document.querySelector('#abstractContent');
   if(!t) return 'NO_FIELD';
   t.focus();
@@ -218,6 +235,8 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--body-file", default="",
                     help="可选：同时就地替换正文（用于修复正文首段被硬截断）")
+    ap.add_argument("--title", default="",
+                    help="可选：同时就地替换标题（用于消除审核高危措辞）")
     ap.add_argument("--captcha-wait", type=int, default=600)
     ap.add_argument("--headed", action="store_true")
     a = ap.parse_args()
@@ -241,6 +260,12 @@ def main():
             raise SystemExit("✗ 已发布正文没带出来，停手（不点发布）")
         old = cdp.eval(READ_JS)
         print("  旧摘要: %s" % (str(old)[:60] + ("…" if old and len(str(old)) > 60 else "")))
+        if a.title:
+            print("  旧标题: %s" % cdp.eval(READ_TITLE_JS))
+            tgot = set_title(cdp, a.title)
+            print("  标题写入: %s" % tgot)
+            if tgot != len(a.title) or cdp.eval(READ_TITLE_JS) != a.title:
+                raise SystemExit("✗ 标题未写入或回读不一致，停手")
         if body is not None:
             if state["body"] == 0:
                 raise SystemExit("✗ 正文没带出来，不替换")

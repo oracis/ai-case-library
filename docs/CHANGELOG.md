@@ -2778,6 +2778,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **线上原地修复**：复查发现 `#abstractContent` 已写入完整 85 字摘要，但文章处于「未能通过审核」匿名 404，且正文首段仍是「…按月」残句。给 `scripts/aliyun_set_abstract.py` 增 `--body-file`（`load_body_file` 剥前导调性注释 / `# ` 标题 / 文末体检注释，native setter 同步写 `.mditor textarea.textarea` 与 `#article-editor` 并回读一致），一次提交同时修正正文首段与摘要；点击「发布文章」+ 确认框后跳 `/article/1805549`，`last-modified=2026-12-25 14:40:44`。登录态回读 `div.article-desc` 为完整 85 字「…按月订阅交付。」、正文首段为「…按月订阅的方式交付。」，页面状态「内容审核中，请耐心等待」；匿名页须待审核通过后生效，已挂只读轮询观察。配套 `scripts/_oneoff/aliyun_abstract_wait.py` 供复审解禁后原地修简介。
 - **验收**：311 项相关单测 + `test_longtail_stage_b` 12 项全绿；`ledger_mirror_check --check` 全表零差异；LF / 末尾换行 / `py_compile` 全过；本轮 `git add` 5 个新增脚本，`check_tmp_leaks` ④ 恢复 OK。
 
+### 补记（审核驳回后降档改写重提）
+
+- 20 分钟匿名轮询 20 次全为旧 80 字简介（`last-modified=2026-12-25 14:40:44` 未变），随后匿名转 404、登录态公开页显示「抱歉,您所发布的内容未能通过审核」⇒ 平台驳回；编辑页与登录态 `div.article-desc` 均为完整 85 字，截断根因已修好，但营销/订阅措辞触发审核口径。
+- 按用户选「方案 1」原地降档改写：`drafts/newbatch/aliyun/publbee.md` 改为 2388 净字工程/架构向稿，标题改「Publbee：面向 KDP 作者的 AI 工作流，负载形状与边界」，去掉「推广工具」「曝光/销量」「成功/盈利/付费意愿」等营销措辞与金额堆砌，仅一次客观陈述公开数字；明确「内部实现未公开，不做具体实现断言」。`meta_scrub` / `tone_issues` / 营销词扫描全零命中，体检注释按单一源在标题旁 + 文末各一份。
+- `scripts/aliyun_set_abstract.py` 增 `--title`（native setter 写 `#title` 并回读一致），与 `--body-file`、`--abstract` 一次原地替换标题 / 正文 / 摘要；`--dry` 干跑通过后重提，`last-modified=2026-12-25 15:08:03`，登录态回读新标题、94 字完整简介与完整正文首段、状态「内容审核中，请耐心等待」（非再次驳回）；匿名页生效待审核通过后再回读销账，已挂 30 分钟只读轮询。
+
 ## #402 公众号 Minetest 正文源补齐 + 群发（12-25，用户「先补好 Minetest 的正文源，再发」）
 
 - **正文源断链定位**：`fifo_content_gate.local_sources()` 按 `ep-011-minetest` 反查 `out/articles/ep-011-*.html`，但游戏厅产物实际以 `ext-ep-011-minetest.html` 命名，`norm_id` 只做 `ext-` → 裸号单向归一 ⇒ `checked=False`「找不到正文源」。改为同时试 `n` 与 `"ext-" + n`（去重复用），`test_fifo_content_gate.test_local_sources_covers_ext_ep_variant` 钉死双向同解。
