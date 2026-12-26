@@ -2875,3 +2875,13 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 新增 `docs/UNREACHABLE_COMMITS_INVENTORY.md`（145 行）：按 `git fsck --no-reflogs --unreachable` 口径整理两仓全部不可达 commit。主仓 73 枚（最新 `0b2a848` / 2026-12-16，12-26 当日 0 枚），按来源互斥分类 stash 快照 45 / rebase 中间提交 4 / 历史 amend-rebase 残留 24，其中 11 枚已登记于 `docs/rewrite-ledger.md` 并单列对照；游戏仓 0 枚（仅 1 个历史 dangling blob）。附日期分布、73 条逐条明细（日期/sha/分类/台账/subject）、复查命令与处置口径（均为历史残留，不参与分支与远端，无需清理）。
 - 验收：`check_eol.py` 全量 2267 文件警告 0、`check_tmp_leaks.py` 无 tmp 引用、两仓 `rev-list --left-right` 均为 `0/0`、工作区与 stash 为空。
 - **补记（次日 00:17，用户要求列全文核对时发现）**：初版第三节「改写台账已入账的 11 枚」的提取正则误把 `docs/rewrite-ledger.md` 里的 tree sha 与父 sha 也抓了进来，产生 13 条 `? | ?` 假行、共 24 行。已按台账表格 sha 列重取为精确 11 枚（`a8d7baa` → `0b2a848`）并补全日期/subject，清单由 158 行收敛为 145 行；第二节 73 条明细与分类统计无误。
+
+### 变更记录（次日 00:22，用户「把这次改动和 #408 的变更记进 CHANGELOG」）
+
+- **#408 提交链（均已在 `origin/main`）**：
+  1. `57a4b30`「整理两仓游离提交清单并记 CHANGELOG #408」：新增 `docs/UNREACHABLE_COMMITS_INVENTORY.md`（初版 158 行）+ 新开本条 #408。
+  2. `d75be4a`「修正游离提交清单第三节改写台账对照并补记 CHANGELOG #408」（本次改动，2 文件 +13/−25）：
+     - `docs/UNREACHABLE_COMMITS_INVENTORY.md`：第三节「改写台账已入账的 11 枚」由宽泛正则误抓 tree/父 sha 产生的 24 行（含 13 条 `? | ?` 假行）重取为台账 sha 列精确 11 枚（`a8d7baa` → `0b2a848`），逐条补全日期与 subject，清单 158 → 145 行；第二节 73 条明细、分类统计（45/4/24）、日期分布、游戏仓与处置口径均未变。
+     - `docs/CHANGELOG.md`：#408 正文行数改 145 行、加次日 00:17 纠错补记（不新开号，红线 #29）。
+- **#408 整体变更**：两仓游离提交一次性归档——主仓 73 枚（最新 `0b2a848` / 12-16，12-26 当日 0；stash 快照 45 / rebase 中间提交 4 / 历史 amend-rebase 残留 24；其中 11 枚已入 `docs/rewrite-ledger.md`），游戏仓 0 枚（仅 1 个历史 dangling blob）；附逐条明细、复查命令与「历史残留不参与分支与远端、无需清理」口径。
+- **验收**：两笔提交七道闸全过；全量 `check_eol.py` 2268 文件警告 0、`check_tmp_leaks.py` [OK]、台账镜像全表零差异；`post-commit` 自动推送并独立 `git ls-remote` 回读 main=`d75be4a4990cf90626fb696a1b2b35826e1d019d` / data=`ac031634a2dee6f32c7c6f43b19f9a0e209c873f`，本地=远端 `0/0`、工作区与 stash 为空。本笔归档提交按红线 #29 继续记在 #408 下，不新开号，按改写台账惯例不预写自身 sha。
