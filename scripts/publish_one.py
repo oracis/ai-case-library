@@ -917,9 +917,7 @@ def pick(platform, case=None, day=None, allow_same_kind=False):
 
 def plan(day=None, platforms=None, as_json=False, allow_same_kind=False):
     rows = []
-    for key, cn in SLOT.PLATFORMS:
-        if platforms and key not in platforms:
-            continue
+    for key, cn in SLOT.scheduled_platforms(platforms):
         # 知乎积压消化（2026-11-19 规则固定）：有积压时今天发的是「台账最久
         # draft」，不是档期候选——按候选跑闸只会出 dedupe 假红。显示积压目标。
         if key == "zhihu":
@@ -1639,7 +1637,7 @@ def main(argv=None):
         _recheck_auditing(apply=bool(a.yes and not a.day))
 
     if a.all:
-        todo = [k for k, _ in SLOT.PLATFORMS
+        todo = [k for k, _ in SLOT.scheduled_platforms()
                 if SLOT.decide(k, a.day, allow_same_kind=a.allow_same_kind).get("kind") and (a.yes or True)]
         if a.parallel:
             # 2026-12-19 发布提速第二轮：按浏览器分组并行。每个平台仍是一个

@@ -2851,3 +2851,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - 新增 `scripts/check_post_commit_order.py`（只读、零依赖）：① 四笔提交 `12d5062 → 9060e2d → d60a26b → c5ca1fb` 必须是 `.githooks/post-commit` 的全部改动、逐笔严格父子链、时间戳非递减、均在 `origin/main`；② 钩子内执行顺序「改写台账 → `AI_SKIP_AUTOPUSH` → `git push` → `git_sync_auto.py`」+ `git add` 台账在 `LEDRC` 成功分支内 + 三个逃生开关齐全。`--self-test` 用「同步先于推送」「台账晚于逃生开关」两段错序样本验证判据不哑。
 - 验收：主检查 10 项 + 错序自检 2 例均 OK（RC=0），`pre-commit` 七道闸全过。
+
+## #407 开源中国补发落账 auditing 与自动排期暂缓（12-26，用户「开源中国从自动排期暂缓」+「提交 ledger.db + 新稿」）
+
+- **补发与机审驳回落账**：`drafts/newbatch/oschina/osu-ruleset-pipeline.md`（从已过腾讯云审核的纯工程母版规范化，3735 净字、从 h2 起、1 个结构示意代码块、零外链/零来源元叙述，`longtail_publish.preflight` PASS、`oschina_rules_issues` 零命中、调性注释两份）；9333 智写页填标题+正文→原创/技术架构→「确定并发布」，得文章 `19860537`（`https://my.oschina.net/u/9772446/blog/19860537`）。页面显示「未通过：系统检测到您的内容中可能包含违规或敏感信息」，已点 `.check-failed-content-btn` 提交人工复审（页面回执「已提交人工复审，请耐心等待」，复审按钮消失）。按红线 #18 记 `state=auditing`、`remote_id=19860537`、`published_at=NULL`，不计入当日真发；`ledger_mirror_check --check` 零差异。
+- **账号级风控判定**：账号 `AIai87186508` 连续 4 篇不同题材/结构稿（12-24 Veloren 改稿与纯工程 downconvert-sketchup-files、12-25 shipfast、12-26 osu）全命中同一驳回句，12-24 私信 `@OSCHINA 编辑部` 无回复 ⇒ 非文案问题，按红线 #20 不再改稿重发或删旧建新。
+- **自动排期暂缓单一源**：`publish_slot.PAUSED_PLATFORMS = frozenset({"oschina"})` + `scheduled_platforms(platforms=None)`（显式指定时仍返回，供手动查询/补发）；`publish_slot.report` / `outstanding_no_draft`、`publish_one.plan` / `--all` 全部改读该函数，平台登记与 `--platform` choices 保持 13 入口不变，过审后可单点补发。新增 `scripts/test_paused_platforms.py`（6 项）；相关回归 `test_publish_slot` / `test_publish_one` / `test_longtail_stage_b` 共 104 项全绿。
