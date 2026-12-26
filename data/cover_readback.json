@@ -695,6 +695,13 @@
   }
  },
  "ext-ep-021-veloren": {
+  "aliyun": {
+   "at": "2026-12-26 14:02:00",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_5709bc527dc1422dbdad2fe0f068f872.png",
+   "remote_id": "",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
   "tencentcloud": {
    "at": "2026-12-24 12:59:36",
    "evidence": "线上文章 2819782 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/42be9c309caf48112c4ada028f5e3ace.jpg",

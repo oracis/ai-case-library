@@ -362,5 +362,11 @@
     "title": "Mac 4K 动态壁纸的渲染管线与能耗约束：从视频解码到多屏切换",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/173051011",
     "ts": "2026-12-25 12:45:11"
+  },
+  "ext-ep-021-veloren": {
+    "article_id": null,
+    "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/173102237",
+    "ts": "2026-12-26 13:49:18"
   }
 }

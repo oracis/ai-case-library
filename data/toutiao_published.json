@@ -467,5 +467,12 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-25 12:19",
     "gid": "7723090960611164708"
+  },
+  {
+    "id": "ai-voice-calls",
+    "at": "2026-12-26 14:16",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-26 14:16",
+    "gid": "7723492209430577690"
   }
 ]
