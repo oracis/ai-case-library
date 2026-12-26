@@ -349,6 +349,14 @@ class TestTagGapNewline(unittest.TestCase):
         self.assertNotIn("\n", out)
         self.assertIn("<p>A</p><p>B</p><blockquote>C</blockquote>", out)
 
+    def test_pre_code_newlines_flattened(self):
+        """代码块逐行转 <p><code>，不留裸换行（2026-12-26 ext-ep-021-b2 事故）。"""
+        html = "<section><pre><code>line1\nline2\n  line3</code></pre></section>"
+        out = bp.clean_body(html)
+        self.assertNotIn("\n", out)
+        self.assertIn("<p><code>line1</code></p><p><code>line2</code></p>", out)
+        self.assertIn("<p><code>line3</code></p>", out)
+
     def test_space_inside_paragraph_kept(self):
         """只压标签**之间**的空白，段内文字间的空格是正文内容，必须留。"""
         html = "<section><p>付费意愿 3/5 与 支付 3/5</p></section>"

@@ -602,8 +602,27 @@ def _gate_preflight(platform, case, pack, **kw):
     """
     try:
         import publish_preflight as PF
+        import platform_shape_guard as PSG
     except Exception as e:                                 # noqa: BLE001
         return False, "发前质检模块不可用（%s）⇒ 不能当通过" % str(e)[:80]
+    # 🚨 2026-12-26 平台形态红线（不新增 GATES 条目，避免在既有闸表基线上叠闸）：
+    #   小红书正文 ≤1000 字 + 卡片非纯色且尺寸一致；
+    #   B站二号游戏稿必须游戏仓已物化 + 标题单一源 ≤30 字。
+    if platform == "xhs" and pack and os.path.isdir(str(pack)):
+        nj = os.path.join(str(pack), "note.json")
+        if not os.path.isfile(nj):
+            return False, "小红书产物目录缺 note.json ⇒ 形态闸未生效，先重建"
+        try:
+            note = json.load(open(nj, encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            return False, "小红书 note.json 不可读：%s" % str(e)[:80]
+        bad = PSG.guard_xhs_pack(note, str(pack))
+        if bad:
+            return False, "%s：%s" % (bad["rule"], bad["detail"])
+    if platform == "bilibili2":
+        bad = PSG.guard_b2_game_ready(case)
+        if bad:
+            return False, "%s：%s" % (bad["rule"], bad["detail"])
     fs, _text, _is_html = PF.check(platform, case, pack)
     blocks = [f for f in fs if f["level"] == "block"]
     if blocks:
