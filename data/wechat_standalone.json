@@ -385,5 +385,18 @@
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
+  },
+  "clawbox": {
+    "title": "ClawBox：ClawBox 提供托管 AI 聊天机器人基础设施",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-26 16:28",
+    "status": "published",
+    "appmsgid": "100001619",
+    "file": "clawbox.html",
+    "published_appmsgid": "2247485268",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
   }
 }
