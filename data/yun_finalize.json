@@ -1024,5 +1024,12 @@
     "article": "1806113",
     "published": null,
     "published_at": null
+  },
+  "osu-ruleset-pipeline": {
+    "tc_draft": "370090",
+    "tc_article": "2822227",
+    "updated": "2026-12-26 17:58:59",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-26 17:59"
   }
 }

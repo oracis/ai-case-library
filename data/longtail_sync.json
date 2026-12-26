@@ -2112,5 +2112,30 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-26 13:55:09"
+ },
+ "osu-ruleset-pipeline-2026-12-26-1": {
+  "case": "osu-ruleset-pipeline",
+  "title": "osu! 的规则集分层与帧级判定管线",
+  "platforms": {
+   "tencentcloud": {
+    "ok": false,
+    "err": "未抓到建稿接口，草稿箱也没匹配到"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-26 17:45:37"
+ },
+ "osu-ruleset-pipeline-2026-12-26-2": {
+  "case": "osu-ruleset-pipeline",
+  "title": "osu! 的规则集分层与帧级判定管线",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "370090",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=370090"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-26 17:46:33"
  }
 }

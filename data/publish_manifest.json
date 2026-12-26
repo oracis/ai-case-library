@@ -2695,6 +2695,15 @@
       "title": "Endless Sky，用文本定义星图的开源沙盒"
     }
   },
+  "ext-ep-021-veloren": {
+    "bilibili2": {
+      "at": "2026-12-26 17:39 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-26 17:39",
+      "remote_id": "54569746",
+      "state": "published",
+      "title": "Veloren，用 Rust 拆分客户端与服务器体素 RPG"
+    }
+  },
   "ext-top-arcade-78": {
     "bilibili2": {
       "at": "2026-12-06 17:52 草稿箱→发布（send-draft）",
