@@ -53,12 +53,36 @@ def crop_3_4(w, h, ch, rows):
     return tw, th, ch, out
 
 
+def _color_count(rows, w, ch):
+    """40x40 网格采样唯一 RGB 色数，识别纯色/近纯色占位图。"""
+    colors = set()
+    for y in range(0, len(rows), max(1, len(rows) // 40)):
+        r = rows[y]
+        for x in range(0, w, max(1, w // 40)):
+            colors.add(tuple(r[x * ch:x * ch + 3]))
+    return len(colors)
+
+
+def check_not_flat(path):
+    """纯色占位图守卫（2026-12-26 ext-ep-019 纯深蓝底图事故）。"""
+    w, h, ch, rows = read_png(path)
+    n = _color_count(rows, w, ch)
+    if n < 100 or os.path.getsize(path) < 20000:
+        raise SystemExit("⛔ 疑似纯色占位图：%s（%d 色 / %d bytes），拒绝使用"
+                         % (path, n, os.path.getsize(path)))
+    return n
+
+
 def main():
     cid, cover = sys.argv[1], sys.argv[2]
     slug = cid[4:] if cid.startswith("ext-") else cid
     cover = cover if os.path.isabs(cover) else os.path.join(ROOT, cover)
+    check_not_flat(cover)
     w, h, ch, rows = read_png(cover)
     tw, th, ch, out = crop_3_4(w, h, ch, rows)
+    n = _color_count(out, tw, ch)
+    if n < 100:
+        raise SystemExit("⛔ 3:4 裁切结果是纯色（%d 色），拒绝写盘，换真封面" % n)
     dsts = [os.path.join(GAMES, "content", slug, "xhs-1.png"),
             os.path.join(ROOT, "out", "xhs", cid, "xhs-1.png")]
     for p in dsts:
