@@ -2872,5 +2872,6 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 ## #408 两仓游离提交清单（12-26，用户「再查一遍有没有未提交的游离提交」+「把两仓的游离提交整理成一份清单给我」）
 
-- 新增 `docs/UNREACHABLE_COMMITS_INVENTORY.md`（158 行）：按 `git fsck --no-reflogs --unreachable` 口径整理两仓全部不可达 commit。主仓 73 枚（最新 `0b2a848` / 2026-12-16，12-26 当日 0 枚），按来源互斥分类 stash 快照 45 / rebase 中间提交 4 / 历史 amend-rebase 残留 24，其中 11 枚已登记于 `docs/rewrite-ledger.md` 并单列对照；游戏仓 0 枚（仅 1 个历史 dangling blob）。附日期分布、73 条逐条明细（日期/sha/分类/台账/subject）、复查命令与处置口径（均为历史残留，不参与分支与远端，无需清理）。
+- 新增 `docs/UNREACHABLE_COMMITS_INVENTORY.md`（145 行）：按 `git fsck --no-reflogs --unreachable` 口径整理两仓全部不可达 commit。主仓 73 枚（最新 `0b2a848` / 2026-12-16，12-26 当日 0 枚），按来源互斥分类 stash 快照 45 / rebase 中间提交 4 / 历史 amend-rebase 残留 24，其中 11 枚已登记于 `docs/rewrite-ledger.md` 并单列对照；游戏仓 0 枚（仅 1 个历史 dangling blob）。附日期分布、73 条逐条明细（日期/sha/分类/台账/subject）、复查命令与处置口径（均为历史残留，不参与分支与远端，无需清理）。
 - 验收：`check_eol.py` 全量 2267 文件警告 0、`check_tmp_leaks.py` 无 tmp 引用、两仓 `rev-list --left-right` 均为 `0/0`、工作区与 stash 为空。
+- **补记（次日 00:17，用户要求列全文核对时发现）**：初版第三节「改写台账已入账的 11 枚」的提取正则误把 `docs/rewrite-ledger.md` 里的 tree sha 与父 sha 也抓了进来，产生 13 条 `? | ?` 假行、共 24 行。已按台账表格 sha 列重取为精确 11 枚（`a8d7baa` → `0b2a848`）并补全日期/subject，清单由 158 行收敛为 145 行；第二节 73 条明细与分类统计无误。
