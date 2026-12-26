@@ -2857,3 +2857,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **补发与机审驳回落账**：`drafts/newbatch/oschina/osu-ruleset-pipeline.md`（从已过腾讯云审核的纯工程母版规范化，3735 净字、从 h2 起、1 个结构示意代码块、零外链/零来源元叙述，`longtail_publish.preflight` PASS、`oschina_rules_issues` 零命中、调性注释两份）；9333 智写页填标题+正文→原创/技术架构→「确定并发布」，得文章 `19860537`（`https://my.oschina.net/u/9772446/blog/19860537`）。页面显示「未通过：系统检测到您的内容中可能包含违规或敏感信息」，已点 `.check-failed-content-btn` 提交人工复审（页面回执「已提交人工复审，请耐心等待」，复审按钮消失）。按红线 #18 记 `state=auditing`、`remote_id=19860537`、`published_at=NULL`，不计入当日真发；`ledger_mirror_check --check` 零差异。
 - **账号级风控判定**：账号 `AIai87186508` 连续 4 篇不同题材/结构稿（12-24 Veloren 改稿与纯工程 downconvert-sketchup-files、12-25 shipfast、12-26 osu）全命中同一驳回句，12-24 私信 `@OSCHINA 编辑部` 无回复 ⇒ 非文案问题，按红线 #20 不再改稿重发或删旧建新。
 - **自动排期暂缓单一源**：`publish_slot.PAUSED_PLATFORMS = frozenset({"oschina"})` + `scheduled_platforms(platforms=None)`（显式指定时仍返回，供手动查询/补发）；`publish_slot.report` / `outstanding_no_draft`、`publish_one.plan` / `--all` 全部改读该函数，平台登记与 `--platform` choices 保持 13 入口不变，过审后可单点补发。新增 `scripts/test_paused_platforms.py`（6 项）；相关回归 `test_publish_slot` / `test_publish_one` / `test_longtail_stage_b` 共 104 项全绿。
+
+### 补记（20:09–20:12，用户「把暂缓和回读确认整理成一份说明」+「提交」）
+
+- 新增 `docs/OSCHINA_PAUSE_AND_READBACK.md`：把暂缓依据、单一源落点、平台侧与仓库侧回读确认、恢复步骤整理为一份说明。
+- **20:09 登录态复查更正上文两处事实**：① 12-24 两篇 `19852185` / `19852191` 并非「私信无回复、一直未过」——台账与线上显示两篇已于 12-25 12:36 人工申诉后过审公开（`published`），故应表述为「低等级新号 `AIai87186508`（混沌・LV.1 / 经验值 120 / 内容发布量 0）机审高拦、人工复审可放行」，非永久封禁；② `19860537` 的「已提交人工复审，请耐心等待」回执已消失、「一键提交人工复审>>」恢复可点、仍显示「未通过」⇒ 本轮复审未放行，按暂缓口径未重复点击、未改稿重发。
+- 验收：`check_eol.py` 2266 文件零警告、`check_tmp_leaks.py` [OK]；说明文档与补记入本次提交，不新开 CHANGELOG 号。
