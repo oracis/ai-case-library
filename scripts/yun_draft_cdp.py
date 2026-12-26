@@ -676,15 +676,43 @@ def _feed_md_file(cdp, md_path, wait=45):
         except Exception:                                   # noqa: BLE001
             pass
 
+    # 🚨 2026-12-26 竞态修复：原来「>20 字即返回 ok」会在 MD 分块载入到
+    # 967/3767 字时就放行，随后点存草稿只落了残稿。改成读目标字数并按
+    # 「≥90% 目标 或 连续 3 秒字数不变且 >1000」收敛，再放行点存草稿。
+    try:
+        target = len(open(md_path, encoding="utf-8").read())
+    except OSError:
+        target = 0
+
+    def cm_len():
+        try:
+            return int(cdp.eval(
+                "(function(){var e=document.querySelector('.cm-content');"
+                "return e ? (e.innerText||'').length : 0;})()") or 0)
+        except Exception:
+            return 0
+
     def loaded():
-        return bool(cdp.eval(
-            "(function(){var e=document.querySelector('.cm-content');"
-            "return !!(e && (e.innerText||'').length>20);})()"))
+        n = cm_len()
+        if n > 20 and target and n >= target * 0.9:
+            return True
+        # 字数稳定（连续 3 次采样不变）且已超过正文起步量也视为载入完成
+        return n > 1000 and _last_stable(n)
+
+    stable = {"n": 0, "ticks": 0}
+
+    def _last_stable(n):
+        if n == stable["n"]:
+            stable["ticks"] += 1
+        else:
+            stable["n"], stable["ticks"] = n, 1
+        return stable["ticks"] >= 3
 
     deadline = time.time() + wait
     while time.time() < deadline:
         time.sleep(1)
         if loaded():
+            print("    正文载入收敛: %d 字（目标 %d）" % (cm_len(), target), flush=True)
             return "ok"
     # 一次性重试：input 可能又被重建，重新取一次再喂
     nid = _mc_nid(cdp, "input[type=file]")

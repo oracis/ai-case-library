@@ -253,5 +253,37 @@ class VerifyCoverAfterSubmit(unittest.TestCase):
 
 
 
+class TencentCodeMirrorDrawerRace(unittest.TestCase):
+    """2026-12-26：CodeMirror 改版后腾讯云发表抽屉的三处竞态修复。
+
+    ① 标题真身变成 textarea.cdc-article-editor__title-input，#title 已不存在 ⇒
+       幂等闸读不到标题、抽屉就绪判据恒 False；
+    ② 幂等闸会导航去创作中心 ⇒ 必须回到 draft_url 再点「去发布」；
+    ③ 后台 tab 收不到真实鼠标事件，且 hydration 时「去发布」会短暂消失 ⇒
+       bringToFront + 轮询重试。
+    """
+
+    def test_title_loaded_accepts_codemirror_selector(self):
+        self.assertIn("cdc-article-editor__title-input", F._JS_TC_TITLE_LOADED)
+        fn = _src()[_src().find("def publish_tencent"):]
+        self.assertIn("cdc-article-editor__title-input", fn[:fn.find("\ndef ")])
+
+    def test_idempotency_restores_draft_page(self):
+        fn = _src()[_src().find("def publish_tencent"):]
+        fn = fn[:fn.find("\ndef ")]
+        i_check = fn.find("_tc_existing_article(")
+        i_back = fn.find("cdp.open(draft_url)", i_check)
+        i_drawer = fn.find("_open_publish_drawer(", i_check)
+        self.assertGreater(i_back, i_check, "幂等检查后没回草稿页")
+        self.assertLess(i_back, i_drawer, "回草稿页必须早于点「去发布」")
+
+    def test_open_drawer_brings_to_front_and_retries(self):
+        fn = _src()[_src().find("def _open_publish_drawer"):]
+        fn = fn[:fn.find("\ndef ")]
+        self.assertIn("Page.bringToFront", fn)
+        self.assertIn("wait_value", fn)
+        self.assertIn("range(3)", fn)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
