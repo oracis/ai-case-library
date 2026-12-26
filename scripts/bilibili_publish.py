@@ -534,6 +534,16 @@ def clean_body(html):
     # `<br>` 和**文字**之间，`>\s+<` 抓不到（下一个字符不是 `<`），
     # mcdpoints 一条就是这么漏进来的。先单独把 `<br>` 后的空白压掉。
     body = re.sub(r"(<br\s*/?>)[ \t\r\n]+", r"\1", body)
+    # 2026-12-26：ext-ep-021-veloren-b2 首次带 <pre><code> 代码块，裸 \n
+    # 在 B站 Tiptap 的 insertHTML 里会撑出空段/丢缩进，且污染「clean_body
+    # 无换行」不变量（test_all_37_articles_newline_free）。B站专栏没有代码块
+    # 样式，逐行转成 <p><code>…</code></p>（内容已 HTML 转义，不再二次 esc）。
+    def _pre_code_lines(m):
+        lines = m.group(1).replace("\r", "").split("\n")
+        return "".join("<p><code>%s</code></p>" % ln.strip()
+                       for ln in lines if ln.strip())
+    body = re.sub(r"<pre[^>]*>\s*<code[^>]*>(.*?)</code>\s*</pre>",
+                  _pre_code_lines, body, flags=re.S | re.I)
     body = re.sub(r">[ \t\r\n]+<", "><", body)
     return body.strip()
 

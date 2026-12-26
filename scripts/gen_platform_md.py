@@ -289,18 +289,29 @@ def html_visible_char_count(html):
     return len(s)
 
 
-def guard_thickness(platform, cid, txt):
-    """正文不足 MIN_THICK_CHARS 返回 block 字典，够厚返回 None。
+def guard_thickness(platform, cid, txt, thin_only=False):
+    """按平台形态上下限验正文，违规返回 block 字典，合规返回 None。
 
     落盘前的硬闸：返回非 None 时 main() 不写盘、计入失败、退出码非零。
+    `thin_only=True` 只判下限，供「是否需要 LLM 扩写」调用——小红书超 1000 字
+    时绝不能继续扩写（2026-12-26 事故：误套 2000+ 厚稿规则扩到 2609 字，
+    超过编辑器上限导致点发布静默无成功信号）。
     """
+    import platform_shape_guard as PSG
+    lo, hi = PSG.thickness_bounds(platform)
     n = body_char_count(txt)
-    if n < MIN_THICK_CHARS:
+    if n < lo:
         return {"level": "block", "rule": "薄稿拒绝生成",
                 "detail": ("%s/%s 生成正文仅 %d 字 < %d 字下限：不落盘。"
                            "默认会先经 gen_thick 调 LLM 扩写；若仍不足（或用了"
                            "--no-llm 纯离线），说明素材不足，换 case 或补素材。"
-                           % (platform, cid, n, MIN_THICK_CHARS))}
+                           % (platform, cid, n, lo))}
+    if not thin_only and hi is not None and n > hi:
+        return {"level": "block", "rule": "小红书正文超 1000 字上限",
+                "detail": ("%s/%s 正文 %d 字 > %d 字上限：小红书是短笔记形态，"
+                           "禁止套用 2000+ 厚稿规则；按 1000 字内裁剪重写，"
+                           "不要调用 gen_thick.expand_with_llm"
+                           % (platform, cid, n, hi))}
     return None
 
 
@@ -377,7 +388,7 @@ def _generate_one(plat, cid, c, fp, no_llm):
     txt = render(plat, c)
     # ① 薄稿先经 LLM 按平台调性扩写（默认开；--no-llm 关）。
     #    扩写模块自带数字/红线/措辞守卫，扩完仍过下面的 guard_thickness 终闸。
-    if guard_thickness(plat, cid, txt) and not no_llm:
+    if guard_thickness(plat, cid, txt, thin_only=True) and not no_llm:
         import gen_thick
         txt2, info = gen_thick.expand_with_llm(plat, c, txt)
         if txt2:

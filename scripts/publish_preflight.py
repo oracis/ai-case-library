@@ -122,7 +122,8 @@ def scan_thin(text, is_html, platform=None, min_chars=None):
     if not text or not text.strip():
         return [_finding("block", "薄稿闸未生效",
                          "正文读不到 ⇒ 厚度无法判定，不能当「够厚」放行")]
-    min_chars = min_chars or GM.MIN_THICK_CHARS
+    import platform_shape_guard as PSG
+    min_chars = min_chars or PSG.thickness_bounds(platform)[0]
     n = _count_visible(text, is_html)
     if n < min_chars:
         kind = "HTML 可见正文" if is_html else "markdown 正文"

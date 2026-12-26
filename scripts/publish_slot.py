@@ -509,7 +509,13 @@ def pack_of(platform, case_id):
         # 两号共用同一个 ext-<slug>.html（谁后摆位谁覆盖，一号会突然发出二号的
         # 免费版，见 bridge.ext_id 注释）。不是目录、也不吃游戏仓 platform/*.md。
         p = os.path.join(ROOT, "out", "articles", cid + "-b2.html")
-        return p if os.path.isfile(p) else None
+        if not os.path.isfile(p):
+            return None
+        # 🚨 2026-12-26 事故：本仓有 ext-ep-021-veloren-b2.html，但游戏仓
+        # content/ 与 topics.json 都没有 021 ⇒ 排期选中后 bridge 报「没有这个选题」。
+        # 游戏仓就绪是二号游戏稿的必要条件，缺就不算 ready（不进候选池）。
+        from platform_shape_guard import guard_b2_game_ready
+        return None if guard_b2_game_ready(cid) else p
     spec = PACK.get(platform)
     if spec:
         rel, style = spec

@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from _oneoff.scale_preview import read_png, write_png  # noqa: E402
 import atomicio as A  # noqa: E402
+import platform_shape_guard as PSG  # noqa: E402  配图形态红线单一源
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GAMES = "D:/open-source-games"
@@ -67,7 +68,7 @@ def check_not_flat(path):
     """纯色占位图守卫（2026-12-26 ext-ep-019 纯深蓝底图事故）。"""
     w, h, ch, rows = read_png(path)
     n = _color_count(rows, w, ch)
-    if n < 100 or os.path.getsize(path) < 20000:
+    if n < 100 or os.path.getsize(path) < PSG.MIN_IMAGE_BYTES:
         raise SystemExit("⛔ 疑似纯色占位图：%s（%d 色 / %d bytes），拒绝使用"
                          % (path, n, os.path.getsize(path)))
     return n
