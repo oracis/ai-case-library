@@ -2824,3 +2824,4 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **阿里云 `ext-ep-021-veloren` 真发成功**：9228 人工拖过 `aliyunCaptcha` 滑块后草稿 `1778650` 提交为文章 `1806113`，提交瞬时匿名页 404 记 `auditing`；随后 `yun_state.py 1806113 ... --platform aliyun` 复核 HTTP 200 / 69988 bytes / 标题命中 / 无审核横幅 ⇒ 自动转 `published`（`published_at` 沿用提交时点 2026-12-26 16:23:39，未吃当日档期）。
 - **思否按用户口径跳过**：9333 再验 author 列表仍返回 `Security Detection Powered By SafeLine WAF / Debugging Detected`（CDP 调试检测，非登录/稿件问题），用户明确「再试还是不行就先不发」，未重复撞 WAF，未记账。
 - **验收**：`ledger_mirror_check.py --check` 全表零差异、`check_eol.py` 2257 文件 0 警告、`check_tmp_leaks.py` 闸④ OK。
+- **51CTO 过审补正（17:10，用户问「51cto发了吗」触发只读复核）**：`blog.51cto.com/creative-center/manager` 显示「全部 (2) 待审核 (0) 公开 (2)」，《Next.js SaaS 脚手架的模块化拆法与上线验收清单》(`shipfast`, `15205473`) 标题命中、阅读 12、发布时间 2026-12-25 14:00 ⇒ 昨投稿已过审公开；匿名页仍被 EdgeOne「Security Verification」拦截（与 Veloren 12-25 同口径按后台公开真值记账），db 单行 `auditing→published` 并回填 `published_at=2026-12-25 14:00`（不写 now、不吃当日档期）。**今天 12-26 未新发 51CTO**；开源中国 `shipfast` 仍审核中。
