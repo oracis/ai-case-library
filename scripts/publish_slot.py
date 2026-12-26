@@ -77,6 +77,21 @@ PLATFORMS = [
     ("51cto", "51CTO"),
 ]
 
+# 自动排期暂缓（2026-12-26 用户明确「开源中国从自动排期暂缓」）：
+# 账号 `AIai87186508` 连续 4 篇不同内容均命中「疑似违规或敏感信息」机审驳回，
+# 判定账号级风控、人工复审进行中。此处只从**自动排期**摘除，
+# 不删平台登记、不挡手动 `--platform oschina`（过审后仍可单点补发）。
+PAUSED_PLATFORMS = frozenset({"oschina"})
+
+
+def scheduled_platforms(platforms=None):
+    """自动排期平台清单；显式指定 platforms 时按其返回（含暂缓平台，供手动查询/补发）。"""
+    if platforms:
+        want = set(platforms)
+        return [(k, cn) for k, cn in PLATFORMS if k in want]
+    return [(k, cn) for k, cn in PLATFORMS if k not in PAUSED_PLATFORMS]
+
+
 # 单日发布上限。带「实测」的来自被平台挡过的真实报错，其余是保守值。
 DAILY_QUOTA = {
     "wechat": 1,        # 订阅号一天 1 次群发
@@ -824,9 +839,7 @@ def decide(platform, day=None, allow_same_kind=False):
 
 def report(platforms=None, day=None, allow_same_kind=False):
     rows = []
-    for key, cn in PLATFORMS:
-        if platforms and key not in platforms:
-            continue
+    for key, cn in scheduled_platforms(platforms):
         d = decide(key, day, allow_same_kind=allow_same_kind)
         d["name"] = cn
         rows.append(d)
@@ -859,9 +872,7 @@ def outstanding_no_draft(day=None, platforms=None):
     day = today(day)
     waived = set((_waivers().get(day) or []))
     out = []
-    for key, cn in PLATFORMS:
-        if platforms and key not in platforms:
-            continue
+    for key, cn in scheduled_platforms(platforms):
         if key in waived:
             continue
         d = decide(key, day)
