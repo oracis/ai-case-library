@@ -300,6 +300,11 @@
     "case_id": "mausbot",
     "kind": "ai",
     "at": "2026-12-24 12:53"
+   },
+   {
+    "case_id": "clawbox",
+    "kind": "ai",
+    "at": "2026-12-26 16:25"
    }
   ],
   "bilibili": [

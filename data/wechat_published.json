@@ -947,5 +947,16 @@
     "note": "｜masssend模式自动发表，新 appmsgid=2247485253",
     "verified_at": "2026-12-25 14:54",
     "published_url": "https://mp.weixin.qq.com/s/sA7rOD7K0FGGubsNY6NokQ"
+  },
+  "clawbox": {
+    "title": "ClawBox：托管 AI 聊天机器人基础设施",
+    "status": "published",
+    "published_at": "2026-12-26 16:28",
+    "appmsgid": "100001619",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485268",
+    "verified_at": "2026-12-26 16:28",
+    "published_appmsgid": "2247485268",
+    "url": "https://mp.weixin.qq.com/s/4mWGFbJ1EuKlfmWDQfFHUw",
+    "sync_note": "12-26 扫码发布成功（发布模式）；已发表列表 appmsgid=2247485268；公开页 4610 字 / 5 关键词全中"
   }
 }
