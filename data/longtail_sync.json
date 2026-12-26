@@ -2099,5 +2099,18 @@
   "cover": "https://case.ydtgo.top/covers/publbee.png",
   "via": "cdp-9228",
   "ts": "2026-12-25 12:50:20"
+ },
+ "ext-ep-021-veloren-2026-12-26-1": {
+  "case": "ext-ep-021-veloren",
+  "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1778650",
+    "url": "https://developer.aliyun.com/article/new?edit=1778650#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-26 13:55:09"
  }
 }

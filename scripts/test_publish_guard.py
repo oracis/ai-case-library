@@ -707,8 +707,59 @@ class CoverAndCmd(unittest.TestCase):
             with mock.patch.object(G, "cover_of", return_value=p):
                 self.assertFalse(G.check_cover("toutiao", "any-case")["ok"])
 
+    def test_low_ratio_high_uniq_template_caught(self):
+        """同模板低 ratio + 高 uniq 判据 C：文字/斜纹抬熵的模板封面照样拦。
+
+        2026-12-25 全库 841 张 PNG 回归：C 分支新增命中 170 张（ratio
+        0.00847~0.01798, uniq 235~256），全部为「深紫底+圆弧+居中文字」或
+        蓝顶斜纹同模板家族；非命中区最低 0.01801，ImageGen 真专属封面零误杀。
+        """
+        import hashlib
+        import os
+        from unittest import mock
+
+        # 深紫底+圆弧+居中文字旧模板（ratio=0.00998, uniq=256, ent=6.743）：
+        # 线上 ep-013 已补为真实截图专属封面，故用历史统计值钉死判据，不依赖旧图。
+        p = os.path.join(G.ROOT, "out", "toutiao", "ext-ep-013-0-a-d", "cover.png")
+        self.assertTrue(os.path.isfile(p))
+        self.assertNotIn(hashlib.sha256(open(p, "rb").read()).hexdigest(),
+                         G.PLACEHOLDER_COVER_SHA256)
+        with mock.patch.object(G, "_png_idat_stats",
+                               return_value=(6.743, 256, 7.847, 0.00998)):
+            self.assertTrue(G.is_generic_placeholder_cover(p))
+            with mock.patch.object(G, "cover_of", return_value=p):
+                r = G.check_cover("toutiao", "ext-ep-013-0-a-d")
+                self.assertFalse(r["ok"])
+                self.assertIn("占位图", r["detail"])
+        self.assertFalse(G.is_placeholder_cover(p), "ep-013 已补为真实专属封面")
+
+        # 蓝顶斜纹旧模板（ratio=0.01605, uniq=235）同样命中 C；
+        # 线上 ep-016 已换成真实截图专属封面，故用历史统计值钉死判据，不依赖旧图。
+        with mock.patch.object(G, "_png_idat_stats",
+                               return_value=(6.102, 235, 5.862, 0.01605)):
+            self.assertTrue(G.is_generic_placeholder_cover("old_ep016.png"))
+        p2 = os.path.join(G.ROOT, "out", "articles", "ext-ep-016-supertuxkart-cover.png")
+        self.assertTrue(os.path.isfile(p2))
+        self.assertFalse(G.is_placeholder_cover(p2), "ep-016 已补为真实专属封面")
+
+        # 阈值边界：ratio 抬过 0.018 或 uniq 低于 200 不命中 C
+        with mock.patch.object(G, "_png_idat_stats", return_value=(6.743, 256, 7.847, 0.01801)):
+            self.assertFalse(G.is_generic_placeholder_cover("any.png"))
+        with mock.patch.object(G, "_png_idat_stats", return_value=(6.743, 199, 7.847, 0.00998)):
+            self.assertFalse(G.is_generic_placeholder_cover("any.png"))
+        # 真案例专属封面不误杀
+        real = os.path.join(G.ROOT, "out", "articles", "ext-ep-019-vvvvvv-cover.png")
+        self.assertTrue(os.path.isfile(real))
+        self.assertFalse(G.is_placeholder_cover(real))
+
     def test_real_game_covers_pass_and_old_generic_caught(self):
-        """真实游戏专属封面零误杀；旧 2511B 通用图与已知深蓝占位图照样拦。"""
+        """真实游戏专属封面零误杀；旧 2511B 通用图与同模板封面照样拦。
+
+        2026-12-25 先目视复核把 ext-ep-016-supertuxkart-cover.png（13055B 蓝顶
+        +橙斜纹通用模板）判为 bad；随后已用真实赛道截图 + 标题压字补成专属封面，
+        故移回 ok。模板形态由 test_low_ratio_high_uniq_template_caught 的历史
+        统计值钉死，防止判据 C 回退。
+        """
         ok = ("out/articles/ext-ep-019-vvvvvv-cover.png",
               "out/articles/ext-ep-016-supertuxkart-cover.png")
         bad = ("tmp/covers/old_geometric/vvvvvv_bili.png",

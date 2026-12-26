@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-25 07:16:05",
-  "added": 56,
+  "ran_at": "2026-12-26 06:53:54",
+  "added": 53,
   "by_source": {
-    "hn": 45,
-    "trustmrr": 11
+    "hn": 44,
+    "trustmrr": 9
   },
   "inbox_total": 400,
-  "archived_this_run": 56,
-  "archive_total": 4349,
+  "archived_this_run": 53,
+  "archive_total": 4402,
   "top": [
     {
-      "name": "Evolya",
-      "headline": "MRR $7,265，TrustMRR 第 722 名",
-      "heat": 0,
-      "category": "Health & Fitness",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/evolya"
-    },
-    {
-      "name": "DualBook",
-      "headline": "近 30 天收入 $197",
+      "name": "Spimov",
+      "headline": "MRR $203，TrustMRR 第 5403 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/dual-book"
+      "url": "https://trustmrr.com/startup/spimov"
     },
     {
-      "name": "LiveLocks",
-      "headline": "近 30 天收入 $185",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/livelocks"
-    },
-    {
-      "name": "Swivora",
-      "headline": "近 30 天收入 $468",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/swivora"
-    },
-    {
-      "name": "Swish Maxx",
-      "headline": "近 30 天收入 $263",
+      "name": "AI SEVEN",
+      "headline": "近 30 天收入 $138",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/swish-maxx"
+      "url": "https://trustmrr.com/startup/ai-seven"
     },
     {
-      "name": "Mytapper",
-      "headline": "累计收入 $200（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Voicy",
+      "headline": "近 30 天收入 $17,270",
       "heat": 0,
-      "category": "交易市场",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/mytapper"
+      "url": "https://trustmrr.com/startup/voicy"
     },
     {
-      "name": "PaperKin",
+      "name": "Call Adventures",
+      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/call-adventures"
+    },
+    {
+      "name": "That Was 2026",
       "headline": "TrustMRR 收录（收入未公开）",
       "heat": 0,
       "category": "未分类",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/paperkin"
+      "url": "https://trustmrr.com/startup/that-was-2026"
     },
     {
-      "name": "Intergalactic Services Unlimited",
-      "headline": "近 30 天收入 $250",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/intergalacticunlimited"
+      "name": "Kiri",
+      "headline": "未获取",
+      "heat": 56,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/ErikHellman/kiri/"
+    },
+    {
+      "name": "Zr",
+      "headline": "未获取",
+      "heat": 18,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://github.com/ryanseys/zr"
+    },
+    {
+      "name": "Pinterest for Sideprojects",
+      "headline": "未获取",
+      "heat": 16,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://hacklab.so"
     }
   ]
 }
