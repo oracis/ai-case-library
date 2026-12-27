@@ -2895,3 +2895,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **人工门禁（未判成功、未重发）**：① 公众号走 FIFO 选最久未发草稿 `100001569`《Cooldock 是一款让 Mac 程序坞支持深度个性化的桌面增强工具》（12-18 建稿），点「发表 + 继续发表」后弹「微信验证」需管理员/运营者扫码，300s 超时未扫码 ⇒ 未记 published；② 阿里云 `podawaa` 草稿 `1778900` 点「发布文章 + 确认」后页面弹「请完成安全验证 / 拖动滑块完成拼图（CertifyId: eIb58CMp29）」，需人工拖滑块，未记 published。两处窗口均常驻，待人工完成后回读落账。
 - **按既定口径跳过**：思否 `bankstatemently` 仅试一次，9333 作者列表仍返回 `Security Detection Powered By SafeLine WAF / Debugging Detected`（按 12-26 用户「再试不行就先不发」跳过，不重复撞 WAF、不记账）；开源中国维持 `PAUSED_PLATFORMS` 暂缓（`19860537` 仍在人工队列，最早工作日 12-28 处理）。
 - **落账与验收**：补全 CSDN `remote_id=173147234`、51CTO `remote_id/url/published_at`、头条 `ext-ep-021-veloren` 标题；`ledger_mirror_check.py --apply` 仅补 `data/yun_finalize.json` 的 `ddnet-build-and-engine` 两字段（`tc_state`/`tc_state_at`），`--check` 全表零差异；`publish_slot --draft-gaps` 零缺口；单行 UPDATE 前备份 `tmp/ledger_backup_20261227.db`。
+
+### 补记（11:48–11:54，两处人工门禁结果，不新开号）
+
+- **公众号真发（第 10 家）**：`wechat_publish.py send --appmsgid 100001569` 后台等管理员扫码，11:48 验证通过自动发表，新真 id `2247485269`。双回读：`appmsgpublish?sub=list` 按标题命中 `appmsg_id=2247485269` + `content_url=https://mp.weixin.qq.com/s/GayP9yGPCSNF0mWpJF1fuw`；公开页回读正文 3324 字、编辑器 UI 残留 0（红线 #18/#28）。按红线 #25 回填 `data/wechat_published.json` 的 `published_appmsgid`/`url`/`sync_note` 与台账 `url`/`note`（`remote_id=100001569` 保留草稿来源、真 id 另记字段）。
+- **阿里云仅提交待审（未判真发）**：人工拖过滑块并点确认后跳 `https://developer.aliyun.com/article/1806450`，登录态页头仍显示「内容审核中，请耐心等待」、匿名 GET 404 / 0 bytes / 标题未命中 ⇒ 按红线 #15/#18 记 `state='auditing'`、`remote_id='1806450'`、`published_at=NULL`，不计真发、待过审后独立回读再补；单行 UPDATE 前备份 `tmp/ledger_backup_wx_20261227.db` 与 `tmp/wechat_published_backup_20261227.json`。
+- 复核：`ledger_mirror_check.py --check` 全表零差异；公众号公开页与阿里云审核态均未重发。

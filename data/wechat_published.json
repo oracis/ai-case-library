@@ -958,5 +958,16 @@
     "published_appmsgid": "2247485268",
     "url": "https://mp.weixin.qq.com/s/4mWGFbJ1EuKlfmWDQfFHUw",
     "sync_note": "12-26 扫码发布成功（发布模式）；已发表列表 appmsgid=2247485268；公开页 4610 字 / 5 关键词全中"
+  },
+  "wx-100001569": {
+    "title": "Cooldock 是一款让 Mac 程序坞支持深度个性化的桌面增强工具",
+    "status": "published",
+    "published_at": "2026-12-27 11:48",
+    "appmsgid": "100001569",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485269",
+    "verified_at": "2026-12-27 11:48",
+    "published_appmsgid": "2247485269",
+    "url": "https://mp.weixin.qq.com/s/GayP9yGPCSNF0mWpJF1fuw",
+    "sync_note": "12-27 扫码发布成功（发布模式）；已发表列表 appmsgid=2247485269；公开页 3324 字 / 编辑器残留 0"
   }
 }
