@@ -2137,5 +2137,31 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-26 17:46:33"
+ },
+ "podawaa-2026-12-27-1": {
+  "case": "podawaa",
+  "title": "Publish, grow：负载形状怎么反过来约束架构（Podawaa）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1778900",
+    "url": "https://developer.aliyun.com/article/new?edit=1778900#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-27 11:40:33"
+ },
+ "ddnet-build-and-engine-2026-12-27-1": {
+  "case": "ddnet-build-and-engine",
+  "title": "DDNet：把 Teeworlds 分支拆成可独立构建的双端工程",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "370302",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=370302"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-27 11:40:52"
  }
 }

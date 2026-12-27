@@ -368,5 +368,11 @@
     "title": "Veloren，用 Rust 拆分客户端与服务器的体素 RPG",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/173102237",
     "ts": "2026-12-26 13:49:18"
+  },
+  "growingupvideo": {
+    "article_id": null,
+    "title": "GrowingUpVideo：静态照片转长视频的工程约束与边界",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/173147234",
+    "ts": "2026-12-27 11:37:40"
   }
 }

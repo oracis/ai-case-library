@@ -398,5 +398,15 @@
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
+  },
+  "wx-100001569": {
+    "title": "Cooldock 是一款让 Mac 程序坞支持深度个性化的桌面增强工具",
+    "desc": "Cooldock 是 Mac 程序坞个性化增强工具，采用买断制。2026-10-14 数据显示，近三十天收入 3,746 美元，累计收入 25,422 美元。",
+    "tag": "",
+    "published_at": "2026-12-27 11:06",
+    "status": "draft",
+    "appmsgid": "100001569",
+    "file": "",
+    "note": "wechat_fifo 对账补登（远端草稿箱实存）"
   }
 }
