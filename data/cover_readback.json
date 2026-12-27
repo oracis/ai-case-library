@@ -241,6 +241,15 @@
    "state": "none"
   }
  },
+ "ddnet-build-and-engine": {
+  "tencentcloud": {
+   "at": "2026-12-27 11:42:03",
+   "evidence": "线上文章 2822515 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/e984361992c27446292b2452313c689c.jpg",
+   "remote_id": "2822515",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "downconvert-sketchup-files": {
   "tencentcloud": {
    "at": "2026-12-22 16:29:45",
@@ -696,10 +705,17 @@
  },
  "ext-ep-021-veloren": {
   "aliyun": {
-   "at": "2026-12-26 14:02:00",
-   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_5709bc527dc1422dbdad2fe0f068f872.png",
-   "remote_id": "",
+   "at": "2026-12-26 16:23:39",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_516b231762d5476f9b642dbc3a33e7c9.png",
+   "remote_id": "1806113",
    "source": "yun_finalize",
+   "state": "ok"
+  },
+  "bilibili2": {
+   "at": "2026-12-26 17:38:58",
+   "evidence": "aid=383709 image_urls=http://article.biliimg.com/bfs/article/016aa3223478f794c0dfcf22ac4b710a8a32c9af.png",
+   "remote_id": "",
+   "source": "publish-time",
    "state": "ok"
   },
   "tencentcloud": {
@@ -955,6 +971,15 @@
    "state": "ok"
   }
  },
+ "osu-ruleset-pipeline": {
+  "tencentcloud": {
+   "at": "2026-12-26 17:59:04",
+   "evidence": "线上文章 2822227 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/539df54620ed6fbd2a960248d6261f51.jpg",
+   "remote_id": "2822227",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "pdfai": {
   "aliyun": {
    "at": "2026-12-01 08:44:55",
@@ -976,6 +1001,15 @@
    "at": "2026-11-08 15:07:49",
    "evidence": "线上文章 2779001 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/c5fb8eb1c215a1f9e0fd92bbbb932669.jpg",
    "remote_id": "2779001",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
+ "podawaa": {
+  "aliyun": {
+   "at": "2026-12-27 11:43:43",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_0a0ef70f1c0343f6ada702282644780f.png",
+   "remote_id": "",
    "source": "yun_finalize",
    "state": "ok"
   }

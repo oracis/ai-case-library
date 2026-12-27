@@ -42,8 +42,12 @@ _JS_GO_PUBLISH = """[].filter.call(document.querySelectorAll('button,[role=butto
           && (e.textContent||'').trim() === '去发布'; })[0]"""
 
 # 腾讯云编辑器草稿标题回填（= 草稿内容已就绪）：非空才算，空标题时按超时兜底
-_JS_TC_TITLE_LOADED = ("(function(){var t=document.querySelector('#title');"
-                       "return !!(t && (t.value||'').length > 0);})()")
+# 2026-11-01 编辑器改版后标题真身是 textarea.cdc-article-editor__title-input，
+# 旧 #title 在 CodeMirror 页已不存在（2026-12-26 补双选择器兼容）。
+_JS_TC_TITLE_LOADED = (
+    "(function(){var t=document.querySelector('#title')||"
+    "document.querySelector('textarea.cdc-article-editor__title-input');"
+    "return !!(t && (t.value||'').length > 0);})()")
 
 # 提交后的「已观察」判据：URL 不再带 draftId（跳回 write-new）或抓包钩子
 # 已收到发布响应（window.__pub 非空）。只用于**提前结束等待**，不改后续判据。
@@ -816,14 +820,26 @@ def _published_article_id(cdp):
 
 def _open_publish_drawer(cdp):
     """在已打开的编辑器页点「去发布」把抽屉叫出来。"""
-    pos = _pos_of(cdp, _JS_GO_PUBLISH)
-    if not isinstance(pos, dict):
-        return False
-    _click_real(cdp, pos)
-    # 原固定 sleep(5)：抽屉出现即返回，最多仍等 5s
-    ok, _ = W.wait_js(cdp, "!!document.querySelector('.editor-publish-drawer')",
-                      5.0, gap=0.2)
-    return bool(ok)
+    # 🚨 2026-12-26：幂等闸导航到创作中心再回草稿页后，新 tab 处于后台，
+    #   Input.dispatchMouseEvent 打不到它 ⇒ 抽屉打不开、静默报「没找到去发布」；
+    #   且 CodeMirror 首屏 hydration 时「去发布」按钮会先出现再短暂消失
+    #   （实测 title 已回填后 1~10s 内按钮仍可能在重渲染），需轮询并重试。
+    try:
+        cdp.send("Page.bringToFront")
+    except Exception:                                  # noqa: BLE001
+        pass
+    for _attempt in range(3):
+        pos, _ = W.wait_value(lambda: _pos_of(cdp, _JS_GO_PUBLISH),
+                              10.0, gap=0.3)
+        if not isinstance(pos, dict):
+            continue
+        _click_real(cdp, pos)
+        # 原固定 sleep(5)：抽屉出现即返回，最多仍等 5s
+        ok, _ = W.wait_js(cdp, "!!document.querySelector('.editor-publish-drawer')",
+                          5.0, gap=0.2)
+        if ok:
+            return True
+    return False
 
 
 def _tc_existing_article(cdp, title, pages=4):
@@ -894,8 +910,9 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
         读不到即判定封面没落库并 return False（附 `--fix-cover` 补救命令）。
     """
     LAST_COVER.update(state="", evidence="")
-    cdp.open("https://cloud.tencent.com/developer/article/write-new"
-             "?draftId=%s" % draft_id)
+    draft_url = ("https://cloud.tencent.com/developer/article/write-new"
+                 "?draftId=%s" % draft_id)
+    cdp.open(draft_url)
     # 等草稿标题回填（= 草稿已载入编辑器）；原固定 sleep(10)，上限不变
     W.wait_js(cdp, _JS_TC_TITLE_LOADED, 10.0, gap=0.25)
 
@@ -903,11 +920,17 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
     # 已有同标题文章。命中就拒绝提交，避免同一 draftId 第 N 次点确认发布。
     title = ""
     try:
-        title = str(cdp.eval("(document.querySelector('#title')||{}).value||''") or "")
+        title = str(cdp.eval(
+            "(document.querySelector('#title')||"
+            "document.querySelector('textarea.cdc-article-editor__title-input')"
+            "||{}).value||''") or "")
     except Exception:                                  # noqa: BLE001
         pass
     if title:
         already, aid, state, why = _tc_existing_article(cdp, title)
+        # _tc_existing_article 会导航去创作中心 ⇒ 必须回到草稿页再点「去发布」
+        cdp.open(draft_url)
+        W.wait_js(cdp, _JS_TC_TITLE_LOADED, 10.0, gap=0.25)
         if already:
             return False, ("⛔ 幂等闸：创作中心已有同标题文章 articleId=%s "
                            "（state=%s%s）⇒ 拒绝再次提交（本草稿已发过，"
@@ -928,22 +951,32 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
         p = _pos_of(cdp, "document.querySelectorAll('.cdc-tags-input__input')[0]")
         if not isinstance(p, dict):
             return False, "找不到标签输入框"
-        _click_real(cdp, p)
-        # 等输入框拿到焦点（原固定 sleep(1)）
-        W.wait_js(cdp, "(function(){var i=document.querySelectorAll("
-                       "'.cdc-tags-input__input')[0];"
-                       "return !!i && document.activeElement===i;})()",
-                  1.0, gap=0.1)
-        for ch in tag:
-            cdp.send("Input.dispatchKeyEvent", {"type": "char", "text": ch})
-            time.sleep(0.12)
-        # 等下拉候选出现并命中（原固定 sleep(3)+兜底再 sleep(3)，共 6s 上限）
         opt_js = """
           [].filter.call(document.querySelectorAll('li,div[class*=option],span,div'),
             function(e){ return e.offsetParent !== null
               && (e.textContent||'').trim() === %s
               && e.children.length === 0; })[0]""" % json.dumps(tag)
-        opt, _ = W.wait_value(lambda: _pos_of(cdp, opt_js), 6.0, gap=0.2)
+        opt = None
+        # 2026-12-26：后台 tab / 首次焦点未落稳时首轮不弹候选，重试一次
+        # （清空输入框后重新触发真实键盘输入，不额外增加单轮等待上限）。
+        for attempt in range(2):
+            _click_real(cdp, p)
+            W.wait_js(cdp, "(function(){var i=document.querySelectorAll("
+                           "'.cdc-tags-input__input')[0];"
+                           "return !!i && document.activeElement===i;})()",
+                      1.0, gap=0.1)
+            if attempt:
+                cdp.eval("""
+(function(){var i=document.querySelectorAll('.cdc-tags-input__input')[0];
+  if(!i) return;
+  var s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;
+  s.call(i,''); i.dispatchEvent(new Event('input',{bubbles:true}));})()""")
+            for ch in tag:
+                cdp.send("Input.dispatchKeyEvent", {"type": "char", "text": ch})
+                time.sleep(0.12)
+            opt, _ = W.wait_value(lambda: _pos_of(cdp, opt_js), 6.0, gap=0.2)
+            if isinstance(opt, dict):
+                break
         if not isinstance(opt, dict):
             return False, "标签「%s」没有下拉候选" % tag
         _click_real(cdp, opt)

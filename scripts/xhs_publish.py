@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ui_wait as W  # noqa: E402  条件等待：页面/组件就绪即继续（原固定 sleep）
 import wechat_publish as wp  # noqa: E402  复用 CDP / 色板 / 案例加载
 import link_hygiene as _lh  # noqa: E402  外链卫生硬闸（2026-11-02）
+import platform_shape_guard as PSG  # noqa: E402  形态红线单一源（2026-12-26）
 import lead_templates        # noqa: E402  四型开头钩子模板库
 from multiplatform import queue as Q  # noqa: E402  待发队列排序口径（最新在前）
 import db  # noqa: E402  SQLite 统一台账：xhs 发布记录写 platform_posts (platform='xhs')
@@ -48,8 +49,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out", "xhs")
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 
-TITLE_MAX = 20          # 小红书标题硬上限
-BODY_MAX = 1000         # 小红书正文硬上限
+TITLE_MAX = PSG.XHS_TITLE_MAX   # 小红书标题硬上限（形态红线单一源）
+BODY_MAX = PSG.XHS_BODY_MAX     # 小红书正文硬上限（形态红线单一源）
 CARD_W, CARD_H = 1080, 1440   # 3:4
 BUILD_PORT = 9333       # 临时无头 Chrome（只渲染卡片，不碰登录态）
 # ⚠ 端口必须与 profile 配对：**9222 是公众号的 ChromeCDP**，
@@ -144,6 +145,13 @@ def load_game_case(q):
         return None
     imgs = sorted(f for f in os.listdir(d)
                   if re.match(r"^xhs-\d+\.png$", f))
+    # 第一张卡嵌该期游戏专属画面（红线 #38）；纯色占位图不许进卡片
+    cover = ""
+    for fn in ("cover.png", "xhs-1.png"):
+        q = os.path.join(d, fn)
+        if os.path.isfile(q) and not PSG.image_is_flat(q):
+            cover = q
+            break
     return {
         "id": "ext-" + slug,
         "name": title,
@@ -151,11 +159,19 @@ def load_game_case(q):
         "title": title,
         "body": body,
         "game_images": imgs,
+        "game_cover": cover,
     }
 
 
-def build_game_case(c, used=None):
-    """游戏稿产物 = note.json/note.md + 配图（不渲染卡片图）。"""
+def build_game_case(c, port=BUILD_PORT, used=None):
+    """游戏稿与 AI case 走同一套 5 卡 2160x2880 渲染管线（2026-12-26 统一）。
+
+    旧版直接复制游戏仓 `xhs-N.png`（1–3 张、1024x1536/1080x1440 混用），
+    与 AI case 的 5 张卡片风格/尺寸/流程全不一致，还放过 7 KB 纯深蓝底图
+    （ext-ep-019-vvvvvv 用户截图「只有背景色」）。现在文案仍由游戏仓
+    platform/xhs.md 裁定，但配图统一由 `render_case_pngs()` 生成，
+    封面卡嵌该期游戏专属真画面，栏目按游戏语义适配（非生意拆解）。
+    """
     cid = c["id"]
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
@@ -164,29 +180,21 @@ def build_game_case(c, used=None):
     if len(title) > XHS_TITLE_MAX:
         title = title[:XHS_TITLE_MAX]
     if len(body) > XHS_BODY_MAX:
-        body = body[:XHS_BODY_MAX].rstrip() + "…"
+        body = body[:XHS_BODY_MAX - 1].rstrip() + "…"
     note = {"id": cid, "title": title, "body": body, "game": True}
+    note["_cards_text"] = cards_text(c)
     hits = xhs_compliance(note)
+    note.pop("_cards_text", None)
     if hits:
         print("  [合规警告] %s 命中 %d 条：" % (cid, len(hits)))
         for cat, w, frag in hits[:8]:
             print("    - [%s] %s← %s" % (cat, w, frag.replace("\n", " ")))
         print("    ⚠ 游戏仓 platform_drafts 已删导流行仍命中 ⇒ 人工看一眼再发。")
-    slug = cid[4:] if cid.startswith("ext-") else cid
-    imgs = []
-    for fn in c.get("game_images") or []:
-        src = os.path.join(GAME_ROOT, "content", slug, fn)
-        dst = os.path.join(d, fn)
-        if os.path.isfile(src) and not os.path.isfile(dst):
-            import shutil
-            shutil.copyfile(src, dst)
-        if os.path.isfile(dst):
-            imgs.append(fn)
-    if not imgs:
-        raise SystemExit(
-            "游戏稿缺配图（1–9 张必须）：%s —— 游戏仓 content/%s/ 里没有 "
-            "xhs-N.png，截图清单见 content/%s/xhs-images.md，配好图再跑"
-            % (cid, slug, slug))
+    ensure_chrome(port)
+    imgs = render_case_pngs(port, c, d, 5)
+    if len(imgs) < 5:
+        raise SystemExit("游戏稿 %s 卡片渲染不完整（%d/5），不写 note.json" %
+                         (cid, len(imgs)))
     note["images"] = imgs
     if used is not None:
         used.add(title)
@@ -194,7 +202,7 @@ def build_game_case(c, used=None):
         f.write(title + "\n\n" + body + "\n")
     with open(os.path.join(d, "note.json"), "w", encoding="utf-8") as f:
         json.dump(note, f, ensure_ascii=False, indent=2)
-    print("  ✓ %s《%s》正文 %d 字 · %d 张配图（游戏仓直读）"
+    print("  ✓ %s《%s》正文 %d 字 · %d 张统一卡片（游戏栏目）"
           % (cid, title, len(body), len(imgs)))
     return note
 
@@ -661,6 +669,11 @@ def cards_text(c):
     ⚠ 别漏了封面那行 one_liner —— 它来自 cases.json 的 `one_liner`，
     覆盖表若只改 what/money 而漏 headline，封面仍会印违规措辞。
     """
+    if c.get("game"):
+        f = _game_card_fields(c)
+        parts = [f["name"], "OPEN SOURCE GAME · 游戏厅", f["hook"],
+                 f["what"], f["free"]] + list(f["why"]) + [f["how"]]
+        return "\n".join(str(x) for x in parts if x)
     ov = note_override(c.get("id") or "") or {}
     cards = ov.get("cards") or {}
     parts = [
@@ -698,7 +711,14 @@ def _bar(label, v, mx):
 
 
 def card_html(c, page, total):
-    """第 page(1-based) 张卡片，3:4 全 HTML 文档。"""
+    """第 page(1-based) 张卡片，3:4 全 HTML 文档。
+
+    2026-12-26 统一：游戏稿与 AI case 共用同一套 5 卡 2160x2880 渲染管线、
+    同一浅米色视觉与品牌头，仅卡片栏目按游戏语义适配（不走「怎么赚钱 /
+    三张评分」那套生意拆解栏目）。
+    """
+    if c.get("game"):
+        return _game_card_html(c, page, total)
     # 2026-09-30：原来这里用的是 `sum(ord(x)) % N` 旧哈希，和头条/公众号
     # 修好的 `_cover_theme` 不是一套算法 → **同一案例在小红书和别的平台
     # 撞色**（用户截图里 mort 和 quran-unlock 都是绿的）。统一走
@@ -822,6 +842,11 @@ def card_html(c, page, total):
         tail = ('<div class="foot">数据核验截至 %s · 关注看更多海外小生意拆解</div>'
                 % esc((c.get("verified_at") or c.get("updated_at") or "")[:10]))
 
+    return _card_shell(c, head, body, tail, ac)
+
+
+def _card_shell(c, head, body, tail, ac):
+    """AI case 与游戏稿共用的卡片外壳（视觉/尺寸/品牌/自适应样式单一源）。"""
     return (
         '<!doctype html><html><head><meta charset="utf-8"><style>'
         "html,body{margin:0;padding:0;}"
@@ -878,6 +903,8 @@ def card_html(c, page, total):
         ".scard{flex:1;background:#f6f3ee;border-radius:22px;padding:28px;}"
         ".sv{font-size:60px;font-weight:900;line-height:1.1;}"
         ".sl{font-size:22px;color:#8a8072;margin-top:10px;line-height:1.4;}"
+        ".shot{width:100%%;max-height:340px;object-fit:cover;border-radius:22px;"
+        "margin-top:24px;flex:0 0 auto;border:1px solid #e8e1d5;}"
         ".foot{margin-top:auto;font-size:22px;color:#8a8072;line-height:1.5;"
         "border-top:1px solid #e8e1d5;padding-top:22px;flex:0 0 auto;}"
         ".fit{overflow:hidden;min-height:0;}"
@@ -914,6 +941,163 @@ def ensure_chrome(port=BUILD_PORT):
         if _port_up(port):
             return proc
     raise SystemExit("Chrome 调试端口起不来: %d" % port)
+
+
+def _clip_sent(s, limit):
+    """按标点边界确定性裁剪原文，不切半截数字/虚词（不编新内容）。"""
+    s = (s or "").strip()
+    if len(s) <= limit:
+        return s
+    cut = s[:limit]
+    marks = list(re.finditer(r"[。！？!?；;，,、：:]", cut))
+    if marks and marks[-1].start() >= limit * 0.45:
+        return cut[:marks[-1].end()]
+    return re.sub(r"[0-9于的和与在是为了把从向让以之]+$", "", cut)
+
+
+def _game_card_fields(c):
+    """按游戏仓 `## 小节` 确定性拆出 5 卡栏目（不编数字、不调 LLM）。"""
+    body = (c.get("body") or "").strip()
+    sections = {}
+    cur = "_lead"
+    for line in body.split("\n"):
+        if re.match(r"^#[ \t]+", line) and not line.startswith("##"):
+            continue                           # 剥主标题
+        m = re.match(r"^##[ \t]+(.*)$", line)
+        if m:
+            cur = m.group(1).strip()
+            sections.setdefault(cur, [])
+        else:
+            sections.setdefault(cur, []).append(line)
+
+    def clean(raw):
+        s = re.sub(r"^\s*>\s?", "", raw or "", flags=re.M)
+        return re.sub(r"\*\*|\*|`", "", s).strip()
+
+    def section(*keys):
+        for k in keys:
+            for name, lines in sections.items():
+                if k in name:
+                    return clean("\n".join(lines))
+        return ""
+
+    if not any(k != "_lead" for k in sections):
+        # 无 `## 小节` 的短笔记回退：按空行段落/bullets 分配，避免各卡重复同一段
+        paras = [clean(p) for p in re.split(r"\n\s*\n", body) if p.strip()]
+        bullets = [re.sub(r"^\s*[-*·•]\s*", "", ln).strip()
+                   for ln in body.split("\n") if re.match(r"^\s*[-*·•]", ln)]
+        hook_src = paras[0] if paras else ""
+        hook = _clip_sent(re.split(r"[。！？!?\n]", hook_src, maxsplit=1)[0], 46)
+        what = _clip_sent(paras[1] if len(paras) > 1 else hook_src, 140)
+        free_src = next((p for p in paras[1:]
+                         if any(k in p for k in ("免费", "开源", "下载", "源码"))),
+                        paras[2] if len(paras) > 2 else what)
+        free = _clip_sent(free_src, 140)
+        why = (bullets[:4] or [_clip_sent(p, 62) for p in paras[3:]]
+               or [_clip_sent(what, 62)])[:4]
+        how = _clip_sent(paras[-1] if len(paras) > 2 else "", 140)
+        return {"name": c.get("name") or c.get("id") or "",
+                "hook": hook, "what": what, "free": free,
+                "why": why, "how": how}
+
+    lead = clean("\n".join(sections.get("_lead", [])))
+    lead_paras = [p.strip() for p in re.split(r"\n\s*\n", lead) if p.strip()]
+    hook_src = next((p for p in lead_paras if "栏目" not in p),
+                    lead_paras[0] if lead_paras else "")
+    hook = _clip_sent(re.split(r"[。！？!?\n]", hook_src, maxsplit=1)[0], 46)
+
+    def first_para(text, limit=140):
+        p = re.split(r"\n\s*\n", text)[0] if text else ""
+        return _clip_sent(p.replace("\n", " "), limit)
+
+    what = first_para(section("它是什么") or
+                      (lead_paras[-1] if lead_paras else ""))
+    free_raw = section("免费到什么程度", "免费") or what
+    free_lines = [re.sub(r"^\s*[-*·•]\s*", "", ln).strip()
+                  for ln in free_raw.split("\n")
+                  if re.match(r"^\s*[-*·•]", ln)]
+    free = _clip_sent(free_lines[0] if free_lines else
+                      first_para(free_raw, 100), 140)
+    why_raw = section("值得抄", "为什么", "实现", "玩法") or what
+    why_bullets, why_paras = [], []
+    for ln in why_raw.split("\n"):
+        if re.match(r"^\s*[-*·•]", ln):
+            why_bullets.append(_clip_sent(re.sub(r"^\s*[-*·•]\s*", "", ln), 62))
+        elif ln.strip():
+            why_paras.append(ln.strip())
+    why = (why_bullets or [_clip_sent(p, 62) for p in why_paras] or
+           [_clip_sent(what, 62)])[:4]
+    how = first_para(section("怎么上手", "上手", "构建", "仓库长什么样",
+                             "怎么玩") or why_raw, 140)
+    return {"name": c.get("name") or c.get("id") or "",
+            "hook": hook, "what": what, "free": free,
+            "why": why, "how": how}
+
+
+def _game_cover_data_uri(c):
+    """第一张卡嵌该期游戏专属画面（红线 #38：不许通用几何占位图）。"""
+    p = c.get("game_cover") or ""
+    if not p or not os.path.isfile(p):
+        return ""
+    import base64 as _b64
+    raw = open(p, "rb").read()
+    if len(raw) > 900 * 1024:                  # 卡片 HTML 走 data: URL，先缩再嵌
+        import tempfile
+        from _oneoff.scale_preview import scale
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+            tp = tf.name
+        try:
+            scale(p, tp, 720)
+            raw = open(tp, "rb").read()
+        finally:
+            os.remove(tp)
+    if len(raw) > 1200 * 1024:
+        return ""
+    mime = "image/jpeg" if p.lower().endswith(".jpg") else "image/png"
+    return "data:%s;base64," % mime + _b64.b64encode(raw).decode("ascii")
+
+
+def _game_card_html(c, page, total):
+    """游戏稿卡片：与 AI case 同一外壳/尺寸/视觉，栏目改为游戏语义。"""
+    _base, _band, ac = wp._cover_theme(c.get("id", ""), "xhs")
+    f = _game_card_fields(c)
+    page_no = "%02d / %02d" % (page, total)
+    head = ('<div class="hd"><div class="brand"><span class="sq"></span>拆解海外'
+            '</div><div class="pg">%s</div></div>' % esc(page_no))
+    kicker = "OPEN SOURCE GAME · 游戏厅"
+    if page == 1:
+        shot = _game_cover_data_uri(c)
+        img = ('<img class="shot" src="%s">' % shot) if shot else ""
+        body = (
+            '<div class="body"><div class="kicker" style="color:%s">%s</div>'
+            '<div class="name fit">%s</div>'
+            '<div class="one fit">%s</div>%s</div>'
+            '<div class="swipe">👉 右滑看完整拆解</div>'
+            % (ac, esc(kicker), esc(f["name"]), esc(f["hook"]), img))
+    elif page == 2:
+        body = (
+            '<div class="h2" style="color:%s">它是什么</div>'
+            '<div class="blk fit"><div class="para">%s</div></div>'
+            '<div class="h2" style="color:%s">免费到什么程度</div>'
+            '<div class="blk fit"><div class="para">%s</div></div>'
+            % (ac, esc(f["what"]), ac, esc(f["free"])))
+    elif page == 3:
+        body = ('<div class="h2" style="color:%s">为什么值得玩</div>'
+                '<div class="blk fit grow"><div class="inner">%s</div></div>'
+                % (ac, _bullets(f["why"])))
+    elif page == 4:
+        how = f["how"] or "看源码、跑本地构建，按项目文档上手。"
+        body = ('<div class="h2" style="color:%s">怎么上手</div>'
+                '<div class="blk fit grow"><div class="inner">'
+                '<div class="para">%s</div></div></div>' % (ac, esc(how)))
+    else:
+        body = (
+            '<div class="h2" style="color:%s">这期速览</div>'
+            '<div class="blk fit grow"><div class="inner">%s</div></div>'
+            % (ac, _bullets([f["hook"], f["what"][:120], f["free"][:120]])))
+    tail = ('<div class="foot">关注看更多开源游戏拆解</div>'
+            if page == total else "")
+    return _card_shell(c, head, body, tail, ac)
 
 
 GROW_JS = (
@@ -1024,7 +1208,7 @@ def render_case_pngs(port, c, out_dir, cards=5):
 
 def build_case(port, c, cards=5, used=None):
     if c.get("game"):
-        return build_game_case(c, used)      # 游戏稿：游戏仓直读，不开浏览器
+        return build_game_case(c, port, used)  # 游戏稿：文案游戏仓直读，卡片同管线
     cid = c["id"]
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
@@ -1374,6 +1558,11 @@ def cmd_publish(args):
     # 头条 11-02 22:26 起因「包含营销推广类信息」被禁言 30 天；小红书对站外引流的处置更狠
     # （限推荐 + 搜索降权），所以宁可发不出去，也不能带出去。
     _lh.assert_clean(json.dumps(note, ensure_ascii=False), "小红书稿 %s" % c["id"])
+    # 🚨 平台形态硬闸（2026-12-26 事故固化）：正文 ≤1000 字（禁套 2000+ 厚稿扩写）、
+    #   卡片非纯色且同篇尺寸一致（禁通用截图覆盖专门卡片）。
+    bad = PSG.guard_xhs_pack(note, d)
+    if bad:
+        raise SystemExit("⛔ 小红书形态闸 %s：%s" % (bad["rule"], bad["detail"]))
     if not _port_up(PUB_PORT):
         raise SystemExit(
             "没找到 %d 调试 Chrome。先起：\n"
@@ -1875,9 +2064,9 @@ def reap_editors(keep=None, quiet=False):
             if t.get("id") in keep:
                 continue
             u = t.get("url") or ""
-            if "creator.xiaohongshu.com" not in u:
-                continue
-            if "source=official" not in u:      # 只要编辑器页
+            # 2026-12-26 扩到全部编辑页：/publish/publish?target=draft 也会挂
+            # 自动保存定时器，把已清掉的同标题草稿复活（ai-prank-call 实操踩到）。
+            if not PSG.is_xhs_editor_url(u):
                 continue
             cdp.close_target(t["id"])
             n += 1
@@ -3399,8 +3588,8 @@ def cmd_build(args):
         todo = [find_case_fuzzy(args.case)]
     else:
         todo = list(cases)
-    # 游戏稿不渲染卡片 ⇒ 不需要浏览器；只有 AI case 才起渲染 Chrome
-    proc = None if all(c.get("game") for c in todo) else ensure_chrome(BUILD_PORT)
+    # 2026-12-26 统一后游戏稿也走 5 卡渲染 ⇒ 两类都要起渲染 Chrome
+    proc = ensure_chrome(BUILD_PORT)
     used = set()
     try:
         for i, c in enumerate(todo, 1):

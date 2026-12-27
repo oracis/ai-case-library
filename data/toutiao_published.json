@@ -474,5 +474,12 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-26 14:16",
     "gid": "7723492209430577690"
+  },
+  {
+    "id": "ext-ep-021-veloren",
+    "at": "2026-12-27 11:21",
+    "evidence": "send_existing_draft",
+    "verified_at": "2026-12-27 11:21",
+    "gid": "7723817986448048676"
   }
 ]

@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-26 06:53:54",
-  "added": 53,
+  "ran_at": "2026-12-27 06:46:29",
+  "added": 50,
   "by_source": {
-    "hn": 44,
-    "trustmrr": 9
+    "hn": 42,
+    "trustmrr": 8
   },
   "inbox_total": 400,
-  "archived_this_run": 53,
-  "archive_total": 4402,
+  "archived_this_run": 50,
+  "archive_total": 4452,
   "top": [
     {
-      "name": "Spimov",
-      "headline": "MRR $203，TrustMRR 第 5403 名",
+      "name": "Move",
+      "headline": "MRR $158，TrustMRR 第 7135 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/spimov"
+      "url": "https://trustmrr.com/startup/frommove"
     },
     {
-      "name": "AI SEVEN",
-      "headline": "近 30 天收入 $138",
+      "name": "BULKR",
+      "headline": "MRR $1,544，TrustMRR 第 1734 名",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "Health & Fitness",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/ai-seven"
+      "url": "https://trustmrr.com/startup/bulkr"
     },
     {
-      "name": "Voicy",
-      "headline": "近 30 天收入 $17,270",
+      "name": "figoca",
+      "headline": "近 30 天收入 $625",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "电商",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/voicy"
+      "url": "https://trustmrr.com/startup/figoca"
     },
     {
-      "name": "Call Adventures",
-      "headline": "累计收入 $1（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Lightswind UI",
+      "headline": "近 30 天收入 $221",
       "heat": 0,
-      "category": "AI 工具",
+      "category": "开发者工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/call-adventures"
+      "url": "https://trustmrr.com/startup/lightswind-ui"
     },
     {
-      "name": "That Was 2026",
-      "headline": "TrustMRR 收录（收入未公开）",
-      "heat": 0,
-      "category": "未分类",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/that-was-2026"
-    },
-    {
-      "name": "Kiri",
+      "name": "An ESP32 Car Gauge",
       "headline": "未获取",
-      "heat": 56,
+      "heat": 45,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/ErikHellman/kiri/"
+      "url": "https://github.com/zhengnanli/round-gauge"
     },
     {
-      "name": "Zr",
+      "name": "WholeChip",
       "headline": "未获取",
-      "heat": 18,
+      "heat": 19,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/ryanseys/zr"
+      "url": "https://github.com/RavenscarAI/WholeChip"
     },
     {
-      "name": "Pinterest for Sideprojects",
+      "name": "Kite",
       "headline": "未获取",
-      "heat": 16,
+      "heat": 5,
       "category": "未分类",
       "source": "hn",
-      "url": "https://hacklab.so"
+      "url": "https://github.com/addisonhuddy/kite"
+    },
+    {
+      "name": "Inside 1900 Chips",
+      "headline": "未获取",
+      "heat": 4,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://chipsimulator.vercel.app/#/archive"
     }
   ]
 }

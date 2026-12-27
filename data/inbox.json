@@ -1,5 +1,1155 @@
 [
   {
+    "id": "feedtonic",
+    "name": "Feedtonic",
+    "name_en": "Feedtonic",
+    "origin": "",
+    "one_liner": "",
+    "category": "未分类",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 0,
+      "last_30d_revenue": 0,
+      "growth": "+0.0%（近 30 天）",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/feedtonic",
+    "website": "https://feedtonic.com/",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "source_kind": "verified",
+    "trustmrr_slug": "feedtonic",
+    "data_freshness": "2026-12-28T06:32:24.036Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "troupe",
+    "name": "Troupe",
+    "name_en": "Troupe",
+    "origin": "",
+    "one_liner": "",
+    "category": "未分类",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 0,
+      "last_30d_revenue": 0,
+      "growth": "+0.0%（近 30 天）",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/arc-labs-llc",
+    "website": "https://troupehq.com/",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "source_kind": "verified",
+    "trustmrr_slug": "arc-labs-llc",
+    "data_freshness": "2026-12-28T05:42:42.134Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "refundpe",
+    "name": "RefundPe",
+    "name_en": "RefundPe",
+    "origin": "",
+    "one_liner": "",
+    "category": "未分类",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 0,
+      "last_30d_revenue": 0,
+      "growth": "+0.0%（近 30 天）",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/refundpe",
+    "website": "",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "source_kind": "verified",
+    "trustmrr_slug": "refundpe",
+    "data_freshness": "2026-12-28T06:25:38.809Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "lightswind-ui",
+    "name": "Lightswind UI",
+    "name_en": "Lightswind UI",
+    "origin": "",
+    "one_liner": "Lightswind UI is a React and Tailwind CSS library featuring 350+ components (218 free), 550+ UI blocks across 82 categories, and 10+ complete website templates. From 3D animations and interactive back",
+    "category": "开发者工具",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 0,
+      "all_time": 220.56331103323896,
+      "last_30d_revenue": 220.56331103323896,
+      "growth": "+0.0%（近 30 天）",
+      "headline": "近 30 天收入 $221",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/lightswind-ui",
+    "website": "https://lightswind.com/",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "source_kind": "verified",
+    "trustmrr_slug": "lightswind-ui",
+    "data_freshness": "2026-12-28T03:53:40.274Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "clear510k",
+    "name": "Clear510k",
+    "name_en": "Clear510k",
+    "origin": "",
+    "one_liner": "",
+    "category": "未分类",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 0,
+      "last_30d_revenue": 0,
+      "growth": "+0.0%（近 30 天）",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/clear510k",
+    "website": "https://clear510k.vercel.app/",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "source_kind": "verified",
+    "trustmrr_slug": "clear510k",
+    "data_freshness": "2026-12-28T03:30:06.077Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "bulkr",
+    "name": "BULKR",
+    "name_en": "BULKR",
+    "origin": "",
+    "one_liner": "Calorie and macro tracker for people who want to gain weight and build muscle, live on iOS and Android since May 2026. Log food by photo, voice, text, barcode or search, follow plans for bulking, cutt",
+    "category": "Health & Fitness",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 1543.58,
+      "all_time": 16765.51,
+      "last_30d_revenue": 1101.39,
+      "customers": 471,
+      "growth": "-34.1%（近 30 天）",
+      "price_point": "$34,900",
+      "margin": "60%",
+      "headline": "MRR $1,544，TrustMRR 第 1734 名",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。排名来自 TrustMRR 榜单，随榜单实时变动。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。 挂牌出售中，要价 $34,900；倍数 2.64x。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/bulkr",
+    "website": "https://apps.apple.com/de/app/id6760950103",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "trade": {
+      "price": "$34,900",
+      "multiple": "2.64x",
+      "revenue": "$1,101"
+    },
+    "source_kind": "verified",
+    "trustmrr_slug": "bulkr",
+    "data_freshness": "2026-12-27T09:59:24.414Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "figoca",
+    "name": "figoca",
+    "name_en": "figoca",
+    "origin": "德国",
+    "one_liner": "figoca tells trading card collectors what a card is worth and whether it is worth grading. Photograph a card and the AI grader estimates its grade in seconds; real eBay sold prices show what it sells",
+    "category": "电商",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 616.42,
+      "all_time": 7879.82,
+      "last_30d_revenue": 624.99,
+      "customers": 47,
+      "growth": "-15.1%（近 30 天）",
+      "visitors": 28959,
+      "price_point": "$35,000",
+      "margin": "55%",
+      "headline": "近 30 天收入 $625",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。排名来自 TrustMRR 榜单，随榜单实时变动。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。 挂牌出售中，要价 $35,000；倍数 4.67x。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/figoca",
+    "website": "https://figoca.com",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "founded_at": "2024-09-01",
+    "founder_x": "realnicomeyer",
+    "founder_name": "Nico",
+    "trade": {
+      "price": "$35,000",
+      "multiple": "4.67x",
+      "revenue": "$625"
+    },
+    "source_kind": "verified",
+    "trustmrr_slug": "figoca",
+    "data_freshness": "2026-12-28T04:01:21.747Z",
+    "founder_x_followers": "558"
+  },
+  {
+    "id": "move",
+    "name": "Move",
+    "name_en": "Move",
+    "origin": "巴西",
+    "one_liner": "Create your brand’s mascot with AI and make it move. Describe your idea or upload a drawing you already have.",
+    "category": "AI 工具",
+    "verification": "partial",
+    "metrics": {
+      "mrr": 158.02,
+      "all_time": 126.4133686943084,
+      "last_30d_revenue": 126.4133686943084,
+      "customers": 7,
+      "price_point": "$3,000",
+      "margin": "80%",
+      "headline": "MRR $158，TrustMRR 第 7135 名",
+      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。排名来自 TrustMRR 榜单，随榜单实时变动。",
+      "provenance": "Data identified in the Verification Sources section below is verified through connected external providers and APIs. All other details—including founder-provided descriptions, seller messages, and profile text—are user-generated"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "note": "来自 TrustMRR 官方公开数据端点 /api/ai（收入由支付网关 API 直读，非截图自报）。本条同步了官网、排名、收入、分类等字段，仍需人工确认口径与时效（页面标注的同步时间可能已过期）。 挂牌出售中，要价 $3,000；倍数 1.98x。",
+    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
+    "source_url": "https://trustmrr.com/startup/frommove",
+    "website": "https://frommove.com",
+    "harvest_source": "trustmrr",
+    "added_at": "2026-12-27",
+    "founded_at": "2026-10-25",
+    "founder_x": "anderodev",
+    "trade": {
+      "price": "$3,000",
+      "multiple": "1.98x",
+      "revenue": "$126"
+    },
+    "source_kind": "verified",
+    "trustmrr_slug": "frommove",
+    "data_freshness": "2026-12-28T04:03:00.729Z",
+    "founder_x_followers": "0"
+  },
+  {
+    "id": "icarus-a-fast-c-c-ide-for-windows",
+    "name": "Icarus, a fast C/C++ IDE for Windows",
+    "name_en": "Icarus, a fast C/C++ IDE for Windows",
+    "origin": "",
+    "one_liner": "In 2024, I was using Visual Studio, which, at the time took an extremely stupid amount of RAM, was slow to start, made debugging painful and had a lot of performance hiccups, so I started building (in C99, using what I learnt from Handmade ",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://icarus-ide.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51063362"
+  },
+  {
+    "id": "deep-learning-videos-are-shallow-or-confusing-so-i-made-one-from-scratch",
+    "name": "Deep Learning Videos Are Shallow or Confusing, So I Made One from Scratch",
+    "name_en": "Deep Learning Videos Are Shallow or Confusing, So I Made One from Scratch",
+    "origin": "",
+    "one_liner": "Deep Learning Videos Are Shallow or Confusing, So I Made One from Scratch",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://www.youtube.com/watch?v=wRuelk58hdU",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069890"
+  },
+  {
+    "id": "dotnetprove-verifies-75-leetcode-problems-in-c-f",
+    "name": "DotnetProve verifies 75 LeetCode problems in C# & F#",
+    "name_en": "DotnetProve verifies 75 LeetCode problems in C# & F#",
+    "origin": "",
+    "one_liner": "Show HN: DotnetProve verifies 75 LeetCode problems in C# & F#",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://onurgumus.github.io/DotNetProve/leetcode/index.html",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066347"
+  },
+  {
+    "id": "nostos",
+    "name": "Nostos",
+    "name_en": "Nostos",
+    "origin": "",
+    "one_liner": "Show HN: Nostos – Self-hosted reading library where quotes keep their source",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://nostos.page/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066624"
+  },
+  {
+    "id": "wholechip",
+    "name": "WholeChip",
+    "name_en": "WholeChip",
+    "origin": "",
+    "one_liner": "Show HN: WholeChip – Swift Metal 4.1 FP8 training (2.1–2.4× MLX) & M6 probes",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，19 分 / 5 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/RavenscarAI/WholeChip",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066633"
+  },
+  {
+    "id": "localnpc",
+    "name": "LocalNPC",
+    "name_en": "LocalNPC",
+    "origin": "",
+    "one_liner": "Show HN: LocalNPC – 11M PyTorch Transformer in 13MB ONNX Running in WASM",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://localnpc-demo.dvnsh-work.workers.dev",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066792"
+  },
+  {
+    "id": "graphite-a-markdown-app-that-dims-all-but-the-sentence-you-re-on",
+    "name": "Graphite, a Markdown app that dims all but the sentence you're on",
+    "name_en": "Graphite, a Markdown app that dims all but the sentence you're on",
+    "origin": "",
+    "one_liner": "Show HN: Graphite, a Markdown app that dims all but the sentence you're on",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://write.aroice.in/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066835"
+  },
+  {
+    "id": "aetheria",
+    "name": "Aetheria",
+    "name_en": "Aetheria",
+    "origin": "",
+    "one_liner": "Show HN: Aetheria – Wrapping QUIC in RFC 7983 WebRTC (Stun/DTLS/SRTP)",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，3 分 / 2 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/nxvr443/Aetheria",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066875"
+  },
+  {
+    "id": "compact-agenda",
+    "name": "Compact Agenda",
+    "name_en": "Compact Agenda",
+    "origin": "",
+    "one_liner": "Show HN: Compact Agenda – Apple Calendar, Reminders and Notes in One Mac App",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，2 分 / 1 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://compactagenda.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51066922"
+  },
+  {
+    "id": "kite",
+    "name": "Kite",
+    "name_en": "Kite",
+    "origin": "",
+    "one_liner": "Kite is an ultra-lightweight Kafka CLI inspired by kcat. Designed for agents and humans. Written in Zig. All in about a 1MB binary, no JVM.",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，5 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/addisonhuddy/kite",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067065"
+  },
+  {
+    "id": "polymervcs",
+    "name": "PolymerVCS",
+    "name_en": "PolymerVCS",
+    "origin": "",
+    "one_liner": "Hi HN, first time long time. I'm Andrew Macdonald, the developer of PolymerVCS. PolymerVCS is a version control system for game development, and for other software projects that have text and (large) binary files. It has a command-line clie",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://polymervcs.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067391"
+  },
+  {
+    "id": "portal-irl-video",
+    "name": "Portal IRL [video]",
+    "name_en": "Portal IRL [video]",
+    "origin": "",
+    "one_liner": "Show HN: Portal IRL [video]",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://www.youtube.com/watch?v=Vg79WQUg7zs",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067494"
+  },
+  {
+    "id": "hill-raisers-an-open-world-dirt-bike-game-set-in-san-francisco",
+    "name": "Hill Raisers, an open-world dirt bike game set in San Francisco",
+    "name_en": "Hill Raisers, an open-world dirt bike game set in San Francisco",
+    "origin": "",
+    "one_liner": "I've always loved driving games and wanted to build a dirt bike game set in San Francisco. I'm not an engineer by training, but I've loved using AI tools to bring my ideas to life. The current generation of models make anything feel possibl",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://hillraisers.milespember.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067716"
+  },
+  {
+    "id": "snoqualmie-pass-simulator-2027",
+    "name": "Snoqualmie Pass Simulator 2027",
+    "name_en": "Snoqualmie Pass Simulator 2027",
+    "origin": "",
+    "one_liner": "Whipped this up over Christmas to reflect my driving experience in WA state. If you've ever driven over a mountain pass, you might find this therapeutic!",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取",
+      "hn_discussion": "Incredibly unrealistic. There's nobody going 70 mph in the left lane holding people up while someone weaves in and out of the non passing lanes to go in front of the left lane camper."
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，3 分 / 1 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://thinkeng.netlify.app/games/countersteer",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067778"
+  },
+  {
+    "id": "yolo",
+    "name": "YOLO",
+    "name_en": "YOLO",
+    "origin": "",
+    "one_liner": "Show HN: YOLO – Personal software running at native speed",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取",
+      "hn_discussion": "I had lots of fun creating my own programming language and a simple AI-powered IDE/runtime for it. Honestly, the results exceeded my expectations. I am sharing it here and perhaps others will find it useful :)"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，2 分 / 1 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/ziolko/yolo",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067809"
+  },
+  {
+    "id": "prompt-search-in-the-browser-with-a-4-mb-embedding-model",
+    "name": "Prompt search in the browser with a 4 MB embedding model",
+    "name_en": "Prompt search in the browser with a 4 MB embedding model",
+    "origin": "",
+    "one_liner": "There are lots of prompt lists on GitHub, which I find exhausting. So I made a tool where you enter your own prompt and get 5 similar ones back. There are 3,000+ in there right now. Your search runs entirely in the browser. The model is pot",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://promptdatabased.com/prompt-finder",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51067972"
+  },
+  {
+    "id": "zero-pii-ofac-sanctions-mcp-server-with-offline-2036-kms-verification",
+    "name": "Zero-PII OFAC sanctions MCP server with offline 2036 KMS verification",
+    "name_en": "Zero-PII OFAC sanctions MCP server with offline 2036 KMS verification",
+    "origin": "",
+    "one_liner": "Show HN: Zero-PII OFAC sanctions MCP server with offline 2036 KMS verification",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://ariadnenexus.com/safe-harbor",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51068010"
+  },
+  {
+    "id": "buncha-ai",
+    "name": "Buncha.ai",
+    "name_en": "Buncha.ai",
+    "origin": "",
+    "one_liner": "Hey all, I have something cool to share back to the community. I'm all in on local AI, and I've been working on an AI router for my brother and friends. It allows us to share our servers and models, assign priorities to tasks, and make bett",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/boristsr/buncha.ai",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51068182"
+  },
+  {
+    "id": "py4cl3-common-lisp-python-bridge",
+    "name": "py4cl3 (Common Lisp ↔ Python bridge)",
+    "name_en": "py4cl3 (Common Lisp ↔ Python bridge)",
+    "origin": "",
+    "one_liner": "Show HN: py4cl3 (Common Lisp ↔ Python bridge)",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取",
+      "hn_discussion": "I like Common Lisp a lot and was lucky enough to use it at work. In this agentic era though, having an agent write code in any popular language has become cheap, so I haven't used Common Lisp for a while. Recently at work, I wanted to build a system to manage a large number of agents. There were a few components that the agent could not get right, no matter what it tried. I depended on this system in my daily work, so it needed to keep running reliably while I continued adding new features. So I (asked my agents to) rewrite some of those components in Common Lisp, and it was fixed very quickly thanks to its excellent interactivity. That component also needed to work with some useful, existing Python libraries. So interoperability between Common Lisp and Python still matters to me, at least for now. So I made this tool and am posting it here in case it's useful. Ideas or wishlists are welcome!"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，2 分 / 1 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/jcguu95/py4cl3",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51068223"
+  },
+  {
+    "id": "cutter",
+    "name": "Cutter",
+    "name_en": "Cutter",
+    "origin": "",
+    "one_liner": "Show HN: Cutter – GitHub Actions Workflows for Trunk-Based Development",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-26，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://kerrick.blog/articles/2026/cutter-github-actions-workflows-for-trunk-based-development/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51068292"
+  },
+  {
+    "id": "startscreen",
+    "name": "StartScreen",
+    "name_en": "StartScreen",
+    "origin": "",
+    "one_liner": "My friends and I are having a blast building games on the side with the incredible new models (6.3 Astra, Neon, Opus 5.6) However, none of us are playing each other's games because publishing a game is still too much of a hassle. No more: p",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://startscreen.gg/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51068497"
+  },
+  {
+    "id": "hydra",
+    "name": "Hydra",
+    "name_en": "Hydra",
+    "origin": "",
+    "one_liner": "Pi-Roam is turning out to be a bit more than a harness. With its built-in remote abstractions, you can actually extend the core to support different transports for remote machines, giving your agents access to all kinds of stuff _directly_.",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://rcarmo.github.io/pi-roam-plugins/plugins/hydra/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51068527"
+  },
+  {
+    "id": "i-built-the-backup-tool-i-ve-been-needing",
+    "name": "I built the backup tool I've been needing",
+    "name_en": "I built the backup tool I've been needing",
+    "origin": "",
+    "one_liner": "Okay, so I have tons of files and no real way to back them up. I've heard of tools like Restic and Backblaze but none of them were quite what I was looking for. So I decided to build my own. It's called Frost. Works in the terminal. Both as",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取",
+      "hn_discussion": "I like the idea of using snapshot for backups. the git like approach sound interesting good work."
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，3 分 / 1 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/orgfrost/frost",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069302"
+  },
+  {
+    "id": "strip-mp4-mov-video-metadata-in-browser-ram-0-25ms-no-ffmpeg-wasm",
+    "name": "Strip MP4/MOV video metadata in browser RAM (0.25ms, no ffmpeg.wasm)",
+    "name_en": "Strip MP4/MOV video metadata in browser RAM (0.25ms, no ffmpeg.wasm)",
+    "origin": "",
+    "one_liner": "Show HN: Strip MP4/MOV video metadata in browser RAM (0.25ms, no ffmpeg.wasm)",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://localmetaclean.com/remove-metadata-from-video/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069311"
+  },
+  {
+    "id": "scriptporter-unilang",
+    "name": "ScriptPorter Unilang",
+    "name_en": "ScriptPorter Unilang",
+    "origin": "",
+    "one_liner": "Show HN: ScriptPorter Unilang – A Symbolic Language, Windows IDE, and CLI",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://scriptporter.com/unilang.html",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069483"
+  },
+  {
+    "id": "an-esp32-car-gauge",
+    "name": "An ESP32 Car Gauge",
+    "name_en": "An ESP32 Car Gauge",
+    "origin": "",
+    "one_liner": "Show HN: An ESP32 Car Gauge",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取",
+      "hn_discussion": "> Note > Not yet tested in a car. It's easy to code a cool project now. I don't think they are worth sharing until you test it yourself.\nvery cool. slate auto (or competitor) ought to provide a platform for this sorta hack, and maybe someday an automaker will allow for an RTOS to manage the entire car platform.\nI recall seeing a similar project with the round Waveshare board somewhere a while back, but it was streaming engine info via an ODB dongle, before also finally settling on a \"nearest Taco Bell\" widget as a punch line.\nI’m generally in favor of using data in clever and interesting ways - not sure the implementation is great here though. The recommended ODB2 connector is entirely insecure and can be connected to by any device - there’s not even a pair button. Is the added value worth the expanded attack surface? Why would we want to give strangers the ability to access this kind of data or hit us with a denial-of-electrons attack (someone could drain the battery in a few hours ju"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，45 分 / 17 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/zhengnanli/round-gauge",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069573"
+  },
+  {
+    "id": "send-typed-python-function-calls-and-replies-as-wav-files",
+    "name": "Send typed Python function calls and replies as WAV files",
+    "name_en": "Send typed Python function calls and replies as WAV files",
+    "origin": "",
+    "one_liner": "Show HN: Send typed Python function calls and replies as WAV files",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/gojiplus/callbywav",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069868"
+  },
+  {
+    "id": "i-rebuilt-halo-as-an-rl-gym",
+    "name": "I rebuilt Halo as an RL gym",
+    "name_en": "I rebuilt Halo as an RL gym",
+    "origin": "",
+    "one_liner": "And now I’m evaluating how agents perform in the campaign and in swarm PvP. No agent has finished a level yet.",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://twitter.com/montaukmagic/status/2136882182891172077",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069921"
+  },
+  {
+    "id": "sagasu",
+    "name": "Sagasu",
+    "name_en": "Sagasu",
+    "origin": "",
+    "one_liner": "Show HN: Sagasu – Ask your own questions about what a site visitor will do next",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://sagasu.ai/demo",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51069967"
+  },
+  {
+    "id": "i-added-a-mcp-for-agent-to-access-server-db-under-control",
+    "name": "I added a MCP for agent to access Server/DB under control",
+    "name_en": "I added a MCP for agent to access Server/DB under control",
+    "origin": "",
+    "one_liner": "1. why i built it? I need my agent to control online server and database. My agent, like codex, already could access online server and database through App I built before: Loris Tunnel, with SSH Tunnel But it could read my password, and all",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/RangerWolf/loris-tunnel-app/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070025"
+  },
+  {
+    "id": "labstock",
+    "name": "LabStock",
+    "name_en": "LabStock",
+    "origin": "",
+    "one_liner": "Show HN: LabStock – a marketplace for used and surplus lab equipment",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://www.labstock.shop/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070096"
+  },
+  {
+    "id": "inside-1900-chips",
+    "name": "Inside 1900 Chips",
+    "name_en": "Inside 1900 Chips",
+    "origin": "",
+    "one_liner": "Show HN: Inside 1900 Chips",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，4 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://chipsimulator.vercel.app/#/archive",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070195"
+  },
+  {
+    "id": "unitysvc",
+    "name": "UnitySvc",
+    "name_en": "UnitySvc",
+    "origin": "",
+    "one_liner": "I have been building software for 20+ years, and lately I have found myself competing with a lot of \"vibe-coded\" projects and seemingly omniscient (and free) personal AI agents like Muse. Fortunately, there's still something AI agents can't",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://unitysvc.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070240"
+  },
+  {
+    "id": "nery",
+    "name": "Nery",
+    "name_en": "Nery",
+    "origin": "",
+    "one_liner": "I created Nery so you have a second option instead of Windows Recall, even myself have concerns and can hardly trust Microsoft. And capturing your computer activities feels uncomfortable to hand it to them. You can use our Nery App. You tur",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/juralle/nery",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070250"
+  },
+  {
+    "id": "reverhost-mini-hosting-platform-your-coding-agent-can-deploy-to",
+    "name": "Reverhost, mini hosting platform your coding agent can deploy to",
+    "name_en": "Reverhost, mini hosting platform your coding agent can deploy to",
+    "origin": "",
+    "one_liner": "Show HN: Reverhost, mini hosting platform your coding agent can deploy to",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://reverhost.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070414"
+  },
+  {
+    "id": "hvymetl",
+    "name": "HvyMETL",
+    "name_en": "HvyMETL",
+    "origin": "",
+    "one_liner": "Show HN: HvyMETL – SQL to MongoDB schema design using document design patterns",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/7erry/hvyMETL",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070458"
+  },
+  {
+    "id": "thava-a-compiler-that-emits-windows-and-linux-executables-directly",
+    "name": "Thava, a compiler that emits Windows and Linux executables directly",
+    "name_en": "Thava, a compiler that emits Windows and Linux executables directly",
+    "origin": "",
+    "one_liner": "Show HN: Thava, a compiler that emits Windows and Linux executables directly",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/v2pro1990-proto/Thava-Complier",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070499"
+  },
+  {
+    "id": "coevon",
+    "name": "Coevon",
+    "name_en": "Coevon",
+    "origin": "",
+    "one_liner": "Show HN: Coevon – Zero-LLM repo map and scope guard for AI coding agents",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/rockpunkgod/coevon",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070732"
+  },
+  {
+    "id": "prburn",
+    "name": "PRBurn",
+    "name_en": "PRBurn",
+    "origin": "",
+    "one_liner": "Show HN: PRBurn – Client-side auditor for AI-PR slop, thrash, and CI burn",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://prburn.pages.dev/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070856"
+  },
+  {
+    "id": "axiomlet",
+    "name": "Axiomlet",
+    "name_en": "Axiomlet",
+    "origin": "",
+    "one_liner": "Show HN: Axiomlet – Deterministic policy checks for Git patches",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://github.com/dranzer98/axiomlet",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070859"
+  },
+  {
+    "id": "a-black-hole-you-can-orbit-ray-traced-in-the-browser",
+    "name": "A black hole you can orbit, ray-traced in the browser",
+    "name_en": "A black hole you can orbit, ray-traced in the browser",
+    "origin": "",
+    "one_liner": "Show HN: A black hole you can orbit, ray-traced in the browser",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://ruhrbin.site/Science/Physics/black-hole/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51070907"
+  },
+  {
+    "id": "hertz-sync",
+    "name": "Hertz Sync",
+    "name_en": "Hertz Sync",
+    "origin": "",
+    "one_liner": "Show HN: Hertz Sync – Offline sample, MIDI and preset manager with VST3 DAW sync",
+    "category": "未分类",
+    "verification": "unverified",
+    "metrics": {
+      "headline": "未获取"
+    },
+    "models": [],
+    "note": "自动采集于 2026-12-27（来源 hn，发布于 2026-12-27，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
+    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
+    "source_url": "https://hertzsync.unsetlab.com/",
+    "website": "",
+    "harvest_source": "hn",
+    "added_at": "2026-12-27",
+    "source_kind": "self_reported",
+    "hn_id": "51071076"
+  },
+  {
     "id": "thousands",
     "name": "Thousands",
     "name_en": "Thousands",
@@ -8258,1936 +9408,5 @@
     "added_at": "2026-12-20",
     "source_kind": "self_reported",
     "hn_id": "50970661"
-  },
-  {
-    "id": "real-time-analytic-complex-synthesizer",
-    "name": "Real-Time -Analytic Complex Synthesizer",
-    "name_en": "Real-Time -Analytic Complex Synthesizer",
-    "origin": "",
-    "one_liner": "Show HN: Real-Time -Analytic Complex Synthesizer",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/tatopenn-cell/Learch-soundsystem",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50970699"
-  },
-  {
-    "id": "lambda-vpn",
-    "name": "Lambda VPN",
-    "name_en": "Lambda VPN",
-    "origin": "",
-    "one_liner": "Show HN: Lambda VPN – A Mac VPN Using AWS Lambda or Google Runner",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取",
-      "hn_discussion": "Sure, I'll add that as well. I've just never used Cloudflare, but it should be trivial.\nWow awesome, thanks! Man, I’m building everything on Cloudflare today. I run online games with nearly 700 players/day and still pay a flat $5/mo for everything.\nActually it looks like Cloudflare wouldn't work. You can't pick what region they come from."
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，6 分 / 4 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/jonclegg/lambda-vpn",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50970920"
-  },
-  {
-    "id": "a-free-tool-that-explains-medical-bills-in-plain-english",
-    "name": "A free tool that explains medical bills in plain English",
-    "name_en": "A free tool that explains medical bills in plain English",
-    "origin": "",
-    "one_liner": "Show HN: A free tool that explains medical bills in plain English",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://patient-companion-nu.vercel.app/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971048"
-  },
-  {
-    "id": "ghostless",
-    "name": "Ghostless",
-    "name_en": "Ghostless",
-    "origin": "",
-    "one_liner": "Show HN: Ghostless – Direct ATS job index with listing-age heuristics and MCP",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://ghostless.whitebeach-f6053e4d.centralindia.azurecontainerapps.io/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971152"
-  },
-  {
-    "id": "rattle-now-self-hosts-natively-on-apple-silicon-no-docker-rosetta",
-    "name": "Rattle now self-hosts natively on Apple Silicon (no Docker/Rosetta)",
-    "name_en": "Rattle now self-hosts natively on Apple Silicon (no Docker/Rosetta)",
-    "origin": "",
-    "one_liner": "Show HN: Rattle now self-hosts natively on Apple Silicon (no Docker/Rosetta)",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/punnerud/rattle",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971360"
-  },
-  {
-    "id": "ai-plan-diff",
-    "name": "AI Plan Diff",
-    "name_en": "AI Plan Diff",
-    "origin": "",
-    "one_liner": "AI Plan Diff compares ChatGPT, Claude and Gemini plans by monthly price, usage limits and included features. It also includes a token calculator to explore costs before upgrading.",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://aiplandiff.com/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971364"
-  },
-  {
-    "id": "tyne",
-    "name": "Tyne",
-    "name_en": "Tyne",
-    "origin": "",
-    "one_liner": "Show HN: Tyne",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://tyne.one/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971499"
-  },
-  {
-    "id": "cargo-antt",
-    "name": "Cargo-Antt",
-    "name_en": "Cargo-Antt",
-    "origin": "",
-    "one_liner": "Show HN: Cargo-Antt – Verify Safe Rust with Aeneas and Anthropic's AnTT",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/GavinRay97/cargo-antt",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971567"
-  },
-  {
-    "id": "merlonwaf",
-    "name": "MerlonWAF",
-    "name_en": "MerlonWAF",
-    "origin": "",
-    "one_liner": "Show HN: MerlonWAF – Self Hosted, AI Assisted WAF",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://merlonwaf.com/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971612"
-  },
-  {
-    "id": "i-asked-8-llms-to-draw-the-world-one-coordinate-at-a-time",
-    "name": "I asked 8 LLMs to draw the world one coordinate at a time",
-    "name_en": "I asked 8 LLMs to draw the world one coordinate at a time",
-    "origin": "",
-    "one_liner": "Show HN: I asked 8 LLMs to draw the world one coordinate at a time",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-19，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://douwe.com/projects/llm_mapping",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971709"
-  },
-  {
-    "id": "agent-harness-for-mobile-app-back-ends-open-source",
-    "name": "Agent Harness for Mobile App Back Ends, Open Source",
-    "name_en": "Agent Harness for Mobile App Back Ends, Open Source",
-    "origin": "",
-    "one_liner": "Hi HN! Coding agents already have a harness. I believe consumer AI apps are heading for a similar shape (Muse, Instinct, Grokbot, whatever the next one is), but they can't borrow a coding harness. They have different priorities, so I think ",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/odtboun/app-harness",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971829"
-  },
-  {
-    "id": "google-drive-semantic-search-with-spring-boot-and-pgvector",
-    "name": "Google Drive Semantic Search with Spring Boot and Pgvector",
-    "name_en": "Google Drive Semantic Search with Spring Boot and Pgvector",
-    "origin": "",
-    "one_liner": "Show HN: Google Drive Semantic Search with Spring Boot and Pgvector",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/kingofalldevs/Google-Drive-Semantic",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971914"
-  },
-  {
-    "id": "lsbmt",
-    "name": "Lsbmt",
-    "name_en": "Lsbmt",
-    "origin": "",
-    "one_liner": "Show HN: Lsbmt – Mining Transformer weights from a public pool of random numbers",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/aLexzzz430/lsbmt-miner",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50971943"
-  },
-  {
-    "id": "rattle-mac",
-    "name": "Rattle-Mac",
-    "name_en": "Rattle-Mac",
-    "origin": "",
-    "one_liner": "Show HN: Rattle-Mac – Run Anthropic's Rattle on macOS Apple Silicon in 1.1s",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，3 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/saadfikri/rattle-mac",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50972067"
-  },
-  {
-    "id": "n8n-xray",
-    "name": "N8n-xray",
-    "name_en": "N8n-xray",
-    "origin": "",
-    "one_liner": "Show HN: N8n-xray – semantic diffs, linting, and offline replay for n8n",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，4 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/zzgtylor/n8n-xray",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50972550"
-  },
-  {
-    "id": "diansou",
-    "name": "DianSou",
-    "name_en": "DianSou",
-    "origin": "",
-    "one_liner": "Show HN: DianSou – Open API and authenticity checker for 2.77M Telegram channels",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://diansou.org/en/check",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50972835"
-  },
-  {
-    "id": "par",
-    "name": "Par",
-    "name_en": "Par",
-    "origin": "",
-    "one_liner": "Show HN: Par – run many shell commands in one agent tool call, ~98% fewer tokens",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/ravegoth/agentic-par",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50972858"
-  },
-  {
-    "id": "esp-dect-a-dect-base-station-on-a-5-esp32-s3-no-dect-chip",
-    "name": "ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip",
-    "name_en": "ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip",
-    "origin": "",
-    "one_liner": "Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取",
-      "hn_discussion": "awesome use of a esp32, not yet fully functional, but I think this is a great option. I currently have a sip wifi phone, it would be great to have a wireless esp32 wireless system -phone though that you could customize and add a touch screen etc\nThis is great! Note: non-US DECT bands are wider and can support more channels (different frequencies so don't run this code unchanged outside the US). I'm not sure you need to be type approved to use DECT A DECT base station is essentially a tiny CELL tower-like thing in your home. One of the great things about DECT is that if you follow the protocols you can cleanly share the frequencies with others. DECT isn't just wireless home phones, there is IP support, IOT protocols, even 5G protocols. Like wifi it's a free band anyone can use, unlike wifi it isn't \"anything goes\" you have to use DECT protocols (rules may be different in different countries)"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，33 分 / 2 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/gianklug/esp-dect",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50972864"
-  },
-  {
-    "id": "token-purchasing-parity",
-    "name": "Token Purchasing Parity",
-    "name_en": "Token Purchasing Parity",
-    "origin": "",
-    "one_liner": "Show HN: Token Purchasing Parity- a Big Mac Index for AI Lab Credits",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://tokenppr.com/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50972917"
-  },
-  {
-    "id": "ai-singularity-dashboard",
-    "name": "AI Singularity Dashboard",
-    "name_en": "AI Singularity Dashboard",
-    "origin": "",
-    "one_liner": "Show HN: AI Singularity Dashboard – A two-track CES bottleneck index",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://dyz.io/en/singularity/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973128"
-  },
-  {
-    "id": "z5-code",
-    "name": "Z5 CODE",
-    "name_en": "Z5 CODE",
-    "origin": "",
-    "one_liner": "Show HN: Z5 CODE – UI components and templates for front-end developers",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://www.z5code.com",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973172"
-  },
-  {
-    "id": "iseebc-driving-in-british-columbia-start-to-finish",
-    "name": "ISeeBC, Driving in British Columbia, start to finish",
-    "name_en": "ISeeBC, Driving in British Columbia, start to finish",
-    "origin": "",
-    "one_liner": "I turned ICBC's Learn to Drive Smart manual into one page that's easier to study from. There's a practice quiz for the knowledge test (works with the keyboard), flashcards, and a list of the numbers you need to memorize. If you're moving to",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://iseebc.vercel.app",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973191"
-  },
-  {
-    "id": "harness-that-makes-multi-agent-collaboration-the-default",
-    "name": "Harness that makes multi-agent collaboration the default",
-    "name_en": "Harness that makes multi-agent collaboration the default",
-    "origin": "",
-    "one_liner": "Show HN: Harness that makes multi-agent collaboration the default",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取",
-      "hn_discussion": "New account @ringlochid? https://news.ycombinator.com/item?id=50935432 Hope that isn't your upvote"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 1 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://github.com/ringlochid/polyact-cli",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973206"
-  },
-  {
-    "id": "decklab",
-    "name": "DeckLab",
-    "name_en": "DeckLab",
-    "origin": "",
-    "one_liner": "Show HN: DeckLab – Lab for evolving roguelike cards/Jokers",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://decklab-2vs2.onrender.com/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973227"
-  },
-  {
-    "id": "social-booster-up",
-    "name": "Social Booster Up",
-    "name_en": "Social Booster Up",
-    "origin": "",
-    "one_liner": "Show HN: Social Booster Up – 45 free creator tools",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://socialboosterup.com/tools/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973374"
-  },
-  {
-    "id": "capyrun",
-    "name": "CapyRun",
-    "name_en": "CapyRun",
-    "origin": "",
-    "one_liner": "Show HN: CapyRun – Turn plain-language tasks into local, sandboxed AI apps",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，1 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://capy.run/",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973385"
-  },
-  {
-    "id": "soundloom",
-    "name": "Soundloom",
-    "name_en": "Soundloom",
-    "origin": "",
-    "one_liner": "I wanted an app for my coding/focus time, to play ambient sounds, that would respect my privacy, without ads, tracking links and the other invasive crap you see in all the existing apps. It would be hilarious, if it weren't infuriating, tha",
-    "category": "未分类",
-    "verification": "unverified",
-    "metrics": {
-      "headline": "未获取"
-    },
-    "models": [],
-    "note": "自动采集于 2026-12-20（来源 hn，发布于 2026-12-20，2 分 / 0 条讨论）。自动抽到的金额只作线索，可能是售价、举例或行价，不是收入。",
-    "blocking": "尚未人工核实：需确认公司真实存在、收入口径、是否有公开披露",
-    "source_url": "https://apps.apple.com/us/app/soundloom-ambient-sound-mixer/id6807318809",
-    "website": "",
-    "harvest_source": "hn",
-    "added_at": "2026-12-20",
-    "source_kind": "self_reported",
-    "hn_id": "50973627"
-  },
-  {
-    "id": "aprende-hebreo",
-    "name": "Aprende Hebreo",
-    "name_en": "Aprende Hebreo",
-    "origin": "以色列",
-    "one_liner": "Online Hebrew academy offering Modern Hebrew, Biblical Hebrew, and Torah Studies through a scalable SaaS model. Students learn through daily live classes, on-demand video courses, AI-powered tutors, and a structured learning pathway designe",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 58.73,
-      "all_time": 286275.0,
-      "last_30d_revenue": 1424.0,
-      "customers": 9,
-      "growth": "+16.9%（近 30 天）",
-      "visitors": 8034,
-      "price_point": "$23,000",
-      "headline": "近 30 天收入 $1,424",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-11",
-          5308.0
-        ],
-        [
-          "2025-12",
-          3804.0
-        ],
-        [
-          "2026-01",
-          3981.0
-        ],
-        [
-          "2026-02",
-          2576.0
-        ],
-        [
-          "2026-03",
-          1937.0
-        ],
-        [
-          "2026-04",
-          1871.0
-        ],
-        [
-          "2026-05",
-          1480.0
-        ],
-        [
-          "2026-06",
-          1525.0
-        ],
-        [
-          "2026-07",
-          1780.0
-        ],
-        [
-          "2026-08",
-          1402.0
-        ],
-        [
-          "2026-09",
-          1203.0
-        ],
-        [
-          "2026-10",
-          550.0
-        ]
-      ]
-    },
-    "models": [
-      "交易市场"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/aprende-hebreo.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T14:25:04.803Z，档案为缓存快照（下次刷新约 2026-10-15T15:49:17.406Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/aprende-hebreo",
-    "website": "https://www.aprendehebreo.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founder_name": "Francisco marinaro",
-    "trade": {
-      "price": "$23,000",
-      "multiple": "1.30x",
-      "revenue": "$1,424"
-    },
-    "source_kind": "verified",
-    "trustmrr_slug": "aprende-hebreo",
-    "data_freshness": "2026-10-14T14:25:04.803Z"
-  },
-  {
-    "id": "agentteamemail",
-    "name": "AGENTTEAMEMAIL",
-    "name_en": "AGENTTEAMEMAIL",
-    "origin": "美国",
-    "one_liner": "Give every agent a real mailbox on your domain",
-    "category": "AI 工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1458.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $1,458（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。"
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/agentteamemail.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T11:03:41.835Z，档案为缓存快照（下次刷新约 2026-10-15T14:10:03.125Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/agentteamemail",
-    "website": "https://agentteam.email/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2021-06-01",
-    "founder_name": "Gaurav Khanna",
-    "source_kind": "verified",
-    "trustmrr_slug": "agentteamemail",
-    "data_freshness": "2026-10-14T11:03:41.835Z"
-  },
-  {
-    "id": "barseye",
-    "name": "Barseye",
-    "name_en": "Barseye",
-    "origin": "美国",
-    "one_liner": "Provides training and practice for bar exam takers with flashcards and essays",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1511.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $1,511（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-12",
-          89.95
-        ],
-        [
-          "2026-01",
-          180.0
-        ],
-        [
-          "2026-05",
-          139.0
-        ],
-        [
-          "2026-06",
-          270.0
-        ],
-        [
-          "2026-07",
-          378.0
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/barseye.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T14:45:17.463Z，档案为缓存快照（下次刷新约 2026-10-15T15:50:44.886Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/barseye",
-    "website": "https://barseye.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-12-30",
-    "source_kind": "verified",
-    "trustmrr_slug": "barseye",
-    "data_freshness": "2026-10-14T14:45:17.463Z"
-  },
-  {
-    "id": "bepublish",
-    "name": "bePublish",
-    "name_en": "bePublish",
-    "origin": "越南",
-    "one_liner": "Content engine for solo brands that sell",
-    "category": "企业服务",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1513.0,
-      "last_30d_revenue": 0,
-      "growth": "-100.0%（近 30 天）",
-      "visitors": 1816,
-      "headline": "累计收入 $1,513（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-06",
-          298.0
-        ],
-        [
-          "2026-10",
-          149.0
-        ]
-      ]
-    },
-    "models": [
-      "买断制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/bepublish.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-12-14T22:55:04.339Z，档案为缓存快照（下次刷新约 2026-12-16T02:22:35.331Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/bepublish",
-    "website": "https://bepublish.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2023-06-02",
-    "founder_name": "Cuong Thach",
-    "source_kind": "verified",
-    "trustmrr_slug": "bepublish",
-    "data_freshness": "2026-12-14T22:55:04.339Z"
-  },
-  {
-    "id": "autoreview",
-    "name": "AutoReview",
-    "name_en": "AutoReview",
-    "origin": "奥地利",
-    "one_liner": "Review and Reactivation automation for SMB",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1569.0,
-      "last_30d_revenue": 0,
-      "growth": "-100.0%（近 30 天）",
-      "visitors": 17,
-      "headline": "累计收入 $1,569（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-03",
-          189.0
-        ],
-        [
-          "2026-04",
-          84.0
-        ],
-        [
-          "2026-05",
-          785.0
-        ],
-        [
-          "2026-06",
-          424.0
-        ],
-        [
-          "2026-07",
-          29.0
-        ],
-        [
-          "2026-08",
-          29.0
-        ],
-        [
-          "2026-09",
-          29.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/autoreview.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T11:17:35.556Z，档案为缓存快照（下次刷新约 2026-10-15T15:50:24.424Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/autoreview",
-    "website": "https://getautoreview.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-03-06",
-    "founder_name": "Eric Strohmaier",
-    "source_kind": "verified",
-    "trustmrr_slug": "autoreview",
-    "data_freshness": "2026-10-14T11:17:35.556Z"
-  },
-  {
-    "id": "chargeflow-pro",
-    "name": "ChargeFlow.Pro",
-    "name_en": "ChargeFlow.Pro",
-    "origin": "马来西亚",
-    "one_liner": "A Saas platform for cost management",
-    "category": "移动应用",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1605.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $1,605（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-05",
-          1.23
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/chargeflow.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T12:12:08.464Z，档案为缓存快照（下次刷新约 2026-10-15T15:29:28.846Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/chargeflow",
-    "website": "https://chargeflow.pro/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-07-01",
-    "source_kind": "verified",
-    "trustmrr_slug": "chargeflow",
-    "data_freshness": "2026-10-14T12:12:08.464Z"
-  },
-  {
-    "id": "apprendre-make",
-    "name": "APPRENDRE MAKE",
-    "name_en": "APPRENDRE MAKE",
-    "origin": "法国",
-    "one_liner": "Plateforme de formations pour l'outil no-code Make",
-    "category": "no code",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 10.02,
-      "all_time": 53393.0,
-      "last_30d_revenue": 1696.0,
-      "customers": 1,
-      "growth": "+125.8%（近 30 天）",
-      "headline": "近 30 天收入 $1,696",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          461.0
-        ],
-        [
-          "2025-11",
-          2034.0
-        ],
-        [
-          "2025-12",
-          1071.0
-        ],
-        [
-          "2026-01",
-          93.49
-        ],
-        [
-          "2026-02",
-          94.34
-        ],
-        [
-          "2026-03",
-          94.03
-        ],
-        [
-          "2026-07",
-          854.0
-        ],
-        [
-          "2026-08",
-          751.0
-        ],
-        [
-          "2026-09",
-          1359.0
-        ],
-        [
-          "2026-10",
-          336.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/apprendre-make.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T14:22:21.110Z，档案为缓存快照（下次刷新约 2026-10-15T14:42:54.693Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/apprendre-make",
-    "website": "https://www.apprendre-make.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-06-25",
-    "source_kind": "verified",
-    "trustmrr_slug": "apprendre-make",
-    "data_freshness": "2026-10-14T14:22:21.110Z"
-  },
-  {
-    "id": "wealtura",
-    "name": "weAltura",
-    "name_en": "weAltura",
-    "origin": "意大利",
-    "one_liner": "From beautiful experience pages to effortless invites, bookings and community management, weAltura empowers experience makers host unforgettable outdoor experiences.",
-    "category": "community",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 122.0,
-      "all_time": 6231.0,
-      "last_30d_revenue": 1743.0,
-      "customers": 2,
-      "growth": "+24.1%（近 30 天）",
-      "headline": "近 30 天收入 $1,743",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-06",
-          14.45
-        ],
-        [
-          "2026-07",
-          141.0
-        ],
-        [
-          "2026-08",
-          2929.0
-        ],
-        [
-          "2026-09",
-          847.0
-        ],
-        [
-          "2026-10",
-          2059.0
-        ],
-        [
-          "2026-11",
-          240.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/wealtura.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-11-05T06:49:35.279Z，档案为缓存快照（下次刷新约 2026-11-06T07:56:02.248Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/wealtura",
-    "website": "https://www.wealtura.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-03-28",
-    "source_kind": "verified",
-    "trustmrr_slug": "wealtura",
-    "data_freshness": "2026-11-05T06:49:35.279Z"
-  },
-  {
-    "id": "anchor",
-    "name": "Anchor",
-    "name_en": "Anchor",
-    "origin": "美国",
-    "one_liner": "Adam Tomas’ Internet Holding Company: serving internet goods, services, and fun experiments to awesome people.",
-    "category": "开发者工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1751.0,
-      "last_30d_revenue": 0,
-      "growth": "-100.0%（近 30 天）",
-      "headline": "累计收入 $1,751（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          200.0
-        ],
-        [
-          "2025-11",
-          200.0
-        ],
-        [
-          "2025-12",
-          160.0
-        ],
-        [
-          "2026-02",
-          87.0
-        ],
-        [
-          "2026-03",
-          10.0
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/anchor.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-05-01T09:19:33.051Z，档案为缓存快照（下次刷新约 2026-10-15T15:48:54.108Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/anchor",
-    "website": "https://anchormarianas.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2021-06-28",
-    "founder_name": "Adam Pang",
-    "source_kind": "verified",
-    "trustmrr_slug": "anchor",
-    "data_freshness": "2026-05-01T09:19:33.051Z"
-  },
-  {
-    "id": "blimely",
-    "name": "Blimely",
-    "name_en": "Blimely",
-    "origin": "瑞典",
-    "one_liner": "Creator marketplace",
-    "category": "创作者经济",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1767.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $1,767（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-04",
-          1107.0
-        ],
-        [
-          "2026-05",
-          550.0
-        ],
-        [
-          "2026-06",
-          110.0
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/blimely.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T10:32:43.375Z，档案为缓存快照（下次刷新约 2026-10-15T15:21:35.438Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/blimely",
-    "website": "https://blimely.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-04-06",
-    "founder_name": "Sebastian Mattsson",
-    "source_kind": "verified",
-    "trustmrr_slug": "blimely",
-    "data_freshness": "2026-10-14T10:32:43.375Z"
-  },
-  {
-    "id": "bubbly-phone",
-    "name": "Bubbly Phone",
-    "name_en": "Bubbly Phone",
-    "origin": "英国",
-    "one_liner": "Bubbly Phone is a startup that deals with phone technology.",
-    "category": "企业服务",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 210.0,
-      "all_time": 12694.0,
-      "last_30d_revenue": 1795.0,
-      "customers": 21,
-      "growth": "-10.3%（近 30 天）",
-      "headline": "近 30 天收入 $1,795",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-11",
-          35.0
-        ],
-        [
-          "2025-12",
-          175.0
-        ],
-        [
-          "2026-01",
-          565.0
-        ],
-        [
-          "2026-02",
-          747.0
-        ],
-        [
-          "2026-03",
-          680.0
-        ],
-        [
-          "2026-04",
-          1215.0
-        ],
-        [
-          "2026-05",
-          1571.0
-        ],
-        [
-          "2026-06",
-          1683.0
-        ],
-        [
-          "2026-07",
-          1495.0
-        ],
-        [
-          "2026-08",
-          1988.0
-        ],
-        [
-          "2026-09",
-          1608.0
-        ],
-        [
-          "2026-10",
-          922.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/bubbly-phone.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T14:37:19.019Z，档案为缓存快照（下次刷新约 2026-10-15T15:52:08.261Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/bubbly-phone",
-    "website": "https://bubblyphone.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2025-10-19",
-    "founder_name": "Vadim K",
-    "source_kind": "verified",
-    "trustmrr_slug": "bubbly-phone",
-    "data_freshness": "2026-10-14T14:37:19.019Z"
-  },
-  {
-    "id": "captioncreator",
-    "name": "CaptionCreator",
-    "name_en": "CaptionCreator",
-    "origin": "印度",
-    "one_liner": "Generate subtitles for your videos with AI in 3 minutes. 76 supported languages. Transcribe, or translate between any two of them. Export as subtitles or text.",
-    "category": "AI 工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1799.0,
-      "last_30d_revenue": 0,
-      "growth": "-50.7%（近 30 天）",
-      "visitors": 2358,
-      "headline": "累计收入 $1,799（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          8.33
-        ],
-        [
-          "2025-11",
-          27.95
-        ],
-        [
-          "2025-12",
-          7.99
-        ],
-        [
-          "2026-01",
-          27.99
-        ],
-        [
-          "2026-02",
-          44.02
-        ],
-        [
-          "2026-03",
-          8.77
-        ],
-        [
-          "2026-04",
-          0.0
-        ],
-        [
-          "2026-06",
-          0.0
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/captioncreator.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T11:34:11.431Z，档案为缓存快照（下次刷新约 2026-10-15T15:27:59.914Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/captioncreator",
-    "website": "https://captioncreator.cc/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2022-12-01",
-    "founder_name": "Vijayabhaskar J",
-    "source_kind": "verified",
-    "trustmrr_slug": "captioncreator",
-    "data_freshness": "2026-10-14T11:34:11.431Z"
-  },
-  {
-    "id": "algoedge-insights",
-    "name": "AlgoEdge Insights",
-    "name_en": "AlgoEdge Insights",
-    "origin": "英国",
-    "one_liner": "Daily Python algo trading strategies w/ backtests. Free breakdowns, paid Colab notebooks, $79 playbook, $129 vault. Quant edges for retail traders.",
-    "category": "news magazines",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 299.0,
-      "all_time": 22541.0,
-      "last_30d_revenue": 1800.0,
-      "customers": 8,
-      "growth": "+106.8%（近 30 天）",
-      "visitors": 559,
-      "headline": "近 30 天收入 $1,800",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-11",
-          735.0
-        ],
-        [
-          "2025-12",
-          2541.0
-        ],
-        [
-          "2026-01",
-          2613.0
-        ],
-        [
-          "2026-02",
-          1466.0
-        ],
-        [
-          "2026-03",
-          1191.0
-        ],
-        [
-          "2026-04",
-          1384.0
-        ],
-        [
-          "2026-05",
-          1224.0
-        ],
-        [
-          "2026-06",
-          678.0
-        ],
-        [
-          "2026-07",
-          489.0
-        ],
-        [
-          "2026-08",
-          892.0
-        ],
-        [
-          "2026-09",
-          2018.0
-        ],
-        [
-          "2026-10",
-          328.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/algoedge-insights.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T15:47:18.164Z，档案为缓存快照（下次刷新约 2026-10-15T15:48:40.196Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/algoedge-insights",
-    "website": "https://algoedgeinsights.beehiiv.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-09-01",
-    "founder_name": "Ayrat Murtazin",
-    "source_kind": "verified",
-    "trustmrr_slug": "algoedge-insights",
-    "data_freshness": "2026-10-14T15:47:18.164Z"
-  },
-  {
-    "id": "byrne-media-ltd",
-    "name": "Byrne Media Ltd",
-    "name_en": "Byrne Media Ltd",
-    "origin": "英国",
-    "one_liner": "I create Cloud and Data Engineering content on YouTube, providing coaching and 1:1 calls on Calendly.",
-    "category": "创作者经济",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 9.0,
-      "all_time": 10075.0,
-      "last_30d_revenue": 1809.0,
-      "customers": 1,
-      "growth": "-21.7%（近 30 天）",
-      "headline": "近 30 天收入 $1,809",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          402.0
-        ],
-        [
-          "2025-12",
-          150.0
-        ],
-        [
-          "2026-01",
-          150.0
-        ],
-        [
-          "2026-02",
-          9.0
-        ],
-        [
-          "2026-03",
-          9.0
-        ],
-        [
-          "2026-04",
-          9.0
-        ],
-        [
-          "2026-05",
-          9.0
-        ],
-        [
-          "2026-06",
-          209.0
-        ],
-        [
-          "2026-07",
-          809.0
-        ],
-        [
-          "2026-08",
-          2309.0
-        ],
-        [
-          "2026-09",
-          2609.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/byrne-media-ltd.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T10:51:27.454Z，档案为缓存快照（下次刷新约 2026-10-15T15:26:48.819Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/byrne-media-ltd",
-    "website": "https://scripti.ai/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2025-01-06",
-    "founder_name": "Luke Byrne",
-    "source_kind": "verified",
-    "trustmrr_slug": "byrne-media-ltd",
-    "data_freshness": "2026-10-14T10:51:27.454Z"
-  },
-  {
-    "id": "algomax",
-    "name": "Algomax",
-    "name_en": "Algomax",
-    "origin": "法国",
-    "one_liner": "Chez Algomax, nous t'offrons des tutoriels de qualité.",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1843.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $1,843（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-11",
-          139.0
-        ],
-        [
-          "2025-12",
-          49.08
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/algomax.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T14:04:11.629Z，档案为缓存快照（下次刷新约 2026-10-15T15:48:40.553Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/algomax",
-    "website": "https://algomax.fr/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-01-14",
-    "founder_name": "Virgile RIETSCH",
-    "source_kind": "verified",
-    "trustmrr_slug": "algomax",
-    "data_freshness": "2026-10-14T14:04:11.629Z"
-  },
-  {
-    "id": "compresto",
-    "name": "Compresto",
-    "name_en": "Compresto",
-    "origin": "越南",
-    "one_liner": "Compresto.app is a macOS app that quickly compresses images, videos, PDFs, and GIFs with minimal loss in quality, helping users reduce file sizes for storage or sharing.",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 190.0,
-      "all_time": 63841.0,
-      "last_30d_revenue": 1915.0,
-      "customers": 57,
-      "growth": "+16.2%（近 30 天）",
-      "visitors": 22789,
-      "headline": "近 30 天收入 $1,915",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-12",
-          2741.0
-        ],
-        [
-          "2026-01",
-          2524.0
-        ],
-        [
-          "2026-02",
-          1871.0
-        ],
-        [
-          "2026-03",
-          2585.0
-        ],
-        [
-          "2026-04",
-          2629.0
-        ],
-        [
-          "2026-05",
-          2542.0
-        ],
-        [
-          "2026-06",
-          1707.0
-        ],
-        [
-          "2026-07",
-          1983.0
-        ],
-        [
-          "2026-08",
-          1483.0
-        ],
-        [
-          "2026-09",
-          1630.0
-        ],
-        [
-          "2026-10",
-          1710.0
-        ],
-        [
-          "2026-11",
-          786.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/compresto.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-11-10T03:30:35.220Z，档案为缓存快照（下次刷新约 2026-11-11T07:37:46.311Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/compresto",
-    "website": "https://compresto.app/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2023-12-18",
-    "founder_name": "Hieu Dinh",
-    "source_kind": "verified",
-    "trustmrr_slug": "compresto",
-    "data_freshness": "2026-11-10T03:30:35.220Z"
-  },
-  {
-    "id": "cornerman",
-    "name": "Cornerman",
-    "name_en": "Cornerman",
-    "origin": "美国",
-    "one_liner": "Your next job starts here. Find jobs. Apply smarter. Nail the interview. Cornerman is the AI copilot for the hardest job market in a decade. Discover roles, tailor your resume, track every application, and get coached through the interview ",
-    "category": "AI 工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 1936.0,
-      "last_30d_revenue": 0,
-      "growth": "-100.0%（近 30 天）",
-      "visitors": 90,
-      "headline": "累计收入 $1,936（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          94.0
-        ],
-        [
-          "2025-11",
-          751.0
-        ],
-        [
-          "2025-12",
-          491.0
-        ],
-        [
-          "2026-04",
-          19.0
-        ],
-        [
-          "2026-06",
-          43.0
-        ],
-        [
-          "2026-07",
-          39.0
-        ],
-        [
-          "2026-08",
-          39.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/cornerman.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T10:56:46.802Z，档案为缓存快照（下次刷新约 2026-10-15T15:37:33.447Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/cornerman",
-    "website": "https://trycornerman.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-04-17",
-    "founder_name": "AnonBuilder",
-    "source_kind": "verified",
-    "trustmrr_slug": "cornerman",
-    "data_freshness": "2026-10-14T10:56:46.802Z"
-  },
-  {
-    "id": "billguard",
-    "name": "Billguard",
-    "name_en": "Billguard",
-    "origin": "加拿大",
-    "one_liner": "Billguard is a cloud cost optimization platform",
-    "category": "analytics",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 2315.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $2,315（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-07",
-          1645.0
-        ],
-        [
-          "2026-08",
-          670.0
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/billguard.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T11:15:26.580Z，档案为缓存快照（下次刷新约 2026-10-15T15:51:11.934Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/billguard",
-    "website": "https://www.billguard.app/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-04-12",
-    "founder_name": "Uriel Bitton",
-    "source_kind": "verified",
-    "trustmrr_slug": "billguard",
-    "data_freshness": "2026-10-14T11:15:26.580Z"
-  },
-  {
-    "id": "ai-headshot-generator",
-    "name": "AI Headshot Generator",
-    "name_en": "AI Headshot Generator",
-    "origin": "",
-    "one_liner": "AI Headshot Generator generates realistic corporate headshots with AI for our customers.",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 2362.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "price_point": "$8,000",
-      "headline": "累计收入 $2,362（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          29.0
-        ],
-        [
-          "2025-11",
-          290.0
-        ]
-      ]
-    },
-    "models": [
-      "交易市场"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/ai-headshot-generator.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-05-05T03:01:20.059Z，档案为缓存快照（下次刷新约 2026-10-15T14:10:06.475Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/ai-headshot-generator",
-    "website": "https://aiheadshotgenerator.com/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-08-26",
-    "trade": {
-      "price": "$8,000",
-      "multiple": null,
-      "revenue": null
-    },
-    "source_kind": "verified",
-    "trustmrr_slug": "ai-headshot-generator",
-    "data_freshness": "2026-05-05T03:01:20.059Z"
-  },
-  {
-    "id": "reachfast-ai",
-    "name": "Reachfast.ai",
-    "name_en": "Reachfast.ai",
-    "origin": "美国",
-    "one_liner": "Find professional phone numbers/emails of 385 Million+ Professionals just by using their linkedin urls. We're a b2b data provider",
-    "category": "AI 工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 2020.0,
-      "all_time": 30544.0,
-      "last_30d_revenue": 2368.0,
-      "customers": 12,
-      "growth": "-2.4%（近 30 天）",
-      "headline": "近 30 天收入 $2,368",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-01",
-          355.0
-        ],
-        [
-          "2026-02",
-          1851.0
-        ],
-        [
-          "2026-03",
-          760.0
-        ],
-        [
-          "2026-04",
-          750.0
-        ],
-        [
-          "2026-05",
-          1420.0
-        ],
-        [
-          "2026-06",
-          1489.0
-        ],
-        [
-          "2026-07",
-          585.0
-        ],
-        [
-          "2026-08",
-          805.0
-        ],
-        [
-          "2026-09",
-          589.0
-        ],
-        [
-          "2026-10",
-          1835.0
-        ],
-        [
-          "2026-11",
-          2647.0
-        ],
-        [
-          "2026-12",
-          1691.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/briahsoft-technologies-llc.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-12-15T17:12:58.535Z，档案为缓存快照（下次刷新约 2026-12-16T22:39:55.612Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/briahsoft-technologies-llc",
-    "website": "https://reachfast.ai/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-05-16",
-    "source_kind": "verified",
-    "trustmrr_slug": "briahsoft-technologies-llc",
-    "data_freshness": "2026-12-15T17:12:58.535Z"
-  },
-  {
-    "id": "autougc",
-    "name": "AutoUGC",
-    "name_en": "AutoUGC",
-    "origin": "印度",
-    "one_liner": "AutoUGC turns any product image into dozens of UGC-style video ads — in minutes, not weeks.",
-    "category": "AI 工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 2479.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $2,479（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-12",
-          0.0
-        ],
-        [
-          "2026-01",
-          31.17
-        ],
-        [
-          "2026-02",
-          77.0
-        ],
-        [
-          "2026-03",
-          406.0
-        ],
-        [
-          "2026-04",
-          1545.0
-        ],
-        [
-          "2026-05",
-          235.0
-        ],
-        [
-          "2026-06",
-          98.0
-        ],
-        [
-          "2026-07",
-          87.76
-        ],
-        [
-          "2026-08",
-          0.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/autougc.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T10:26:49.903Z，档案为缓存快照（下次刷新约 2026-10-15T15:08:35.923Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/autougc",
-    "website": "https://autougc.ai/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-01-01",
-    "founder_name": "Sahil Bisht",
-    "source_kind": "verified",
-    "trustmrr_slug": "autougc",
-    "data_freshness": "2026-10-14T10:26:49.903Z"
-  },
-  {
-    "id": "ai-resources",
-    "name": "AI Resources",
-    "name_en": "AI Resources",
-    "origin": "",
-    "one_liner": "A curated collection of the best AI tools, courses, and resources. From code editors to learning platforms, find everything you need to build, learn, and innovate with AI.",
-    "category": "AI 工具",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 2538.0,
-      "last_30d_revenue": 0,
-      "growth": "-86.0%（近 30 天）",
-      "headline": "累计收入 $2,538（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2025-10",
-          0.0
-        ],
-        [
-          "2025-11",
-          166.0
-        ],
-        [
-          "2025-12",
-          0.0
-        ],
-        [
-          "2026-01",
-          0.0
-        ],
-        [
-          "2026-02",
-          0.0
-        ],
-        [
-          "2026-03",
-          0.0
-        ],
-        [
-          "2026-04",
-          0.0
-        ],
-        [
-          "2026-05",
-          0.0
-        ],
-        [
-          "2026-06",
-          12.1
-        ]
-      ]
-    },
-    "models": [],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/ai-resources.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-10-14T14:26:03.677Z，档案为缓存快照（下次刷新约 2026-10-15T15:18:41.361Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/ai-resources",
-    "website": "https://airesources.dev/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2024-09-07",
-    "founder_name": "Catalin",
-    "source_kind": "verified",
-    "trustmrr_slug": "ai-resources",
-    "data_freshness": "2026-10-14T14:26:03.677Z"
-  },
-  {
-    "id": "bd-t-industries-llc",
-    "name": "BDØT Industries LLC",
-    "name_en": "BDØT Industries LLC",
-    "origin": "美国",
-    "one_liner": "BDØT Industries LLC is a technology company dedicated to building intelligent tools that help businesses scale and operate more efficiently. We specialize in developing advanced AI-driven platforms that automate marketing, sales, and operat",
-    "category": "垂直行业 SaaS",
-    "verification": "partial",
-    "metrics": {
-      "mrr": 0,
-      "all_time": 2539.0,
-      "last_30d_revenue": 0,
-      "growth": "+0.0%（近 30 天）",
-      "headline": "累计收入 $2,539（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
-      "metric_note": "收入由 TrustMRR 通过支付网关 API 直读（非截图自报）。口径：MRR = 当前月经常性收入；近 30 天 = 滚动 30 天的已验证流水，含一次性与用量收入 ——实测有佣金/流水型业务此项高出 MRR 三十余倍，别当经常性收入引用；累计 = all-time。注意页面标注的同步时间可能已过期。",
-      "monthly_timeline": [
-        [
-          "2026-06",
-          39.0
-        ]
-      ]
-    },
-    "models": [
-      "订阅制"
-    ],
-    "note": "来自 TrustMRR 官方公开 Markdown 档案 https://trustmrr.com/startup/bd-t-industries-llc.md（llms.txt 指定的 AI 入口；收入由支付提供商 API 直接读取验证，非截图自报）。收入数据同步于 2026-12-14T22:32:01.932Z，档案为缓存快照（下次刷新约 2026-12-16T02:22:29.330Z）。口径：MRR = 当前月经常性收入（非订阅制项目恒 0）；近 30 天 = 滚动 30 天已验证流水，含一次性与用量收入，别当经常性收入引用；累计 = all-time。仍需人工确认口径与时效。已带 12 个月收入流水（monthly_timeline），可判连续多月是否真实爬升。",
-    "blocking": "需人工确认收入口径与数据时效（TrustMRR 同步时间可能已过）",
-    "source_url": "https://trustmrr.com/startup/bd-t-industries-llc",
-    "website": "https://outreign.io/",
-    "harvest_source": "trustmrr",
-    "added_at": "2026-12-19",
-    "founded_at": "2026-01-01",
-    "founder_name": "Brandon Yakubov \\| Building OutReign",
-    "source_kind": "verified",
-    "trustmrr_slug": "bd-t-industries-llc",
-    "data_freshness": "2026-12-14T22:32:01.932Z"
   }
 ]

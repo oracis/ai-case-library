@@ -602,8 +602,27 @@ def _gate_preflight(platform, case, pack, **kw):
     """
     try:
         import publish_preflight as PF
+        import platform_shape_guard as PSG
     except Exception as e:                                 # noqa: BLE001
         return False, "发前质检模块不可用（%s）⇒ 不能当通过" % str(e)[:80]
+    # 🚨 2026-12-26 平台形态红线（不新增 GATES 条目，避免在既有闸表基线上叠闸）：
+    #   小红书正文 ≤1000 字 + 卡片非纯色且尺寸一致；
+    #   B站二号游戏稿必须游戏仓已物化 + 标题单一源 ≤30 字。
+    if platform == "xhs" and pack and os.path.isdir(str(pack)):
+        nj = os.path.join(str(pack), "note.json")
+        if not os.path.isfile(nj):
+            return False, "小红书产物目录缺 note.json ⇒ 形态闸未生效，先重建"
+        try:
+            note = json.load(open(nj, encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            return False, "小红书 note.json 不可读：%s" % str(e)[:80]
+        bad = PSG.guard_xhs_pack(note, str(pack))
+        if bad:
+            return False, "%s：%s" % (bad["rule"], bad["detail"])
+    if platform == "bilibili2":
+        bad = PSG.guard_b2_game_ready(case)
+        if bad:
+            return False, "%s：%s" % (bad["rule"], bad["detail"])
     fs, _text, _is_html = PF.check(platform, case, pack)
     blocks = [f for f in fs if f["level"] == "block"]
     if blocks:
@@ -898,9 +917,7 @@ def pick(platform, case=None, day=None, allow_same_kind=False):
 
 def plan(day=None, platforms=None, as_json=False, allow_same_kind=False):
     rows = []
-    for key, cn in SLOT.PLATFORMS:
-        if platforms and key not in platforms:
-            continue
+    for key, cn in SLOT.scheduled_platforms(platforms):
         # 知乎积压消化（2026-11-19 规则固定）：有积压时今天发的是「台账最久
         # draft」，不是档期候选——按候选跑闸只会出 dedupe 假红。显示积压目标。
         if key == "zhihu":
@@ -1620,7 +1637,7 @@ def main(argv=None):
         _recheck_auditing(apply=bool(a.yes and not a.day))
 
     if a.all:
-        todo = [k for k, _ in SLOT.PLATFORMS
+        todo = [k for k, _ in SLOT.scheduled_platforms()
                 if SLOT.decide(k, a.day, allow_same_kind=a.allow_same_kind).get("kind") and (a.yes or True)]
         if a.parallel:
             # 2026-12-19 发布提速第二轮：按浏览器分组并行。每个平台仍是一个

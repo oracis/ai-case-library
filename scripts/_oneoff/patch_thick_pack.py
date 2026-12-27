@@ -1,6 +1,7 @@
 """对薄稿产物按红线 #34 调 gen_thick 自动扩写 + 去 AI 味，并写回平台产物。
 
-目前支持 xhs（note.md + note.json）、toutiao（article.html + meta.json）。
+目前支持 toutiao（article.html + meta.json）；xhs 已明确禁止走本脚本
+（短笔记 ≤1000 字，2026-12-26 误扩写到 2609 字导致点发布无成功信号）。
 判据：厚度 ≥2000 净字、meta_scrub 归零、形态闸无 block、调性注释两份。
 """
 import argparse
@@ -55,6 +56,12 @@ def main():
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
 
+    if a.platform == "xhs":
+        raise SystemExit(
+            "⛔ 小红书是 ≤1000 字短笔记形态，禁止套用 2000+ 厚稿扩写"
+            "（2026-12-26 事故：ai-prank-call 被扩到 2609 字，超编辑器上限、"
+            "点发布无成功信号）；请用 xhs_publish.py 专门卡片链路，"
+            "或在 1000 字内裁剪重写")
     c = case_of(a.case)
     d = os.path.join(ROOT, "out", a.platform, a.case)
     thin = thin_of_xhs(d) if a.platform == "xhs" else thin_of_toutiao(d)

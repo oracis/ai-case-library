@@ -77,6 +77,21 @@ PLATFORMS = [
     ("51cto", "51CTO"),
 ]
 
+# 自动排期暂缓（2026-12-26 用户明确「开源中国从自动排期暂缓」）：
+# 账号 `AIai87186508` 连续 4 篇不同内容均命中「疑似违规或敏感信息」机审驳回，
+# 判定账号级风控、人工复审进行中。此处只从**自动排期**摘除，
+# 不删平台登记、不挡手动 `--platform oschina`（过审后仍可单点补发）。
+PAUSED_PLATFORMS = frozenset({"oschina"})
+
+
+def scheduled_platforms(platforms=None):
+    """自动排期平台清单；显式指定 platforms 时按其返回（含暂缓平台，供手动查询/补发）。"""
+    if platforms:
+        want = set(platforms)
+        return [(k, cn) for k, cn in PLATFORMS if k in want]
+    return [(k, cn) for k, cn in PLATFORMS if k not in PAUSED_PLATFORMS]
+
+
 # 单日发布上限。带「实测」的来自被平台挡过的真实报错，其余是保守值。
 DAILY_QUOTA = {
     "wechat": 1,        # 订阅号一天 1 次群发
@@ -509,7 +524,13 @@ def pack_of(platform, case_id):
         # 两号共用同一个 ext-<slug>.html（谁后摆位谁覆盖，一号会突然发出二号的
         # 免费版，见 bridge.ext_id 注释）。不是目录、也不吃游戏仓 platform/*.md。
         p = os.path.join(ROOT, "out", "articles", cid + "-b2.html")
-        return p if os.path.isfile(p) else None
+        if not os.path.isfile(p):
+            return None
+        # 🚨 2026-12-26 事故：本仓有 ext-ep-021-veloren-b2.html，但游戏仓
+        # content/ 与 topics.json 都没有 021 ⇒ 排期选中后 bridge 报「没有这个选题」。
+        # 游戏仓就绪是二号游戏稿的必要条件，缺就不算 ready（不进候选池）。
+        from platform_shape_guard import guard_b2_game_ready
+        return None if guard_b2_game_ready(cid) else p
     spec = PACK.get(platform)
     if spec:
         rel, style = spec
@@ -818,9 +839,7 @@ def decide(platform, day=None, allow_same_kind=False):
 
 def report(platforms=None, day=None, allow_same_kind=False):
     rows = []
-    for key, cn in PLATFORMS:
-        if platforms and key not in platforms:
-            continue
+    for key, cn in scheduled_platforms(platforms):
         d = decide(key, day, allow_same_kind=allow_same_kind)
         d["name"] = cn
         rows.append(d)
@@ -853,9 +872,7 @@ def outstanding_no_draft(day=None, platforms=None):
     day = today(day)
     waived = set((_waivers().get(day) or []))
     out = []
-    for key, cn in PLATFORMS:
-        if platforms and key not in platforms:
-            continue
+    for key, cn in scheduled_platforms(platforms):
         if key in waived:
             continue
         d = decide(key, day)

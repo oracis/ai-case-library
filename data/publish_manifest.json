@@ -278,6 +278,15 @@
       "title": "AI Baby Generator：把父母对未来宝宝的想象做成付费图像生成"
     }
   },
+  "ai-cover-music-video": {
+    "bilibili2": {
+      "at": "2026-12-27 11:23 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-27 11:23",
+      "remote_id": "54578038",
+      "state": "published",
+      "title": "AI Cover Music Video 把任何歌曲转换成个性化版本"
+    }
+  },
   "ai-math-solver": {
     "bilibili": {
       "at": "2026-10-25 02:04",
@@ -726,12 +735,13 @@
   },
   "boothie-ai-photo-editor": {
     "bilibili": {
-      "at": "2026-10-15 21:20",
+      "at": "2026-12-27 11:24 草稿箱→发布（send-draft）",
       "attempt": 3,
       "draft_id": "343826",
       "note": "｜草稿同步(2026-10-15 21:20): title 认领 aid=343826",
-      "remote_id": "343826",
-      "state": "draft_saved",
+      "published_at": "2026-12-27 11:24",
+      "remote_id": "54578047",
+      "state": "published",
       "title": "Boothie：给自拍换相机和胶片风格",
       "url": ""
     },
@@ -2693,6 +2703,15 @@
       "remote_id": "54535002",
       "state": "published",
       "title": "Endless Sky，用文本定义星图的开源沙盒"
+    }
+  },
+  "ext-ep-021-veloren": {
+    "bilibili2": {
+      "at": "2026-12-26 17:39 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-26 17:39",
+      "remote_id": "54569746",
+      "state": "published",
+      "title": "Veloren，用 Rust 拆分客户端与服务器体素 RPG"
     }
   },
   "ext-top-arcade-78": {
