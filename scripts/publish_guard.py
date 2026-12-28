@@ -391,7 +391,7 @@ def _games_dup(platform, case, path=None):
 
 
 def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
-               allow_existing_draft=False):
+               allow_existing_draft=False, data_dir=None):
     """只读判「这个 case 在这个平台发过 / 建过草稿没有」。
 
     三路证据，任一命中即拦：
@@ -402,6 +402,11 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
        在 tencentcloud 4 次、cod-dex 在 aliyun 2 次）。
     3. **游戏仓台账**（`games_state`）——只对 `GAMES_PLATFORMS`（B站二号），
        它的账簿不在本仓，前两路永远查不到（见 `_games_dup`）。
+    4. **公众号独立稿台账** `data/wechat_standalone.json`（仅 wechat）——
+       游戏厅系列的已发记录有一批只写在这本（例如 12-25 的 `ep-010` 扫码
+       成功后补账只写 standalone，DB 与 wechat_published 都没有）。2026-12-28
+       的 ep-010 重发就是这么来的，所以不读它不行：`publish_slot._rows_wechat`
+       也同步读这本（与 `fifo_dedupe.published_case_ids('wechat')` 同日径）。
 
     返回 {ok, level, detail, hits}；ok=False 就是不许发。
 
@@ -482,6 +487,31 @@ def check_dupe(platform, case, db_path=None, sync_path=None, games_path=None,
         return {"ok": False, "level": "json", "hits": batches,
                 "detail": "longtail_sync.json 已有 %d 个建稿批次（%s）⇒ 先按标题查远端草稿箱，别再 --upload"
                           % (len(batches), ", ".join(str(k) for k, _ in batches[:2]))}
+
+    # 4) 公众号独立稿台账 wechat_standalone.json（仅 wechat）：游戏厅系列的
+    #    已发记录有一批只写在这本（12-25 ep-010 扫码成功后补账只写 standalone，
+    #    DB 与 wechat_published 都没有）⇒ 不读它，`--new` 档期路径就会把
+    #    已发稿当候选重发（2026-12-28 事故）。
+    if platform == "wechat":
+        sa = _load_json(os.path.join(data_dir or DATA,
+                                     "wechat_standalone.json"), {}) or {}
+        if isinstance(sa, dict):
+            for k, v in sa.items():
+                if not isinstance(v, dict):
+                    continue
+                if norm_id(k) != cid:
+                    continue
+                if str(v.get("status") or "").strip() not in PUBLISHED_STATES:
+                    continue
+                return {"ok": False, "level": "published",
+                        "hits": [{"file": "wechat_standalone.json", "case_id": k,
+                                  "published_appmsgid":
+                                      v.get("published_appmsgid") or "",
+                                  "published_at": v.get("published_at") or ""}],
+                        "detail": "独立稿台账 wechat_standalone.json 已发表"
+                                  "（appmsgid %s，%s）⇒ 再发就是第二篇"
+                                  % (v.get("published_appmsgid") or "?",
+                                     v.get("published_at") or "?")}
 
     hit, note = _games_dup(platform, case, games_path)
     if hit:
@@ -902,6 +932,16 @@ def _published_pairs():
             wp = json.load(f)
         loaded += 1
         pairs |= {("wechat", k) for k, v in wp.items()
+                  if isinstance(v, dict) and v.get("status") == "published"}
+    except (OSError, ValueError):
+        pass
+    try:
+        # 独立稿台账（旧「游戏厅」系列）也是公众号已发真值的一本：
+        # 2026-12-28 ep-010 重发事故的根因之一。判已发必须三源同看。
+        with open(os.path.join(d, "wechat_standalone.json"), encoding="utf-8") as f:
+            ws = json.load(f)
+        loaded += 1
+        pairs |= {("wechat", k) for k, v in ws.items()
                   if isinstance(v, dict) and v.get("status") == "published"}
     except (OSError, ValueError):
         pass
