@@ -1237,6 +1237,13 @@ def _run_fifo(platform, cn, d, yes=False, as_json=False):
 def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         as_json=False, gen=False, new=False, force=False,
         allow_same_kind=False, draft_override=None, captcha_wait=0):
+    # ⛔ 永久停发闸（单一源 publish_slot.RETIRED_PLATFORMS）：自动排期已不选它，
+    # 这里再拦显式 `--platform segmentfault`——「不要再发了」不是只停自动排期。
+    rs = SLOT.retired_reason(platform)
+    if rs:
+        raise SystemExit("⛔ %s 已永久停发（%s）⇒ 不建稿、不过闸、不发布；"
+                         "恢复须用户明确解除并移除 publish_slot.RETIRED_PLATFORMS 条目"
+                         % (platform, rs))
     cn = dict(SLOT.PLATFORMS)[platform]
     # 草稿箱即 FIFO 队列（用户定，2026-11-03）：先发**存入最久**的那条，
     # 箱空了才按当日档期新写。旧 SPEC 接成 `publish`（无脑新写）是错的——
@@ -1627,6 +1634,14 @@ def main(argv=None):
         ap.error("--all 与 --platform 只能二选一")
     if a.parallel and not a.all:
         ap.error("--parallel 只能与 --all 同用（单平台没有并行可言）")
+
+    # 永久停发闸前置：显式点了停发平台就立刻拒，别先跑审核复核/连浏览器
+    for k in (a.platform or []):
+        rs = SLOT.retired_reason(k)
+        if rs:
+            raise SystemExit("⛔ %s 已永久停发（%s）⇒ 不建稿、不过闸、不发布；"
+                             "恢复须用户明确解除并移除 publish_slot.RETIRED_PLATFORMS 条目"
+                             % (k, rs))
 
     # 审核态复核（2026-12-21 用户定「新发布时复核」）：每次真发前把台账里
     # 所有 auditing 行过一遍判据，过审的推进 published。**一次发布只跑一次**

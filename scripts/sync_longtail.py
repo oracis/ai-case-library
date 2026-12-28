@@ -47,9 +47,9 @@ from csdn_publish import split_md         # noqa: E402
 import platform_style as PS              # noqa: E402
 
 LEDGER = os.path.join(ROOT, "data", "longtail_sync.json")
-# 长尾池默认平台：两朵云（有 finalize 收尾）+ 思否（2026-10-28 用户定案先进
-# 长尾池，id 实测 = segmentfault）。未登录平台自动软降级踢出本批，不拖死整批。
-DEFAULT_PLATFORMS = ["aliyun", "tencentcloud", "segmentfault"]
+# 长尾池默认平台：两朵云（有 finalize 收尾）。思否 2026-12-28 起用户明确
+# 永久停发（见 publish_slot.RETIRED_PLATFORMS），从默认池移除且显式指定也拒绝。
+DEFAULT_PLATFORMS = ["aliyun", "tencentcloud"]
 DEFAULT_TAGS = ["人工智能", "AI产品", "独立开发"]
 
 
@@ -349,6 +349,14 @@ def main():
     ap.add_argument("--captcha-wait", type=int, default=300,
                     help="publish 时弹滑块原地等人工拖的秒数（默认 300）")
     args = ap.parse_args()
+
+    # ⛔ 永久停发平台（单一源 publish_slot.RETIRED_PLATFORMS）：显式传也拒绝建草稿
+    import publish_slot as SLOT
+    retired = [p for p in (args.platforms or []) if SLOT.retired_reason(p)]
+    if retired:
+        raise SystemExit("⛔ 已永久停发，拒绝同步建稿：%s（%s）" % (
+            ", ".join(retired),
+            "; ".join(SLOT.retired_reason(p) for p in retired)))
 
     if args.finalize:
         import yun_finalize as F
