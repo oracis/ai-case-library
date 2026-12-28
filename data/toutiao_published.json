@@ -481,5 +481,12 @@
     "evidence": "send_existing_draft",
     "verified_at": "2026-12-27 11:21",
     "gid": "7723817986448048676"
+  },
+  {
+    "id": "demopolish",
+    "at": "2026-12-28 21:40",
+    "evidence": "api_send_readback_after_review",
+    "verified_at": "2026-12-28 21:57",
+    "gid": "7724349330454348326"
   }
 ]

@@ -1266,9 +1266,12 @@ class TestHeadlessGuard(unittest.TestCase):
 
     def test_guard_reads_ua_not_env_var(self):
         # 不看 CHROME_HEADED：设了变量但 Chrome 仍是 headless 时会假成功
-        src = inspect.getsource(tp.grab_anti_token)
-        self.assertIn("HeadlessChrome", src)
-        self.assertIn("userAgent", src)
+        # 2026-12-28：UA 判据抽到 `_ua_headless`，grab_anti_token 必须走它
+        helper = inspect.getsource(tp._ua_headless)
+        caller = inspect.getsource(tp.grab_anti_token)
+        self.assertIn("HeadlessChrome", helper)
+        self.assertIn("userAgent", helper)
+        self.assertIn("_ua_headless", caller)
 
 
 class CoverImageShot(unittest.TestCase):

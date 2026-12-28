@@ -872,7 +872,10 @@ def mark_auditing(cid, evidence=""):
             "title": "",
             "draft_id": "",
             "attempt": 0,
-            "published_at": time.strftime("%Y-%m-%d %H:%M"),
+            # 红线 #19：published_at 只属 published 行。upsert_post 缺省会补 now，
+            # 所以必须显式给 None（2026-12-28 demopolish：auditing 行带 published_at，
+            # 被按日统计当成「今天已发」）。
+            "published_at": None,
             "updated_at": time.strftime("%Y-%m-%d %H:%M"),
             "note": evidence or "",
         })
@@ -935,6 +938,35 @@ def _check_login(cdp):
     if "/auth/page/login" in href or "login" in href.lower():
         raise SystemExit(LOGIN_HINT)
     return href
+
+
+def _ua_headless(cdp):
+    """当前 Chrome 是否 headless（UA 含 HeadlessChrome）。UA 读不到按「非无头」返回 False。"""
+    try:
+        ua = str(cdp.eval("navigator.userAgent") or "")
+    except Exception:                                    # noqa: BLE001
+        ua = ""
+    return "HeadlessChrome" in ua
+
+
+def _refuse_headless(cdp, what="写操作"):
+    """头条写操作在 headless 下**不会落库**（2026-12-28 demopolish 复盘）。
+
+    实测（当天 17:07）：headless 里填标题/正文、点「发布文章」全部「成功」，
+    但平台侧作品管理四态筛选 + 草稿箱全都没有这篇；随后 API 通道也取不到
+    `tt-anti-token`（服务端不认 headless 的指纹，写操作恒 7050）。
+    有头重启后同一篇立刻发成功。所以这里只认实测 UA（不信环境变量），
+    无头就直接拒，**不填、不点、不写 auditing**，免得再留下一行假「待审」。
+
+    返回 True 表示已拒（调用方 return False）。
+    """
+    if not _ua_headless(cdp):
+        return False
+    print("    ✗ Chrome 是 headless（UA 含 HeadlessChrome）：头条%s在无头下不会落库"
+          "（2026-12-28 demopolish 实测：点完发布，平台四态 + 草稿箱全无记录）" % what)
+    print("      ⇒ 本次不填不点、不写台账；先有头重启："
+          "python scripts/_launch_9223.py --hold 28800")
+    return True
 
 
 def _focus_and_type(cdp, sel, text):
@@ -1626,10 +1658,13 @@ def _settle_ui_publish(cdp, c, title):
         return False
 
     # ---------- ③ 两侧都没有 ----------
-    print("    ⚠ 已发表列表与草稿箱都没见到这篇 ⇒ 多半进了审核队列")
-    print("      台账记 auditing（**不算已发表**，但会挡住重发）；"
-          "过几分钟跑 tt_probe_published.py 复核")
-    mark_auditing(cid, "ui_publish_unverified:已发表列表/草稿箱双读均未命中")
+    print("    ⚠ 已发表列表（itemStatus=20）与草稿箱都没见到这篇")
+    print("      ⇒ 只能算「提交未证实」：可能还在审核，也可能根本没落库"
+          "（2026-12-28 headless 实测平台四态全无记录），**不算已发表**")
+    print("      台账记 auditing 占号（挡住重发、不写 published_at）；"
+          "稍后跑 tt_probe_published.py 复核")
+    mark_auditing(cid, "ui_publish_unverified:已发表列表(itemStatus=20)/"
+                       "草稿箱双读均未命中（未证实落库，非确认审核中）")
     return False
 
 
@@ -1663,6 +1698,10 @@ def publish_one(c, dry=False, yes=False, cover=True):
     cdp, t = _open(TT_EDITOR, wait=10)
     try:
         _check_login(cdp)
+        # 2026-12-28：headless 下本函数所有写步骤（自动存稿/封面/点发布）
+        # 都不落库且不报错 ⇒ 写操作必须先拒，连填都不填（不写假 auditing）。
+        if not dry and _refuse_headless(cdp, "发布/存稿"):
+            return False
         if dry:
             # 头条是**边填边自动存草稿**的：只要往编辑器打了字（哪怕随后清空），
             # 草稿箱里就会留下一条带标题的草稿（实测：两次 dry 试封面 = 两条重复）。
@@ -1855,19 +1894,25 @@ def publish_api_one(c, cdp=None, anti_token=None, verify=True, with_cover=True,
             #   把后续 publish 顶进风控**（2026-10-17 实测）⇒ 批量调用方
             #   应传 verify=False，改为**整批存完统一核对一次**。
             if send:
-                # 发表走的是「已发表」列表核对；草稿箱里此刻还没有这篇
+                # 发表走的是「已发表」列表核对（只认 itemStatus==20）；草稿箱此刻没这篇
                 try:
                     arts = fetch_published_articles(box, max_page=2) or []
                     hit = [a for a in arts
                            if (a.get("title") or "").strip() == meta["title"].strip()]
-                    if not hit:
-                        print("    ✗ 回读校验失败：已发表列表里没有这篇"
-                              "（可能还在审核队列）⇒ 不写台账")
-                        return None
-                    print("    回读校验：✓ 已发表列表命中")
                 except Exception as e:                       # noqa: BLE001
-                    print("    [warn] 已发表列表回读异常（%s），按 code:0 记"
-                          % str(e)[:60])
+                    print("    [warn] 已发表列表回读异常：%s" % str(e)[:60])
+                    hit = []
+                if not hit:
+                    # 🚨 2026-12-28：提交拿到 pgc_id ≠ 已发表。文章列表会把
+                    #   审核中的稿（itemStatus=10）也吐出来，过滤后不在列表
+                    #   ⇒ 只能记 auditing 占号（不带 published_at），不能算已发。
+                    print("    ✗ 回读未命中 itemStatus=20（可能审核中/未落库）"
+                          " ⇒ 记 auditing 占号，不算已发表（pgc_id=%s）" % pgcid)
+                    mark_auditing(c["id"],
+                                  "api_send_pending:pgc_id=%s 未过审/未见于"
+                                  "itemStatus=20 列表，待公开页回读复核" % pgcid)
+                    return None
+                print("    回读校验：✓ 已发表列表命中（itemStatus=20）")
             else:
                 try:
                     raw = fetch_draft_api_raw(box) or []
@@ -3565,7 +3610,8 @@ def _extract_article_gid(item):
         ac = item.get("assembleCell") or {}
         ic = ac.get("itemCell") or {}
         ab = ic.get("articleBase") or {}
-        for v in (ab.get("gid"), ab.get("item_id"), ab.get("id"),
+        for v in (ab.get("gidStr"), ab.get("groupID"),
+                  ab.get("gid"), ab.get("item_id"), ab.get("id"),
                   ic.get("gid"), ic.get("item_id"), ac.get("gid"),
                   item.get("gid"), item.get("item_id")):
             if v not in (None, "", 0, "0"):
@@ -3575,12 +3621,42 @@ def _extract_article_gid(item):
     return ""
 
 
+def _extract_article_status(it):
+    """取文章列表 item 的 `itemStatus`。实测：20=已发布，10=审核中（2026-12-28）。"""
+    try:
+        ac = it.get("assembleCell") or {}
+        ic = ac.get("itemCell") or {}
+        ab = ic.get("articleBase") or {}
+        v = ab.get("itemStatus")
+        return int(v) if v is not None else None
+    except Exception:                                  # noqa: BLE001
+        return None
+
+
+def _article_is_published(it):
+    """只有 `itemStatus==20` 才算已发表。
+
+    🚨 2026-12-28 事故：文章列表接口（`mp_provider/v1`）**同时返回审核中的稿**，
+      它们的 `itemStatus=10 / visibilityLevel=0`、公开页 302 回首页。旧实现
+      不看 itemStatus，命中就报「已发表列表命中」⇒ 把还在审的稿记成
+      `published`（当天 demopolish 21:40 API 提交后即被误记，21:57 过审
+      公开页可读后才算真发）。`itemStatus` 缺省（老接口/测试桩）按已发表兼容。
+    """
+    st = _extract_article_status(it)
+    return st is None or st == 20
+
+
 def fetch_published_articles(cdp, max_page=5):
     """已发布图文列表（文章 tab 的 API 版，2026-10-16 P1 实证）。
 
-    走 _article_api_url + 浏览器导航式读取，返回 `[{title, url, gid}]`；
+    走 _article_api_url + 浏览器导航式读取，返回 `[{title, url, gid, status}]`；
     失败/空返回 []（上层可退 UI 两页收集）。`gid` 尽力而为，取不到是 `""`
     （见 `_extract_article_gid`），别把它当判据。
+
+    ⚠ **只收 `itemStatus==20`（已发布）**：同一接口会把审核中的稿（`itemStatus=10`）
+      排在最前面，未过审不算已发表（2026-12-28 demopolish 事故，见
+      `_article_is_published`）。需要看审核中的原始列表走 `published_index` 或
+      直接读接口。
 
     实测：本号 20 条（has_more 第 2 页即 false），与 UI 版逐条一致。
     """
@@ -3622,9 +3698,10 @@ def fetch_published_articles(cdp, max_page=5):
             data = d.get("data") or []
             for it in data:
                 t = _extract_article_title(it)
-                if t:
+                if t and _article_is_published(it):
                     out.append({"title": t, "url": "",
-                                "gid": _extract_article_gid(it)})
+                                "gid": _extract_article_gid(it),
+                                "status": _extract_article_status(it)})
             if not d.get("has_more") or not data:
                 break
     finally:
@@ -3941,15 +4018,10 @@ def grab_anti_token(cdp, attempts=4, per_attempt=25, page=None):
     #    凭证服务端不认 —— 与代码构造无关，换有头就好。
     # ⇒ 这里**实测 UA**再决定，不看 `CHROME_HEADED` 环境变量：变量会说谎
     #    （设了变量但 Chrome 仍是 headless 时，以前就会一路假成功）。
-    try:
-        ua = str(cdp.eval("navigator.userAgent") or "")
-    except Exception:                                        # noqa: BLE001
-        ua = ""
-    if "HeadlessChrome" in ua:
+    if _ua_headless(cdp):
         print("    [✗] Chrome 是 headless（UA 含 HeadlessChrome）："
               "它生成的 tt-anti-token 服务端不认，写操作恒 7050")
-        print("        ⇒ 有头重启：CHROME_HEADED=1 python "
-              "scripts/_launch_9223.py --hold 28800")
+        print("        ⇒ 有头重启：python scripts/_launch_9223.py --hold 28800")
         return None
     # ⚠ 自动保存**不一定每次都触发**（实测约 40% 抓不到：可能是页面刚挂载
     #   时序问题、或标题框还没就绪、或那次保存被 argus 挡了没发出去）。
@@ -4573,6 +4645,10 @@ def published_index(cdp, max_page=3):
                         .get("articleBase") or {})
                 t = (base.get("title") or "").strip()
                 g = base.get("gidStr") or base.get("groupID")
+                # 只收 itemStatus==20：审核中(10)也在这张列表里，但不算已发表
+                # （2026-12-28 demopolish 事故，见 _article_is_published）。
+                if not _article_is_published(it):
+                    continue
                 if t and g:
                     out[t] = str(g)
             if not d.get("has_more"):

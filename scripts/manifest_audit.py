@@ -12,7 +12,7 @@ manifest 里根本没有，等于换台机器就丢 —— 当天靠人手工补
   · db 中 `state ∈ {published, auditing, 审核中}` 的每条 (case_id, platform)，
     manifest 必须有同名平台条目；
   · auditing 行**不许**写 `published_at`（红线 #19：它只属 published 行）——
-    manifest 侧若写了，一并报出来；
+    db 侧或 manifest 侧任一处写了，一并报出来（2026-12-28 起两侧都查）；
   · db 的 published_at 与 manifest 的 published_at 若不一致，报 drift。
 
 口径与边界：
@@ -93,9 +93,17 @@ def audit(db_path=DB_PATH, manifest_path=MANIFEST, since=""):
                                       "state": state, "at": published_at or updated_at})
             continue
         m_pt = (node.get("published_at") or "").strip()
-        if state in ("auditing", "审核中") and m_pt:
-            report["pt_on_auditing"].append({"case_id": case_id, "platform": plat,
-                                             "published_at": m_pt})
+        if state in ("auditing", "审核中"):
+            # 红线 #19：auditing 行不许带 published_at（db 与 manifest 两侧都查）。
+            # 2026-12-28 demopolish：toutiao mark_auditing 误写 published_at，db 带
+            # 时间戳被按日统计当成「今天已发」；此前这里只看 manifest 侧漏掉了。
+            db_pt = (published_at or "").strip()
+            if db_pt or m_pt:
+                report["pt_on_auditing"].append({
+                    "case_id": case_id, "platform": plat,
+                    "published_at": m_pt or db_pt,
+                    "db_published_at": db_pt,
+                    "manifest_published_at": m_pt})
         if (published_at or "").strip() and m_pt and published_at[:16] != m_pt[:16]:
             report["pt_drift"].append({"case_id": case_id, "platform": plat,
                                        "db": published_at, "manifest": m_pt})
