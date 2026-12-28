@@ -2552,6 +2552,13 @@
       "title": "六边形战棋怎么算：读韦诺之战的地形规则",
       "url": "https://developer.aliyun.com/article/1792618"
     },
+    "bilibili": {
+      "at": "2026-12-28 17:32 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-28 17:32",
+      "remote_id": "54597443",
+      "state": "published",
+      "title": "The Battle for Wesnoth，开源战棋老兵"
+    },
     "bilibili2": {
       "at": "2026-11-21 09:13",
       "attempt": 0,
@@ -2712,6 +2719,15 @@
       "remote_id": "54569746",
       "state": "published",
       "title": "Veloren，用 Rust 拆分客户端与服务器体素 RPG"
+    }
+  },
+  "ext-ep-022-openxcom": {
+    "bilibili2": {
+      "at": "2026-12-28 17:31 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-28 17:31",
+      "remote_id": "54597416",
+      "state": "published",
+      "title": "OpenXcom：用 C++ 复刻初代 X-COM"
     }
   },
   "ext-top-arcade-78": {

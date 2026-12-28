@@ -99,5 +99,13 @@
     "title": "Veloren，用 Rust 拆分客户端与服务器体素 RPG",
     "summary": "Rust 工作区按共享 ECS、QUIC 协议层、wgpu 客户端与独立世界生成拆分，提供单人内嵌服务与构建 profile 分层。",
     "xhs_title": "Veloren：体素 RPG 的 Rust 架构"
+  },
+  "ext-ep-022-openxcom": {
+    "summary": "初代《X-COM》系列的开源 C++ 重写，user/config/data 三层目录与目录式 mod 加载，原版资源需自备。",
+    "title": "OpenXcom，用 C++ 复刻 X-COM 战略游戏"
+  },
+  "ext-ep-023-thehumanbox": {
+    "summary": "浏览器里的 Rust 文明沙盒：12 个 domain 与 adapters、Q 学习带四步回溯、粗粒度时间只算醒着的人、5000× 用 256 tick 大步。",
+    "title": "The Human Box，用 Rust 写一场文明模拟"
   }
 }

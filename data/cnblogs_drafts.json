@@ -544,5 +544,19 @@
     "url": "https://www.cnblogs.com/thing-explainer/p/24090545",
     "status": "published",
     "ts": "2026-12-27 11:36:44"
+  },
+  "ext-ep-022-openxcom": {
+    "post_id": "24101794",
+    "title": "OpenXcom，用 C++ 复刻 X-COM 战略游戏",
+    "url": "https://www.cnblogs.com/thing-explainer/p/24101794",
+    "status": "published",
+    "ts": "2026-12-28 17:22:33"
+  },
+  "pet-plus-us": {
+    "post_id": "24102779",
+    "title": "读 Pet Plus Us：AI 生成宠物与主人个性化肖像 的形态与边界",
+    "url": "https://www.cnblogs.com/thing-explainer/p/24102779",
+    "status": "published",
+    "ts": "2026-12-28 19:53:07"
   }
 }

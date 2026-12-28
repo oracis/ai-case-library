@@ -305,6 +305,11 @@
     "case_id": "clawbox",
     "kind": "ai",
     "at": "2026-12-26 16:25"
+   },
+   {
+    "case_id": "ext-ep-010-cataclysm-dark-days-ahead",
+    "kind": "game",
+    "at": "2026-12-28 20:44"
    }
   ],
   "bilibili": [
@@ -455,6 +460,11 @@
     "case_id": "ext-ep-013-0-a-d",
     "kind": "game",
     "at": "2026-12-26 13:51"
+   },
+   {
+    "case_id": "ext-ep-014-the-battle-for-wesnoth",
+    "kind": "game",
+    "at": "2026-12-28 16:58"
    }
   ],
   "cnblogs": [
