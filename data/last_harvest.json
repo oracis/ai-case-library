@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-27 06:46:29",
-  "added": 50,
+  "ran_at": "2026-12-28 07:37:43",
+  "added": 51,
   "by_source": {
-    "hn": 42,
-    "trustmrr": 8
+    "hn": 45,
+    "trustmrr": 6
   },
   "inbox_total": 400,
-  "archived_this_run": 50,
-  "archive_total": 4452,
+  "archived_this_run": 51,
+  "archive_total": 4503,
   "top": [
     {
-      "name": "Move",
-      "headline": "MRR $158，TrustMRR 第 7135 名",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/frommove"
-    },
-    {
-      "name": "BULKR",
-      "headline": "MRR $1,544，TrustMRR 第 1734 名",
+      "name": "FAIO - Fitness All In One",
+      "headline": "MRR $980，TrustMRR 第 503 名",
       "heat": 0,
       "category": "Health & Fitness",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/bulkr"
+      "url": "https://trustmrr.com/startup/faio"
     },
     {
-      "name": "figoca",
-      "headline": "近 30 天收入 $625",
+      "name": "FitLyb",
+      "headline": "MRR $159，TrustMRR 第 3778 名",
       "heat": 0,
-      "category": "电商",
+      "category": "Health & Fitness",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/figoca"
+      "url": "https://trustmrr.com/startup/fitlyb"
     },
     {
-      "name": "Lightswind UI",
-      "headline": "近 30 天收入 $221",
+      "name": "Hey Taby!",
+      "headline": "近 30 天收入 $692",
       "heat": 0,
-      "category": "开发者工具",
+      "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/lightswind-ui"
+      "url": "https://trustmrr.com/startup/hey-taby"
     },
     {
-      "name": "An ESP32 Car Gauge",
-      "headline": "未获取",
-      "heat": 45,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/zhengnanli/round-gauge"
+      "name": "highsfield.com",
+      "headline": "近 30 天收入 $194",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/highsfield-com"
     },
     {
-      "name": "WholeChip",
-      "headline": "未获取",
-      "heat": 19,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/RavenscarAI/WholeChip"
+      "name": "HypeDesk",
+      "headline": "近 30 天收入 $147",
+      "heat": 0,
+      "category": "营销工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/hypedesk"
     },
     {
-      "name": "Kite",
+      "name": "Civilization IV for Apple Silicon",
       "headline": "未获取",
-      "heat": 5,
+      "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://github.com/addisonhuddy/kite"
+      "url": "https://github.com/rib3ye/civ4-mac"
     },
     {
-      "name": "Inside 1900 Chips",
+      "name": "Trump says US Military launched precision strike against Cuba",
       "headline": "未获取",
-      "heat": 4,
+      "heat": 14,
       "category": "未分类",
       "source": "hn",
-      "url": "https://chipsimulator.vercel.app/#/archive"
+      "url": "https://www.reuters.com/world/americas/trump-says-us-military-launched-precision-strike-against-cuba-2026-12-28/"
+    },
+    {
+      "name": "Multiplayer ADE for Teams Alignment",
+      "headline": "未获取",
+      "heat": 13,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://chord.xerus.ai"
     }
   ]
 }
