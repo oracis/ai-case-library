@@ -2936,3 +2936,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **补稿与案例专属封面**：两朵云无稿按红线 #7 新写 `changelogfy` 厚稿（腾讯云 3743 字、阿里云 3659 字），腾讯云 `tcpromo` 闸 6 处商业话术确定性清洗后归零；B站二号 `flowy` 由 1011 字薄稿扩到 3662 可见字并删 TrustMRR 元叙述句；AI Baby Generator / Insect Bite ID / Flowy 三张封面由 ImageGen 文生图产出，经 `_oneoff/scale_preview.py` 缩到 1920×1097（B站二号再缩 960 宽 981KB 解决 `upcover` 卡死），`is_placeholder_cover` 全 False；App Store 重定向与 TrustMRR 超时使纯截图路线不可用。
 - **关键处置**：① 小红书 `homy` 被 10-14 历史假 `draft` 行误拦，远端草稿箱实测 0 ⇒ 单条 UPDATE `state=deleted` 放行，发完再单条 UPDATE 回 `published`（`_STATE_RANK` 把 deleted 当终态，upsert 不改 state）；② 头条 UI 通道只到预览步且留同题与探针草稿，改有头 API 通道后按红线 #20 删残留并接口双回读；③ 腾讯云 `--upload` 后自身重跑闸命中「远端已有草稿」⇒ 显式 `--tc-draft`/`--al-draft` 发表；④ 51CTO 9333 两次随进程回收，重启后读 `creative-center/manager` 完成收口。
 - **验收与落账**：`ledger_mirror_check.py --apply/--check` 全表零差异（db 腾讯云 72 行）；`publish_slot --draft-gaps` 无「无稿轮空」；`check_tmp_leaks.py` `[OK]`。当日 db `published` 10 行、`auditing` 1 行（仅阿里云）。本次提交 22 项改动（data 16 + drafts 4 + out 2，含本条 CHANGELOG），无留下批；`post-commit` 自动推送并同步。
+
+### 补记（12:41，§② #5 发前 draft-gaps 口径与用法入仓，不新开号）
+
+- 用户要求「把 §② #5 提交到 git」：`.workbuddy/` 被 `.gitignore:134` 整目录忽略且从未跟踪 ⇒ `git add -f .workbuddy/memory/MEMORY.md` 仅强制纳入这一个文件（工作日志与其它记忆仍保持本地忽略）。
+- §② #5 末尾新增「发前必跑」：`publish_slot.py --draft-gaps` 命令与 `--day`/`--platform` 参数、`ledger_health --draft-gaps` 同源 `outstanding_no_draft()`、三条件判据、`✓/rc=0` 与 `✗/rc=1` 输出、缺口处置（按 #2/#7 补稿重发、否决写 `data/no_draft_waivers.json`、`--allow-same-kind` 不算轮空）；#5 原有 FIFO、三源并集、停发判据未改。
