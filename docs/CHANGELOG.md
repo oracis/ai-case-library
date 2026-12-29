@@ -2942,3 +2942,4 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - 用户要求「把 §② #5 提交到 git」：`.workbuddy/` 被 `.gitignore:134` 整目录忽略且从未跟踪 ⇒ `git add -f .workbuddy/memory/MEMORY.md` 仅强制纳入这一个文件（工作日志与其它记忆仍保持本地忽略）。
 - §② #5 末尾新增「发前必跑」：`publish_slot.py --draft-gaps` 命令与 `--day`/`--platform` 参数、`ledger_health --draft-gaps` 同源 `outstanding_no_draft()`、三条件判据、`✓/rc=0` 与 `✗/rc=1` 输出、缺口处置（按 #2/#7 补稿重发、否决写 `data/no_draft_waivers.json`、`--allow-same-kind` 不算轮空）；#5 原有 FIFO、三源并集、停发判据未改。
 - **12:45 补正（用户「让 .workbuddy 整目录一起忽略」）**：`ce04772` 强制纳入的 `.workbuddy/memory/MEMORY.md` 用 `git rm --cached` 撤回跟踪（本地文件保留，§② #5 内容仍在），`.gitignore:134` 的 `.workbuddy/` 整目录忽略规则保持不动；从此 `.workbuddy/` 121 个文件 / 29MB 全部被忽略，不再有例外。
+- **12:48 补正（用户「#5 的发前检查口径也一起改掉」）**：本地 `.workbuddy/memory/MEMORY.md` 的 §② #5 已删掉 12:29 新增的「发前必跑 + `--draft-gaps` 用法」整段，恢复为 627 字原文（保留 FIFO、三源并集、停发判据）；发前检查仍由一次性自动化 `154be734`（12-30 09:00 只读跑 `--draft-gaps` + 镜像检查）与本条 #411 记录保障。
