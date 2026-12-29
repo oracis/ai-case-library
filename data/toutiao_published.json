@@ -488,5 +488,12 @@
     "evidence": "api_send_readback_after_review",
     "verified_at": "2026-12-28 21:57",
     "gid": "7724349330454348326"
+  },
+  {
+    "id": "ext-ep-022-openxcom",
+    "at": "2026-12-29 12:11",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-29 12:11",
+    "gid": "7724573723528839689"
   }
 ]

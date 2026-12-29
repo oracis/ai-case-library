@@ -636,5 +636,14 @@
     "verified_at": "2026-12-28 17:32",
     "evidence": "editor-ui-publish",
     "note": "｜更新草稿 aid=351251（draft/add 回读校验通过）"
+  },
+  {
+    "id": "bustem",
+    "at": "2026-10-19 01:36",
+    "article_id": "54608289",
+    "title": "Bustem：帮电商品牌全网打假，找仿品、窜货、下架链接",
+    "verified_at": "2026-12-29 11:45",
+    "evidence": "editor-ui-publish",
+    "note": "｜草稿同步(2026-10-19 01:36): title 认领 aid=342372"
   }
 ]

@@ -2237,5 +2237,35 @@
   "cover": "https://case.ydtgo.top/covers/ext-ep-023-thehumanbox.png",
   "via": "cdp-9228",
   "ts": "2026-12-28 20:17:34"
+ },
+ "changelogfy-2026-12-29-1": {
+  "case": "changelogfy",
+  "title": "Changelogfy 是巴西产品反馈与路线图 Sa 的架构取舍：状态、幂等与成本（Changelogfy）",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "371524",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=371524"
+   }
+  },
+  "category": "人工智能",
+  "cover": "",
+  "via": "cdp-9228",
+  "ts": "2026-12-29 12:15:31"
+ },
+ "changelogfy-2026-12-29-2": {
+  "case": "changelogfy",
+  "title": "Changelogfy 是巴西产品反馈与路线图 Sa：负载形状怎么反过来约束架构（Changelogfy）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1784607",
+    "url": "https://developer.aliyun.com/article/new?edit=1784607#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/changelogfy.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-29 12:21:55"
  }
 }

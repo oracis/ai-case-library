@@ -428,5 +428,19 @@
     "send_reason": "已发表列表出现新记录，标题一致",
     "url": "https://mp.weixin.qq.com/s/DCQALnykSH8kWFTaD1yNLg",
     "note": "2026-12-28 20:47 删后重发（原重复 2247485252/2247485281 已于 20:39 删除，is_deleted 均 true）"
+  },
+  "ai-baby-generator": {
+    "title": "AI Baby Generator：AI Baby Generator让父母通过上传照片预测未来宝宝的样子",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-29 12:12",
+    "status": "published",
+    "appmsgid": "100001662",
+    "file": "ai-baby-generator.html",
+    "published_appmsgid": "2247485311",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ"
   }
 }
