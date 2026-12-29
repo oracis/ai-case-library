@@ -1,5 +1,8 @@
 """以 DETACHED 方式起 9223 Chrome（chrome-debug-profile），供头条/视频号等复用。
 
+默认**有头**（2026-12-28 起）：头条写操作在 headless 下不落库且不报错；
+要无头（只读场景）显式 CHROME_HEADLESS=1。
+
 ⚠ 为什么还要 --hold
 ------------------
 Chrome 虽然是 DETACHED 起的，但在「受管后台任务」里跑时，任务一结束整个进程组
@@ -41,6 +44,12 @@ def port_alive(port):
         return False
 
 
+def want_headless():
+    """9223 默认有头；只有显式 CHROME_HEADLESS=1 才无头（头条写操作必须有头）。"""
+    return str(os.environ.get("CHROME_HEADLESS", "")).strip().lower() \
+        in ("1", "true", "yes", "on")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hold", type=int, default=0,
@@ -56,7 +65,11 @@ def main():
         if chrome is None:
             print("✗ 找不到 Chrome", flush=True)
             return 1
-        launch_args = L.build_args(chrome, PROFILE, port=PORT)
+        # 2026-12-28：默认必须有头。头条写操作（存稿/发布/封面）在无头下
+        # 不落库且不报错（当天 demopolish 17:07 点发布，平台四态全无记录）。
+        # 确实要无头（只读预览等）显式 CHROME_HEADLESS=1。
+        launch_args = L.build_args(chrome, PROFILE, port=PORT,
+                                   headless=want_headless())
         print("launch: %s" % " ".join(launch_args[:4]), flush=True)
         proc = subprocess.Popen(
             launch_args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

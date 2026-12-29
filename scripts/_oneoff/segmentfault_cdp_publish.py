@@ -22,6 +22,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from cdp_core import CDP                 # noqa: E402
 import platform_style as PS              # noqa: E402
+import publish_slot as SLOT              # noqa: E402
 
 PORT = 9333
 WRITE_URL = "https://segmentfault.com/write"
@@ -78,6 +79,13 @@ def submit_result(c):
 
 
 def main():
+    # ⛔ 第二道闸（单一源 publish_slot.RETIRED_PLATFORMS）：2026-12-28 用户明确
+    # 「思否已经停了，不要再发了」。绕过 publish_one / longtail_publish 直接敲
+    # 本脚本也一律拒绝建稿与提交；恢复须用户明确解除并改单一源。
+    rs = SLOT.retired_reason("segmentfault")
+    if rs:
+        raise SystemExit("⛔ 思否（segmentfault）已永久停发（%s）⇒ 不建稿、不提交"
+                         % rs)
     import json
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)

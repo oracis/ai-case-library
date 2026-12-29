@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-28 07:37:43",
-  "added": 51,
+  "ran_at": "2026-12-29 07:50:07",
+  "added": 59,
   "by_source": {
     "hn": 45,
-    "trustmrr": 6
+    "trustmrr": 14
   },
   "inbox_total": 400,
-  "archived_this_run": 51,
-  "archive_total": 4503,
+  "archived_this_run": 59,
+  "archive_total": 4562,
   "top": [
     {
-      "name": "FAIO - Fitness All In One",
-      "headline": "MRR $980，TrustMRR 第 503 名",
-      "heat": 0,
-      "category": "Health & Fitness",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/faio"
-    },
-    {
-      "name": "FitLyb",
-      "headline": "MRR $159，TrustMRR 第 3778 名",
-      "heat": 0,
-      "category": "Health & Fitness",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/fitlyb"
-    },
-    {
-      "name": "Hey Taby!",
-      "headline": "近 30 天收入 $692",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/hey-taby"
-    },
-    {
-      "name": "highsfield.com",
-      "headline": "近 30 天收入 $194",
+      "name": "The Anti Job Board",
+      "headline": "MRR $24,661，TrustMRR 第 1328 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/highsfield-com"
+      "url": "https://trustmrr.com/startup/the-anti-job-board-1"
     },
     {
-      "name": "HypeDesk",
-      "headline": "近 30 天收入 $147",
+      "name": "Cardentify",
+      "headline": "MRR $536，TrustMRR 第 2521 名",
+      "heat": 0,
+      "category": "移动应用",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/cardentify-1"
+    },
+    {
+      "name": "LooksIQ",
+      "headline": "MRR $1,148，TrustMRR 第 3519 名",
+      "heat": 0,
+      "category": "移动应用",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/looksiq"
+    },
+    {
+      "name": "Apex Longevity",
+      "headline": "MRR $65,471，TrustMRR 第 36 名",
+      "heat": 0,
+      "category": "未分类",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/apex-longevity"
+    },
+    {
+      "name": "NexusUI",
+      "headline": "近 30 天收入 $530",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/anonymous-startup-79"
+    },
+    {
+      "name": "LaunchDirectories.com",
+      "headline": "近 30 天收入 $2,249",
       "heat": 0,
       "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/hypedesk"
+      "url": "https://trustmrr.com/startup/launchdirectories"
     },
     {
-      "name": "Civilization IV for Apple Silicon",
-      "headline": "未获取",
-      "heat": 1,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://github.com/rib3ye/civ4-mac"
+      "name": "Captapi",
+      "headline": "近 30 天收入 $964",
+      "heat": 0,
+      "category": "开发者工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/captapi"
     },
     {
-      "name": "Trump says US Military launched precision strike against Cuba",
-      "headline": "未获取",
-      "heat": 14,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://www.reuters.com/world/americas/trump-says-us-military-launched-precision-strike-against-cuba-2026-12-28/"
-    },
-    {
-      "name": "Multiplayer ADE for Teams Alignment",
-      "headline": "未获取",
-      "heat": 13,
-      "category": "未分类",
-      "source": "hn",
-      "url": "https://chord.xerus.ai"
+      "name": "Kelbra",
+      "headline": "累计收入 $6（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "企业服务",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/kelbra"
     }
   ]
 }

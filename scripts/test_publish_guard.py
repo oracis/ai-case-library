@@ -397,7 +397,8 @@ class Dedupe(unittest.TestCase):
         else:
             os.environ["LEDGER_DB"] = self._env
         db.close_conn()
-        for f in (self.db_path, self.sync_path):
+        for f in (self.db_path, self.sync_path,
+                  os.path.join(self.tmp, "wechat_standalone.json")):
             if os.path.isfile(f):
                 os.remove(f)
         os.rmdir(self.tmp)
@@ -410,6 +411,11 @@ class Dedupe(unittest.TestCase):
                    "2026-11-04 20:00"))
         c.commit()
         c.close()
+
+    def _standalone(self, rows):
+        with open(os.path.join(self.tmp, "wechat_standalone.json"),
+                  "w", encoding="utf-8") as f:
+            json.dump(rows, f, ensure_ascii=False)
 
     def _sync(self, rows):
         with open(self.sync_path, "w", encoding="utf-8") as f:
@@ -499,6 +505,40 @@ class Dedupe(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertEqual(r["level"], "json")
         self.assertIn("2 个建稿批次", r["detail"])
+
+    def test_wechat_standalone_published_blocked(self):
+        """公众号独立稿台账里 published 的 case 也不许再发（三源并集判据）。
+
+        2026-12-28 事故：12-25 的 ep-010 扫码成功后补账只写了
+        `wechat_standalone.json`（DB 与 wechat_published 都没有）⇒
+        `--new` 档期路径的 dedupe 闸没看见它，重发了一篇同题。
+        认亲要归一（standalone 记 `ep-010-x`，发布链路是 `ext-ep-010-x`）。
+        """
+        self._standalone({"ep-010-cataclysm-dark-days-ahead": {
+            "status": "published", "published_appmsgid": "2247485252",
+            "published_at": "2026-12-25 12:51"}})
+        for cid in ("ext-ep-010-cataclysm-dark-days-ahead",
+                    "ep-010-cataclysm-dark-days-ahead"):
+            r = G.check_dupe("wechat", cid, data_dir=self.tmp)
+            self.assertFalse(r["ok"], cid)
+            self.assertEqual(r["level"], "published")
+            self.assertIn("wechat_standalone", r["detail"])
+            self.assertIn("2247485252", r["detail"])
+        # 别的平台不吃这本账（dedupe 的 wechat 专属源）
+        self.assertTrue(G.check_dupe(
+            "csdn", "ext-ep-010-cataclysm-dark-days-ahead",
+            data_dir=self.tmp)["ok"])
+
+    def test_wechat_standalone_draft_not_blocking(self):
+        """standalone 里 draft / deleted 不算已发，不该被这条新源拦。"""
+        self._standalone({
+            "ep-011-x": {"status": "draft"},
+            "ep-012-y": {"status": "deleted", "published_appmsgid": "2247485000"},
+        })
+        self.assertTrue(G.check_dupe("wechat", "ext-ep-011-x",
+                                     data_dir=self.tmp)["ok"])
+        self.assertTrue(G.check_dupe("wechat", "ext-ep-012-y",
+                                     data_dir=self.tmp)["ok"])
 
     def test_force_only_bypasses_dedupe(self):
         self._add("chessigma", "csdn", "published", remote_id="1")

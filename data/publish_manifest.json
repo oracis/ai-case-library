@@ -789,12 +789,13 @@
   },
   "bustem": {
     "bilibili": {
-      "at": "2026-10-19 01:36",
+      "at": "2026-12-29 11:45 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342372",
       "note": "｜草稿同步(2026-10-19 01:36): title 认领 aid=342372",
-      "remote_id": "342372",
-      "state": "draft_saved",
+      "published_at": "2026-12-29 11:45",
+      "remote_id": "54608289",
+      "state": "published",
       "title": "Bustem：帮电商品牌全网打假，找仿品、窜货、下架链接",
       "url": ""
     },
@@ -2552,6 +2553,13 @@
       "title": "六边形战棋怎么算：读韦诺之战的地形规则",
       "url": "https://developer.aliyun.com/article/1792618"
     },
+    "bilibili": {
+      "at": "2026-12-28 17:32 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-28 17:32",
+      "remote_id": "54597443",
+      "state": "published",
+      "title": "The Battle for Wesnoth，开源战棋老兵"
+    },
     "bilibili2": {
       "at": "2026-11-21 09:13",
       "attempt": 0,
@@ -2714,6 +2722,15 @@
       "title": "Veloren，用 Rust 拆分客户端与服务器体素 RPG"
     }
   },
+  "ext-ep-022-openxcom": {
+    "bilibili2": {
+      "at": "2026-12-28 17:31 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-28 17:31",
+      "remote_id": "54597416",
+      "state": "published",
+      "title": "OpenXcom：用 C++ 复刻初代 X-COM"
+    }
+  },
   "ext-top-arcade-78": {
     "bilibili2": {
       "at": "2026-12-06 17:52 草稿箱→发布（send-draft）",
@@ -2860,6 +2877,15 @@
       "title": "一个被 YC 拒绝的邮件工具：靠「一口价 + 无限发」做成了大生意",
       "updated_at": "2026-11-05 13:40:37",
       "url": "https://zhuanlan.zhihu.com/p/2098799999773570136"
+    }
+  },
+  "flowy": {
+    "bilibili2": {
+      "at": "2026-12-29 12:21 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-29 12:21",
+      "remote_id": "54608815",
+      "state": "published",
+      "title": "Flowy 怎么用 AI 对话帮用户管理情绪并持续获客？"
     }
   },
   "genius-ai": {

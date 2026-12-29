@@ -1042,5 +1042,51 @@
   "__community__1778900": {
     "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_0a0ef70f1c0343f6ada702282644780f.png",
     "updated": "2026-12-27 11:43:02"
+  },
+  "ext-ep-022-openxcom": {
+    "title": "OpenXcom，用 C++ 复刻 X-COM 战略游戏",
+    "tc_draft": "371081",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-28 17:24",
+    "updated": "2026-12-28 19:45:33",
+    "tc_article": "2823678",
+    "al_draft": "1782447",
+    "al_state": "draft",
+    "al_state_at": "2026-12-28 19:45"
+  },
+  "__community__1782447": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_97f1a62d01f14e04b3e61cc6faa494f0.png",
+    "updated": "2026-12-28 19:47:33"
+  },
+  "augora-ai": {
+    "title": "服务端回传怎么补回 Meta 广告丢失的转化数据",
+    "tc_draft": "371175",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-28 20:00",
+    "updated": "2026-12-28 20:02:54",
+    "tc_article": "2823797"
+  },
+  "ext-ep-023-thehumanbox": {
+    "title": "The Human Box，用 Rust 写一场文明模拟",
+    "tc_draft": "371189",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-28 20:17",
+    "updated": "2026-12-28 20:20:01",
+    "tc_article": "2823806"
+  },
+  "changelogfy": {
+    "title": "Changelogfy 是巴西产品反馈与路线图 Sa：负载形状怎么反过来约束架构（Changelogfy）",
+    "tc_draft": "371524",
+    "tc_state": "published",
+    "tc_state_at": "2026-12-29 12:15",
+    "updated": "2026-12-29 12:21:55",
+    "tc_article": "2824351",
+    "al_draft": "1784607",
+    "al_state": "draft",
+    "al_state_at": "2026-12-29 12:21"
+  },
+  "__community__1784607": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_d8c73227bca044ebbe65417803b22ff5.png",
+    "updated": "2026-12-29 12:22:19"
   }
 }

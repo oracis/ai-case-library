@@ -83,13 +83,27 @@ PLATFORMS = [
 # 不删平台登记、不挡手动 `--platform oschina`（过审后仍可单点补发）。
 PAUSED_PLATFORMS = frozenset({"oschina"})
 
+# 永久停发（2026-12-28 用户明确「思否已经停了，不要再发了，把这条记住」）：
+# 比 PAUSED 硬一整级——自动排期永不选，显式 `--platform segmentfault`、
+# 长尾薄封装 longtail_publish、CDP 脚本、sync_longtail 一律拒绝，不留绕过口。
+# 恢复须改这里（单一源），不要在各脚本里各自判断。
+RETIRED_PLATFORMS = {
+    "segmentfault": "2026-12-28 用户明确：思否已停，不再发布",
+}
+
+
+def retired_reason(platform):
+    """已永久停发就返回停发说明，否则 None。"""
+    return RETIRED_PLATFORMS.get(platform)
+
 
 def scheduled_platforms(platforms=None):
     """自动排期平台清单；显式指定 platforms 时按其返回（含暂缓平台，供手动查询/补发）。"""
     if platforms:
         want = set(platforms)
         return [(k, cn) for k, cn in PLATFORMS if k in want]
-    return [(k, cn) for k, cn in PLATFORMS if k not in PAUSED_PLATFORMS]
+    return [(k, cn) for k, cn in PLATFORMS
+            if k not in PAUSED_PLATFORMS and k not in RETIRED_PLATFORMS]
 
 
 # 单日发布上限。带「实测」的来自被平台挡过的真实报错，其余是保守值。
@@ -180,30 +194,38 @@ def _kind_log():
 # 口径：只收**真的发出去了**的记录，草稿不算（草稿不是「发过这一类」）。
 
 def _rows_wechat():
-    """公众号：优先从 SQLite ledger 读 platform='wechat' state='published'。"""
+    """公众号已发记录 = DB published ∪ wechat_published.json ∪ wechat_standalone.json。
+
+    ⚠ 三源并集，不能「DB 有就 return」（2026-12-28 事故）：12-25 的
+      `ep-010` 扫码成功后补账只写了独立稿台账 `wechat_standalone.json`，
+      DB 的 `platform_posts` 与 `wechat_published.json` 都没有它 ⇒ 旧写法
+      「DB 有记录就早退」看不见这本账，把已发的 `ep-010` 又列成档期候选
+      重发了一篇（同题两篇在线）。已发判据必须与 FIFO 的
+      `fifo_dedupe.published_case_ids('wechat')` 同日径：三源并集，只收
+      status=published（draft/deleted 不算「发过这一类」）。
+    """
+    out = []
     conn = db.get_conn()
     try:
-        posts = db.get_posts_by_platform(conn, "wechat", state="published")
-        if posts:
-            out = []
-            for p in posts:
-                at = p.get("published_at") or p.get("updated_at") or ""
-                if at:
-                    out.append((str(at), p["case_id"]))
-            return out
+        for p in (db.get_posts_by_platform(conn, "wechat", state="published") or []):
+            at = p.get("published_at") or p.get("updated_at") or ""
+            if at:
+                out.append((str(at), p["case_id"]))
     except Exception:                                   # noqa: BLE001
         pass
     finally:
         db.close_conn()
-    # fallback：从 JSON 读（迁移期兼容旧数据）
-    d = _load("wechat_published.json") or {}
-    out = []
-    for cid, v in d.items():
-        if not isinstance(v, dict):
-            continue
-        at = v.get("verified_at") or v.get("published_at") or ""
-        if at:
-            out.append((str(at), cid))
+    # JSON 两本：订阅号常规台账 + 旧「游戏厅」独立稿台账（都只收 published）
+    for name in ("wechat_published.json", "wechat_standalone.json"):
+        d = _load(name) or {}
+        for cid, v in d.items():
+            if not isinstance(v, dict):
+                continue
+            if str(v.get("status") or "").strip() != "published":
+                continue
+            at = v.get("verified_at") or v.get("published_at") or ""
+            if at:
+                out.append((str(at), cid))
     return out
 
 
@@ -714,6 +736,12 @@ def decide(platform, day=None, allow_same_kind=False):
         "today_kinds": sorted({kind_of(cid) for _, cid in todays}),
         "last": {"at": last[0], "case_id": last[1], "kind": kind_of(last[1])} if last else None,
     }
+
+    # 永久停发优先于一切：不计数、不选稿、不看配额
+    rs = retired_reason(platform)
+    if rs:
+        out.update(kind=None, retired=rs, reason="已永久停发：%s" % rs)
+        return out
 
     # 冻结优先于配额：冻结期内不计数、不选稿，直接判「不发」
     fz = frozen_until(platform, day)

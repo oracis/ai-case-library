@@ -185,6 +185,10 @@ def pull_published(max_page=6):
                 title = (base.get("title") or "").strip()
                 if not title:
                     continue
+                # 文章列表也吐审核中的稿（itemStatus=10），不算已发表
+                # （2026-12-28 demopolish 事故；只收 20=已发布）。
+                if base.get("itemStatus") not in (None, 20):
+                    continue
                 out.append({"title": title,
                             "gid": str(base.get("gidStr") or ""),
                             "status": base.get("itemStatus")})

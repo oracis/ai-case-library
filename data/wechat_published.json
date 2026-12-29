@@ -969,5 +969,26 @@
     "published_appmsgid": "2247485269",
     "url": "https://mp.weixin.qq.com/s/GayP9yGPCSNF0mWpJF1fuw",
     "sync_note": "12-27 扫码发布成功（发布模式）；已发表列表 appmsgid=2247485269；公开页 3324 字 / 编辑器残留 0"
+  },
+  "ext-ep-010-cataclysm-dark-days-ahead": {
+    "title": "CDDA，末日丧尸生存 Roguelike",
+    "status": "published",
+    "published_at": "2026-12-28 20:47",
+    "appmsgid": "100001647",
+    "note": "｜发布模式自动发表（删后重发）：新 appmsgid=2247485296",
+    "verified_at": "2026-12-28 20:47",
+    "published_appmsgid": "2247485296",
+    "url": "https://mp.weixin.qq.com/s/DCQALnykSH8kWFTaD1yNLg",
+    "sync_note": "2026-12-28 20:39 后台删除两篇重复稿（2247485252 12-25 / 2247485281 17:02，is_deleted 均 true，管理员扫码确认）→ 20:47 发布模式重发一篇，新 appmsgid=2247485296，已发表列表按标题命中 + 公开页回读。"
+  },
+  "ai-baby-generator": {
+    "title": "AI Baby Generator：AI Baby Generator让父母通过上传照片预测未来宝宝的样子",
+    "status": "published",
+    "published_at": "2026-12-29 12:12",
+    "appmsgid": "100001662",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485311",
+    "verified_at": "2026-12-29 12:12",
+    "published_appmsgid": "2247485311",
+    "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ"
   }
 }

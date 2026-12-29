@@ -31,6 +31,7 @@ import gen_platform_md as GM # noqa: E402
 import meta_scrub as MS      # noqa: E402
 import platform_style as PS  # noqa: E402
 import publish_guard as G    # noqa: E402
+import publish_slot as SLOT  # noqa: E402
 
 PLATFORMS = ("oschina", "segmentfault", "51cto")
 PORT = 9333
@@ -167,6 +168,9 @@ def readback(platform, case, title, url="", probe=""):
 
 
 def _publisher_cmd(platform, pack, aid=""):
+    rs = SLOT.retired_reason(platform)
+    if rs:
+        raise SystemExit("⛔ %s 已永久停发（%s）⇒ 不调用发布脚本" % (platform, rs))
     script = PUBLISHER[platform]
     if not os.path.isfile(script):
         raise SystemExit("缺 %s 的已验证 CDP 发布脚本：%s" % (platform, script))
@@ -190,6 +194,9 @@ def main(argv=None):
     ap.add_argument("--url", default="", help="发布后的公开页 URL（用于双回读）")
     args = ap.parse_args(argv)
 
+    rs = SLOT.retired_reason(args.platform)
+    if rs:
+        raise SystemExit("⛔ %s 已永久停发（%s）⇒ 不建稿、不发布" % (args.platform, rs))
     if not os.path.isfile(args.file):
         raise SystemExit("缺稿件：%s" % args.file)
     title, body = split_pack(args.file)

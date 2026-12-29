@@ -14,6 +14,7 @@
 **再也不会被发出去**，且全程零报错（危害方向是漏发，不是重发）。
 """
 import ast
+import json
 import os
 import shutil
 import sys
@@ -173,6 +174,21 @@ class TestAuditingOccupiesSlot(unittest.TestCase):
         after = os.path.getmtime(T.PUB_FILE) if os.path.isfile(T.PUB_FILE) else None
         self.assertEqual(before, after)
 
+    def test_auditing行不写published_at(self):
+        """红线 #19：auditing 行不许带 published_at（12-28 demopolish 被误算已发）。"""
+        T.mark_auditing("case-pt", "test")
+        db.close_conn()
+        import sqlite3
+        c = sqlite3.connect(os.environ["LEDGER_DB"])
+        try:
+            row = c.execute(
+                "SELECT state, published_at FROM platform_posts "
+                "WHERE case_id='case-pt' AND platform='toutiao'").fetchone()
+        finally:
+            c.close()
+        self.assertEqual(row[0], "auditing")
+        self.assertIsNone(row[1])
+
 
 class TestUpsertPostCommits(unittest.TestCase):
     """`upsert_post` 必须自己提交（2026-11-05 修的**静默丢写**）。
@@ -207,6 +223,135 @@ class TestUpsertPostCommits(unittest.TestCase):
         finally:
             c.close()
         self.assertEqual(rows, [("auditing",)])
+
+
+class TestArticleStatusGate(unittest.TestCase):
+    """`fetch_published_articles` 必须只认 itemStatus==20（已发布）。
+
+    2026-12-28：文章列表接口把审核中的稿（itemStatus=10 / visibilityLevel=0）
+    也排在最前面，旧实现照单全收 ⇒ 21:40 提交后立刻被记成 published，
+    公开页却 302 回首页；21:57 过审（20/40）公开页才可读。
+    """
+
+    @staticmethod
+    def _item(status=None, gid_str=None):
+        ab = {"title": "DemoPolish：60秒生成演示视频"}
+        if status is not None:
+            ab["itemStatus"] = status
+        if gid_str is not None:
+            ab["gidStr"] = gid_str
+        return {"assembleCell": {"itemCell": {"articleBase": ab}}}
+
+    def test_itemStatus20算已发(self):
+        self.assertTrue(T._article_is_published(self._item(20)))
+
+    def test_itemStatus10审核中不算已发(self):
+        self.assertFalse(T._article_is_published(self._item(10)))
+
+    def test_缺itemStatus字段按已发兼容(self):
+        self.assertTrue(T._article_is_published(self._item()))
+
+    def test_能从真实字段gidStr取gid(self):
+        self.assertEqual(T._extract_article_gid(self._item(20, "7724349330454348326")),
+                         "7724349330454348326")
+
+
+class _FakeEditorCDP:
+    """`publish_one` 预检用：只回答 navigator.userAgent，并记录被调次数。"""
+
+    def __init__(self, ua):
+        self.ua = ua
+        self.closed = None
+        self.evals = []
+
+    def eval(self, js):
+        self.evals.append(js)
+        if "navigator.userAgent" in js:
+            return self.ua
+        return ""
+
+    def close_target(self, tid):
+        self.closed = tid
+
+
+class TestHeadlessGuard(unittest.TestCase):
+    """无头 Chrome 对头条写操作是硬拒：不填、不点、不写 auditing。"""
+
+    NAMES = ("OUT", "_open", "_check_login", "_focus_and_type", "_click_text",
+             "upload_cover", "mark_auditing", "mark_published_remote", "mark_drafted")
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="tt_headless_")
+        os.makedirs(os.path.join(self.dir, "case-h"))
+        meta = {"title": "测试标题：无头守卫"}
+        with open(os.path.join(self.dir, "case-h", "meta.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False)
+        with open(os.path.join(self.dir, "case-h", "article.html"), "w",
+                  encoding="utf-8") as f:
+            f.write("<h1>测试标题：无头守卫</h1>\n<p>正文</p>")
+        self._orig = {n: getattr(T, n) for n in self.NAMES}
+        T.OUT = self.dir
+        T._check_login = lambda cdp: ""
+        self.called = []
+        T._focus_and_type = lambda *a, **k: self.called.append("focus") or True
+        T._click_text = lambda *a, **k: self.called.append("click") or "发布文章"
+        T.upload_cover = lambda *a, **k: self.called.append("cover") or "ok"
+        T.mark_auditing = lambda *a, **k: self.called.append("auditing")
+        T.mark_published_remote = lambda *a, **k: self.called.append("published")
+        T.mark_drafted = lambda *a, **k: self.called.append("draft")
+
+    def tearDown(self):
+        for n, v in self._orig.items():
+            setattr(T, n, v)
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def _run(self, ua):
+        fake = _FakeEditorCDP(ua)
+        T._open = lambda url, wait=10: (fake, {"id": "tid-h"})
+        c = {"id": "case-h", "name": "测试"}
+        ok = T.publish_one(c, dry=False, yes=True, cover=False)
+        return ok, fake
+
+    def test_无头publish_one直接拒且不填不点不写台账(self):
+        ok, fake = self._run(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HeadlessChrome/154.0.0.0 "
+            "Safari/537.36")
+        self.assertFalse(ok)
+        self.assertEqual(self.called, [])
+        self.assertEqual(fake.closed, "tid-h")
+
+    def test_有头不因守卫被拒(self):
+        ok, fake = self._run(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36")
+        self.assertEqual(self.called, ["focus"])
+
+
+class TestLaunch9223HeadedDefault(unittest.TestCase):
+    """9223 启动器默认必须有头（头条写操作在 headless 下不落库）。"""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "launch9223_mod", os.path.join(HERE, "_launch_9223.py"))
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+        self._old = os.environ.get("CHROME_HEADLESS")
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop("CHROME_HEADLESS", None)
+        else:
+            os.environ["CHROME_HEADLESS"] = self._old
+
+    def test_默认有头(self):
+        os.environ.pop("CHROME_HEADLESS", None)
+        self.assertFalse(self.mod.want_headless())
+
+    def test_显式CHROME_HEADLESS才无头(self):
+        os.environ["CHROME_HEADLESS"] = "1"
+        self.assertTrue(self.mod.want_headless())
 
 
 if __name__ == "__main__":

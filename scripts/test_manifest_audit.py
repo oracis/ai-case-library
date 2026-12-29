@@ -91,6 +91,18 @@ class TestFieldChecks(_AuditBase):
         self.assertEqual(r["missing"], [])
         self.assertEqual(len(r["pt_on_auditing"]), 1)
 
+    def test_auditing_with_published_at_in_db_is_flagged(self):
+        """12-28 demopolish：auditing 行在 db 带了 published_at（红线 #19）。"""
+        self.add("demopolish", "toutiao", "auditing", "2026-12-28 17:07",
+                 updated_at="2026-12-28 17:07")
+        self.write_manifest({"demopolish": {"toutiao": {"state": "draft_saved"}}})
+        r = self.run_audit()
+        self.assertEqual(r["missing"], [])
+        self.assertEqual(len(r["pt_on_auditing"]), 1)
+        hit = r["pt_on_auditing"][0]
+        self.assertEqual(hit["db_published_at"], "2026-12-28 17:07")
+        self.assertEqual(hit["manifest_published_at"], "")
+
     def test_published_at_drift_is_flagged(self):
         self.add("verse", "bilibili", "published", "2026-12-15 09:17")
         self.write_manifest({"verse": {"bilibili": {

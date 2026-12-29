@@ -305,6 +305,16 @@
     "case_id": "clawbox",
     "kind": "ai",
     "at": "2026-12-26 16:25"
+   },
+   {
+    "case_id": "ext-ep-010-cataclysm-dark-days-ahead",
+    "kind": "game",
+    "at": "2026-12-28 20:44"
+   },
+   {
+    "case_id": "ai-baby-generator",
+    "kind": "ai",
+    "at": "2026-12-29 12:09"
    }
   ],
   "bilibili": [
@@ -455,6 +465,17 @@
     "case_id": "ext-ep-013-0-a-d",
     "kind": "game",
     "at": "2026-12-26 13:51"
+   },
+   {
+    "case_id": "ext-ep-014-the-battle-for-wesnoth",
+    "kind": "game",
+    "at": "2026-12-28 16:58"
+   },
+   {
+    "case_id": "bustem",
+    "kind": "ai",
+    "at": "2026-12-29 11:45",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "cnblogs": [

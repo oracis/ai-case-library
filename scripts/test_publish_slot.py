@@ -279,5 +279,61 @@ class NoDraftMustNotBeSkipped(unittest.TestCase):
                          "用户明确否决（waiver）才允许豁免")
 
 
+class WechatRowsUnion(unittest.TestCase):
+    """`_rows_wechat` 必须三源并集：DB ∪ wechat_published.json ∪ wechat_standalone.json。
+
+    2026-12-28 事故：12-25 的 ep-010 扫码成功后补账只写了
+    `wechat_standalone.json`，DB 非空时旧实现「有记录就 return」看不见
+    这本 ⇒ 档期选稿把已发的 ep-010 又列成候选、重发了一篇。
+    """
+    def setUp(self):
+        self._load = S._load
+        self._kind = S._kind_log
+        self._db = S.db
+        mp = {
+            "wechat_published.json": {
+                "wx-a": {"status": "published", "published_at": "2026-12-01 10:00"}},
+            "wechat_standalone.json": {
+                "ep-010-cataclysm-dark-days-ahead":
+                    {"status": "published", "published_at": "2026-12-25 12:51"},
+                "ep-011-x": {"status": "draft"},
+                "ep-012-y": {"status": "deleted", "published_at": "2026-12-03 10:00"}},
+        }
+        S._load = lambda name: mp.get(name, {})
+        S._kind_log = lambda: {}
+
+        class _FakeDB(object):
+            def get_conn(self):
+                return object()
+
+            def get_posts_by_platform(self, conn, plat, state=None):
+                # DB 有已发记录（旧实现到这里就 return，漏掉两本 JSON）
+                return [{"case_id": "wx-b", "published_at": "2026-12-02 10:00"}]
+
+            def close_conn(self):
+                pass
+
+        S.db = _FakeDB()
+
+    def tearDown(self):
+        S._load = self._load
+        S._kind_log = self._kind
+        S.db = self._db
+
+    def test_union_reads_db_and_both_json_ledgers(self):
+        ids = [c for _, c in S.records("wechat")]
+        self.assertIn("wx-b", ids)      # DB
+        self.assertIn("wx-a", ids)      # wechat_published.json
+        self.assertIn("ep-010-cataclysm-dark-days-ahead", ids)  # standalone
+        self.assertNotIn("ep-011-x", ids, "draft 不算发过这一类")
+        self.assertNotIn("ep-012-y", ids, "deleted 不算发过这一类")
+
+    def test_sent_set_normalised_includes_standalone_game(self):
+        """game_pool 的排除集按归一算 —— standalone 的 ep-010 也在里面。"""
+        sent = {S._norm_id(c) for _, c in S.records("wechat")}
+        self.assertIn(S._norm_id("ep-010-cataclysm-dark-days-ahead"), sent)
+        self.assertEqual(S.kind_of("ep-010-cataclysm-dark-days-ahead"), "game")
+
+
 if __name__ == "__main__":
     unittest.main()
