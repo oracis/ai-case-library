@@ -1,11 +1,11 @@
 <!--
 万物解释者 · 独立稿（md2wechat 生成，可直接粘贴）
 使用方法：浏览器打开 → 全选复制 → 粘进公众号后台「新建图文」正文区。
-标题：OpenRA：C# 重写的红警
+标题：OpenRA，用 C# 重写的红警引擎
 摘要：test
 -->
 <div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:#2b2b2b;font-size:16px;line-height:1.85;letter-spacing:.2px;">
-<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">OpenRA：C# 重写的红警</h1>
+<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">OpenRA，用 C# 重写的红警引擎</h1>
 <p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">「红色警戒」是很多人接触即时战略的起点。系统换了又换，老游戏跑不动，怀旧需求却一直没停。OpenRA 的答案不是把原作塞进模拟器，而是用 .NET/Mono 与 OpenGL 重新实现西木经典 RTS 的引擎，让它在 Windows、Linux 与 macOS 上都能跑。一句话定位：它是《红色警戒》引擎的开源实现。本文按工程形态拆解它：源码还是游戏、重写与移植的差别、技术选型取舍、Mod 机制价值，以及读这份源码能搬走什么。全文只依据公开说明，不补写内部细节。</p>
 <h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">先说清楚：这是源码，不是游戏下载站</h2>
 <p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">很多人第一次听到 OpenRA，会把它当成免费下载红警的站点。这是最大的误解。仓库里装的是代码，不是游戏安装包；想跑起来得自己装环境、自己编译，不少经典重实现项目的原版素材还要使用者自备。它不托管游戏文件，也不提供素材包。</p>

@@ -107,5 +107,9 @@
   "ext-ep-023-thehumanbox": {
     "summary": "浏览器里的 Rust 文明沙盒：12 个 domain 与 adapters、Q 学习带四步回溯、粗粒度时间只算醒着的人、5000× 用 256 tick 大步。",
     "title": "The Human Box，用 Rust 写一场文明模拟"
+  },
+  "ext-ep-024-xonotic": {
+    "summary": "DarkPlaces 引擎与 xonotic-data.pk3dir 双仓分层，CMake 六个 subproject 可裁剪，QuakeC 与 gmqcc 版本指纹进构建图。",
+    "title": "Xonotic，DarkPlaces 驱动的开源 FPS"
   }
 }

@@ -1,5 +1,5 @@
-<!-- 调性体检：通过（bilibili2，硬禁忌 0 项） -->
-<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">The Human Box，用 Rust 写一场文明模拟</h1>
+<!-- 调性体检：通过（bilibili，硬禁忌 0 项） -->
+<h1>The Human Box：Rust 到 WASM 的文明沙盒</h1>
 <p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">The Human Box 是一个跑在浏览器里的文明沙盒：部落从石器时代演化到计算机时代，自己发明语言、文化、战争，一代代把知识传给下一代；核心模拟用 Rust 写成、编译到 WebAssembly，整个在世界在设备本地跑，不上传任何数据。本文只拆它的工程结构：这类模拟的 tick、决策、性能与确定性是怎么设计的。</p>
 <h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">先说清楚：它是什么形态</h2>
 <p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">它是一个开源的模拟工程：仓库里是 Rust 模拟内核（<code style="font-family:Consolas,Monaco,'Courier New',monospace;font-size:15px;background:#f6f8fa;border:1px solid #eaeef2;border-radius:4px;padding:1px 5px;color:#0a3069;word-break:break-word;">crates/sim-core</code>）、一个 Web 前端（React/Vite + 用 xipjs 的 WebGL2 像素地图）与 Electron 桌面壳，另有一个无 I/O 的 headless 二进制用来跑基准与对照。MIT 许可，语言以 Rust 为主。你可以直接开浏览器玩（thehumanbox.com），也可以自己 <code style="font-family:Consolas,Monaco,'Courier New',monospace;font-size:15px;background:#f6f8fa;border:1px solid #eaeef2;border-radius:4px;padding:1px 5px;color:#0a3069;word-break:break-word;">pnpm</code> + <code style="font-family:Consolas,Monaco,'Courier New',monospace;font-size:15px;background:#f6f8fa;border:1px solid #eaeef2;border-radius:4px;padding:1px 5px;color:#0a3069;word-break:break-word;">wasm-pack</code> 构建一份本地世界。</p>
@@ -39,4 +39,4 @@
 <h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">版权与免责</h2>
 <ul style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;padding-left:22px;"><li style="margin:0 0 8px;">每一条的源码许可证以各自仓库为准，二次分发与商用前请逐条核对</li><li style="margin:0 0 8px;">本文只介绍项目与代码，不托管任何文件</li><li style="margin:0 0 8px;">收录项目版权归各自作者所有；你是作者且不希望被收录，可以联系删除</li></ul>
 
-<!-- 调性体检：通过（bilibili2，硬禁忌 0 项） -->
+<!-- 调性体检：通过（bilibili，硬禁忌 0 项） -->

@@ -645,5 +645,14 @@
     "verified_at": "2026-12-29 11:45",
     "evidence": "editor-ui-publish",
     "note": "｜草稿同步(2026-10-19 01:36): title 认领 aid=342372"
+  },
+  {
+    "id": "augora-ai",
+    "at": "2026-10-14 12:05",
+    "article_id": "54627544",
+    "title": "Augora AI：Shopify 服务端广告追踪",
+    "verified_at": "2026-12-30 13:46",
+    "evidence": "editor-ui-publish",
+    "note": "｜草稿同步(2026-10-14 12:05): body 认领 aid=343497"
   }
 ]

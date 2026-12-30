@@ -485,12 +485,13 @@
   },
   "augora-ai": {
     "bilibili": {
-      "at": "2026-10-14 12:05",
+      "at": "2026-12-30 13:46 草稿箱→发布（send-draft）",
       "attempt": 2,
       "draft_id": "343497",
       "note": "｜草稿同步(2026-10-14 12:05): body 认领 aid=343497",
-      "remote_id": "343497",
-      "state": "draft_saved",
+      "published_at": "2026-12-30 13:46",
+      "remote_id": "54627544",
+      "state": "published",
       "title": "Augora AI：Shopify 服务端广告追踪",
       "url": ""
     },
@@ -2729,6 +2730,15 @@
       "remote_id": "54597416",
       "state": "published",
       "title": "OpenXcom：用 C++ 复刻初代 X-COM"
+    }
+  },
+  "ext-ep-023-thehumanbox": {
+    "bilibili2": {
+      "at": "2026-12-30 13:50 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-30 13:50",
+      "remote_id": "54627632",
+      "state": "published",
+      "title": "The Human Box：Rust 到 WASM 的文明沙盒"
     }
   },
   "ext-top-arcade-78": {

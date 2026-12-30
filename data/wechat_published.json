@@ -990,5 +990,15 @@
     "verified_at": "2026-12-29 12:12",
     "published_appmsgid": "2247485311",
     "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ"
+  },
+  "ext-ep-012-openra": {
+    "title": "OpenRA，用 C# 重写的红警引擎",
+    "status": "published",
+    "published_at": "2026-12-30 14:02",
+    "appmsgid": "100001677",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485326",
+    "verified_at": "2026-12-30 14:02",
+    "published_appmsgid": "2247485326",
+    "url": "https://mp.weixin.qq.com/s/vqylNMtZREjRu3cOYi4WkQ"
   }
 }

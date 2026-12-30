@@ -442,5 +442,19 @@
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
     "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ"
+  },
+  "ext-ep-012-openra": {
+    "title": "OpenRA，用 C# 重写的红警引擎",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-30 14:02",
+    "status": "published",
+    "appmsgid": "100001677",
+    "file": "ext-ep-012-openra.html",
+    "published_appmsgid": "2247485326",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "url": "https://mp.weixin.qq.com/s/vqylNMtZREjRu3cOYi4WkQ"
   }
 }
