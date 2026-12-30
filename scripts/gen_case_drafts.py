@@ -422,6 +422,18 @@ def write_one(platform, c, title, dry=False, sections=None):
     from gen_platform_md import body_char_count, ensure_tone_comments, guard_thickness
     text = (header(platform, c, title) + "\n"
             + render(platform, c, title, sections=sections) + "\n")
+    # 生成后的标题 / 栏目若命中宗教等禁区，必须拒绝落盘（红线 #6）：
+    # case id 不含宗教词时（如 wagiff-app），只有生成的栏目文本才暴露题材。
+    try:
+        import content_ban as CB
+        bad, why = CB.is_banned(
+            case=c.get("id"),
+            title=title + "\n" + "\n".join(str(x or "") for x in (sections or [])))
+        if bad:
+            raise SystemExit("内容禁区拒绝落盘：%s/%s（%s）"
+                             % (platform, c.get("id"), why))
+    except ImportError:
+        pass
     if body_char_count(text) < 2000:
         import gen_thick
         thick, info = gen_thick.expand_with_llm(platform, c, text)
@@ -460,6 +472,15 @@ def eligible(c):
     - 名字不能是全大写 —— 那是从聚合站页面标题抓下来的，不是品牌名
       （例：「DOWNCONVERT SKETCHUP FILES」），拼进水印头很难看。
     """
+    # 内容禁区（红线 #6，高于 FIFO 与闸全绿）：case id / 产品名命中即剔除，
+    # 不让宗教或用户否决稿进「无稿补写」的 oldest 候选。
+    try:
+        import content_ban as CB
+        bad, _ = CB.is_banned(case=c.get("id"), title=str(c.get("name") or ""))
+        if bad:
+            return False
+    except Exception:                                  # noqa: BLE001
+        pass
     if c.get("needs_review"):
         return False
     if c.get("tier") != "premium":

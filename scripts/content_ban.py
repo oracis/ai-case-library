@@ -23,6 +23,10 @@ ROOT = os.path.dirname(HERE)
 # 用户明确否决/被拒的稿：case id（norm 后比较）
 VETOED_CASES = frozenset({
     "quran-unlock",
+    # 宗教题材（联合宗教团体扩大声量 / 定制领袖戒除经验分享），
+    # score_china_fit 记 blocker="宗教/涉性内容审核" ⇒ 按「什么和宗教相关的都不要发」
+    # 全平台永不再发；case id 不含宗教词，靠关键词兜不住，显式入名单。
+    "wagiff-app",
 })
 
 # 宗教题材关键词：标题 / case id 命中即全平台禁发。

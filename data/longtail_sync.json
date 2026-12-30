@@ -2267,5 +2267,31 @@
   "cover": "https://case.ydtgo.top/covers/changelogfy.png",
   "via": "cdp-9228",
   "ts": "2026-12-29 12:21:55"
+ },
+ "ext-ep-024-xonotic-2026-12-30-1": {
+  "case": "ext-ep-024-xonotic",
+  "title": "Xonotic，DarkPlaces 驱动的开源 FPS",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "372346",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=372346"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-30 13:51:28"
+ },
+ "ext-ep-023-thehumanbox-2026-12-30-1": {
+  "case": "ext-ep-023-thehumanbox",
+  "title": "The Human Box，用 Rust 写一场文明模拟",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1785092",
+    "url": "https://developer.aliyun.com/article/new?edit=1785092#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2026-12-30 13:54:14"
  }
 }

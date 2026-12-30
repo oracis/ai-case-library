@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-29 07:50:07",
-  "added": 59,
+  "ran_at": "2026-12-30 07:31:28",
+  "added": 58,
   "by_source": {
-    "hn": 45,
-    "trustmrr": 14
+    "hn": 46,
+    "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 59,
-  "archive_total": 4562,
+  "archived_this_run": 58,
+  "archive_total": 4620,
   "top": [
     {
-      "name": "The Anti Job Board",
-      "headline": "MRR $24,661，TrustMRR 第 1328 名",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/the-anti-job-board-1"
-    },
-    {
-      "name": "Cardentify",
-      "headline": "MRR $536，TrustMRR 第 2521 名",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/cardentify-1"
-    },
-    {
-      "name": "LooksIQ",
-      "headline": "MRR $1,148，TrustMRR 第 3519 名",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/looksiq"
-    },
-    {
-      "name": "Apex Longevity",
-      "headline": "MRR $65,471，TrustMRR 第 36 名",
-      "heat": 0,
-      "category": "未分类",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/apex-longevity"
-    },
-    {
-      "name": "NexusUI",
-      "headline": "近 30 天收入 $530",
+      "name": "Noryum",
+      "headline": "MRR $245，TrustMRR 第 5795 名",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/anonymous-startup-79"
+      "url": "https://trustmrr.com/startup/noryum"
     },
     {
-      "name": "LaunchDirectories.com",
-      "headline": "近 30 天收入 $2,249",
+      "name": "Toybox AI",
+      "headline": "近 30 天收入 $596",
       "heat": 0,
-      "category": "营销工具",
+      "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/launchdirectories"
+      "url": "https://trustmrr.com/startup/toybox-ai"
     },
     {
-      "name": "Captapi",
-      "headline": "近 30 天收入 $964",
+      "name": "Qelino",
+      "headline": "近 30 天收入 $210",
       "heat": 0,
-      "category": "开发者工具",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/captapi"
+      "url": "https://trustmrr.com/startup/qelino"
     },
     {
-      "name": "Kelbra",
-      "headline": "累计收入 $6（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "GetDates.ai",
+      "headline": "近 30 天收入 $116",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/getdates-ai"
+    },
+    {
+      "name": "Orbl.app",
+      "headline": "近 30 天收入 $260",
       "heat": 0,
       "category": "企业服务",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/kelbra"
+      "url": "https://trustmrr.com/startup/orbl-app"
+    },
+    {
+      "name": "Root: Smart News Summaries",
+      "headline": "近 30 天收入 $2,580",
+      "heat": 0,
+      "category": "未分类",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/root-smart-news-summaries"
+    },
+    {
+      "name": "Grademypage",
+      "headline": "累计收入 $153（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "营销工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/grademypage"
+    },
+    {
+      "name": "Repolyze",
+      "headline": "累计收入 $3（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "heat": 0,
+      "category": "开发者工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/ossium-inc"
     }
   ]
 }
