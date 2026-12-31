@@ -176,3 +176,9 @@
 | 稳定名 | 旧名 |
 |---|---|
 | `test_rewrite_csdn_3dplotter.py` | `test_rewrite_csdn_3dplotter_20261219.py` |
+
+## 治理工具（新建，无旧名）
+
+| 稳定名 | 旧名 | 事故日期 | CHANGELOG #N | 用途 |
+|---|---|---|---|---|
+| `gen_oneoff_index.py` | --（新建，无旧名） | -- | #415 | 维护 scripts/_oneoff/INDEX.md（#415 存量命名治理对应表）。 |

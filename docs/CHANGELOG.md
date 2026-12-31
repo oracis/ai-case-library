@@ -3008,3 +3008,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **引用同步**：活代码与活文档（根 scripts、gui、server.py、selftest.py、admin、.githooks、docs/*.md、memory 的 MEMORY*/PLAYBOOK*）里的旧名引用统一更新；历史工作日志（YYYY-MM-DD.md）保持原样。
 - **闭合校验**：全部被改文件 = HEAD 原文 + 精确改名映射（126 个文件逐字节闭合，零偏差）；污染模式（`gen_thick_game_master`、`interrupted_ledger_*` 中缀等）全仓归零——中途两轮朴素字符串替换曾误伤主脚本（`gen_thick` import、`bili2_ledger_backfill` 等 26 个文件），已用「HEAD + 映射重生成 + 逐行丢弃插入段」全部还原修复。
 - **验收**：`compileall -q scripts` 全过、`check_eol.py` 全仓 0 警告、`check_tmp_leaks.py` [OK]；红线 #28 口径更新：新脚本禁日期（存量已治理），同类事故改既有脚本不开新文件。
+
+### 补记（用户「把 #415 这个脚本也加进清单」）
+
+- 当时生成 INDEX.md 用的是会话内临时逻辑，脚本本体没落库；现固化为 `scripts/_oneoff/gen_oneoff_index.py`（稳定名、无日期，红线 #28 口径，同类改动改本脚本不开新文件）。职责：以 INDEX.md 为准反向校验现实——表内文件齐全、`_oneoff` 无带日期残留、无表外脚本、各行 CHANGELOG #N 无漂移（#N 按「最后一个在 #N 小节正文出现本名」自动推导）；`--apply` 才把表外脚本追加进 INDEX.md 末尾「治理工具（新建，无旧名）」节，文件缺失与 #N 漂移只报告不自动改（须人工裁定）。
+- 运行 `--apply` 后脚本自身已登记进 INDEX.md 治理工具节（#415）。
