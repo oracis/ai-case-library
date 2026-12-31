@@ -2964,3 +2964,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **假阳性纠偏与台账收口**：① CSDN 发布脚本报「已发表 173336901」但后台显示「待审核」、匿名页 404 ⇒ 立即单行 UPDATE `published→auditing` + `published_at=NULL` + JSON `article_id` 回填，过审后凭双回读再收口 `published`；② 公众号 `wechat_published.json` / `wechat_standalone.json` / db 的标题原为脚本猜测的旧标题，按线上真标题《Bankstatemently：银行对账单结构化解析的工程约束》三处回填并补 `published_appmsgid=2247485341` 与 `url`；③ 小红书 `quotedeck` 被 db 4812 历史假 `draft` 行误拦，远端草稿箱实测 0 ⇒ 备份后单条 UPDATE `state=deleted` 放行，发完恢复 `published` 并回填 `remote_id=6b35cf33`；④ 腾讯云 `sync_longtail` 把阿里云标题写进 db `tc_title` 镜像致复用闸误报，按平台 `longtail_sync` 批次标题单行修正；⑤ `data/yun_finalize.json` 按 HEAD 原 `indent=2` 仅保留两处单键新增，无整本格式噪音。
 - **验收**：`publish_slot --draft-gaps` 零缺口、`ledger_mirror_check.py --check` 全表零差异（db 腾讯云 74 行）、`check_eol.py` 2311 文件警告 0、`check_tmp_leaks.py` `[OK]`；当日 db 9 家 `published` / 阿里云 1 条 `auditing` / 腾讯云 1 条 `blocked`。
 
+### 补记（12:15，用户「今天腾讯云的文章被驳回了。你修改后重发」）
+
+- **驳回诊断**：`2826708` 因「内容包含广告/引流信息」被机审驳回；旧稿标题与摘要直出产品名、累计收入、订阅数、挂牌要价与峰值留存，旧封面 `out/toutiao/vid-ai/cover.png` 还叠着官网促销条与品牌大字，均属腾讯云零容忍的推广引流形态。
+- **改稿与专属封面**：`drafts/newbatch/tencentcloud/vid-ai.md` 整篇重写为《端到端短视频生成流水线的工程拆解：依赖编排、一致性约束与失败边界》（2479 净字），删净全部营收/估值/订阅/留存/品牌/导流表述，只保留输入规格化、依赖编排、一致性接缝、交付边界与架构取舍等可推演工程约束；`body_char_count=2479`、`meta_scrub=[]`、`tc_content_guard=[]`、`tone_issues=[]`、正文零金额零数字。新封面 `out/toutiao/vid-ai/cover-tc-neutral.png` 由 ImageGen 生成案例专属无文字流水线画面，1920×1097 / 3.49 MB / `is_placeholder_cover=False`（旧促销封面弃用）。
+- **原地重提（不删旧建新）**：`scripts/_oneoff/resubmit_tc_rejected_20261219.py` 增 `vid-ai` job（article=2826708、draft=372917），走 `write-new/2826708?draftId=372917` 换标题/正文/摘要/封面后点「确认发布」；`articleList` 由 `hs=3, st=3` 变为 `hs=1`，数分钟后创作中心转 `published`，封面 pic 已换新。
+- **双回读与落账**：后台「文章管理」按新标题命中 `published`；匿名公开页 `https://cloud.tencent.com/developer/article/2826708` HTTP 200 / 53110 bytes / 标题与正文关键词命中、无审核横幅、无旧商业文案。db 8443 由 `blocked` 收口 `published` 并回填新标题/URL/`published_at=2026-12-31 12:14:46`（备注保留首次驳回与改稿证据），`data/yun_finalize.json` 单键 `tc_state=published`；`ledger_mirror_check.py --check` 全表零差异（db 腾讯云 74 行）、`check_eol.py` 2316 文件警告 0、`check_tmp_leaks.py` `[OK]`。
+
