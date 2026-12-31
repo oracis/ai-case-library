@@ -227,7 +227,7 @@ def main(argv=None):
                          ensure_ascii=False, indent=1))
         return 0 if not bad else 1
 
-    print("[wechat 回归闸] 查了 %d 个 .py、2 本台账" % len(files))
+    print("[wechat 回归闸] 查了 %d 个 .py、%d 本台账" % (len(files), len(LEDGERS)))
     if code_bad:
         print("\n✗ ① 有人把 `#js_editor` 整个容器当正文读/写：")
         for b in code_bad:

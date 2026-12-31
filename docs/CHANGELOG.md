@@ -3066,3 +3066,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **回归闸扩口径**：`check_wechat_regress.py` LEDGERS 加入 `data/wechat_standalone.json`（此前只扫 wechat_published + publish_manifest 两本，standalone-only 欠账不在雷达内——这正是「三源并集」判据 #5 要求的口径补齐）。
 - **补账工具二批复用**（红线 #28 同类改既有脚本、不开新文件）：`backfill_wx_real_appmsgid.py` 从单台账重构为 LEDGERS 多台账干跑/落盘，db UPDATE 限定 wechat_published（key=case_id）；更新欠账分布 docstring。
 - **验证**：扩口径后回归闸 warn 恰 28（全是新扫出的 standalone 欠账）→ `--apply` 后 warn=0 归零；standalone 残留 draft-id 0；db 残留 0；`wechat_published.json` 整本重写零 diff（等价校验过）。注：standalone diff 中 13 行为 JSON 尾逗号规整（原手写格式最后一键缺逗号，重写后等价补齐，语义零变化）。备份：tmp/wechat_standalone.json.bak_20261231_205703、tmp/ledger.db.bak_20261231_205703。
+
+### 补记
+
+- 提交后发现回归闸自述文案「2 本台账」是写死的——实际 LEDGERS 已 3 本，改为 `len(LEDGERS)` 动态输出；复跑「3 本台账、归零」确认。
