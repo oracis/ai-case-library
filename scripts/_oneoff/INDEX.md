@@ -181,4 +181,4 @@
 
 | 稳定名 | 旧名 | 事故日期 | CHANGELOG #N | 用途 |
 |---|---|---|---|---|
-| `gen_oneoff_index.py` | --（新建，无旧名） | -- | #415 | 维护 scripts/_oneoff/INDEX.md（#415 存量命名治理对应表）。 |
+| `gen_oneoff_index.py` | --（新建，无旧名） | -- | #416 | 维护 scripts/_oneoff/INDEX.md（#415 存量命名治理对应表）。 |
