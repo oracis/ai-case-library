@@ -24,7 +24,7 @@ python -X utf8 scripts/<tool>.py --in <清单.json>            # 默认 dry-run�
 python -X utf8 scripts/<tool>.py --in <清单.json> --apply     # 才写盘
 ```
 
-骨架 8 步（参照 `fix_xhs_backfill_11_20261216.py`、`repair_manifest_fields.py` 的成熟形态）：
+骨架 8 步（参照 `fix_xhs_backfill_11.py`、`repair_manifest_fields.py` 的成熟形态）：
 
 1. **加载清单**：`--in` 指向 JSON 数组，每项 `{case_id, platform, <目标字段>: <真值>}`。真值由调用方从线上回读/审计得出，工具不猜、不联网。
 2. **前置校验**：每个 `(case_id, platform)` 必须在 db 有对应行、state 符合工具前置条件；冲突检测（如 `remote_id` 已被别的 case 占用）→ 命中即整批拒绝，不部分写。
@@ -44,7 +44,7 @@ python -X utf8 scripts/<tool>.py --in <清单.json> --apply     # 才写盘
 - **前置条件**：db 行存在；`state` 为 `published`；`remote_id` 为空或缺失（**不覆盖已有值**）；该 ID 未被其他 case 占用。
 - **写入**：db 单条 `UPDATE platform_posts SET remote_id=? WHERE case_id=? AND platform=? AND (remote_id IS NULL OR remote_id='')`；manifest `patch_manifest_one`。
 - **不变量**：只补空、不覆盖；已有值不同 ⇒ 报冲突不写（交人工裁定，红线「数字裁定需用户点头」）。
-- **参照**：`fix_xhs_backfill_11_20261216.py`（现成的备份+rowcount+零漂移+dry-run 模板）。
+- **参照**：`fix_xhs_backfill_11.py`（现成的备份+rowcount+零漂移+dry-run 模板）。
 - **测试**：隔离临时库 + 临时 manifest，覆盖「补空成功 / 已有值不覆盖 / ID 冲突拒绝 / 备份生成 / 零漂移 / dry-run 不写」。
 
 ### 工具 B：`fix_published_at.py` —— published_at 修正（61 脚本）
@@ -59,7 +59,7 @@ python -X utf8 scripts/<tool>.py --in <清单.json> --apply     # 才写盘
 
 ### 工具 C：`cases.json` 字段修正（39 脚本）—— 优先评估复用，未必新建
 
-- **现状**：`case_store.save_case()` / `db.upsert_case()` + `db.export_cases_to_json()` 已是正式写出口；多数脚本（如 `backfill_campfire_caliber_20261130.py`）本就该调它们而不是手 dump。
+- **现状**：`case_store.save_case()` / `db.upsert_case()` + `db.export_cases_to_json()` 已是正式写出口；多数脚本（如 `backfill_campfire_caliber.py`）本就该调它们而不是手 dump。
 - **方案**：先出「39 脚本 → 现有接口」迁移对照表，逐条判断能否直接改用现有 `case_store`；只有确有新动作模式才新建工具 C。
 - **硬边界**：红线 #22——db 是子集、JSON 是超集，**禁止从 db 重建整本写回**（曾把 81 条洗成 1 条）；单条 patch 只动目标 case。
 

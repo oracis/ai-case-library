@@ -8,7 +8,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "_oneoff"))
-import backfill_trustmrr_url_20261130 as T  # noqa: E402
+import backfill_trustmrr_url as T  # noqa: E402
 
 
 def remote(main_url="https://mp.weixin.qq.com/s/AAA",

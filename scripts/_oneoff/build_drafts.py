@@ -15,7 +15,7 @@ sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.join(SCRIPTS, "_oneoff"))
 import gen_thick as GT            # noqa
 import gen_platform_md as GM      # noqa
-from gen_thick_20261211 import TOPENGINE, TOPFPS, RENDER  # noqa
+from game_thick_mother import TOPENGINE, TOPFPS, RENDER  # noqa
 
 GAMES = "D:/open-source-games/content"
 

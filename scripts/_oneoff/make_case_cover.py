@@ -3,7 +3,7 @@
 """给单个 AI case 出 case 专属横版封面（稳定名复用，禁带日期）。
 
 版式复用 `toutiao_publish.tt_cover_html()`（项目名 + 一句话介绍，不含金额），
-无头 Chrome 离线渲染（同 gen_case_covers_20261201.py 手法）。产物：
+无头 Chrome 离线渲染（同 gen_case_covers.py 手法）。产物：
   · out/toutiao/<cid>/cover.png      头条/B站封面位正统路径（3840x2160）
   · out/articles/<cid>-cover.png     四平台实际读的路径（publish_guard.cover_of）
 

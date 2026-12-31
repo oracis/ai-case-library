@@ -5,8 +5,8 @@
 背景
 ----
 #252 补 4 条公众号线上孤儿时拆成两步：
-  1. `_oneoff/backfill_wx_orphans_20261130.py`  补登主台账/db/manifest/standalone；
-  2. `_oneoff/fix_wx_orphan_published_at_20261130.py`  把 published_at 校正为公开页真时点。
+  1. `_oneoff/backfill_wx_orphans.py`  补登主台账/db/manifest/standalone；
+  2. `_oneoff/fix_wx_orphan_published_at.py`  把 published_at 校正为公开页真时点。
 两步都默认干跑、`--apply` 才写盘、写前备份且幂等。本脚本只做编排，
 避免以后「到底先跑哪个、要不要带 --apply」再想一遍。
 
@@ -48,8 +48,8 @@ import wechat_publish as wp  # noqa: E402
 import wechat_sync as ws  # noqa: E402
 
 STEPS = (
-    os.path.join(HERE, "_oneoff", "backfill_wx_orphans_20261130.py"),
-    os.path.join(HERE, "_oneoff", "fix_wx_orphan_published_at_20261130.py"),
+    os.path.join(HERE, "_oneoff", "backfill_wx_orphans.py"),
+    os.path.join(HERE, "_oneoff", "fix_wx_orphan_published_at.py"),
 )
 STANDALONE = os.path.join(ROOT, "data", "wechat_standalone.json")
 

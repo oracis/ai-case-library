@@ -13,7 +13,7 @@
 ``solo_fit.delivery_note``；``test_fit_ready.test_tables_have_no_note_copies``
 守住「静态表不许再有第二份文案」。
 
-但 ``scripts/_oneoff/apply_fit_scores_20261106.py`` 与 ``merge_c_tables.py``
+但 ``scripts/_oneoff/apply_fit_scores.py`` 与 ``merge_c_tables.py``
 是 #45 / #64 遗留的一次性脚本，生成的表条目**自带** ``note=`` 与非空理由。
 它们当前只靠「4 条 id 已存在」/「C 档 banner 注释还在」两道幂等闸挡住重跑；
 锚点一旦在整理表、清理注释、或把脚本当模板补新条目时失效，就会把文案副本
@@ -35,7 +35,7 @@ from __future__ import annotations
 
 #: 会往静态表写「文案副本」的历史一次性脚本（相对 scripts/_oneoff/）。
 #: 新增同类脚本时必须一并接封存口并加进这里 —— 测试会遍历本清单。
-LEGACY_WRITERS = ("apply_fit_scores_20261106.py", "merge_c_tables.py")
+LEGACY_WRITERS = ("apply_fit_scores.py", "merge_c_tables.py")
 
 _SEALED = """[SEALED] %(script)s 已封存，拒绝运行（PRD #186）。
 

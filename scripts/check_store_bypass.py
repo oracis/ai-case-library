@@ -6,7 +6,7 @@
 --------------------------------
 案例真值 2026-11-05 起在 SQLite `case_library`，`cases.json` 只是它的导出
 镜像；候选池以 `candidates.json` 文件本身为真值、写口在 `candidate_store`。
-但 12-08 的一次性脚本（`_oneoff/fix_picoo_metrics_20261208.py`）直接改写
+但 12-08 的一次性脚本（`_oneoff/fix_picoo_metrics.py`）直接改写
 `data/cases.json`：JSON 进了提交，库里 picoo / ai-voice-calls 还是旧值。
 之后**任何走 `case_store` 的脚本一写库，就会把新数冲回旧的** —— 直到
 12-14 做 `backfill_narrative` 收口时才被 `case_store.py --check` 抓出来。

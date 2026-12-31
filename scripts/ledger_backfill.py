@@ -3,9 +3,9 @@
 """已发侧补账的安全通用入口（2026-11-28 由四个一次性脚本泛化）。
 
 四个源脚本都是案号 / URL / 时间硬编码，不能直接复用到别的 case：
-  · promote_wagiff_20261128.py        B站 draft→published（PROMOTE）
-  · backfill_wx_freedoom_20261128.py  公众号线上已发、本地漏登（ORPHAN）
-  · fix_xhs_staticrun_20261128.py     小红书草稿行残留 + note_id 缺失（DUP + NO_ID）
+  · promote_wagiff.py        B站 draft→published（PROMOTE）
+  · backfill_wx_freedoom.py  公众号线上已发、本地漏登（ORPHAN）
+  · fix_xhs_staticrun.py     小红书草稿行残留 + note_id 缺失（DUP + NO_ID）
   · sim_bili_reconcile.py             模拟 L.save() 整本回写的字段洗（只读）
 
 本工具把它们改成参数化子命令，并钉死四条安全线：

@@ -20,7 +20,7 @@
 
 ## 二、正确的收敛口径：动作级，不是脚本级
 
-工具 A 只做一件事：**从证据文件把 `remote_id` 回填到 db 空值和 manifest 单条**——即 `fix_xhs_backfill_11_20261216.py` 里那段成熟骨架（备份 → rowcount 校验 → 单条 UPDATE → 零漂移复核）。它是**动作级**工具：一个混合脚本里的"回填 rid"那几行可以被它替代，但脚本里改 state/note 的部分不动。
+工具 A 只做一件事：**从证据文件把 `remote_id` 回填到 db 空值和 manifest 单条**——即 `fix_xhs_backfill_11.py` 里那段成熟骨架（备份 → rowcount 校验 → 单条 UPDATE → 零漂移复核）。它是**动作级**工具：一个混合脚本里的"回填 rid"那几行可以被它替代，但脚本里改 state/note 的部分不动。
 
 收益定位诚实化：工具 A 的价值是**让未来新增的 rid 回填不用再写第 83 个一次性脚本**，而不是消灭已有的 82 个。
 
@@ -36,9 +36,9 @@
 > 自动分组的字段提取在参数化 SQL 上有误判（21 个"未提取字段"），故每组名单仅供导航；实现第一批时逐脚本人工核对为准。分组逻辑与完整名单见本次会话盘点输出。
 
 最接近纯回填、可作工具 A 迁移样本的 3 个：
-- `fix_xhs_backfill_11_20261216.py`（参照模板，备份+rowcount+零漂移+dry-run 全齐）
-- `fix_ledger_round2_20261111.py`
-- `fix_xhs_vectosolve_20261215.py`
+- `fix_xhs_backfill_11.py`（参照模板，备份+rowcount+零漂移+dry-run 全齐）
+- `fix_ledger_round2.py`
+- `fix_xhs_vectosolve.py`
 
 ## 四、工具 A 接口契约
 

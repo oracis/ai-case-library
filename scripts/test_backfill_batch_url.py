@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""backfill_batch_url_20261130 严格判据单测（纯离线，不连 9222）。"""
+"""backfill_batch_url 严格判据单测（纯离线，不连 9222）。"""
 import importlib.util
 import os
 import sys
@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 spec = importlib.util.spec_from_file_location(
-    "B", os.path.join(ROOT, "scripts", "_oneoff", "backfill_batch_url_20261130.py"))
+    "B", os.path.join(ROOT, "scripts", "_oneoff", "backfill_batch_url.py"))
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 

@@ -22,7 +22,7 @@
   2. remote_id 为空/缺失才补——**不覆盖已有值**（已有值不同 ⇒ 冲突，交人工裁定）；
   3. 同一 remote_id 未被别的 (case_id, platform) 占用（串号检测）。
 
-写入（仅 --apply，参照 fix_xhs_backfill_11_20261216.py 骨架）
+写入（仅 --apply，参照 fix_xhs_backfill_11.py 骨架）
 -------------------------------------------------------------
   备份(db sqlite backup + manifest 副本) → 单条 UPDATE(只 SET remote_id)
   → manifest patch_manifest_one 单条 → rowcount==1 校验 → 零漂移回读。

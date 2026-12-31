@@ -59,7 +59,7 @@
 ### 6. 批量清 drafts 水印（19:49–19:50）
 
 - 只读盘点：**52 文件 / 52 行**，分布在 `drafts/{bilibili,juejin,toutiao,wechat,xhs}` 各 10 + `drafts/longtail` 2；全部 git 跟踪、全 LF、水印固定第 3 行且第 4 行为空行。
-- 新增 `scripts/_oneoff/clean_drafts_watermark_20261128.py`（112 行，默认干跑 / `--apply` 才写）：
+- 新增 `scripts/_oneoff/clean_drafts_watermark.py`（112 行，默认干跑 / `--apply` 才写）：
   - 只认行首 `> 平台：` 且每文件恰好一条，下一行必须为空行；
   - 写前按相对路径备份 52 个原文件到 `tmp/drafts_watermark_backup_20261128/20261128_194756/`；
   - 原子写 + 逐文件回读校验 h1 / 正文 / 行数（恰好少 2 行），任何失败整组回滚。
@@ -89,7 +89,7 @@
 - `tmp/backup_cases_190713.json`、`tmp/backup_ledger_190713.db` — 补分/清洗前真值。
 - `_backups/jargon-2026-11-05/cases.json` — 11-05 清洗前基线，461 条，**未动、不可覆盖**。
 - `tmp/drafts_watermark_backup_20261128/20261128_194756/` — 52 个草稿原文件备份。
-- `scripts/_oneoff/clean_drafts_watermark_20261128.py` — 本次批量清理脚本，已随 `8244cd9` 提交并推送。
+- `scripts/_oneoff/clean_drafts_watermark.py` — 本次批量清理脚本，已随 `8244cd9` 提交并推送。
 - `docs/CHANGELOG.md` #238–#241 — 各轮实测记录与状态口径。
 - `.workbuddy/memory/2026-11-28.md` — 当日流水（按时间追加）。
 
