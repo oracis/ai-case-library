@@ -3070,3 +3070,4 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 ### 补记
 
 - 提交后发现回归闸自述文案「2 本台账」是写死的——实际 LEDGERS 已 3 本，改为 `len(LEDGERS)` 动态输出；复跑「3 本台账、归零」确认。
+- 更正本条验证段「standalone diff 中 13 行为 JSON 尾逗号规整」的表述：经逐块比对（备份 vs 现行）核实，13 行实为 **13 条新增 note 行**（这 13 条原条目无 note 字段：ep-003-freedoom、ep-008-mindustry、wx-wpconvert-clean、promptmonitor-io、vectosolve、ext-ep-006-nethack、picoo、medvi、mausbot、clawbox、ai-baby-generator、ext-ep-012-openra、bankstatemently），尾逗号规整是同批伴生效果（13 条对象原末行无逗号，插入新键后补上）。精确账目：28 处 appmsgid 改写（−28/+28）+ 15 处 note 改写（−15/+15）+ 13 处 note 新增（+13）+ 13 处尾逗号（−13/+13）= −56/+69，与 `git diff --stat` 吻合。键值内容零变化，验证结论不变。
