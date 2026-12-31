@@ -11,6 +11,7 @@ WS/CDP 从 wechat_publish.py 搬出前，这部分协议逻辑只能靠真机验
 """
 import json
 import os
+import socket
 import struct
 import sys
 import unittest
@@ -397,6 +398,82 @@ class TestCDPOpenReuse(unittest.TestCase):
         with mock.patch.object(J, "_WS"):
             self.assertEqual(cdp.open(url, reuse=False), "NEW")
             cdp.send_browser.assert_called_once()
+
+
+# ---- tc_manage.py 不抢端口（2026-12-31「别让它再抢端口」）------
+
+class TestTCManageNoPortGrab(unittest.TestCase):
+    """锁住 tc_manage 只连常驻 9228：不冷启、不 remove_lock、不 closeTarget。"""
+
+    def test_main_refuses_when_port_down(self):
+        import tc_manage as T
+        with mock.patch.object(T, "port_up", return_value=False), \
+             mock.patch.object(T, "_CDP") as cdp_cls, \
+             mock.patch.object(sys, "argv", ["tc_manage.py", "status"]):
+            with self.assertRaises(SystemExit) as cm:
+                T.main()
+            self.assertIn("9228", str(cm.exception))
+            self.assertIn("_launch_cdp.py", str(cm.exception))
+            cdp_cls.assert_not_called()
+
+    def test_main_reuses_tab_and_closes_ws_only(self):
+        import tc_manage as T
+        cdp = mock.Mock()
+        with mock.patch.object(T, "port_up", return_value=True), \
+             mock.patch.object(T, "_CDP", return_value=cdp) as cdp_cls, \
+             mock.patch.object(T.W, "wait_js", return_value=(True, "ok")), \
+             mock.patch.object(T, "cmd_status", return_value=0) as fn, \
+             mock.patch.object(sys, "argv", ["tc_manage.py", "status"]):
+            self.assertEqual(T.main(), 0)
+        cdp_cls.assert_called_once_with(9228)
+        cdp.open.assert_called_once_with(T.LIST_URL)
+        cdp.close.assert_called_once_with()
+        cdp.send_browser.assert_not_called()
+        fn.assert_called_once()
+
+
+# ---- csdn_list_drafts.py 不抢端口（2026-12-31「也查下有没有端口冲突」）------
+
+class TestCSDNListDraftsPortGuard(unittest.TestCase):
+    """锁住 CSDN 列表脚本：端口占用即拒绝，绝不 remove_lock + 冷启抢端口。"""
+
+    def test_port_in_use_detects_listener(self):
+        import csdn_list_drafts as D
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        s.listen(1)
+        port = s.getsockname()[1]
+        try:
+            self.assertTrue(D.port_in_use(port))
+        finally:
+            s.close()
+        self.assertFalse(D.port_in_use(port))
+
+    def test_foreign_port_refused(self):
+        import csdn_list_drafts as D
+        with mock.patch.object(D, "PORT", 9228), \
+             mock.patch.object(D.L, "wait_cdp") as wait, \
+             mock.patch.object(D.L, "remove_lock") as rm, \
+             mock.patch.object(D.subprocess, "Popen") as popen:
+            with self.assertRaises(SystemExit):
+                D.list_status()
+            wait.assert_not_called()
+            rm.assert_not_called()
+            popen.assert_not_called()
+
+    def test_port_occupied_without_cdp_refused(self):
+        import csdn_list_drafts as D
+        with mock.patch.object(D, "PORT", 9226), \
+             mock.patch.object(D.L, "clear_proxy"), \
+             mock.patch.object(D.L, "wait_cdp", return_value=False), \
+             mock.patch.object(D, "port_in_use", return_value=True), \
+             mock.patch.object(D.L, "remove_lock") as rm, \
+             mock.patch.object(D.subprocess, "Popen") as popen:
+            with self.assertRaises(SystemExit) as cm:
+                D.list_status()
+            self.assertIn("9226", str(cm.exception))
+            rm.assert_not_called()
+            popen.assert_not_called()
 
 
 if __name__ == "__main__":

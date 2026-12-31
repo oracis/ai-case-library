@@ -2980,3 +2980,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **回归测试**：`scripts/test_cdp_core.py` 新增 6 条纯 mock 用例（同 URL 精确复用、同站点不同 URL 仍新建、`reuse=False` 强新建、`open` 同 origin 导航复用及精确命中 connect、`_CDP.open` 跨 origin 不抢 tab）。
 - **真机 tab 计数验收**：9228 腾讯云/阿里云、9223 头条/小红书/B站一号、9224 CSDN/B站二号、9222 公众号、9333 51CTO/开源中国各重复查询 2–3 次，各域恒 1 tab、同一 targetId 复用；9226 常驻下 `csdn_list_drafts.py --status draft`×2 均返回 1 条且无 `cleared stale LOCK`，`--status all_v3 --json` 返回 67 篇。`unittest` 51 项全过、`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
 
+### 补记（13:02，用户「tc_manage.py 也一起改，别让它再抢端口」+「csdn_list_drafts.py 也查下有没有端口冲突」）
+
+- **`tc_manage.py` 端口独占约束**：核实其本就不自起 Chrome，但缺端口独占断言。新增 `port_up()` 无代理只读探测，`main()` 前置断言端口未起则 `SystemExit` 并提示 `python scripts/_launch_cdp.py --port 9228 --name yun --headed`，绝不 `remove_lock` / `Popen` / `taskkill` / `terminate` / `closeTarget`，`finally` 只关 WebSocket 保留列表 tab。真机：9228 未起时拒绝且端口仍空；常驻下 `tc_manage.py status --pages 1`×2 均 rc=0 共 5 条，腾讯云 tab 恒 `C1FE310E`、端口在线。
+- **`csdn_list_drafts.py` 端口冲突根因与修法**：原 `L.wait_cdp(None, timeout=3)` 探测窗口太短，9226 常驻瞬时不通即 `L.remove_lock(chrome-csdn-profile)` + `Popen` 冷启第二个同 profile 同端口 Chrome，抢端口并顶掉登录态。改为探测 6s + `port_in_use()`（只读 bind 探测）判端口有主，被占即 `SystemExit` 拒绝 `remove_lock`/冷启，仅确认空闲才冷启；新增 `FOREIGN_PORTS=(9222,9223,9224,9228,9333)` 防 `CDP_CSDN_PORT` 误指抢别站端口；临时 Chrome `terminate()` 后 `wait(5)` 防残留。`csdn_publish.py cmd_login` 是显式扫码登录入口，仍冷启属预期，未动。真机：`CDP_CSDN_PORT=9228` 与「9299 被非 CDP 进程占用」均明确拒绝且不起 Chrome；9226 常驻下 `--status draft`×2 均 rc=0 共 1 条、mp.csdn.net tab 恒 `338F98ED`、端口在线。
+- **回归与验收**：`scripts/test_cdp_core.py` 新增 5 条纯 mock 用例（tc_manage 拒绝/复用各 1、csdn `port_in_use` 与两类端口拒绝共 3），`unittest` 56 项全过；`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`；临时 9226/9228 浏览器已回收。
+

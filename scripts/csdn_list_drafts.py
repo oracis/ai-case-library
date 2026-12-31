@@ -17,6 +17,7 @@ fetch/XHR hook 里读回响应，等于「照抓包读」，不碰签名。
 import argparse
 import json
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -35,7 +36,22 @@ import wechat_publish as wp            # noqa: E402
 # CSDN 登录态在 chrome-csdn-profile，按 login_guard 注册表配 9226；
 # 9224 是 B站二号（chrome-bili2-profile），拿它开 CSDN profile 会顶掉登录态。
 PORT = int(os.environ.get("CDP_CSDN_PORT") or 9226)
+# 其余端口各有专属 profile（见 login_guard 注册表），用 CSDN profile 去占会顶登录态
+FOREIGN_PORTS = (9222, 9223, 9224, 9228, 9333)
 URL = "https://mp.csdn.net/mp_blog/manage/article?spm=1010.2135.3001.4476"
+
+
+def port_in_use(port):
+    """只读判断 127.0.0.1:port 是否有监听者；不 connect、不占端口。"""
+    s = socket.socket()
+    try:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("127.0.0.1", port))
+        return False
+    except OSError:
+        return True
+    finally:
+        s.close()
 
 HOOK = r"""(function(){
   if (window.__net_hooked) return;
@@ -114,11 +130,20 @@ def list_status(status="draft", timeout=45):
     2026-12-31：优先复用常驻的 9226 CDP 浏览器
     （`python scripts/_launch_cdp.py --port 9226 --name csdn --headed`，
     profile 同为 chrome-csdn-profile），不再每次 remove_lock + 冷启 + terminate。
-    只有端口确实没起时才自起一个临时 Chrome，并在结束时关闭它。
+    CDP 探测不通时先看端口是否有主：被占用就明确拒绝（绝不 remove_lock 抢端口、
+    顶掉常驻登录态）；只有确认端口空闲才自起一个临时 Chrome 并在结束时关闭。
     """
+    if PORT in FOREIGN_PORTS:
+        raise SystemExit("✗ CDP_CSDN_PORT=%d 是其它站点专属端口（CSDN 用 9226），"
+                         "拒绝用 chrome-csdn-profile 抢占" % PORT)
     L.clear_proxy()
     proc = None
-    if not L.wait_cdp(None, timeout=3, port=PORT):
+    if not L.wait_cdp(None, timeout=6, port=PORT):
+        if port_in_use(PORT):
+            raise SystemExit(
+                "✗ 端口 %d 已被占用但不是 CDP；拒绝 remove_lock / 冷启抢端口。\n"
+                "  先释放该端口，或起常驻：python scripts/_launch_cdp.py "
+                "--port 9226 --name csdn --headed" % PORT)
         L.remove_lock(C.LOGIN_PROFILE)
         chrome, _ = L.pick_chrome()
         args = L.build_args(chrome, C.LOGIN_PROFILE, port=PORT, headless=False)
@@ -156,6 +181,10 @@ def list_status(status="draft", timeout=45):
     finally:
         if proc is not None:
             proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except Exception:                               # noqa: BLE001
+                pass
 
 
 def main():
