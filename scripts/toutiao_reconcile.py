@@ -155,7 +155,7 @@ def pull_drafts():
     finally:
         try:
             cdp.close_target(t["id"])
-        except Exception:                                # noqa: BLE001
+        except Exception:                                # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 
@@ -199,7 +199,7 @@ def pull_published(max_page=6):
         # 保留 tab 供下次对账复用，回到列表页避免停在 JSON API 页面
         try:
             cdp.open(tt.TT_ARTICLES_PAGE)
-        except Exception:                                # noqa: BLE001
+        except Exception:                                # noqa: BLE001  返回列表页失败不阻断清理
             pass
     return out
 

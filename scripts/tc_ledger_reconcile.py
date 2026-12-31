@@ -158,11 +158,11 @@ def main():
         # 先关本次列表 tab，再关 WebSocket（保留登录态/端口，不冷启）。
         try:
             cdp.send_browser("Target.closeTarget", {"targetId": tid})
-        except Exception:                                  # noqa: BLE001
+        except Exception:                                  # noqa: BLE001  关 tab 失败不阻断清理
             pass
         try:
             cdp.bws.close()
-        except Exception:                                  # noqa: BLE001
+        except Exception:                                  # noqa: BLE001  关 WS 失败不阻断清理
             pass
     pub_by_id = {p["id"]: p for p in pub}
     pub_by_title, draft_by_title = {}, {}

@@ -1245,13 +1245,13 @@ def render_tt_cover(port, c):
         if tid and browser is not None:
             try:
                 browser.close_target(tid)
-            except Exception:                         # noqa: BLE001
+            except Exception:                         # noqa: BLE001  关 tab 失败不阻断清理
                 pass
         for conn in (sub, browser):
             if conn is not None and getattr(conn, "bws", None) is not None:
                 try:
                     conn.bws.close()
-                except Exception:                     # noqa: BLE001
+                except Exception:                     # noqa: BLE001  关 WS 失败不阻断清理
                     pass
 
 
@@ -1951,7 +1951,7 @@ def publish_api_one(c, cdp=None, anti_token=None, verify=True, with_cover=True,
         if cdp is None:
             try:
                 box.close_target(tid)
-            except Exception:                               # noqa: BLE001
+            except Exception:                               # noqa: BLE001  关 tab 失败不阻断清理
                 pass
 
 
@@ -2781,7 +2781,7 @@ def cmd_send_draft(args):
     finally:
         try:
             cdp.close_target(tid)
-        except Exception:                              # noqa: BLE001
+        except Exception:                              # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 
@@ -3123,11 +3123,11 @@ def cmd_draft(args):
         # grab_anti_token 会留一条 `__probe_tok*` 探针草稿，顺手清掉
         try:
             cleanup_probe_draft(cdp)
-        except Exception:                              # noqa: BLE001
+        except Exception:                              # noqa: BLE001  清理探针草稿失败不阻断清理
             pass
         try:
             cdp.close_target(tid)
-        except Exception:                              # noqa: BLE001
+        except Exception:                              # noqa: BLE001  关 tab 失败不阻断清理
             pass
     return 0
 
@@ -4656,7 +4656,7 @@ def published_index(cdp, max_page=3):
     finally:
         try:
             box.close_target(tid)
-        except Exception:                              # noqa: BLE001
+        except Exception:                              # noqa: BLE001  关 tab 失败不阻断清理
             pass
     return out
 
@@ -4856,7 +4856,7 @@ def _retitle_one(cdp, gid, new_title, summary=""):
     finally:
         try:
             cdp.close_target(tid)
-        except Exception:                              # noqa: BLE001
+        except Exception:                              # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 

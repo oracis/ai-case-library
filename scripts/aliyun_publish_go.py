@@ -273,7 +273,7 @@ def main():
             if proc is not None:
                 try:
                     proc.terminate()
-                except Exception:                           # noqa: BLE001
+                except Exception:                           # noqa: BLE001  结束临时 Chrome 失败不阻断清理
                     pass
             try:
                 if cdp is not None and getattr(cdp, "bws", None) is not None:
@@ -282,7 +282,7 @@ def main():
                     except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                         pass
                     cdp.bws.close()
-            except Exception:                               # noqa: BLE001
+            except Exception:                               # noqa: BLE001  关 WS 失败不阻断清理
                 pass
 
     if not a.go:
@@ -324,7 +324,7 @@ def main():
                 except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                     pass
                 cdp.bws.close()
-        except Exception:                                   # noqa: BLE001
+        except Exception:                                   # noqa: BLE001  关 WS 失败不阻断清理
             pass
     print("   跳转 aid=%s ｜ 耗时 %.0fs" % (new_aid, time.time() - t0))
     ev["new_aid"] = str(new_aid)

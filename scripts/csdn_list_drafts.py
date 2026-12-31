@@ -183,7 +183,7 @@ def list_status(status="draft", timeout=45):
             proc.terminate()
             try:
                 proc.wait(timeout=5)
-            except Exception:                               # noqa: BLE001
+            except Exception:                               # noqa: BLE001  结束临时 Chrome 失败不阻断清理
                 pass
 
 

@@ -261,7 +261,7 @@ def _run_via_cdp(args, case, title, body, cover_url):
             except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
-        except Exception:                                       # noqa: BLE001
+        except Exception:                                       # noqa: BLE001  关 WS 失败不阻断清理
             pass
     print("\n--- 结果 ---")
     for plat, info in results.items():
@@ -396,7 +396,7 @@ def main():
                 except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                     pass
                 cdp.bws.close()
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  关 WS 失败不阻断清理
                 pass
         return
 

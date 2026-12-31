@@ -1473,7 +1473,7 @@ def save_via_api(cid, replace=False, cdp=None, title=None, body=None,
         if own and tid:
             try:
                 cdp.close_target(tid)
-            except Exception:                # noqa: BLE001
+            except Exception:                # noqa: BLE001  关 tab 失败不阻断清理
                 pass
 
 
@@ -2197,12 +2197,12 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
         if not keep_tab and tid:
             try:
                 cdp.close_target(tid)
-            except Exception:                      # noqa: BLE001
+            except Exception:                      # noqa: BLE001  关 tab 失败不阻断清理
                 pass
         if own:
             try:
                 cdp.close()
-            except Exception:                      # noqa: BLE001
+            except Exception:                      # noqa: BLE001  关 WS 失败不阻断清理
                 pass
 
 
@@ -2249,7 +2249,7 @@ def cmd_settle(args):
             except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.close()
-        except Exception:                                   # noqa: BLE001
+        except Exception:                                   # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 
@@ -2424,7 +2424,7 @@ def send_draft(cdp=None, dry=False, cid=None):
                 except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                     pass
                 cdp.close()
-            except Exception:                      # noqa: BLE001
+            except Exception:                      # noqa: BLE001  关 WS 失败不阻断清理
                 pass
 
 
@@ -2638,7 +2638,7 @@ def cmd_draft(args):
             except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.close()
-        except Exception:                      # noqa: BLE001
+        except Exception:                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 

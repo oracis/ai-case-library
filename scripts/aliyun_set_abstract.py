@@ -328,7 +328,7 @@ def main():
         # 先关本次编辑页 tab，再关 WebSocket。
         try:
             cdp.send_browser("Target.closeTarget", {"targetId": tid})
-        except Exception:                                  # noqa: BLE001
+        except Exception:                                  # noqa: BLE001  关 tab 失败不阻断清理
             pass
         try:
             cdp.close()

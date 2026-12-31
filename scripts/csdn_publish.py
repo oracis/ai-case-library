@@ -259,7 +259,7 @@ def _cdp_eval(js, port=None):
     finally:
         try:
             cdp.close_target(tid)
-        except Exception:                   # noqa: BLE001
+        except Exception:                   # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 
@@ -689,11 +689,11 @@ def cmd_login(args):
             except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
-        except Exception:                                # noqa: BLE001
+        except Exception:                                # noqa: BLE001  关 WS 失败不阻断清理
             pass
         try:
             proc.terminate()
-        except Exception:                                # noqa: BLE001
+        except Exception:                                # noqa: BLE001  结束临时 Chrome 失败不阻断清理
             pass
 
 

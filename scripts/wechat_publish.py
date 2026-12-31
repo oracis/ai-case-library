@@ -3190,7 +3190,7 @@ def read_draft_body(cdp, tok, appmsgid, expect_title="", timeout=45, settle=15):
     finally:
         try:
             cdp.close_target(tid)
-        except Exception:                                  # noqa: BLE001
+        except Exception:                                  # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 

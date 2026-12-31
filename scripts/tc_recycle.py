@@ -154,7 +154,7 @@ def main():
     finally:
         try:
             cdp.send_browser("Target.closeTarget", {"targetId": tid})
-        except Exception:                                  # noqa: BLE001
+        except Exception:                                  # noqa: BLE001  关 tab 失败不阻断清理
             pass
         cdp.close()
 

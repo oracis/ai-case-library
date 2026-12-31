@@ -674,7 +674,7 @@ def _feed_md_file(cdp, md_path, wait=45):
     finally:
         try:
             cdp.send("Page.setInterceptFileChooserDialog", {"enabled": False})
-        except Exception:                                   # noqa: BLE001
+        except Exception:                                   # noqa: BLE001  恢复文件选择拦截失败不阻断清理
             pass
 
     # 🚨 2026-12-26 竞态修复：原来「>20 字即返回 ok」会在 MD 分块载入到
@@ -946,7 +946,7 @@ def main():
             except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
-        except Exception:                                     # noqa: BLE001
+        except Exception:                                     # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
     print("\n--- 结果 ---")

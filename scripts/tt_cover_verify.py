@@ -55,7 +55,7 @@ def get_editor_src(cdp, title):
     finally:
         try:
             c.close_target(t["id"])
-        except Exception:                # noqa: BLE001
+        except Exception:                # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 
