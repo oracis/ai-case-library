@@ -3077,3 +3077,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **本次动作（用户「先按 db 口径回填，台账跟线上别动」）**：仅 standalone 台账 2 条 title 对齐 db 值——vectosolve「VectoSolve：位图一键转可编辑 SVG」、clawbox「ClawBox：托管 AI 聊天机器人基础设施」（其 send_reason 本就记「标题未比上，以新记录为准」，与 db 值一致）；note 追加标记。db 不动（本来就是口径源）、线上不动、ai-baby-generator 不动（等 9222 线上复核后再一并裁决）。
 - **验证**：对齐后台账=db 2/2 MATCH；回归闸 3 本台账归零；diff 仅 4 行（2 title + 2 note）。备份 tmp/wechat_standalone.json.bak_20270101_001637。
 - **遗留**：① ai-baby-generator 台账/db 标题落后线上（等 9222 登录态裁决后再回填）；② vectosolve/clawbox 线上真值待 9222 `--live` 复核，若线上与 db 不同再单独回填；③ ext-ep-007-openttd 旧稿「待人工删除」仍在。
+
+### 补记（01-01：vectosolve 线上实值核查与回滚，用户「修，先回滚台账 vectosolve 标题再改 db」）
+
+- **线上取证**：clawbox 经 `wechat_published.json` 的 `/s/` 链接直接回读公开页 `#activity-name` =「ClawBox：托管 AI 聊天机器人基础设施」= db 值，本条对齐方向正确、维持；vectosolve 全库无 `/s/` 链接（db url 空），搜索引擎索引的公众号文章卡（万物解释者，正文含 11-24 快照数字）标题 = **长标题**「VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具」，与本地成稿 h1 一致；CHANGELOG 无任何 vectosolve 改题记录，db 短标题溯源到 11-05 草稿轮（manifest 恢复批）——判定 db title 本身即错（草稿轮残留），本条对 vectosolve 的 db 口径对齐方向反了。
+- **回滚与修正**：`data/wechat_standalone.json` vectosolve title 回滚为长标题、note 标记改写为完整经过；`data/ledger.db` 该行 title 单条 UPDATE 为长标题（线上真值），updated_at 刷新。备份 tmp/wechat_standalone.json.bak_20270101_002440、tmp/ledger.db.bak_20270101_002440。
+- **验证**：台账=db=成稿 h1 三源逐字一致（长标题）；回归闸 3 本台账归零；diff 仅 vectosolve 2 行 + db 二进制。
