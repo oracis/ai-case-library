@@ -3054,3 +3054,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **INDEX.md 主表 +15 行**（稳定名↔旧名↔事故日期↔#N↔用途，用途逐个取自脚本 docstring，不凭名字编）；新增 `backfill_wx_real_appmsgid.py`（本体随本条入库，台账改动见 #420）docstring 与同类先例 `wx_published_id_backfill.py` 互相指路。
 - **治理工具盲区修补**：`gen_oneoff_index.py` `DATED` 扩为 `(_20\d{6}|_[01]\d[0-3]\d)\.py$`——月份位限定 `[01]` 避开 9223/9228 端口号、5052/7050 等数字后缀误报。
 - **验证**：`gen_oneoff_index.py` 干跑全绿（主表 179 行=164+15、新正则下日期残留 0、文件齐全）；改名后 `compileall` 过；端口/非日期后缀（`_probe_9223.py`、`diag_save_7050.py`）确认不误伤。
+## #420 公众号 50 条真 appmsgid 存量回填 12-31（用户「修 1、2、3」；红线 #21「发完必回填」欠账清零）
+
+- **欠账盘点**：`check_wechat_regress.py` 第③条 warn 50 条（state=published 但 `appmsgid=1000xxxxx` 9 位草稿 id，真发表 id 是 10 位 `2247xxxxxx`）。全仓代码核查（只读）时发现。真 id 来源全部在册：45 条已记在同节点 `published_appmsgid`（#247 字段），5 条（medvi/promptmonitor-io/ep-008-mindustry/mausbot/ep-011-minetest）从发布自动化当时写的 note「新 appmsgid=…」解析——干跑 50/50 解出、0 缺证据，未猜任何值。
+- **新增 `scripts/_oneoff/backfill_wx_real_appmsgid.py`**（稳定语义名；默认干跑、`--apply` 落盘；落盘前 JSON+db 各备份 tmp/）：JSON 只改 `appmsgid`、`note` 追加补登标记、其余字段不动（`published_appmsgid` 保留作出处）；db 一行一条 UPDATE 只动 `remote_id`+`updated_at`（`draft_id` 列本来就存草稿号，不动；审计不写 `platform_posts.note`——红线 #22）。沿 #247/`wx_published_id_backfill.py` 先例口径，docstring 互相指路。
+- **修 1、2（环境，不进 git，补记）**：① 当前 `python` 缺 pyyaml 致 `check_ci.py` 报「无法校验」（PyYAML 6.0.3 装在另一解释器）→ `python -m pip install pyyaml` 后 60/60 全过；② `.git/objects/pack/` 两个 `tmp_pack_*` 垃圾（12-25 中断遗留）删除 + 过期 `multi-pack-index` 移除重建后 `git gc` 成功，`count-objects` 无 garbage 警告。
+- **验证**：`--apply` 后 JSON 更新 50 条、db `UPDATE 命中 50/50`；复检回归闸 `warn = 0` 归零；db 残留 draft-id published 行 0；`check_title_cover_backfill.py` 12 条的 `appmsgid` 列与 `published_appmsgid` 一致（其「线上未命中」FAIL 系依赖的 tmp 线上证据缓存 `wx_publist_backfill_20261130.json` 不存在所致——既有环境欠账，与本次改动无关，待现场 `--live` 复核）。备份：`tmp/wechat_published.json.bak_20261231_194506`、`tmp/ledger.db.bak_20261231_194506`。
