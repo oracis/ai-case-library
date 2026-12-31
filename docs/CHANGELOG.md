@@ -3097,3 +3097,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **台账**：`data/wechat_standalone.json` 2 条 note——rebuild 条「旧稿待人工删除」改写为「已删除（01-01 回读确认）」；旧稿条补删除确认标记（说明 rebuild 为替代正稿、status 保留 published 防重发，红线 #6 不得重发口径不变）。
 - **验证**：回归闸 3 本台账归零；diff 仅 note 2 行。备份 tmp/wechat_standalone.json.bak_20270101_002939。
 - **#422 遗留全部清零**：① ai-baby-generator、② vectosolve/clawbox、③ ext-ep-007-openttd 旧稿删除确认，三项全清。
+
+### 补记（01-01：vectosolve 标题终裁=短标题，当日长标题判定更正，用户「4 处一起修，先改台账再改文档和成稿」）
+
+- **决定性证据（此前检索漏网，因该 rebuild「属同日从属操作未写 CHANGELOG 正文」，记录只在 git 提交信息里）**：12-10 20:07 rebuild 落地提交 `22ede49` 明记「find_new_row() 定位新文（**平台发表沿用旧标题而非新 h1**），台账 title 写平台真实标题」——即新文 2247485121 沿用草稿箱旧草稿短标题「VectoSolve：位图一键转可编辑 SVG」，未采用 h1 长标题；`wechat_published.json` send_reason「标题一致」（12-10 20:02 发表列表 API 实测逐字比对）与 manifest `/vectosolve/wechat` 短标题同证。上一条补记的三证全数降级：搜索引擎文章卡=**已删旧文 2247485097 的缓存快照**、本地成稿 h1=「想发但平台未采用」的标题、CHANGELOG 无改题记录=记录在提交信息不在 CHANGELOG。
+- **更正**：c635361 对 vectosolve 的「回滚长标题」方向反了。`data/wechat_standalone.json` title 改回短标题（note 记完整终裁链）；`data/ledger.db` 该行（2247485121）title 单条 UPDATE 回短标题；`out/articles/vectosolve.html` h1 对齐短标题（防下次 rebuild 再拿长标题当预期值重蹈覆辙）；`wechat_published.json` 一直正确、不动。
+- **验证**：台账(standalone)=db=published.json=manifest=成稿 h1 五源逐字一致（短标题）；回归闸 3 本台账归零。备份 tmp/wechat_standalone.json.bak_20270101_004002、tmp/ledger.db.bak_20270101_004002。

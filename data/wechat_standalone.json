@@ -301,7 +301,7 @@
     "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "vectosolve": {
-    "title": "VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具",
+    "title": "VectoSolve：位图一键转可编辑 SVG",
     "desc": "把位图转成可编辑矢量图的网页工具：支持 PNG、JPG、WEBP 输入，导出 SVG、DXF、G-code 及刺绣 DST/PES 等加工格式。按形态视角拆解它的转换流水线、格式门槛与一组可核验的付费数字。",
     "tag": "万物解释者",
     "published_at": "2026-12-10 20:02:44",
@@ -309,7 +309,7 @@
     "appmsgid": "2247485121",
     "file": "vectosolve.html",
     "published_appmsgid": "2247485121",
-    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）｜2027-01-01 先按 db 对齐（#422）→ 搜索引擎文章卡+本地成稿+无改题记录三证判定线上实为长标题，同日回滚（db title 同批修正）"
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）｜2027-01-01 标题终裁=短标题：12-10 rebuild 提交 22ede49 明记「平台发表沿用旧标题而非新 h1，台账 title 写平台真实标题」+ published.json send_reason「标题一致」为发表列表 API 实测——当日先误判长标题回滚（搜索引擎文章卡实为已删旧文 2247485097 的缓存快照），同日纠正改回短标题（db title、成稿 h1 同批对齐）"
   },
   "ext-ep-006-nethack": {
     "title": "NetHack：ASCII 画面下的规则引擎与状态管理",
