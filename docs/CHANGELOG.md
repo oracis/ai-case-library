@@ -2979,26 +2979,30 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **CSDN 常驻与读取修复**：`csdn_list_drafts.py` 优先探测 9226 常驻浏览器（不 `remove_lock`/不冷启/不 `terminate`），仅端口未起时临时自起；复用 tab 后修正点击目标为事件真正绑定的 `span.nav-link[role=tab]`（先滚入视口再 DOM `.click()`），固定 `sleep(9)` 改为最多 15 秒轮询 `PICK_JS`。
 - **回归测试**：`scripts/test_cdp_core.py` 新增 6 条纯 mock 用例（同 URL 精确复用、同站点不同 URL 仍新建、`reuse=False` 强新建、`open` 同 origin 导航复用及精确命中 connect、`_CDP.open` 跨 origin 不抢 tab）。
 - **真机 tab 计数验收**：9228 腾讯云/阿里云、9223 头条/小红书/B站一号、9224 CSDN/B站二号、9222 公众号、9333 51CTO/开源中国各重复查询 2–3 次，各域恒 1 tab、同一 targetId 复用；9226 常驻下 `csdn_list_drafts.py --status draft`×2 均返回 1 条且无 `cleared stale LOCK`，`--status all_v3 --json` 返回 67 篇。`unittest` 51 项全过、`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
+- 提交 `5f85860`（9 文件 +297/-58）。
 
 ### 补记（13:02，用户「tc_manage.py 也一起改，别让它再抢端口」+「csdn_list_drafts.py 也查下有没有端口冲突」）
 
 - **`tc_manage.py` 端口独占约束**：核实其本就不自起 Chrome，但缺端口独占断言。新增 `port_up()` 无代理只读探测，`main()` 前置断言端口未起则 `SystemExit` 并提示 `python scripts/_launch_cdp.py --port 9228 --name yun --headed`，绝不 `remove_lock` / `Popen` / `taskkill` / `terminate` / `closeTarget`，`finally` 只关 WebSocket 保留列表 tab。真机：9228 未起时拒绝且端口仍空；常驻下 `tc_manage.py status --pages 1`×2 均 rc=0 共 5 条，腾讯云 tab 恒 `C1FE310E`、端口在线。
 - **`csdn_list_drafts.py` 端口冲突根因与修法**：原 `L.wait_cdp(None, timeout=3)` 探测窗口太短，9226 常驻瞬时不通即 `L.remove_lock(chrome-csdn-profile)` + `Popen` 冷启第二个同 profile 同端口 Chrome，抢端口并顶掉登录态。改为探测 6s + `port_in_use()`（只读 bind 探测）判端口有主，被占即 `SystemExit` 拒绝 `remove_lock`/冷启，仅确认空闲才冷启；新增 `FOREIGN_PORTS=(9222,9223,9224,9228,9333)` 防 `CDP_CSDN_PORT` 误指抢别站端口；临时 Chrome `terminate()` 后 `wait(5)` 防残留。`csdn_publish.py cmd_login` 是显式扫码登录入口，仍冷启属预期，未动。真机：`CDP_CSDN_PORT=9228` 与「9299 被非 CDP 进程占用」均明确拒绝且不起 Chrome；9226 常驻下 `--status draft`×2 均 rc=0 共 1 条、mp.csdn.net tab 恒 `338F98ED`、端口在线。
 - **回归与验收**：`scripts/test_cdp_core.py` 新增 5 条纯 mock 用例（tc_manage 拒绝/复用各 1、csdn `port_in_use` 与两类端口拒绝共 3），`unittest` 56 项全过；`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`；临时 9226/9228 浏览器已回收。
+- 提交 `b4beb30`（4 文件 +138/-4）。
 
 ### 补记（14:0x，用户「tc_manage.py 的 finally 改回先冷启再关 WS」+「顺便查下还有没有别的代码写死最后才关 WS」+「按这 4 个脚本一起提交」）
 
 - **`tc_manage.py` finally 顺序回调**：澄清后确认口径为「先关 tab 再关 WS」，保留 `port_up()` 端口独占断言（不冷启 / 不 `remove_lock` / 不 `taskkill` / 不 `terminate`），`finally` 恢复 `Target.closeTarget(tid)` 后 `cdp.close()`；真机 9228 常驻下 `status --pages 1`×2 均 rc=0 共 5 条、2826708 published，执行后腾讯云 tab 归零不累积。
 - **全仓 finally 排查**：AST 扫主脚本（排除 `test_*`/`_t_*` 与 db/文件句柄 close），71 处 CDP WS 关闭中 66 处 finally 无 `closeTarget`；底层 `juejin_publish._CDP.close`、`cdp_core.CDP.close`、`login_guard._close` 均只关 WS 不关 tab。按「只动查询/运维类、不碰发布链与 #414 复用脚本」口径选出 4 支统一改：`aliyun_retitle.py`、`aliyun_set_abstract.py`、`tc_ledger_reconcile.py`、`probe_aliyun_render.py`，均接住 `cdp.open()` 返回的 `tid`，finally 先 `Target.closeTarget(tid)` 再关 `cdp.close()` / `cdp.bws.close()`。
 - **回归与验收**：`scripts/test_cdp_core.py` 更新 `test_main_closes_tab_then_ws` 并新增 4 条纯 mock 用例（try 内提前中断，只验 finally 关闭顺序），`unittest scripts/test_cdp_core.py` 36 项全过；`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
+- 提交 `a7692a7`（7 文件 +120/-12）。
 
 ### 补记（14:0x，用户「发布链和自起临时 Chrome 脚本也一起提交」）
 
 - **单一源 `close_tab(cdp)`**：`scripts/cdp_core.py` 新增模块级函数，按 `cdp.tid` 关当前页面 tab，兼容两套客户端（`cdp_core.CDP.close_target` 与 `juejin_publish._CDP.send_browser("Target.closeTarget", ...)`），tid 为空直接 False。
 - **发布链与自起 Chrome 接入**：`bilibili_publish.py`（3 处）、`wechat_publish.py`（2）、`yun_finalize.py`（1）、`yun_draft_cdp.py`（1）、`sync_longtail.py`（2）、`ali_draft_ensure.py`（1）、`aliyun_publish_go.py`（2）、`csdn_publish.py`（1）、`zhihu_publish.py`（1）、`yun_cdp.py`（4）共 18 处 finally 先 `close_tab(cdp)` 再关 WS；`yun_cdp.py` 另 10 支命令原已在 try 内 `_close(cdp, tid)`，未重复添加。
 - **回归与验收**：`scripts/test_cdp_core.py` 新增 5 条用例（`close_tab` 两套分支 + 空 tid，以及 `bilibili_publish.cmd_settle` / `yun_cdp.cmd_cookies` 的 finally 顺序），`unittest scripts/test_cdp_core.py` 41 项全过；10 个脚本 `py_compile` 全过，`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
-- **补记（14:14，用户「按脚本顺序逐处补上 try-except 注释」）**：上述 10 个脚本 18 处 `try: close_tab(cdp) except Exception` 的 except 行尾统一补注释「先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭」（保留 `# noqa: BLE001`，仅注释行变更 18+/18-，行数与行号不变）；10 脚本 `py_compile`、`unittest scripts/test_cdp_core.py`、`check_eol.py` 2316 文件 0 警告全过。
-- **补记（14:18，用户「其他几个 # 也按这个流程补记提交」→ 全仓 finally 内 noqa）**：AST 精确限定 `finalbody` 行范围扫主脚本（排除 `test_*`/`_t_*`），70 处无说明的 `except Exception:  # noqa: BLE001`（31 个文件）按各自 try 块实际动作分类补注释：关 WS 34、关 tab 25、结束临时 Chrome 8、清理探针草稿 1、返回列表页 1、恢复文件选择拦截 1；均保留 `# noqa: BLE001`、仅注释行变更 70+/70-，行数与行号不变。`compileall -q scripts` 全过、`unittest scripts/test_cdp_core.py` 41 项全过、`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` [OK]，全仓 finally 内无说明 noqa 归零。
+- 提交 `536dbde`（13 文件 +170/-1）。
+- **补记（14:14，用户「按脚本顺序逐处补上 try-except 注释」）**：上述 10 个脚本 18 处 `try: close_tab(cdp) except Exception` 的 except 行尾统一补注释「先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭」（保留 `# noqa: BLE001`，仅注释行变更 18+/18-，行数与行号不变）；10 脚本 `py_compile`、`unittest scripts/test_cdp_core.py`、`check_eol.py` 2316 文件 0 警告全过。提交 `fdb9fc6`（11 文件 +19/-18）。
+- **补记（14:18，用户「其他几个 # 也按这个流程补记提交」→ 全仓 finally 内 noqa）**：AST 精确限定 `finalbody` 行范围扫主脚本（排除 `test_*`/`_t_*`），70 处无说明的 `except Exception:  # noqa: BLE001`（31 个文件）按各自 try 块实际动作分类补注释：关 WS 34、关 tab 25、结束临时 Chrome 8、清理探针草稿 1、返回列表页 1、恢复文件选择拦截 1；均保留 `# noqa: BLE001`、仅注释行变更 70+/70-，行数与行号不变。`compileall -q scripts` 全过、`unittest scripts/test_cdp_core.py` 41 项全过、`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` [OK]，全仓 finally 内无说明 noqa 归零。提交 `159992b`（32 文件 +71/-70）。
 
 
 ## #415 _oneoff 存量命名治理：164 个带日期脚本全部改稳定语义名 + INDEX 对应表（12-31，用户「为什么不能把带日期的文件整合成正式文件，并且和 CHANGELOG 里一条条 #N 的事故/修复记录做好对应管理」）
