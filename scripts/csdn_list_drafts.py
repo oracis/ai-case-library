@@ -63,13 +63,29 @@ TAB_NAMES = {"draft": "草稿箱", "all_v3": "全部", "deleted": "回收站",
 Q_STATUS = {"draft": "draft", "all_v3": "all_v3", "deleted": "deleted",
             "publish": "all_v2", "audit": "audit"}
 
-RECT_JS = r"""(function(want){
-  var els = document.querySelectorAll('div,span,li,a,button');
+# 2026-12-31：点击目标必须是 span.nav-link[role=tab]，而不是外层 li.nav-item ——
+# 事件绑定在 span 上，li 中心点会点空（复用常驻 tab 后稳定复现）。
+SCROLL_JS = r"""(function(want){
+  var els = document.querySelectorAll('span.nav-link[role=tab]');
   for (var i=0;i<els.length;i++){
     var t=(els[i].innerText||'').trim();
-    if (t.indexOf(want)===0 && t.length < 12 && els[i].getBoundingClientRect().height>0){
-      var r = els[i].getBoundingClientRect();
-      return JSON.stringify({x: r.left + r.width/2, y: r.top + r.height/2});
+    if (t.indexOf(want)===0 && t.length < 20 && els[i].getBoundingClientRect().height>0){
+      els[i].scrollIntoView({block:'center'});
+      return 'OK';
+    }
+  }
+  return 'NOT_FOUND';
+})"""
+
+# 用 span 自身的 DOM click 触发 tab 切换：比坐标点击更稳（不依赖视口/遮挡），
+# 实测 2026-12-31 span.click() 能稳定发出 status=draft 列表请求。
+TAB_CLICK_JS = r"""(function(want){
+  var els = document.querySelectorAll('span.nav-link[role=tab]');
+  for (var i=0;i<els.length;i++){
+    var t=(els[i].innerText||'').trim();
+    if (t.indexOf(want)===0 && t.length < 20 && els[i].getBoundingClientRect().height>0){
+      els[i].click();
+      return 'OK';
     }
   }
   return 'NOT_FOUND';
@@ -93,19 +109,28 @@ PICK_JS = r"""(function(st){
 
 
 def list_status(status="draft", timeout=45):
-    """返回 [{id,status,title,cover,views}]；没抓到就返回 []。"""
+    """返回 [{id,status,title,cover,views}]；没抓到就返回 []。
+
+    2026-12-31：优先复用常驻的 9226 CDP 浏览器
+    （`python scripts/_launch_cdp.py --port 9226 --name csdn --headed`，
+    profile 同为 chrome-csdn-profile），不再每次 remove_lock + 冷启 + terminate。
+    只有端口确实没起时才自起一个临时 Chrome，并在结束时关闭它。
+    """
     L.clear_proxy()
-    L.remove_lock(C.LOGIN_PROFILE)
-    chrome, _ = L.pick_chrome()
-    args = L.build_args(chrome, C.LOGIN_PROFILE, port=PORT, headless=False)
-    proc = subprocess.Popen(args, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
-    try:
+    proc = None
+    if not L.wait_cdp(None, timeout=3, port=PORT):
+        L.remove_lock(C.LOGIN_PROFILE)
+        chrome, _ = L.pick_chrome()
+        args = L.build_args(chrome, C.LOGIN_PROFILE, port=PORT, headless=False)
+        proc = subprocess.Popen(args, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         if not L.wait_cdp(proc, timeout=timeout, port=PORT):
             raise SystemExit("✗ Chrome CDP 没起来（端口 %d）" % PORT)
         time.sleep(2)
-        cdp = wp.CDP(PORT)
-        tid = cdp.new_target(URL)["id"]
+    cdp = wp.CDP(PORT)
+    # new_target 已按同 URL 精确复用；保留该 tab 供下一次读取，不新建不关闭。
+    tid = cdp.new_target(URL)["id"]
+    try:
         cdp.connect_target(tid)
         cdp.send("Page.enable", {})
         cdp.send("Page.addScriptToEvaluateOnNewDocument", {"source": HOOK})
@@ -114,18 +139,23 @@ def list_status(status="draft", timeout=45):
         # 刷新 4 次后仍报错 —— 2026-12-20 复核 CSDN 封面时踩到。
         cdp.send("Page.reload", {"ignoreCache": False})
         time.sleep(22)
-        r = str(cdp.eval("(%s)(%s)" % (RECT_JS, json.dumps(TAB_NAMES.get(status, "草稿箱")))))
-        if r == "NOT_FOUND":
+        want = json.dumps(TAB_NAMES.get(status, "草稿箱"))
+        cdp.eval("(%s)(%s)" % (SCROLL_JS, want))
+        time.sleep(0.5)
+        if str(cdp.eval("(%s)(%s)" % (TAB_CLICK_JS, want))) == "NOT_FOUND":
             return []
-        p = json.loads(r)
-        for t in ("mousePressed", "mouseReleased"):
-            cdp.send("Input.dispatchMouseEvent", {"type": t, "x": p["x"], "y": p["y"],
-                                                  "button": "left", "clickCount": 1})
-        time.sleep(9)
-        return json.loads(str(cdp.eval("(%s)(%s)" % (PICK_JS, json.dumps(
-            Q_STATUS.get(status, status))))))
+        q = json.dumps(Q_STATUS.get(status, status))
+        rows = []
+        # 固定 sleep 9 在复用 tab 时偶尔早于接口返回，轮询到命中或超时。
+        for _ in range(15):
+            time.sleep(1)
+            rows = json.loads(str(cdp.eval("(%s)(%s)" % (PICK_JS, q))) or "[]")
+            if rows:
+                break
+        return rows
     finally:
-        proc.terminate()
+        if proc is not None:
+            proc.terminate()
 
 
 def main():

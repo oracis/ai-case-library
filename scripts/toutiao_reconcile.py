@@ -163,9 +163,10 @@ def pull_published(max_page=6):
     """已发布图文全量。⚠ 只能 Page.navigate 导航式读（同源 fetch 被风控挡成 HTML）。"""
     out = []
     cdp = wp.CDP(tt.CDP_PORT)
-    tid = cdp.new_target(tt.TT_ARTICLES_PAGE)["id"]
+    # 2026-12-31：按 origin 复用同一个 tab，不再每次新建再关掉。
+    cdp.open(tt.TT_ARTICLES_PAGE)
     try:
-        cdp.connect_target(tid)
+        cdp.send("Page.enable")
         time.sleep(4)
         for pg in range(1, max_page + 1):
             off = (pg - 1) * 10
@@ -195,8 +196,9 @@ def pull_published(max_page=6):
             if not d.get("has_more") or not data:
                 break
     finally:
+        # 保留 tab 供下次对账复用，回到列表页避免停在 JSON API 页面
         try:
-            cdp.close_target(tid)
+            cdp.open(tt.TT_ARTICLES_PAGE)
         except Exception:                                # noqa: BLE001
             pass
     return out

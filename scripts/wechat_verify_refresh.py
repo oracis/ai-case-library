@@ -64,20 +64,14 @@ def probe_editor(cdp, tok, appmsgid, wait=5):
     url = ("https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit"
            "&action=edit&reprint_confirm=0&type=77&appmsgid=%s&token=%s"
            "&lang=zh_CN" % (appmsgid, tok))
-    tid = cdp.new_target(url)["id"]
-    try:
-        cdp.connect_target(tid)
-        for _ in range(wait):
-            time.sleep(1)
-            if W._editor_ready(cdp):
-                return True, "编辑器就绪"
-        txt = cdp.eval("document.body.innerText.slice(0,80)") or ""
-        return False, " ".join(str(txt).split())[:60]
-    finally:
-        try:
-            cdp.close_target(tid)
-        except Exception:
-            pass
+    # 2026-12-31：按 origin 复用同一个 tab，核验多次不再新建/关闭标签页。
+    cdp.open(url)
+    for _ in range(wait):
+        time.sleep(1)
+        if W._editor_ready(cdp):
+            return True, "编辑器就绪"
+    txt = cdp.eval("document.body.innerText.slice(0,80)") or ""
+    return False, " ".join(str(txt).split())[:60]
 
 
 def main():

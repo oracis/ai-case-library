@@ -2971,3 +2971,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **原地重提（不删旧建新）**：`scripts/_oneoff/resubmit_tc_rejected_20261219.py` 增 `vid-ai` job（article=2826708、draft=372917），走 `write-new/2826708?draftId=372917` 换标题/正文/摘要/封面后点「确认发布」；`articleList` 由 `hs=3, st=3` 变为 `hs=1`，数分钟后创作中心转 `published`，封面 pic 已换新。
 - **双回读与落账**：后台「文章管理」按新标题命中 `published`；匿名公开页 `https://cloud.tencent.com/developer/article/2826708` HTTP 200 / 53110 bytes / 标题与正文关键词命中、无审核横幅、无旧商业文案。db 8443 由 `blocked` 收口 `published` 并回填新标题/URL/`published_at=2026-12-31 12:14:46`（备注保留首次驳回与改稿证据），`data/yun_finalize.json` 单键 `tc_state=published`；`ledger_mirror_check.py --check` 全表零差异（db 腾讯云 74 行）、`check_eol.py` 2316 文件警告 0、`check_tmp_leaks.py` `[OK]`。
 
+## #414 CDP 标签页复用与常驻浏览器收敛：全站点不再反复开新 tab（12-31，用户「每次不停打开新的浏览器 tab 页不合理，请修改；其他站点也一样」+「先别提交，把 csdn_list_drafts 那个 bug 也修了」）
+
+- **根因**：共享 CDP 客户端 `juejin_publish._CDP.open()` / `cdp_core.CDP.new_target()` 无条件 `Target.createTarget`，`tc_manage.py` / `tt_manage.py` 等查询脚本用完还 `Target.closeTarget`，导致同一个平台查一次状态就多开一个标签页；`csdn_list_drafts.py` 另用 9226 + `chrome-csdn-profile` 每次 `remove_lock` + 冷启 Chrome、结束 `terminate()`，与常驻浏览器抢同 profile/端口。
+- **底层单一源改动**：`scripts/juejin_publish.py` `_CDP.open(url, reuse=True)` 与 `scripts/cdp_core.py` `CDP.new_target(url, reuse=True)` 改为同 URL 精确复用、新增 `CDP.open(url, reuse=True)` 按同 origin 复用并 `Page.navigate`；`reuse=False` 保留强制新建（发布流程列表页+编辑页并存不受影响）。精确命中分支补 `connect_target`，修掉「第二次调用报未连接页面 target」的 bug。
+- **调用点收敛**：`tc_manage.py` 去掉 finally `closeTarget` 保留 tab；`tt_manage.py` 改 `open(URL)` 复用；`toutiao_reconcile.py` `pull_published` 去掉 `close_target`、finally 导航回列表页；`wechat_verify_refresh.py` `probe_editor` 改 `open(url)` 复用。
+- **CSDN 常驻与读取修复**：`csdn_list_drafts.py` 优先探测 9226 常驻浏览器（不 `remove_lock`/不冷启/不 `terminate`），仅端口未起时临时自起；复用 tab 后修正点击目标为事件真正绑定的 `span.nav-link[role=tab]`（先滚入视口再 DOM `.click()`），固定 `sleep(9)` 改为最多 15 秒轮询 `PICK_JS`。
+- **回归测试**：`scripts/test_cdp_core.py` 新增 6 条纯 mock 用例（同 URL 精确复用、同站点不同 URL 仍新建、`reuse=False` 强新建、`open` 同 origin 导航复用及精确命中 connect、`_CDP.open` 跨 origin 不抢 tab）。
+- **真机 tab 计数验收**：9228 腾讯云/阿里云、9223 头条/小红书/B站一号、9224 CSDN/B站二号、9222 公众号、9333 51CTO/开源中国各重复查询 2–3 次，各域恒 1 tab、同一 targetId 复用；9226 常驻下 `csdn_list_drafts.py --status draft`×2 均返回 1 条且无 `cleared stale LOCK`，`--status all_v3 --json` 返回 67 篇。`unittest` 51 项全过、`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
+

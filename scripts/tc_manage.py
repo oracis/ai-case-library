@@ -237,7 +237,7 @@ def main():
 
     args = ap.parse_args()
     cdp = _CDP(args.port)
-    tid = cdp.open(LIST_URL)
+    cdp.open(LIST_URL)
     try:
         cdp.send("Page.enable")
         # 等列表卡片出来（原固定 sleep(9)；只认文章链接出现再开跑）
@@ -246,10 +246,8 @@ def main():
                   9.0, gap=0.25)
         return args.fn(cdp, args)
     finally:
-        try:
-            cdp.send_browser("Target.closeTarget", {"targetId": tid})
-        except Exception:                                  # noqa: BLE001
-            pass
+        # 2026-12-31：保留该 tab 供下一次查询复用（_CDP.open 按 origin 复用），
+        # 不再每次关掉又新建，避免「一个平台的事务反复开新 tab」。
         cdp.close()
 
 

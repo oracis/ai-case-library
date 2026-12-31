@@ -212,12 +212,67 @@ class CDP:
             if resp.get("id") == self._id:
                 return resp
 
-    def new_target(self, url):
+    @staticmethod
+    def _tab_origin(url):
+        m = re.match(r"^(https?://[^/]+)", url or "")
+        return m.group(1).lower() if m else ""
+
+    def new_target(self, url, reuse=True):
+        """打开目标 URL；默认复用同 URL 的已有 tab，不再每次新建。
+
+        2026-12-31 用户反馈：一个平台的事务反复开新 tab，标签页越堆越多。
+        这里只做**同 URL 精确复用**，不抢同站点其它页面（发布流程常需列表页
+        与编辑页两个 tab 并存）。`reuse=False` 可强制新建。
+        """
+        if reuse:
+            try:
+                key = (url or "").rstrip("/")
+                for t in self.list_targets():
+                    if (t.get("type") == "page" and t.get("webSocketDebuggerUrl")
+                            and (t.get("url") or "").rstrip("/") == key):
+                        tid = t["id"]
+                        return {"id": tid, "targetId": tid}
+            except Exception:                                  # noqa: BLE001
+                pass
         # CDP 原生 Target.createTarget（HTTP /json/new 在新版 Chrome 被禁用）
         r = self.send_browser("Target.createTarget", {"url": url})
         if "error" in r:
             raise RuntimeError("Target.createTarget 失败: %s" % r["error"])
         return {"id": r["result"]["targetId"], "targetId": r["result"]["targetId"]}
+
+    def open(self, url, reuse=True):
+        """导航到目标 URL；默认复用同站点已有 tab（跨进程共享一个 tab 槽位）。
+
+        与 `new_target` 的区别：允许把同 origin 的旧 tab 导航走，适用于
+        状态查询 / 只读核验等「同一平台一次只跑一个事务」的场景，tab 数恒定。
+        """
+        if reuse:
+            try:
+                pages = [t for t in self.list_targets()
+                         if t.get("type") == "page" and t.get("webSocketDebuggerUrl")]
+            except Exception:                                  # noqa: BLE001
+                pages = []
+            key = (url or "").rstrip("/")
+            exact = next((t for t in pages
+                          if (t.get("url") or "").rstrip("/") == key), None)
+            hit = exact or next((t for t in pages
+                                 if self._tab_origin(t.get("url")) == self._tab_origin(url)), None)
+            if hit:
+                tid = hit["id"]
+                # 精确命中也要连上 WS：调用方随后会直接 send/eval
+                self.connect_target(tid)
+                if exact is None:
+                    self.send("Page.enable")
+                    self.send("Page.navigate", {"url": url})
+                    for _ in range(20):
+                        try:
+                            if key in (self.eval("location.href") or "").rstrip("/"):
+                                break
+                        except Exception:                      # noqa: BLE001
+                            pass
+                        time.sleep(0.25)
+                return {"id": tid, "targetId": tid}
+        return self.new_target(url, reuse=False)
 
     def connect_target(self, target_id):
         for _ in range(10):

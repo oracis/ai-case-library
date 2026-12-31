@@ -223,12 +223,51 @@ class TestCDPProtocol(unittest.TestCase):
 
     def test_new_target_shape_and_error(self):
         cdp = self._cdp()
+        cdp.list_targets = lambda: []
         cdp.send_browser = lambda m, p=None: {"result": {"targetId": "NEW"}}
         self.assertEqual(cdp.new_target("about:blank"),
                          {"id": "NEW", "targetId": "NEW"})
         cdp.send_browser = lambda m, p=None: {"error": {"message": "denied"}}
         with self.assertRaises(RuntimeError):
             cdp.new_target("about:blank")
+
+    def test_new_target_reuses_exact_url_only(self):
+        cdp = self._cdp()
+        cdp.list_targets = lambda: [
+            {"id": "SAME", "type": "page", "url": "https://cloud.tencent.com/developer/creator/article",
+             "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/SAME"},
+            {"id": "OTHER", "type": "page", "url": "https://cloud.tencent.com/developer/article/write-new/1",
+             "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/OTHER"},
+        ]
+        created = []
+        cdp.send_browser = lambda m, p=None: created.append(m) or {"result": {"targetId": "NEW"}}
+        self.assertEqual(cdp.new_target("https://cloud.tencent.com/developer/creator/article"),
+                         {"id": "SAME", "targetId": "SAME"})
+        self.assertEqual(created, [])
+        # 同站点不同 URL 仍新建，保证列表页 + 编辑页可并存
+        self.assertEqual(cdp.new_target("https://cloud.tencent.com/developer/article/write-new/2"),
+                         {"id": "NEW", "targetId": "NEW"})
+        self.assertEqual(created, ["Target.createTarget"])
+        # 显式 reuse=False 强制新建
+        self.assertEqual(cdp.new_target("https://cloud.tencent.com/developer/creator/article",
+                                        reuse=False), {"id": "NEW", "targetId": "NEW"})
+
+    def test_open_reuses_same_origin_tab_and_navigates(self):
+        cdp = self._cdp()
+        cdp.list_targets = lambda: [
+            {"id": "TC", "type": "page", "url": "https://cloud.tencent.com/developer/creator/article",
+             "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/TC"},
+        ]
+        calls = []
+        cdp.connect_target = lambda tid: calls.append(("connect", tid)) or True
+        cdp.send = lambda m, p=None: calls.append((m, p)) or {}
+        cdp.eval = lambda js: "https://cloud.tencent.com/developer/article/2826708"
+        self.assertEqual(cdp.open("https://cloud.tencent.com/developer/article/2826708"),
+                         {"id": "TC", "targetId": "TC"})
+        self.assertEqual(calls[0], ("connect", "TC"))
+        cmds = [m for m, _ in calls if isinstance(m, str)]
+        self.assertIn("Page.navigate", cmds)
+        self.assertNotIn("Target.createTarget", cmds)
 
     def test_send_browser_uses_browser_ws(self):
         cdp = self._cdp()
@@ -284,6 +323,80 @@ class TestReExport(unittest.TestCase):
         self.assertIs(wp.CDP, C.CDP)
         self.assertIs(wp.WS, C.WS)
         self.assertEqual(wp.CDP.__module__, "cdp_core")
+
+
+# ---- _CDP.open 标签页复用（2026-12-31「不要不停打开新的 tab 页」）------
+
+class TestCDPOpenReuse(unittest.TestCase):
+    """锁住 _CDP.open 的同 origin 复用：纯 mock，不连 Chrome。"""
+
+    def _cdp(self, targets):
+        import juejin_publish as J
+        cdp = J._CDP.__new__(J._CDP)
+        cdp.port = 9228
+        cdp._id = 0
+        cdp.ws = None
+        cdp.tid = None
+        cdp.bws = mock.Mock()
+        cdp._http = mock.Mock(return_value=list(targets))
+        cdp.send_browser = mock.Mock(return_value={"result": {"targetId": "NEW"}})
+        return cdp, J
+
+    @staticmethod
+    def _target(tid, url):
+        return {"id": tid, "type": "page", "url": url,
+                "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/" + tid}
+
+    def _allow_create(self, cdp, url):
+        def create(method, params=None):
+            cdp._http.return_value.append(self._target("NEW", url))
+            return {"result": {"targetId": "NEW"}}
+        cdp.send_browser.side_effect = create
+
+    def test_same_origin_reuses_one_tab_and_navigates(self):
+        cdp, J = self._cdp([self._target("TC",
+            "https://cloud.tencent.com/developer/creator/article")])
+        with mock.patch.object(J, "_WS") as ws_cls:
+            ws = ws_cls.return_value
+            ws.send_text.side_effect = lambda text: None
+            ws.recv_text.side_effect = [json.dumps(r) for r in [
+                {"id": 1, "result": {}},
+                {"id": 2, "result": {}},
+                {"id": 3, "result": {"result": {"value":
+                    "https://cloud.tencent.com/developer/article/2826708"}}},
+            ]]
+            self.assertEqual(cdp.open("https://cloud.tencent.com/developer/article/2826708"),
+                             "TC")
+            self.assertEqual(cdp.tid, "TC")
+            cdp.send_browser.assert_not_called()
+            sent = [json.loads(c[0][0]) for c in ws.send_text.call_args_list]
+            self.assertEqual([m["method"] for m in sent],
+                             ["Page.enable", "Page.navigate", "Runtime.evaluate"])
+
+    def test_exact_url_reuses_without_navigation(self):
+        url = "https://cloud.tencent.com/developer/creator/article"
+        cdp, J = self._cdp([self._target("TC", url)])
+        with mock.patch.object(J, "_WS") as ws_cls:
+            self.assertEqual(cdp.open(url), "TC")
+            ws_cls.return_value.send_text.assert_not_called()
+            cdp.send_browser.assert_not_called()
+
+    def test_different_origin_does_not_hijack_tab(self):
+        url = "https://mp.csdn.net/mp_blog/manage/article"
+        cdp, J = self._cdp([self._target("TC",
+            "https://cloud.tencent.com/developer/creator/article")])
+        self._allow_create(cdp, url)
+        with mock.patch.object(J, "_WS"):
+            self.assertEqual(cdp.open(url), "NEW")
+            cdp.send_browser.assert_called_once_with("Target.createTarget", {"url": url})
+
+    def test_reuse_false_forces_new_tab(self):
+        url = "https://cloud.tencent.com/developer/creator/article"
+        cdp, J = self._cdp([self._target("TC", url)])
+        self._allow_create(cdp, url)
+        with mock.patch.object(J, "_WS"):
+            self.assertEqual(cdp.open(url, reuse=False), "NEW")
+            cdp.send_browser.assert_called_once()
 
 
 if __name__ == "__main__":

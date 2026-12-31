@@ -460,6 +460,7 @@ class _CDP:
         self.bws = _WS(ver["webSocketDebuggerUrl"])
         self._id = 0
         self.ws = None
+        self.tid = None
 
     def _http(self, path):
         op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -475,13 +476,54 @@ class _CDP:
             if r.get("id") == self._id:
                 return r
 
-    def open(self, url):
+    @staticmethod
+    def _origin(url):
+        m = re.match(r"^(https?://[^/]+)", url or "")
+        return m.group(1).lower() if m else ""
+
+    def open(self, url, reuse=True):
+        """打开目标 URL；默认复用同站点已有 tab，不再每次新建。
+
+        2026-12-31 用户反馈：验证腾讯云状态时反复调用 open() 会不断新建 tab，
+        一个平台的事务堆出十几个标签页。策略（跨进程复用常驻浏览器的 tab）：
+          1) 已有 tab 的 URL 与 url 一致 → 直接连上，不导航不新建；
+          2) 已有同 origin 的 page tab → 复用该 tab 槽位并 Page.navigate 过去；
+          3) 该 origin 没有任何 tab → 才 Target.createTarget。
+        `reuse=False` 可强制新建（仅少数需要双 tab 并存的场景）。
+        """
+        if reuse:
+            try:
+                pages = [t for t in self._http("/json")
+                         if t.get("type") == "page" and t.get("webSocketDebuggerUrl")]
+            except Exception:                                  # noqa: BLE001
+                pages = []
+            target_url = (url or "").rstrip("/")
+            exact = next((t for t in pages
+                          if (t.get("url") or "").rstrip("/") == target_url), None)
+            hit = exact or next((t for t in pages
+                                 if self._origin(t.get("url")) == self._origin(url)), None)
+            if hit:
+                tid = hit["id"]
+                self.ws = _WS(hit["webSocketDebuggerUrl"])
+                self.tid = tid
+                if exact is None:
+                    self.send("Page.enable")
+                    self.send("Page.navigate", {"url": url})
+                    for _ in range(20):
+                        try:
+                            if target_url in (self.eval("location.href") or "").rstrip("/"):
+                                break
+                        except Exception:                      # noqa: BLE001
+                            pass
+                        time.sleep(0.25)
+                return tid
         r = self.send_browser("Target.createTarget", {"url": url})
         tid = r["result"]["targetId"]
         for _ in range(20):
             for t in self._http("/json"):
                 if t.get("id") == tid and t.get("webSocketDebuggerUrl"):
                     self.ws = _WS(t["webSocketDebuggerUrl"])
+                    self.tid = tid
                     return tid
             time.sleep(0.5)
         raise RuntimeError("target 未就绪")
