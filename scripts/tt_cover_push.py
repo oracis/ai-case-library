@@ -109,7 +109,7 @@ def one(c, cdp_holder):
     finally:
         try:
             cdp.close_target(t["id"])
-        except Exception:                # noqa: BLE001
+        except Exception:                # noqa: BLE001  关 tab 失败不阻断清理
             pass
 
 

@@ -2293,5 +2293,35 @@
   },
   "via": "cdp-9228",
   "ts": "2026-12-30 13:54:14"
+ },
+ "vid-ai-2026-12-31-1": {
+  "case": "vid-ai",
+  "title": "Vid.AI：批量短视频生成工作流的工程边界与资源约束",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "372917",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=372917"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/vid-ai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-31 11:55:07"
+ },
+ "vid-ai-2026-12-31-2": {
+  "case": "vid-ai",
+  "title": "Vid.AI：把创意脚本转成批量短视频的工作流约束",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1787087",
+    "url": "https://developer.aliyun.com/article/new?edit=1787087#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/vid-ai.png",
+  "via": "cdp-9228",
+  "ts": "2026-12-31 11:55:39"
  }
 }

@@ -28,12 +28,18 @@
     python scripts/tc_manage.py delete 2773642 2773633        # 进回收站
     python scripts/tc_manage.py delete 2773642 --forever      # 彻底删
     python scripts/tc_manage.py delete 2773642 --dry          # 只定位不点
+
+端口纪律（2026-12-31）：本脚本**只连接常驻的 9228**（`chrome-yun-profile`），
+绝不 `remove_lock` / 冷启 Chrome / `taskkill` / `terminate`，
+避免与同一端口的腾讯云、阿里云发布链抢端口或抢登录态。端口未起时明确报错
+并给出常驻启动命令；结束时先 `Target.closeTarget` 关本次列表 tab，再关 WebSocket。
 """
 import argparse
 import json
 import os
 import sys
 import time
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -42,6 +48,16 @@ import ui_wait as W              # noqa: E402
 
 CDP_PORT = 9228
 LIST_URL = "https://cloud.tencent.com/developer/creator/article"
+
+
+def port_up(port=CDP_PORT):
+    """只读探测调试端口是否已在线；绝不启动、清理或杀任何 Chrome 进程。"""
+    op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        op.open("http://127.0.0.1:%d/json/version" % port, timeout=3).read()
+        return True
+    except Exception:                                       # noqa: BLE001
+        return False
 
 # 列表：卡片 = 从标题链接往上找到含「编辑/删除/审核/驳回」的容器
 LIST_JS = r"""
@@ -236,6 +252,12 @@ def main():
     d.set_defaults(fn=cmd_delete)
 
     args = ap.parse_args()
+    if not port_up(args.port):
+        raise SystemExit(
+            "✗ 端口 %d 没有常驻浏览器；tc_manage 只连已在线实例，"
+            "不冷启 / 不 remove_lock / 不 taskkill 抢端口。\n"
+            "  请先启动：python scripts/_launch_cdp.py --port %d --name yun --headed"
+            % (args.port, args.port))
     cdp = _CDP(args.port)
     tid = cdp.open(LIST_URL)
     try:
@@ -246,9 +268,10 @@ def main():
                   9.0, gap=0.25)
         return args.fn(cdp, args)
     finally:
+        # 先关本次列表 tab，再关 WebSocket；不关浏览器、不冷启、不抢端口。
         try:
             cdp.send_browser("Target.closeTarget", {"targetId": tid})
-        except Exception:                                  # noqa: BLE001
+        except Exception:                                  # noqa: BLE001  关 tab 失败不阻断清理
             pass
         cdp.close()
 

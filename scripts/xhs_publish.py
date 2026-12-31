@@ -2186,7 +2186,7 @@ def remote_dup_titles(max_age=300):
         if sub is not None:
             try:
                 close_own_tab(sub)
-            except Exception:                       # noqa: BLE001
+            except Exception:                       # noqa: BLE001  关 tab 失败不阻断清理
                 pass
     s = {norm_title(c.get("title") or "") for c in (cards or [])}
     s.discard("")

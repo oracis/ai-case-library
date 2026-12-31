@@ -30,6 +30,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402
@@ -1724,8 +1725,12 @@ def run(case=None, file=None, tc_draft=None, al_draft=None, abstract=None,
         print("\n⚠ 红线：「确认发布」永远留给人工（要发表见 --publish 双门禁）。")
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 
@@ -1774,7 +1779,7 @@ if __name__ == "__main__":
         finally:
             try:
                 cdp.bws.close()
-            except Exception:                              # noqa: BLE001
+            except Exception:                              # noqa: BLE001  关 WS 失败不阻断清理
                 pass
     if a.publish:
         if a.i_said_publish != "i-said-publish":
@@ -1802,7 +1807,7 @@ if __name__ == "__main__":
             finally:
                 try:
                     cdp.bws.close()
-                except Exception:                              # noqa: BLE001
+                except Exception:                              # noqa: BLE001  关 WS 失败不阻断清理
                     pass
             print(("✓ " if ok else "✗ ") + str(info))
             if ok and a.case:
@@ -1861,7 +1866,7 @@ if __name__ == "__main__":
         finally:
             try:
                 cdp.bws.close()
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  关 WS 失败不阻断清理
                 pass
             # 放在 finally 里：publish_aliyun 失败时 raise SystemExit，
             # 「封面传没传上」这个事实仍然要落库（否则永远停在 unknown）。

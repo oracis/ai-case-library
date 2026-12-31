@@ -11,6 +11,7 @@ WS/CDP 从 wechat_publish.py 搬出前，这部分协议逻辑只能靠真机验
 """
 import json
 import os
+import socket
 import struct
 import sys
 import unittest
@@ -223,12 +224,51 @@ class TestCDPProtocol(unittest.TestCase):
 
     def test_new_target_shape_and_error(self):
         cdp = self._cdp()
+        cdp.list_targets = lambda: []
         cdp.send_browser = lambda m, p=None: {"result": {"targetId": "NEW"}}
         self.assertEqual(cdp.new_target("about:blank"),
                          {"id": "NEW", "targetId": "NEW"})
         cdp.send_browser = lambda m, p=None: {"error": {"message": "denied"}}
         with self.assertRaises(RuntimeError):
             cdp.new_target("about:blank")
+
+    def test_new_target_reuses_exact_url_only(self):
+        cdp = self._cdp()
+        cdp.list_targets = lambda: [
+            {"id": "SAME", "type": "page", "url": "https://cloud.tencent.com/developer/creator/article",
+             "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/SAME"},
+            {"id": "OTHER", "type": "page", "url": "https://cloud.tencent.com/developer/article/write-new/1",
+             "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/OTHER"},
+        ]
+        created = []
+        cdp.send_browser = lambda m, p=None: created.append(m) or {"result": {"targetId": "NEW"}}
+        self.assertEqual(cdp.new_target("https://cloud.tencent.com/developer/creator/article"),
+                         {"id": "SAME", "targetId": "SAME"})
+        self.assertEqual(created, [])
+        # 同站点不同 URL 仍新建，保证列表页 + 编辑页可并存
+        self.assertEqual(cdp.new_target("https://cloud.tencent.com/developer/article/write-new/2"),
+                         {"id": "NEW", "targetId": "NEW"})
+        self.assertEqual(created, ["Target.createTarget"])
+        # 显式 reuse=False 强制新建
+        self.assertEqual(cdp.new_target("https://cloud.tencent.com/developer/creator/article",
+                                        reuse=False), {"id": "NEW", "targetId": "NEW"})
+
+    def test_open_reuses_same_origin_tab_and_navigates(self):
+        cdp = self._cdp()
+        cdp.list_targets = lambda: [
+            {"id": "TC", "type": "page", "url": "https://cloud.tencent.com/developer/creator/article",
+             "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/TC"},
+        ]
+        calls = []
+        cdp.connect_target = lambda tid: calls.append(("connect", tid)) or True
+        cdp.send = lambda m, p=None: calls.append((m, p)) or {}
+        cdp.eval = lambda js: "https://cloud.tencent.com/developer/article/2826708"
+        self.assertEqual(cdp.open("https://cloud.tencent.com/developer/article/2826708"),
+                         {"id": "TC", "targetId": "TC"})
+        self.assertEqual(calls[0], ("connect", "TC"))
+        cmds = [m for m, _ in calls if isinstance(m, str)]
+        self.assertIn("Page.navigate", cmds)
+        self.assertNotIn("Target.createTarget", cmds)
 
     def test_send_browser_uses_browser_ws(self):
         cdp = self._cdp()
@@ -284,6 +324,300 @@ class TestReExport(unittest.TestCase):
         self.assertIs(wp.CDP, C.CDP)
         self.assertIs(wp.WS, C.WS)
         self.assertEqual(wp.CDP.__module__, "cdp_core")
+
+
+# ---- _CDP.open 标签页复用（2026-12-31「不要不停打开新的 tab 页」）------
+
+class TestCDPOpenReuse(unittest.TestCase):
+    """锁住 _CDP.open 的同 origin 复用：纯 mock，不连 Chrome。"""
+
+    def _cdp(self, targets):
+        import juejin_publish as J
+        cdp = J._CDP.__new__(J._CDP)
+        cdp.port = 9228
+        cdp._id = 0
+        cdp.ws = None
+        cdp.tid = None
+        cdp.bws = mock.Mock()
+        cdp._http = mock.Mock(return_value=list(targets))
+        cdp.send_browser = mock.Mock(return_value={"result": {"targetId": "NEW"}})
+        return cdp, J
+
+    @staticmethod
+    def _target(tid, url):
+        return {"id": tid, "type": "page", "url": url,
+                "webSocketDebuggerUrl": "ws://127.0.0.1:9228/devtools/page/" + tid}
+
+    def _allow_create(self, cdp, url):
+        def create(method, params=None):
+            cdp._http.return_value.append(self._target("NEW", url))
+            return {"result": {"targetId": "NEW"}}
+        cdp.send_browser.side_effect = create
+
+    def test_same_origin_reuses_one_tab_and_navigates(self):
+        cdp, J = self._cdp([self._target("TC",
+            "https://cloud.tencent.com/developer/creator/article")])
+        with mock.patch.object(J, "_WS") as ws_cls:
+            ws = ws_cls.return_value
+            ws.send_text.side_effect = lambda text: None
+            ws.recv_text.side_effect = [json.dumps(r) for r in [
+                {"id": 1, "result": {}},
+                {"id": 2, "result": {}},
+                {"id": 3, "result": {"result": {"value":
+                    "https://cloud.tencent.com/developer/article/2826708"}}},
+            ]]
+            self.assertEqual(cdp.open("https://cloud.tencent.com/developer/article/2826708"),
+                             "TC")
+            self.assertEqual(cdp.tid, "TC")
+            cdp.send_browser.assert_not_called()
+            sent = [json.loads(c[0][0]) for c in ws.send_text.call_args_list]
+            self.assertEqual([m["method"] for m in sent],
+                             ["Page.enable", "Page.navigate", "Runtime.evaluate"])
+
+    def test_exact_url_reuses_without_navigation(self):
+        url = "https://cloud.tencent.com/developer/creator/article"
+        cdp, J = self._cdp([self._target("TC", url)])
+        with mock.patch.object(J, "_WS") as ws_cls:
+            self.assertEqual(cdp.open(url), "TC")
+            ws_cls.return_value.send_text.assert_not_called()
+            cdp.send_browser.assert_not_called()
+
+    def test_different_origin_does_not_hijack_tab(self):
+        url = "https://mp.csdn.net/mp_blog/manage/article"
+        cdp, J = self._cdp([self._target("TC",
+            "https://cloud.tencent.com/developer/creator/article")])
+        self._allow_create(cdp, url)
+        with mock.patch.object(J, "_WS"):
+            self.assertEqual(cdp.open(url), "NEW")
+            cdp.send_browser.assert_called_once_with("Target.createTarget", {"url": url})
+
+    def test_reuse_false_forces_new_tab(self):
+        url = "https://cloud.tencent.com/developer/creator/article"
+        cdp, J = self._cdp([self._target("TC", url)])
+        self._allow_create(cdp, url)
+        with mock.patch.object(J, "_WS"):
+            self.assertEqual(cdp.open(url, reuse=False), "NEW")
+            cdp.send_browser.assert_called_once()
+
+
+# ---- tc_manage.py 不抢端口（2026-12-31「别让它再抢端口」）------
+
+class TestTCManageNoPortGrab(unittest.TestCase):
+    """锁住 tc_manage 只连常驻 9228：不冷启、不 remove_lock；finally 先关 tab 再关 WS。"""
+
+    def test_main_refuses_when_port_down(self):
+        import tc_manage as T
+        with mock.patch.object(T, "port_up", return_value=False), \
+             mock.patch.object(T, "_CDP") as cdp_cls, \
+             mock.patch.object(sys, "argv", ["tc_manage.py", "status"]):
+            with self.assertRaises(SystemExit) as cm:
+                T.main()
+            self.assertIn("9228", str(cm.exception))
+            self.assertIn("_launch_cdp.py", str(cm.exception))
+            cdp_cls.assert_not_called()
+
+    def test_main_closes_tab_then_ws(self):
+        import tc_manage as T
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(T, "port_up", return_value=True), \
+             mock.patch.object(T, "_CDP", return_value=cdp) as cdp_cls, \
+             mock.patch.object(T.W, "wait_js", return_value=(True, "ok")), \
+             mock.patch.object(T, "cmd_status", return_value=0) as fn, \
+             mock.patch.object(sys, "argv", ["tc_manage.py", "status"]):
+            self.assertEqual(T.main(), 0)
+        cdp_cls.assert_called_once_with(9228)
+        cdp.open.assert_called_once_with(T.LIST_URL)
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        cdp.close.assert_called_once_with()
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+        fn.assert_called_once()
+
+
+# ---- csdn_list_drafts.py 不抢端口（2026-12-31「也查下有没有端口冲突」）------
+
+class TestCSDNListDraftsPortGuard(unittest.TestCase):
+    """锁住 CSDN 列表脚本：端口占用即拒绝，绝不 remove_lock + 冷启抢端口。"""
+
+    def test_port_in_use_detects_listener(self):
+        import csdn_list_drafts as D
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        s.listen(1)
+        port = s.getsockname()[1]
+        try:
+            self.assertTrue(D.port_in_use(port))
+        finally:
+            s.close()
+        self.assertFalse(D.port_in_use(port))
+
+    def test_foreign_port_refused(self):
+        import csdn_list_drafts as D
+        with mock.patch.object(D, "PORT", 9228), \
+             mock.patch.object(D.L, "wait_cdp") as wait, \
+             mock.patch.object(D.L, "remove_lock") as rm, \
+             mock.patch.object(D.subprocess, "Popen") as popen:
+            with self.assertRaises(SystemExit):
+                D.list_status()
+            wait.assert_not_called()
+            rm.assert_not_called()
+            popen.assert_not_called()
+
+    def test_port_occupied_without_cdp_refused(self):
+        import csdn_list_drafts as D
+        with mock.patch.object(D, "PORT", 9226), \
+             mock.patch.object(D.L, "clear_proxy"), \
+             mock.patch.object(D.L, "wait_cdp", return_value=False), \
+             mock.patch.object(D, "port_in_use", return_value=True), \
+             mock.patch.object(D.L, "remove_lock") as rm, \
+             mock.patch.object(D.subprocess, "Popen") as popen:
+            with self.assertRaises(SystemExit) as cm:
+                D.list_status()
+            self.assertIn("9226", str(cm.exception))
+            rm.assert_not_called()
+            popen.assert_not_called()
+
+
+# ---- 查询/运维脚本 finally 顺序：先关 tab 再关 WS（2026-12-31）------
+
+class TestFinallyCloseTabThenWS(unittest.TestCase):
+    """锁住四支活跃脚本：finally 先 Target.closeTarget，再关 WebSocket。"""
+
+    def test_aliyun_retitle(self):
+        import aliyun_retitle as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.F, "_connect", return_value=(None, cdp)), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["aliyun_retitle.py", "--aid", "1",
+                                             "--title", "X", "--dry"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_aliyun_set_abstract(self):
+        import aliyun_set_abstract as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.F, "_connect", return_value=(None, cdp)), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["aliyun_set_abstract.py", "--aid", "1",
+                                             "--abstract", "摘要", "--dry"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_tc_ledger_reconcile(self):
+        import tc_ledger_reconcile as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.bws.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.Y, "_connect", return_value=(None, cdp)), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["tc_ledger_reconcile.py"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_probe_aliyun_render(self):
+        import probe_aliyun_render as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M, "_CDP", return_value=cdp), \
+             mock.patch.object(M.io, "open", mock.mock_open(read_data="md")), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["probe_aliyun_render.py"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+
+# ---- close_tab 单一源 + 发布链/自起 Chrome finally 顺序（2026-12-31）------
+
+class TestCloseTabHelper(unittest.TestCase):
+    """close_tab 兼容两套 CDP 客户端；发布链 finally 先关 tab 再关 WS。"""
+
+    def test_cdp_core_uses_close_target(self):
+        import cdp_core as C
+        cdp = mock.Mock(spec=["tid", "close_target"])
+        cdp.tid = "TAB1"
+        self.assertTrue(C.close_tab(cdp))
+        cdp.close_target.assert_called_once_with("TAB1")
+
+    def test_juejin_cdp_uses_send_browser(self):
+        import cdp_core as C
+        cdp = mock.Mock()
+        del cdp.close_target
+        cdp.tid = "TAB1"
+        self.assertTrue(C.close_tab(cdp))
+        cdp.send_browser.assert_called_once_with(
+            "Target.closeTarget", {"targetId": "TAB1"})
+
+    def test_no_tid_is_noop(self):
+        import cdp_core as C
+        cdp = mock.Mock()
+        cdp.tid = None
+        self.assertFalse(C.close_tab(cdp))
+        cdp.send_browser.assert_not_called()
+
+    def test_bilibili_cmd_settle_order(self):
+        import bilibili_publish as M
+        cdp = mock.Mock()
+        cdp.tid = "TAB1"
+        order = []
+        cdp.close_target.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.wp, "CDP", return_value=cdp), \
+             mock.patch.object(M, "_api_tab", return_value="TAB1"), \
+             mock.patch.object(M, "settle_published",
+                               side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["bilibili_publish.py", "settle",
+                                             "--aid", "1"]):
+            with self.assertRaises(RuntimeError):
+                M.cmd_settle(mock.Mock(aid="1", title=""))
+        cdp.close_target.assert_called_once_with("TAB1")
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_yun_cdp_cmd_cookies_order(self):
+        import yun_cdp as M
+        cdp = mock.Mock()
+        del cdp.close_target          # _CDP 只有 send_browser，没有 close_target
+        cdp.tid = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.bws.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M, "_CDP", return_value=cdp), \
+             mock.patch.object(M, "cookie_names",
+                               side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["yun_cdp.py", "cookies"]):
+            with self.assertRaises(RuntimeError):
+                M.cmd_cookies(mock.Mock())
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
 
 
 if __name__ == "__main__":

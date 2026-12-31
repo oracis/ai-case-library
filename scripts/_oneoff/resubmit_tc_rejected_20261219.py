@@ -93,6 +93,15 @@ JOBS = {
         "old_titles": ["SketchUp 文件版本转换工具的格式兼容与保真问题"],
         "new_title": "三维模型文件的跨版本迁移：能力集差异与语义保真",
     },
+    # 2026-12-31：2826708 驳回（内容包含广告/引流信息），去营收/估值/品牌与促销封面，改纯工程流水线稿原地重提
+    "vid-ai": {
+        "article": "2826708",
+        "draft": "372917",
+        "file": "drafts/newbatch/tencentcloud/vid-ai.md",
+        "cover": "out/toutiao/vid-ai/cover-tc-neutral.png",
+        "old_titles": ["Vid.AI：批量短视频生成工作流的工程边界与资源约束"],
+        "new_title": "端到端短视频生成流水线的工程拆解：依赖编排、一致性约束与失败边界",
+    },
 }
 
 LIST_JS = """(async function(){

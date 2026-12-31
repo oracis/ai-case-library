@@ -320,6 +320,11 @@
     "case_id": "ext-ep-012-openra",
     "kind": "game",
     "at": "2026-12-30 14:01"
+   },
+   {
+    "case_id": "bankstatemently",
+    "kind": "ai",
+    "at": "2026-12-31 11:26"
    }
   ],
   "bilibili": [
@@ -487,6 +492,12 @@
     "kind": "ai",
     "at": "2026-12-30 13:46",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "cometly",
+    "kind": "ai",
+    "at": "2026-12-31 11:37",
+    "note": "send-draft FIFO 最久草稿"
    }
   ],
   "cnblogs": [
@@ -649,6 +660,11 @@
     "kind": "ai",
     "at": "2026-12-22 08:44",
     "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "quotedeck",
+    "kind": "ai",
+    "at": "2026-12-31 11:42"
    }
   ],
   "aliyun": [

@@ -68,7 +68,7 @@ def eval_in(target_id, js, timeout=15):
     finally:
         try:
             ws.sock.close()
-        except Exception:                                       # noqa: BLE001
+        except Exception:                                       # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 

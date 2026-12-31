@@ -56,6 +56,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 for _k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY",
            "all_proxy", "ALL_PROXY"):
     os.environ.pop(_k, None)
@@ -272,12 +273,16 @@ def main():
             if proc is not None:
                 try:
                     proc.terminate()
-                except Exception:                           # noqa: BLE001
+                except Exception:                           # noqa: BLE001  结束临时 Chrome 失败不阻断清理
                     pass
             try:
                 if cdp is not None and getattr(cdp, "bws", None) is not None:
+                    try:
+                        close_tab(cdp)
+                    except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                        pass
                     cdp.bws.close()
-            except Exception:                               # noqa: BLE001
+            except Exception:                               # noqa: BLE001  关 WS 失败不阻断清理
                 pass
 
     if not a.go:
@@ -314,8 +319,12 @@ def main():
     finally:
         try:
             if cdp is not None and getattr(cdp, "bws", None) is not None:
+                try:
+                    close_tab(cdp)
+                except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                    pass
                 cdp.bws.close()
-        except Exception:                                   # noqa: BLE001
+        except Exception:                                   # noqa: BLE001  关 WS 失败不阻断清理
             pass
     print("   跳转 aid=%s ｜ 耗时 %.0fs" % (new_aid, time.time() - t0))
     ev["new_aid"] = str(new_aid)

@@ -347,7 +347,7 @@ def main():
         if proc is not None:
             try:
                 proc.terminate()
-            except Exception:                            # noqa: BLE001
+            except Exception:                            # noqa: BLE001  结束临时 Chrome 失败不阻断清理
                 pass
 
 

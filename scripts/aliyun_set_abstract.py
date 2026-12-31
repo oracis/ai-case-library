@@ -247,8 +247,8 @@ def main():
 
     proc, cdp = F._connect(headed=a.headed or True)
     url = "https://developer.aliyun.com/article/new/cloudnative?publish=%s" % a.aid
+    tid = cdp.open(url)
     try:
-        cdp.open(url)
         cdp.ws.sock.settimeout(90)
         cdp.bws.sock.settimeout(90)
         time.sleep(12)
@@ -325,6 +325,11 @@ def main():
             print("  截图失败:", type(e).__name__)
         raise SystemExit("✗ 未见跳转，去页面人工确认")
     finally:
+        # 先关本次编辑页 tab，再关 WebSocket。
+        try:
+            cdp.send_browser("Target.closeTarget", {"targetId": tid})
+        except Exception:                                  # noqa: BLE001  关 tab 失败不阻断清理
+            pass
         try:
             cdp.close()
         except Exception:

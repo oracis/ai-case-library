@@ -111,7 +111,7 @@ def probe(aid, uid=DEFAULT_UID, wait=18):
         try:
             if proc is not None:
                 proc.terminate()
-        except Exception:      # noqa: BLE001
+        except Exception:      # noqa: BLE001  结束临时 Chrome 失败不阻断清理
             pass
 
 

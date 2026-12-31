@@ -43,6 +43,7 @@ import time
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 import wechat_publish as wp  # noqa: E402  复用 CDP / 案例加载
 import bili_draft_api as bili_api  # noqa: E402  草稿箱接口层（读/写/删）
 import link_hygiene as _lh  # noqa: E402  外链卫生硬闸（2026-11-02）
@@ -1472,7 +1473,7 @@ def save_via_api(cid, replace=False, cdp=None, title=None, body=None,
         if own and tid:
             try:
                 cdp.close_target(tid)
-            except Exception:                # noqa: BLE001
+            except Exception:                # noqa: BLE001  关 tab 失败不阻断清理
                 pass
 
 
@@ -2196,12 +2197,12 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
         if not keep_tab and tid:
             try:
                 cdp.close_target(tid)
-            except Exception:                      # noqa: BLE001
+            except Exception:                      # noqa: BLE001  关 tab 失败不阻断清理
                 pass
         if own:
             try:
                 cdp.close()
-            except Exception:                      # noqa: BLE001
+            except Exception:                      # noqa: BLE001  关 WS 失败不阻断清理
                 pass
 
 
@@ -2243,8 +2244,12 @@ def cmd_settle(args):
         return 0
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.close()
-        except Exception:                                   # noqa: BLE001
+        except Exception:                                   # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 
@@ -2414,8 +2419,12 @@ def send_draft(cdp=None, dry=False, cid=None):
     finally:
         if own:
             try:
+                try:
+                    close_tab(cdp)
+                except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                    pass
                 cdp.close()
-            except Exception:                      # noqa: BLE001
+            except Exception:                      # noqa: BLE001  关 WS 失败不阻断清理
                 pass
 
 
@@ -2624,8 +2633,12 @@ def cmd_draft(args):
         return 0
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.close()
-        except Exception:                      # noqa: BLE001
+        except Exception:                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 

@@ -26,6 +26,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402  stdlib CDP 客户端
@@ -238,13 +239,17 @@ def cmd_login(args):
         return rc
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         if not args.keep:
             try:
                 proc.terminate()
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  结束临时 Chrome 失败不阻断清理
                 pass
 
 
@@ -255,8 +260,12 @@ def cmd_cookies(args):
         print("developer.aliyun.com 系: %s" % ", ".join(cookie_names(cdp, "aliyun.com")))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
 
@@ -347,7 +356,7 @@ def cmd_al_editor(args):
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -377,7 +386,7 @@ def cmd_tc_nav(args):
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -438,7 +447,7 @@ JSON.stringify({
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -477,7 +486,7 @@ JSON.stringify({
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -506,7 +515,7 @@ JSON.stringify({
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -543,7 +552,7 @@ JSON.stringify({
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -591,7 +600,7 @@ JSON.stringify({
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -666,7 +675,7 @@ def cmd_tc_edit(args):
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -718,7 +727,7 @@ JSON.stringify({
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -802,8 +811,12 @@ JSON.stringify([...document.querySelectorAll('[class*=dialog i],[class*=modal i]
         shot(cdp, os.path.join(SHOT_DIR, "yun_tc_dialog.png"))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -863,8 +876,12 @@ def cmd_tc_extract(args):
         shot(cdp, os.path.join(SHOT_DIR, "yun_tc_extract.png"))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 
@@ -979,7 +996,7 @@ JSON.stringify([...document.querySelectorAll('.next-menu-item')]
     finally:
         try:
             cdp.bws.close()
-        except Exception:                                      # noqa: BLE001
+        except Exception:                                      # noqa: BLE001  关 WS 失败不阻断清理
             pass
         proc.terminate()
 

@@ -1190,12 +1190,13 @@
   },
   "cometly": {
     "bilibili": {
-      "at": "2026-10-15 21:25",
+      "at": "2026-12-31 11:37 草稿箱→发布（send-draft）",
       "attempt": 2,
       "draft_id": "343498",
       "note": "｜草稿同步(2026-10-15 21:25): title 认领 aid=343498",
-      "remote_id": "343498",
-      "state": "draft_saved",
+      "published_at": "2026-12-31 11:37",
+      "remote_id": "54643341",
+      "state": "published",
       "title": "Cometly：把广告和收入对上号",
       "url": ""
     },
@@ -1423,6 +1424,15 @@
       "remote_id": "6abcb8460000000012037cc0",
       "state": "published",
       "title": "每日经文放上锁屏，一个人做到月入 1254"
+    }
+  },
+  "dope-data": {
+    "bilibili2": {
+      "at": "2026-12-31 11:50 草稿箱→发布（send-draft）",
+      "published_at": "2026-12-31 11:50",
+      "remote_id": "54643655",
+      "state": "published",
+      "title": "Dope Data 用数字化员工替代网站工具"
     }
   },
   "downconvert-sketchup-files": {

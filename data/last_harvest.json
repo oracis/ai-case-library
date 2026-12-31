@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-30 07:31:28",
-  "added": 58,
+  "ran_at": "2026-12-31 07:35:29",
+  "added": 54,
   "by_source": {
-    "hn": 46,
+    "hn": 42,
     "trustmrr": 12
   },
   "inbox_total": 400,
-  "archived_this_run": 58,
-  "archive_total": 4620,
+  "archived_this_run": 54,
+  "archive_total": 4674,
   "top": [
     {
-      "name": "Noryum",
-      "headline": "MRR $245，TrustMRR 第 5795 名",
+      "name": "PolyPick",
+      "headline": "MRR $11,214，TrustMRR 第 1198 名",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/noryum"
+      "url": "https://trustmrr.com/startup/polypick"
     },
     {
-      "name": "Toybox AI",
-      "headline": "近 30 天收入 $596",
+      "name": "BeatMotion",
+      "headline": "近 30 天收入 $397",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/toybox-ai"
+      "url": "https://trustmrr.com/startup/beatmotion"
     },
     {
-      "name": "Qelino",
-      "headline": "近 30 天收入 $210",
+      "name": "Reimagine",
+      "headline": "近 30 天收入 $1,281",
       "heat": 0,
-      "category": "垂直行业 SaaS",
+      "category": "移动应用",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/qelino"
+      "url": "https://trustmrr.com/startup/reimagine"
     },
     {
-      "name": "GetDates.ai",
-      "headline": "近 30 天收入 $116",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/getdates-ai"
-    },
-    {
-      "name": "Orbl.app",
-      "headline": "近 30 天收入 $260",
-      "heat": 0,
-      "category": "企业服务",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/orbl-app"
-    },
-    {
-      "name": "Root: Smart News Summaries",
-      "headline": "近 30 天收入 $2,580",
-      "heat": 0,
-      "category": "未分类",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/root-smart-news-summaries"
-    },
-    {
-      "name": "Grademypage",
-      "headline": "累计收入 $153（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "IndieTools",
+      "headline": "近 30 天收入 $127",
       "heat": 0,
       "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/grademypage"
+      "url": "https://trustmrr.com/startup/indietools"
     },
     {
-      "name": "Repolyze",
-      "headline": "累计收入 $3（当前 MRR 与近 30 天均为 0，口径见 metric_note）",
+      "name": "Bible Saga",
+      "headline": "近 30 天收入 $4,520",
       "heat": 0,
-      "category": "开发者工具",
+      "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/ossium-inc"
+      "url": "https://trustmrr.com/startup/bible-saga"
+    },
+    {
+      "name": "SUPERSTORE SEVEN TECHNOLOGY SOL LLP",
+      "headline": "近 30 天收入 $3,601",
+      "heat": 0,
+      "category": "垂直行业 SaaS",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/superstore-seven-technology-sol-llp"
+    },
+    {
+      "name": "Prestige UI",
+      "headline": "近 30 天收入 $461",
+      "heat": 0,
+      "category": "创作者经济",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/prestige-ui"
+    },
+    {
+      "name": "EITC cliff calculator",
+      "headline": "未获取",
+      "heat": 1,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://abacvia.com/calculators/eitc-cliff-calculator"
     }
   ]
 }

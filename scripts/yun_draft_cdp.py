@@ -47,6 +47,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402  stdlib CDP 客户端
@@ -673,7 +674,7 @@ def _feed_md_file(cdp, md_path, wait=45):
     finally:
         try:
             cdp.send("Page.setInterceptFileChooserDialog", {"enabled": False})
-        except Exception:                                   # noqa: BLE001
+        except Exception:                                   # noqa: BLE001  恢复文件选择拦截失败不阻断清理
             pass
 
     # 🚨 2026-12-26 竞态修复：原来「>20 字即返回 ok」会在 MD 分块载入到
@@ -940,8 +941,12 @@ def main():
                 print("  跳过未知平台 %s" % plat)
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
+                pass
             cdp.bws.close()
-        except Exception:                                     # noqa: BLE001
+        except Exception:                                     # noqa: BLE001  关 WS 失败不阻断清理
             pass
 
     print("\n--- 结果 ---")

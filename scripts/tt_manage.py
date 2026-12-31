@@ -231,16 +231,12 @@ def main():
     args = ap.parse_args()
     tp.CDP_PORT = args.port
     box = tp.wp.CDP(args.port)
-    tid = box.new_target(URL)["id"]
-    box.connect_target(tid)
-    try:
-        open_filter(box)
-        return args.fn(box, args)
-    finally:
-        try:
-            box.send("Target.closeTarget", {"targetId": tid})
-        except Exception:                              # noqa: BLE001
-            pass
+    # 2026-12-31：与 tc_manage.py 同口径按 origin 复用同一个 tab，
+    # 不再每次新建又关掉，避免「一个平台的事务反复开新 tab」。
+    box.open(URL)
+    box.send("Page.enable")
+    open_filter(box)
+    return args.fn(box, args)
 
 
 if __name__ == "__main__":

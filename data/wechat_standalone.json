@@ -456,5 +456,19 @@
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "url": "https://mp.weixin.qq.com/s/vqylNMtZREjRu3cOYi4WkQ"
+  },
+  "bankstatemently": {
+    "title": "Bankstatemently：银行对账单结构化解析的工程约束",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2026-12-31 11:29",
+    "status": "published",
+    "appmsgid": "100001692",
+    "file": "bankstatemently.html",
+    "published_appmsgid": "2247485341",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "url": "https://mp.weixin.qq.com/s/k5QDF9yEPpA-eAqX2M7mZw"
   }
 }
