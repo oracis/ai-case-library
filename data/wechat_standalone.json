@@ -352,7 +352,7 @@
     "content_url": "https://mp.weixin.qq.com/s/Oqff5-QS3002JUaHIBosJA",
     "url": "https://mp.weixin.qq.com/s/Oqff5-QS3002JUaHIBosJA",
     "publish_type": "publish",
-    "note": "2026-12-14 发布模式发表（send --appmsgid，管理员扫码），脚本超时未回填，sync 对账发现真 id=2247485179 后手动回填；公开页回读 2827 字 5 关键词全中｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
+    "note": "2026-12-14 发布模式发表（send --appmsgid，管理员扫码），脚本超时未回填，sync 对账发现真 id=2247485179 后手动回填；公开页回读 2827 字 5 关键词全中｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）｜2027-01-01 回读确认旧稿已在后台删除（公开页=「该内容已被发布者删除」）；rebuild 版 2247485204 为替代正稿，status 保留 published 防重发"
   },
   "ext-ep-007-openttd-rebuild": {
     "title": "OpenTTD：用 C++ 重写运输大亨的模拟引擎",
@@ -364,7 +364,7 @@
     "file": "ext-ep-007-openttd-clean.html",
     "published_appmsgid": "2247485204",
     "url": "https://mp.weixin.qq.com/s/1JhwjvICtdwc15z5X2JOiQ",
-    "note": "干净重建稿发表（appmsgid 100001555→2247485204），#号/调性注释/重复标题清零、5小标题加粗、正文分段；旧稿2247485179待人工删除｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
+    "note": "干净重建稿发表（appmsgid 100001555→2247485204），#号/调性注释/重复标题清零、5小标题加粗、正文分段；旧稿2247485179已删除（2027-01-01 公开页回读=「该内容已被发布者删除」确认，同日回读 rebuild 版在线无误删）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "medvi": {
     "title": "省掉的合规成本，最后都以账单的形式回来",

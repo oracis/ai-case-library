@@ -3090,3 +3090,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **回填**：`data/wechat_standalone.json` 该条 title ← 线上实值、note 追加经过标记；`data/ledger.db` 该 wechat 行（remote_id=2247485311）title 单条 UPDATE 为线上实值，updated_at 刷新。
 - **验证**：台账=db=成稿 h1=线上实读四源逐字一致；回归闸 3 本台账归零；diff 仅 title+note 2 行 + db 二进制。备份 tmp/wechat_standalone.json.bak_20270101_002650、tmp/ledger.db.bak_20270101_002650。
 - **#422 遗留清点**：① ai-baby-generator 已清（本条）；② vectosolve/clawbox 已清（上一条补记）；仅剩 ext-ep-007-openttd 旧稿（2247485179）「待人工删除」。
+
+### 补记（01-01：ext-ep-007-openttd 旧稿删除确认 + 台账 note 待办清，#422 遗留③清，用户「删之前先回读确认，删完把待办清掉」）
+
+- **回读确认**：旧稿 `2247485179`（`/s/Oqff5-QS3002JUaHIBosJA`）公开页回读 =「该内容已被发布者删除」——此前两轮抓到的「JS 骨架反爬壳」实为删除页的误判，旧稿实际已在后台删除；同日回读 rebuild 版 `2247485204` 在线（4.4MB 全文页、标题「OpenTTD：用 C++ 重写运输大亨的模拟引擎」与台账一致），确认删对未误删。
+- **台账**：`data/wechat_standalone.json` 2 条 note——rebuild 条「旧稿待人工删除」改写为「已删除（01-01 回读确认）」；旧稿条补删除确认标记（说明 rebuild 为替代正稿、status 保留 published 防重发，红线 #6 不得重发口径不变）。
+- **验证**：回归闸 3 本台账归零；diff 仅 note 2 行。备份 tmp/wechat_standalone.json.bak_20270101_002939。
+- **#422 遗留全部清零**：① ai-baby-generator、② vectosolve/clawbox、③ ext-ep-007-openttd 旧稿删除确认，三项全清。
