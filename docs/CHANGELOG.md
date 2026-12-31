@@ -3103,3 +3103,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **决定性证据（此前检索漏网，因该 rebuild「属同日从属操作未写 CHANGELOG 正文」，记录只在 git 提交信息里）**：12-10 20:07 rebuild 落地提交 `22ede49` 明记「find_new_row() 定位新文（**平台发表沿用旧标题而非新 h1**），台账 title 写平台真实标题」——即新文 2247485121 沿用草稿箱旧草稿短标题「VectoSolve：位图一键转可编辑 SVG」，未采用 h1 长标题；`wechat_published.json` send_reason「标题一致」（12-10 20:02 发表列表 API 实测逐字比对）与 manifest `/vectosolve/wechat` 短标题同证。上一条补记的三证全数降级：搜索引擎文章卡=**已删旧文 2247485097 的缓存快照**、本地成稿 h1=「想发但平台未采用」的标题、CHANGELOG 无改题记录=记录在提交信息不在 CHANGELOG。
 - **更正**：c635361 对 vectosolve 的「回滚长标题」方向反了。`data/wechat_standalone.json` title 改回短标题（note 记完整终裁链）；`data/ledger.db` 该行（2247485121）title 单条 UPDATE 回短标题；`out/articles/vectosolve.html` h1 对齐短标题（防下次 rebuild 再拿长标题当预期值重蹈覆辙）；`wechat_published.json` 一直正确、不动。
 - **验证**：台账(standalone)=db=published.json=manifest=成稿 h1 五源逐字一致（短标题）；回归闸 3 本台账归零。备份 tmp/wechat_standalone.json.bak_20270101_004002、tmp/ledger.db.bak_20270101_004002。
+
+### 补记（01-01：ext-ep-007-openttd 旧行 appmsgid 移入 deleted_appmsgid 留痕，用户「openttd 旧行的 appmsgid 挪进 deleted_* 留痕」）
+
+- **背景**：全仓旧文引用清查发现 `data/wechat_standalone.json` 的 `ext-ep-007-openttd` 旧行是唯一 `status=published` 却仍把 `appmsgid` / `published_appmsgid` 指向已删旧文 `2247485179` 的台账行（note 说 status 故意保留 published 防重发，红线 #6 口径不变）。
+- **改动**：该行 `appmsgid`、`published_appmsgid` 两字段（值同 `2247485179`）移入 `deleted_appmsgid` 留痕，note 追加说明；`status=published` 保持不动（防重发），`url`/`content_url` 未动，db 该行 remote_id 本就是 rebuild 正稿 `2247485204` 无需改。
+- **验证**：`publish_guard.check_dupe('wechat','ext-ep-007-openttd')` 仍按 status 拦截（detail 的 appmsgid 显示 `?`，因 published_appmsgid 已移走，拦截逻辑不看该字段）；回归闸 3 本台账归零；test_publish_guard / test_publish_slot / test_check_wechat_regress / test_wechat_fifo 157 项全过；diff 仅该行 3 行（+2/−3）。备份 tmp/wechat_standalone.json.bak_20270101_0140。
