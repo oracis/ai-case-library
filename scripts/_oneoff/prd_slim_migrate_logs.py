@@ -2,7 +2,7 @@
 """PRD 瘦身：§6/§6.1 日志迁 CHANGELOG.md，PRD 留指针并刷新过时项。"""
 import os, re, shutil
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 prd = os.path.join(ROOT, "docs", "PRD.md")
 txt = open(prd, encoding="utf-8").read()
 lines = txt.splitlines()

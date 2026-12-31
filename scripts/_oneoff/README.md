@@ -23,7 +23,7 @@ profile、数据版本、当天台账状态）。
 | 项 | 规定 |
 |---|---|
 | 路径深度 | `scripts/_oneoff/x.py` 比 `tmp/x.py` 深一层 ⇒ `ROOT` 必须是**上跳三层**：`os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))`，或 `Path(__file__).parent.parent.parent`。写错会静默指到 `scripts/`。 |
-| 新脚本命名 | 带日期后缀（`fix_xxx_20261111.py`），便于和 PRD 条目对应 |
+| 新脚本命名 | **稳定语义名、禁带日期**（红线 #28，2026-12-31 #415 存量已治理）；事故日期记 `INDEX.md` 的「事故日期」列，历史旧名靠 `INDEX.md` 反查 |
 | 产物落盘 | 一律写 `ROOT/tmp/`（目录已存在且不入库）；**别**把产物放本目录 |
 | 入档校验 | 新增文件后跑 `python -X utf8 scripts/check_tmp_leaks.py`，再跑下面的 ROOT 自检 |
 | 复用方式 | `git log --follow -- scripts/_oneoff/<name>.py` 看当时改了什么，别凭记忆重写 |
@@ -53,7 +53,7 @@ git config core.hooksPath .githooks
 python -X utf8 - <<'PY'
 import sys; from pathlib import Path
 sys.path.insert(0, "scripts/_oneoff")
-from migrate_tmp_to_oneoff_20261111 import verify_root
+from migrate_tmp_to_oneoff import verify_root
 bad = []
 for p in sorted(Path("scripts/_oneoff").glob("*.py")):
     got, err = verify_root(p)
@@ -64,12 +64,14 @@ PY
 ```
 
 `未定义 ROOT` 是允许的（纯探针可能只用相对路径）；解析出来**不等于仓库根**才是错误。
+已知误报：`install_hooks_2skills.py` / `install_hooks_4repos.py` 是 `ROOT = Path.cwd()`
+口径（设计为从仓库根运行，2026-11-28 装钩子存档），自检会报 NG——不是 bug，勿改。
 
 ## 迁移记录
 
 - 2026-10-18：112 个脚本从 `scripts/` 根目录挪进本归档，同时被 `.gitignore` 挡住。
 - 2026-11-11：取消忽略；把 `docs/` 引用到的 60 个 `tmp/*.py` 全部迁入本目录
-  （`migrate_tmp_to_oneoff_20261111.py`，含 ROOT 层数 +1 与逐文件校验）；顺手修掉
+  （`migrate_tmp_to_oneoff.py`，含 ROOT 层数 +1 与逐文件校验）；顺手修掉
   归档里 15 个 `ROOT` 误指 `scripts/` 的老脚本。
 - 2026-11-11 晚：`check_tmp_leaks.py` 从「只拦」升级为「能捞」——
   新增 `--archive` 与 `.githooks/pre-commit`（PRD #139）。至此 `tmp/` 里

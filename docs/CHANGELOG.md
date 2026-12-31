@@ -3013,3 +3013,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - 当时生成 INDEX.md 用的是会话内临时逻辑，脚本本体没落库；现固化为 `scripts/_oneoff/gen_oneoff_index.py`（稳定名、无日期，红线 #28 口径，同类改动改本脚本不开新文件）。职责：以 INDEX.md 为准反向校验现实——表内文件齐全、`_oneoff` 无带日期残留、无表外脚本、各行 CHANGELOG #N 无漂移（#N 按「最后一个在 #N 小节正文出现本名」自动推导）；`--apply` 才把表外脚本追加进 INDEX.md 末尾「治理工具（新建，无旧名）」节，文件缺失与 #N 漂移只报告不自动改（须人工裁定）。
 - 运行 `--apply` 后脚本自身已登记进 INDEX.md 治理工具节（#415）。
+
+### 补记（用户「再全局搜一遍有没有引用这些旧缓存的旧代码」——引用同步收尾）
+
+- 按 165 个旧名映射全仓反查：指向已改名脚本的旧名残留仅 2 处（CHANGELOG #415 条目自身记录改名事实，合法保留；其余全在 `_oneoff/README.md`）；`campfire_snapshot_2026-11-30/` 快照内旧名属历史冻结档案，按「历史记录不改写」口径保留原样；`__pycache__/` 里 165 个改名前旧名 pyc 缓存（git 不跟踪）已清。
+- `scripts/_oneoff/README.md`（3 处）：约定表「新脚本命名 | 带日期后缀」改为「稳定语义名禁日期 + INDEX 反查」——原约定与红线 #28 新口径正面冲突，是活文档里最后一处旧规范残留；L56 可运行 import 示例与 L72 叙述的 `migrate_tmp_to_oneoff_20261111` 改现名（改名后 import 已断，实测改后 import 成功）；ROOT 自检小节注明 `install_hooks_2skills/4repos` 为 `ROOT=Path.cwd()` 口径的已知误报（设计为从仓库根运行的 11-28 存档），报 NG 不是 bug。
+- `scripts/_oneoff/prd_slim_migrate_logs.py`：ROOT 由上跳 2 层改 3 层（`_oneoff` 约定上跳三层，原写法重跑会把路径指到 `scripts/`）。
+- `scripts/_oneoff/fix_juejin_manifest_text.py`：docstring 幽灵引用 `fix_juejin_ledger_20261214.py`（git 全历史从未存在，历来写错）改为指向 CHANGELOG「掘金创作者中心列表全 0 诊断」补记对应事件。
+- 验证：`py_compile` 全过、`gen_oneoff_index.py` 校验全绿（主表 164 + 治理工具 1 行）、README ROOT 自检仅剩 2 个已注明的 cwd 口径误报。

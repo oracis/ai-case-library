@@ -6,7 +6,8 @@
 违反红线 #22「禁止从 db 重建整本 JSON 写回」——所以这里按 case 段落定位，
 只替换那 6 个 juejin 块里的 `"state": "published"` 一行 + 插一条 note。
 
-db 侧 6 行已由 fix_juejin_ledger_20261214.py 改好，本脚本只管 manifest。
+db 侧 6 行已在 2026-12-14 掘金误记修正一事中单行 UPDATE 改好
+（CHANGELOG「掘金创作者中心列表全 0 诊断 + 6 篇误记台账修正」补记），本脚本只管 manifest。
 """
 import json
 import os
