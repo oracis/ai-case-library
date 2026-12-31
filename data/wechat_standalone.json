@@ -5,7 +5,7 @@
     "tag": "万物解释者 · 数据特辑",
     "published_at": "2026-10-23 00:14",
     "status": "published",
-    "appmsgid": "100000977",
+    "appmsgid": "2247484751",
     "file": "公众号-31个可复制的AI产品-推文.html",
     "scheduled_at": "2026-10-25 20:30",
     "cover_file": "tmp/covers/公众号-31个可复制的AI产品-推文.png",
@@ -14,7 +14,7 @@
     "mass_sent_at": "2026-10-25 22:44",
     "publish_type": "masssend",
     "batch_msgid": "1000000030",
-    "note": "2026-10-25 群发发送（send --notify），脚本轮询确认",
+    "note": "2026-10-25 群发发送（send --notify），脚本轮询确认｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "url": "https://mp.weixin.qq.com/s/Kd8uLR9GxQejpK0oZn4rmw",
     "sent_via": "reconcile"
   },
@@ -24,11 +24,11 @@
     "tag": "万物解释者",
     "published_at": "2026-10-25 03:30",
     "status": "published",
-    "appmsgid": "100001101",
+    "appmsgid": "2247484750",
     "file": "mcdpoints-wx.html",
     "published_appmsgid": "2247484750",
     "content_url": "https://mp.weixin.qq.com/s/BeIyHtnhcQBOVlvTx1Cj0A",
-    "note": "2026-10-25 核对远端已发表列表补登（本机发送流程未落账）",
+    "note": "2026-10-25 核对远端已发表列表补登（本机发送流程未落账）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "url": "https://mp.weixin.qq.com/s/BeIyHtnhcQBOVlvTx1Cj0A",
     "sent_via": "reconcile"
   },
@@ -38,13 +38,13 @@
     "tag": "游戏厅",
     "published_at": "2026-10-31 22:47",
     "status": "published",
-    "appmsgid": "100001164",
+    "appmsgid": "2247484934",
     "file": "article.html",
     "published_appmsgid": "2247484934",
     "publish_type": "publish",
     "url": "https://mp.weixin.qq.com/s/5Uaek_jjxRtbFm2ux9kKlg",
     "sent_via": "send",
-    "note": "发布模式（不推送、不占群发额度）。send 判 unverified 的原因是草稿箱列表滞后于已发表列表，已人工回读确认：草稿箱已无 100001164、已发表列表出现 2247484934 同名条目。"
+    "note": "发布模式（不推送、不占群发额度）。send 判 unverified 的原因是草稿箱列表滞后于已发表列表，已人工回读确认：草稿箱已无 100001164、已发表列表出现 2247484934 同名条目。｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-011-minetest": {
     "title": "游戏厅：Minetest",
@@ -52,14 +52,14 @@
     "tag": "游戏厅",
     "published_at": "2026-12-25 14:54",
     "status": "published",
-    "appmsgid": "100001285",
+    "appmsgid": "2247485253",
     "file": "article.html",
     "published_appmsgid": "2247485253",
     "publish_type": "masssend",
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
     "published_url": "https://mp.weixin.qq.com/s/sA7rOD7K0FGGubsNY6NokQ",
-    "note": "群发（--notify）后 appmsgid 变脸为 2247485253；已发表列表按标题命中 + 公开页正文 2431 字回读；匿名 curl 遭微信环境异常验证，用登录态浏览器回读"
+    "note": "群发（--notify）后 appmsgid 变脸为 2247485253；已发表列表按标题命中 + 公开页正文 2431 字回读；匿名 curl 遭微信环境异常验证，用登录态浏览器回读｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-002-2048": {
     "title": "游戏厅：2048",
@@ -67,13 +67,13 @@
     "tag": "游戏厅",
     "published_at": "2026-10-31 22:56",
     "status": "published",
-    "appmsgid": "100001186",
+    "appmsgid": "2247484935",
     "file": "article.html",
     "published_appmsgid": "2247484935",
     "publish_type": "publish",
     "url": "https://mp.weixin.qq.com/s/pzsl1Ly97gtBEFi8FCPwkw",
     "sent_via": "send",
-    "note": "发布模式。批量中断前已跑完，回读已发表列表命中同名条目，草稿箱已无 100001186。"
+    "note": "发布模式。批量中断前已跑完，回读已发表列表命中同名条目，草稿箱已无 100001186。｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-003-freedoom": {
     "title": "游戏厅：Freedoom",
@@ -81,11 +81,12 @@
     "tag": "游戏厅",
     "published_at": "2026-10-31 20:40",
     "status": "published",
-    "appmsgid": "100001197",
+    "appmsgid": "2247484936",
     "file": "article.html",
     "published_appmsgid": "2247484936",
     "url": "https://mp.weixin.qq.com/s/2sNJBuoxyLEPSBIlhbVrnQ",
-    "sent_via": "reconcile"
+    "sent_via": "reconcile",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-004-quake": {
     "title": "游戏厅：Quake",
@@ -93,13 +94,13 @@
     "tag": "游戏厅",
     "published_at": "2026-10-31 23:18",
     "status": "published",
-    "appmsgid": "100001208",
+    "appmsgid": "2247484937",
     "file": "article.html",
     "published_appmsgid": "2247484937",
     "url": "https://mp.weixin.qq.com/s/HFlha-HnOECaNfS9qYjndQ",
     "publish_type": 1,
     "sent_via": "reconcile",
-    "note": "11-30 补账：线上已发表列表命中 2247484937，原 status=draft 是历史残留"
+    "note": "11-30 补账：线上已发表列表命中 2247484937，原 status=draft 是历史残留｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-005-supertux": {
     "title": "游戏厅：SuperTux",
@@ -107,12 +108,12 @@
     "tag": "游戏厅",
     "published_at": "2026-11-12 10:17:16",
     "status": "published",
-    "appmsgid": "100001219",
+    "appmsgid": "2247485054",
     "file": "article.html",
     "published_appmsgid": "2247485054",
     "publish_type": "publish",
     "sent_via": "wechat_publish.py send --appmsgid 100001219",
-    "note": "2026-11-12 显式指定游戏稿真发；远端已发表列表命中 appmsgid=2247485054"
+    "note": "2026-11-12 显式指定游戏稿真发；远端已发表列表命中 appmsgid=2247485054｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-006-nethack": {
     "title": "游戏厅：NetHack",
@@ -138,12 +139,13 @@
     "tag": "游戏厅",
     "published_at": "2026-12-22 12:26",
     "status": "published",
-    "appmsgid": "100001252",
+    "appmsgid": "2247485235",
     "file": "article.html",
     "published_appmsgid": "2247485235",
     "publish_type": "publish",
     "sent_via": "send",
-    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ep-009-lichess": {
     "title": "游戏厅：Lichess",
@@ -205,9 +207,9 @@
     "tag": "",
     "published_at": "2026-11-07 10:45",
     "status": "published",
-    "appmsgid": "100000267",
+    "appmsgid": "2247485034",
     "file": "",
-    "note": "wechat_fifo 对账补登（远端草稿箱实存）",
+    "note": "wechat_fifo 对账补登（远端草稿箱实存）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "published_appmsgid": "2247485034",
     "publish_type": "publish",
     "sent_via": "send",
@@ -219,9 +221,9 @@
     "tag": "",
     "published_at": "2026-11-08 16:09",
     "status": "published",
-    "appmsgid": "100000212",
+    "appmsgid": "2247485035",
     "file": "",
-    "note": "wechat_fifo 对账补登（远端草稿箱实存）",
+    "note": "wechat_fifo 对账补登（远端草稿箱实存）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "published_appmsgid": "2247485035",
     "publish_type": "publish",
     "sent_via": "send",
@@ -233,9 +235,9 @@
     "tag": "",
     "published_at": "2026-11-09 11:29",
     "status": "published",
-    "appmsgid": "100000204",
+    "appmsgid": "2247485036",
     "file": "",
-    "note": "wechat_fifo 对账补登（远端草稿箱实存）",
+    "note": "wechat_fifo 对账补登（远端草稿箱实存）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "published_appmsgid": "2247485036",
     "publish_type": "publish",
     "sent_via": "send",
@@ -262,12 +264,13 @@
     "tag": "万物解释者",
     "published_at": "2026-11-10 15:32",
     "status": "published",
-    "appmsgid": "100001402",
+    "appmsgid": "2247485051",
     "file": "wechat_wpconvert_clean.html",
     "published_appmsgid": "2247485051",
     "publish_type": "publish",
     "sent_via": "send",
-    "send_reason": "已发表列表出现新记录，标题一致"
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "wx-100000530": {
     "title": "Coral：帮你把开源 AI agent 部署、托管、接上各种业务系统，卖的是「配置」，不是模型",
@@ -275,9 +278,9 @@
     "tag": "",
     "published_at": "2026-11-11 09:03",
     "status": "published",
-    "appmsgid": "100000530",
+    "appmsgid": "2247485052",
     "file": "",
-    "note": "wechat_fifo 对账补登（远端草稿箱实存）",
+    "note": "wechat_fifo 对账补登（远端草稿箱实存）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "published_appmsgid": "2247485052",
     "publish_type": "publish",
     "sent_via": "send",
@@ -289,12 +292,13 @@
     "tag": "万物解释者",
     "published_at": "2026-12-04 10:34",
     "status": "published",
-    "appmsgid": "100001441",
+    "appmsgid": "2247485090",
     "file": "promptmonitor-io-clean.html",
     "published_appmsgid": "2247485090",
     "publish_type": "publish",
     "sent_via": "send",
-    "send_reason": "已发表列表出现新记录，标题一致"
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "vectosolve": {
     "title": "VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具",
@@ -302,9 +306,10 @@
     "tag": "万物解释者",
     "published_at": "2026-12-10 20:02:44",
     "status": "published",
-    "appmsgid": "100001472",
+    "appmsgid": "2247485121",
     "file": "vectosolve.html",
-    "published_appmsgid": "2247485121"
+    "published_appmsgid": "2247485121",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ext-ep-006-nethack": {
     "title": "NetHack：ASCII 画面下的规则引擎与状态管理",
@@ -312,13 +317,14 @@
     "tag": "万物解释者",
     "published_at": "2026-12-11 13:00",
     "status": "published",
-    "appmsgid": "100001484",
+    "appmsgid": "2247485133",
     "file": "ext-ep-006-nethack.html",
     "published_appmsgid": "2247485133",
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "已发表列表按标题命中 appmsg_id=2247485133 + 公开页回读2191字厚稿；send超时未落账，人工补账",
-    "link": "https://mp.weixin.qq.com/s/vDbfgwb7PJ4e0XcChAGj1w"
+    "link": "https://mp.weixin.qq.com/s/vDbfgwb7PJ4e0XcChAGj1w",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "picoo": {
     "title": "Roblox 里的 AI 代码与模型协作工具形态拆解",
@@ -326,12 +332,13 @@
     "tag": "万物解释者",
     "published_at": "2026-12-13 14:07",
     "status": "published",
-    "appmsgid": "100001518",
+    "appmsgid": "2247485167",
     "file": "picoo.html",
     "published_appmsgid": "2247485167",
     "publish_type": "publish",
     "sent_via": "backend_manual",
-    "send_reason": "远端已发表列表命中(标题被改)，appmsg_id=2247485167；send前核查确认草稿已发走，绝不重发"
+    "send_reason": "远端已发表列表命中(标题被改)，appmsg_id=2247485167；send前核查确认草稿已发走，绝不重发",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ext-ep-007-openttd": {
     "title": "OpenTTD：用 C++ 重写运输大亨的模拟引擎",
@@ -339,13 +346,13 @@
     "tag": "万物解释者",
     "published_at": "2026-12-14 08:43",
     "status": "published",
-    "appmsgid": "100001530",
+    "appmsgid": "2247485179",
     "file": "ext-ep-007-openttd.html",
     "published_appmsgid": "2247485179",
     "content_url": "https://mp.weixin.qq.com/s/Oqff5-QS3002JUaHIBosJA",
     "url": "https://mp.weixin.qq.com/s/Oqff5-QS3002JUaHIBosJA",
     "publish_type": "publish",
-    "note": "2026-12-14 发布模式发表（send --appmsgid，管理员扫码），脚本超时未回填，sync 对账发现真 id=2247485179 后手动回填；公开页回读 2827 字 5 关键词全中"
+    "note": "2026-12-14 发布模式发表（send --appmsgid，管理员扫码），脚本超时未回填，sync 对账发现真 id=2247485179 后手动回填；公开页回读 2827 字 5 关键词全中｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ext-ep-007-openttd-rebuild": {
     "title": "OpenTTD：用 C++ 重写运输大亨的模拟引擎",
@@ -353,11 +360,11 @@
     "tag": "万物解释者",
     "published_at": "2026-12-14 13:35:00",
     "status": "published",
-    "appmsgid": "100001555",
+    "appmsgid": "2247485204",
     "file": "ext-ep-007-openttd-clean.html",
     "published_appmsgid": "2247485204",
     "url": "https://mp.weixin.qq.com/s/1JhwjvICtdwc15z5X2JOiQ",
-    "note": "干净重建稿发表（appmsgid 100001555→2247485204），#号/调性注释/重复标题清零、5小标题加粗、正文分段；旧稿2247485179待人工删除"
+    "note": "干净重建稿发表（appmsgid 100001555→2247485204），#号/调性注释/重复标题清零、5小标题加粗、正文分段；旧稿2247485179待人工删除｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "medvi": {
     "title": "省掉的合规成本，最后都以账单的形式回来",
@@ -365,14 +372,15 @@
     "tag": "万物解释者",
     "published_at": "2026-12-18 21:04",
     "status": "published",
-    "appmsgid": "100001580",
+    "appmsgid": "2247485229",
     "file": "medvi.html",
     "published_appmsgid": "2247485229",
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "url": "https://mp.weixin.qq.com/s/A-NPiIsoGPgY5iZ-DlFveg",
-    "verified_at": "2026-12-18 21:10"
+    "verified_at": "2026-12-18 21:10",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "mausbot": {
     "title": "桌面代理把重复操作做成订阅生意的形态拆解",
@@ -380,12 +388,13 @@
     "tag": "万物解释者",
     "published_at": "2026-12-24 12:56",
     "status": "published",
-    "appmsgid": "100001602",
+    "appmsgid": "2247485251",
     "file": "mausbot.html",
     "published_appmsgid": "2247485251",
     "publish_type": "publish",
     "sent_via": "send",
-    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "clawbox": {
     "title": "ClawBox：ClawBox 提供托管 AI 聊天机器人基础设施",
@@ -393,12 +402,13 @@
     "tag": "万物解释者",
     "published_at": "2026-12-26 16:28",
     "status": "published",
-    "appmsgid": "100001619",
+    "appmsgid": "2247485268",
     "file": "clawbox.html",
     "published_appmsgid": "2247485268",
     "publish_type": "publish",
     "sent_via": "send",
-    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "wx-100001569": {
     "title": "Cooldock 是一款让 Mac 程序坞支持深度个性化的桌面增强工具",
@@ -406,9 +416,9 @@
     "tag": "",
     "published_at": "2026-12-27 11:48",
     "status": "published",
-    "appmsgid": "100001569",
+    "appmsgid": "2247485269",
     "file": "",
-    "note": "wechat_fifo 对账补登（远端草稿箱实存）",
+    "note": "wechat_fifo 对账补登（远端草稿箱实存）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）",
     "published_appmsgid": "2247485269",
     "publish_type": "publish",
     "sent_via": "send",
@@ -420,14 +430,14 @@
     "tag": "万物解释者",
     "published_at": "2026-12-28 20:47",
     "status": "published",
-    "appmsgid": "100001647",
+    "appmsgid": "2247485296",
     "file": "ext-ep-010-cataclysm-dark-days-ahead.html",
     "published_appmsgid": "2247485296",
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
     "url": "https://mp.weixin.qq.com/s/DCQALnykSH8kWFTaD1yNLg",
-    "note": "2026-12-28 20:47 删后重发（原重复 2247485252/2247485281 已于 20:39 删除，is_deleted 均 true）"
+    "note": "2026-12-28 20:47 删后重发（原重复 2247485252/2247485281 已于 20:39 删除，is_deleted 均 true）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ai-baby-generator": {
     "title": "AI Baby Generator：AI Baby Generator让父母通过上传照片预测未来宝宝的样子",
@@ -435,13 +445,14 @@
     "tag": "万物解释者",
     "published_at": "2026-12-29 12:12",
     "status": "published",
-    "appmsgid": "100001662",
+    "appmsgid": "2247485311",
     "file": "ai-baby-generator.html",
     "published_appmsgid": "2247485311",
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
-    "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ"
+    "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ext-ep-012-openra": {
     "title": "OpenRA，用 C# 重写的红警引擎",
@@ -449,13 +460,14 @@
     "tag": "万物解释者",
     "published_at": "2026-12-30 14:02",
     "status": "published",
-    "appmsgid": "100001677",
+    "appmsgid": "2247485326",
     "file": "ext-ep-012-openra.html",
     "published_appmsgid": "2247485326",
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "已发表列表出现新记录，标题一致",
-    "url": "https://mp.weixin.qq.com/s/vqylNMtZREjRu3cOYi4WkQ"
+    "url": "https://mp.weixin.qq.com/s/vqylNMtZREjRu3cOYi4WkQ",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "bankstatemently": {
     "title": "Bankstatemently：银行对账单结构化解析的工程约束",
@@ -463,12 +475,13 @@
     "tag": "万物解释者",
     "published_at": "2026-12-31 11:29",
     "status": "published",
-    "appmsgid": "100001692",
+    "appmsgid": "2247485341",
     "file": "bankstatemently.html",
     "published_appmsgid": "2247485341",
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
-    "url": "https://mp.weixin.qq.com/s/k5QDF9yEPpA-eAqX2M7mZw"
+    "url": "https://mp.weixin.qq.com/s/k5QDF9yEPpA-eAqX2M7mZw",
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   }
 }

@@ -62,7 +62,8 @@ SHORT_LEN = 22
 DRAFT_ID = re.compile(r"^1000\d{5}$")
 PUBLISHED_STATES = ("published", "auditing", "审核中")
 
-LEDGERS = ("data/wechat_published.json", "data/publish_manifest.json")
+LEDGERS = ("data/wechat_published.json", "data/publish_manifest.json",
+           "data/wechat_standalone.json")
 
 # 反模式要两个记号同时出现才算（分开写是为了本文件不自撞）
 NEEDLE_CONTAINER = "#js_" + "editor"

@@ -16,19 +16,24 @@
 
 欠账分布与真 id 来源
 --------------------
-* `data/wechat_published.json`：50 条。
+* `data/wechat_published.json`：50 条（12-31 批，已补）。
   - 45 条真 id 已记在同节点 `published_appmsgid`（先例 #247 的字段）；
   - 5 条没有 `published_appmsgid`，但发布自动化当时在 `note` 里写了
     「新 appmsgid=2247xxxxxx」——同一个真 id，从 note 解析。
 * `data/ledger.db` `platform_posts`（platform='wechat'）：同一批 50 条
   `remote_id` 也是草稿 id。`draft_id` 列本来就存草稿号，不动。
+* `data/wechat_standalone.json`：28 条（12-31 批二号，独立群发台账）。
+  全部 28 条真 id 都在节点 `published_appmsgid` 里，零缺证据。
+  db 侧本就不欠：25 条按 title 对上 `platform_posts` 且 remote_id 已是
+  真 id，3 条 db 无对应行——故本台账只补 JSON，不碰 db。
 
 修法（沿 #247 先例）
 --------------------
 * JSON：`appmsgid` ← 真 id（10 位 2247xxxxxx），其余字段一律不动；
   `published_appmsgid` 保留作为出处证据。note 追加一句补登标记。
-* db：一条 UPDATE 一行，`remote_id` ← 真 id；`draft_id` 不动；
-  `updated_at` 刷新。审计说明**不写** `platform_posts.note`（红线 #22）。
+* db：仅对 `wechat_published.json` 的条目（key=case_id）一条 UPDATE 一行，
+  `remote_id` ← 真 id；`draft_id` 不动；`updated_at` 刷新。审计说明
+  **不写** `platform_posts.note`（红线 #22）。
 
 写盘走 `atomicio.write_json`（缩进 2、UTF-8、原子替换）。默认干跑，
 `--apply` 才落盘；落盘前先把 JSON 和 db 各备份一份到 tmp/。
@@ -55,8 +60,15 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import atomicio  # noqa: E402
 
-PUB = os.path.join(ROOT, "data", "wechat_published.json")
+# 覆盖台账：回归闸 LEDGERS 同口径三本里涉及真 id 的两本
+# （publish_manifest.json 的对应欠账走独立口径，另行处理）
+LEDGERS = (
+    os.path.join(ROOT, "data", "wechat_published.json"),
+    os.path.join(ROOT, "data", "wechat_standalone.json"),
+)
 DB = os.path.join(ROOT, "data", "ledger.db")
+# 仅这本台账的 key 是 case_id，可以做 db 精确 UPDATE
+DB_UPDATE_LEDGER = LEDGERS[0]
 
 # 9 位 = 草稿 id（1000xxxxx）；真发表 id = 10 位 2247xxxxxx（与回归闸同口径）
 DRAFT_ID = re.compile(r"^1000\d{5}$")
@@ -66,8 +78,8 @@ PUBLISHED_STATES = ("published", "auditing", "审核中")
 MARK = "2026-12-31 真 appmsgid 回填"
 
 
-def build_plan(data):
-    """扫出待补条目并解出真 id。返回 [(key, node, 草稿id, 真id, 来源)] / [缺证据条目]。"""
+def build_plan(ledger, data):
+    """扫出待补条目并解出真 id。返回 [(ledger, key, node, 草稿id, 真id, 来源)] / [缺证据条目]。"""
     plan, missing = [], []
     for key, node in data.items():
         if not isinstance(node, dict):
@@ -78,58 +90,72 @@ def build_plan(data):
             continue
         pid = str(node.get("published_appmsgid") or "")
         if REAL_ID.match(pid):
-            plan.append((key, node, aid, pid, "published_appmsgid"))
+            plan.append((ledger, key, node, aid, pid, "published_appmsgid"))
             continue
         m = REAL_IN_NOTE.search(str(node.get("note") or ""))
         if m:
-            plan.append((key, node, aid, m.group(1), "note"))
+            plan.append((ledger, key, node, aid, m.group(1), "note"))
         else:
-            missing.append((key, aid))
+            missing.append((ledger, key, aid))
     return plan, missing
 
 
-def dry_run(data):
-    plan, missing = build_plan(data)
-    print("[干跑] 待补 %d 条，缺证据 %d 条" % (len(plan), len(missing)))
-    for key, _node, aid, pid, src in plan:
-        print("  %-32s %s -> %s (%s)" % (key, aid, pid, src))
-    for key, aid in missing:
-        print("  ✗ %-32s %s 解不出真 id（既无 published_appmsgid，note 也没有）" % (key, aid))
-    return plan, missing
+def dry_run(plans, missing):
+    total = sum(len(p) for p, _ in plans)
+    nmiss = len(missing)
+    print("[干跑] 待补 %d 条，缺证据 %d 条" % (total, nmiss))
+    for plan, _ in plans:
+        if not plan:
+            continue
+        print("  — %s" % os.path.relpath(plan[0][0], ROOT))
+        for _ledger, key, _node, aid, pid, src in plan:
+            print("    %-32s %s -> %s (%s)" % (key, aid, pid, src))
+    for ledger, key, aid in missing:
+        print("  ✗ %s:%s %s 解不出真 id（既无 published_appmsgid，note 也没有）"
+              % (os.path.relpath(ledger, ROOT), key, aid))
+    return total, nmiss
 
 
-def apply_plan(data, plan):
+def apply_plan(loaded, plans):
     stamp = time.strftime("%Y%m%d_%H%M%S")
     # 备份先行（改前留退路）
-    bak_json = os.path.join(ROOT, "tmp", "wechat_published.json.bak_" + stamp)
+    for ledger in loaded:
+        bak = os.path.join(ROOT, "tmp",
+                           os.path.basename(ledger) + ".bak_" + stamp)
+        shutil.copy2(ledger, bak)
+        print("[备份] %s" % bak)
     bak_db = os.path.join(ROOT, "tmp", "ledger.db.bak_" + stamp)
-    shutil.copy2(PUB, bak_json)
     shutil.copy2(DB, bak_db)
-    print("[备份] %s" % bak_json)
     print("[备份] %s" % bak_db)
 
     # ① JSON：只改 appmsgid，note 追加补登标记，其余字段不动
-    for key, node, _aid, pid, src in plan:
-        node["appmsgid"] = pid
-        note = str(node.get("note") or "")
-        node["note"] = (note + ("｜" if note else "") + "%s（出自 %s）" % (MARK, src))
-    atomicio.write_json(PUB, data, indent=2, trailing_newline=True)
-    print("[JSON] 更新 %d 条 appmsgid -> data/wechat_published.json" % len(plan))
+    for plan, ledger in plans:
+        for _l, key, node, _aid, pid, src in plan:
+            node["appmsgid"] = pid
+            note = str(node.get("note") or "")
+            node["note"] = (note + ("｜" if note else "")
+                            + "%s（出自 %s）" % (MARK, src))
+        atomicio.write_json(ledger, loaded[ledger],
+                            indent=2, trailing_newline=True)
+        print("[JSON] 更新 %d 条 appmsgid -> %s"
+              % (len(plan), os.path.relpath(ledger, ROOT)))
 
-    # ② db：一条 UPDATE 一行，只动 remote_id 与 updated_at
+    # ② db：仅 wechat_published.json（key=case_id）条目，一条 UPDATE 一行
     conn = sqlite3.connect(DB)
     now = time.strftime("%Y-%m-%d %H:%M:%S")
     n = 0
-    for key, _node, aid, pid, _src in plan:
-        cur = conn.execute(
-            "UPDATE platform_posts SET remote_id=?, updated_at=? "
-            "WHERE platform='wechat' AND case_id=? AND remote_id=?",
-            (pid, now, key, aid))
-        n += cur.rowcount
+    for plan, ledger in plans:
+        if ledger != DB_UPDATE_LEDGER:
+            continue
+        for _l, key, _node, aid, pid, _src in plan:
+            cur = conn.execute(
+                "UPDATE platform_posts SET remote_id=?, updated_at=? "
+                "WHERE platform='wechat' AND case_id=? AND remote_id=?",
+                (pid, now, key, aid))
+            n += cur.rowcount
     conn.commit()
     conn.close()
-    print("[db] UPDATE 命中 %d/%d 行（未命中通常是 db 无该 case_id 行）"
-          % (n, len(plan)))
+    print("[db] UPDATE 命中 %d 行（未命中通常是 db 无该 case_id 行）" % n)
     return n
 
 
@@ -156,20 +182,24 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true", help="真落盘（默认干跑）")
     a = ap.parse_args(argv)
 
-    with io.open(PUB, encoding="utf-8") as f:
-        data = json.load(f)
-    plan, missing = dry_run(data)
-    if missing:
+    loaded = {}
+    for ledger in LEDGERS:
+        with io.open(ledger, encoding="utf-8") as f:
+            loaded[ledger] = json.load(f)
+    plans = [(build_plan(l, loaded[l])[0], l) for l in LEDGERS]
+    missing = sum((build_plan(l, loaded[l])[1] for l in LEDGERS), [])
+    total, nmiss = dry_run(plans, missing)
+    if nmiss:
         print("\n[中断] %d 条缺真 id 证据，需线上回读（9222 登录态）后再补，"
-              "本脚本不猜。" % len(missing))
+              "本脚本不猜。" % nmiss)
         return 1
-    if not plan:
+    if not total:
         print("[无欠账] 无需补登。")
         return 0
     if not a.apply:
         print("\n[干跑] 加 --apply 落盘。")
         return 0
-    apply_plan(data, plan)
+    apply_plan(loaded, plans)
     ok = recheck()
     print("[完成]" if ok else "[复检未归零]")
     return 0 if ok else 1

@@ -3060,3 +3060,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **新增 `scripts/_oneoff/backfill_wx_real_appmsgid.py`**（稳定语义名；默认干跑、`--apply` 落盘；落盘前 JSON+db 各备份 tmp/）：JSON 只改 `appmsgid`、`note` 追加补登标记、其余字段不动（`published_appmsgid` 保留作出处）；db 一行一条 UPDATE 只动 `remote_id`+`updated_at`（`draft_id` 列本来就存草稿号，不动；审计不写 `platform_posts.note`——红线 #22）。沿 #247/`wx_published_id_backfill.py` 先例口径，docstring 互相指路。
 - **修 1、2（环境，不进 git，补记）**：① 当前 `python` 缺 pyyaml 致 `check_ci.py` 报「无法校验」（PyYAML 6.0.3 装在另一解释器）→ `python -m pip install pyyaml` 后 60/60 全过；② `.git/objects/pack/` 两个 `tmp_pack_*` 垃圾（12-25 中断遗留）删除 + 过期 `multi-pack-index` 移除重建后 `git gc` 成功，`count-objects` 无 garbage 警告。
 - **验证**：`--apply` 后 JSON 更新 50 条、db `UPDATE 命中 50/50`；复检回归闸 `warn = 0` 归零；db 残留 draft-id published 行 0；`check_title_cover_backfill.py` 12 条的 `appmsgid` 列与 `published_appmsgid` 一致（其「线上未命中」FAIL 系依赖的 tmp 线上证据缓存 `wx_publist_backfill_20261130.json` 不存在所致——既有环境欠账，与本次改动无关，待现场 `--live` 复核）。备份：`tmp/wechat_published.json.bak_20261231_194506`、`tmp/ledger.db.bak_20261231_194506`。
+## #421 wechat_standalone 28 条真 appmsgid 回填 + 回归闸扩口径 12-31（#420 同类二批；红线 #21 清零补全）
+
+- **`data/wechat_standalone.json` 28 条**：published 节点 appmsgid 由 9 位草稿 id 改 10 位真发表 id，全部出自节点既有 `published_appmsgid` 字段（28/28 解出、0 缺证据、未猜值）；note 追加补登标记；其余字段不动。db 侧本就不欠（25 条按 title 对上 platform_posts 且 remote_id 已是真 id、3 条 db 无对应行），故本批只动 JSON 不碰 db。
+- **回归闸扩口径**：`check_wechat_regress.py` LEDGERS 加入 `data/wechat_standalone.json`（此前只扫 wechat_published + publish_manifest 两本，standalone-only 欠账不在雷达内——这正是「三源并集」判据 #5 要求的口径补齐）。
+- **补账工具二批复用**（红线 #28 同类改既有脚本、不开新文件）：`backfill_wx_real_appmsgid.py` 从单台账重构为 LEDGERS 多台账干跑/落盘，db UPDATE 限定 wechat_published（key=case_id）；更新欠账分布 docstring。
+- **验证**：扩口径后回归闸 warn 恰 28（全是新扫出的 standalone 欠账）→ `--apply` 后 warn=0 归零；standalone 残留 draft-id 0；db 残留 0；`wechat_published.json` 整本重写零 diff（等价校验过）。注：standalone diff 中 13 行为 JSON 尾逗号规整（原手写格式最后一键缺逗号，重写后等价补齐，语义零变化）。备份：tmp/wechat_standalone.json.bak_20261231_205703、tmp/ledger.db.bak_20261231_205703。
