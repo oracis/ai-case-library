@@ -3116,3 +3116,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **改动**：新增 `is_deleted_keep(rec)`（`deleted_appmsgid` 非空 或 `status=deleted` ⇒ True），main 循环命中即 `skip` 打印并 `continue`（不更新、不标 missing）；docstring 判定段补 `skip` 行。
 - **影响面**：当前台账 36 行中 5 行被跳过（4 条既有 deleted 行 + openttd 旧行），rebuild 正稿行不受影响（实测 False）。
 - **测试**：新增 `scripts/test_wechat_standalone_sync.py`（7 项：is_deleted_keep 5 例 + 模拟 main --apply 验证旧行不写回/正稿正常/普通行正常更新），全过；`check_wechat_regress.py` 3 本台账归零。
+
+## #424 新增 scripts/check_deleted_traces.py 删稿留痕巡检 01-01（用户「固化成脚本，删稿后直接跑」）
+
+- **背景**：删稿后留痕写错不会立刻报错，只会在下次发布/对账时出事（旧 id 还挂活字段、同标题正稿存在却没标 deleted_appmsgid 被 sync 写回、db remote_id 仍指已删 id）。
+- **脚本**：只读扫三本 JSON 台账（wechat_published / wechat_standalone / publish_manifest）+ ledger.db `platform_posts`；留痕行 = status/state ∈ deleted/removed 或带 `deleted_appmsgid` / `superseded_appmsgid`。四项判据：①留痕字段（旧式 status=deleted 行给 WARN）②活字段（appmsgid/published_appmsgid/remote_id）不与 deleted_* id 重叠（FAIL）③同标题正稿存在时 wechat_standalone 留痕行须能被 `wechat_standalone_sync.is_deleted_keep` 跳过（FAIL）④db 一致（remote_id 仍指已删 id → FAIL；db 无对应行 → WARN）。支持 `--json`；退出码 0 无 FAIL / 1 有 FAIL / 2 读盘失败；复用 `is_deleted_keep` 单一源，norm 规则与 publish_guard.norm_id / wechat_sync.norm_title 同口径。
+- **测试**：新增 `scripts/test_check_deleted_traces.py`（12 项：9 项 scan 判据 + 3 项退出码），全过。
+- **当前台账实跑**：留痕行 21 条（OK 5 / WARN 16 / FAIL 0）｜db deleted 行 12；16 条 WARN 全是旧式 status=deleted 行（历史格式，可选清理），openttd 旧行与 vectosolve/promptmonitor 等 5 条 OK。
