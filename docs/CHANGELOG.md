@@ -2986,3 +2986,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **`csdn_list_drafts.py` 端口冲突根因与修法**：原 `L.wait_cdp(None, timeout=3)` 探测窗口太短，9226 常驻瞬时不通即 `L.remove_lock(chrome-csdn-profile)` + `Popen` 冷启第二个同 profile 同端口 Chrome，抢端口并顶掉登录态。改为探测 6s + `port_in_use()`（只读 bind 探测）判端口有主，被占即 `SystemExit` 拒绝 `remove_lock`/冷启，仅确认空闲才冷启；新增 `FOREIGN_PORTS=(9222,9223,9224,9228,9333)` 防 `CDP_CSDN_PORT` 误指抢别站端口；临时 Chrome `terminate()` 后 `wait(5)` 防残留。`csdn_publish.py cmd_login` 是显式扫码登录入口，仍冷启属预期，未动。真机：`CDP_CSDN_PORT=9228` 与「9299 被非 CDP 进程占用」均明确拒绝且不起 Chrome；9226 常驻下 `--status draft`×2 均 rc=0 共 1 条、mp.csdn.net tab 恒 `338F98ED`、端口在线。
 - **回归与验收**：`scripts/test_cdp_core.py` 新增 5 条纯 mock 用例（tc_manage 拒绝/复用各 1、csdn `port_in_use` 与两类端口拒绝共 3），`unittest` 56 项全过；`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`；临时 9226/9228 浏览器已回收。
 
+### 补记（14:0x，用户「tc_manage.py 的 finally 改回先冷启再关 WS」+「顺便查下还有没有别的代码写死最后才关 WS」+「按这 4 个脚本一起提交」）
+
+- **`tc_manage.py` finally 顺序回调**：澄清后确认口径为「先关 tab 再关 WS」，保留 `port_up()` 端口独占断言（不冷启 / 不 `remove_lock` / 不 `taskkill` / 不 `terminate`），`finally` 恢复 `Target.closeTarget(tid)` 后 `cdp.close()`；真机 9228 常驻下 `status --pages 1`×2 均 rc=0 共 5 条、2826708 published，执行后腾讯云 tab 归零不累积。
+- **全仓 finally 排查**：AST 扫主脚本（排除 `test_*`/`_t_*` 与 db/文件句柄 close），71 处 CDP WS 关闭中 66 处 finally 无 `closeTarget`；底层 `juejin_publish._CDP.close`、`cdp_core.CDP.close`、`login_guard._close` 均只关 WS 不关 tab。按「只动查询/运维类、不碰发布链与 #414 复用脚本」口径选出 4 支统一改：`aliyun_retitle.py`、`aliyun_set_abstract.py`、`tc_ledger_reconcile.py`、`probe_aliyun_render.py`，均接住 `cdp.open()` 返回的 `tid`，finally 先 `Target.closeTarget(tid)` 再关 `cdp.close()` / `cdp.bws.close()`。
+- **回归与验收**：`scripts/test_cdp_core.py` 更新 `test_main_closes_tab_then_ws` 并新增 4 条纯 mock 用例（try 内提前中断，只验 finally 关闭顺序），`unittest scripts/test_cdp_core.py` 36 项全过；`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
+

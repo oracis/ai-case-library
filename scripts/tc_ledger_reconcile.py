@@ -149,12 +149,17 @@ def main():
     a = ap.parse_args()
 
     proc, cdp = Y._connect(headed=False)
+    tid = cdp.open(T.LIST_URL)
     try:
-        cdp.open(T.LIST_URL)
         time.sleep(8)
         pub = json.loads(cdp.eval(LIST_JS) or "[]")
         drafts = json.loads(cdp.eval(DRAFTS_JS) or "[]")
     finally:
+        # 先关本次列表 tab，再关 WebSocket（保留登录态/端口，不冷启）。
+        try:
+            cdp.send_browser("Target.closeTarget", {"targetId": tid})
+        except Exception:                                  # noqa: BLE001
+            pass
         try:
             cdp.bws.close()
         except Exception:                                  # noqa: BLE001

@@ -122,8 +122,8 @@ def main():
 
     proc, cdp = F._connect()
     url = "https://developer.aliyun.com/article/new/cloudnative?publish=%s" % a.aid
+    tid = cdp.open(url)
     try:
-        cdp.open(url)
         cdp.ws.sock.settimeout(90)
         cdp.bws.sock.settimeout(90)
         time.sleep(12)
@@ -155,6 +155,11 @@ def main():
         else:
             print("最终 URL:", cdp.eval("location.href"))
     finally:
+        # 先关本次编辑页 tab，再关 WebSocket。
+        try:
+            cdp.send_browser("Target.closeTarget", {"targetId": tid})
+        except Exception:                                  # noqa: BLE001
+            pass
         try:
             cdp.close()
         except Exception:

@@ -30,9 +30,9 @@
     python scripts/tc_manage.py delete 2773642 --dry          # 只定位不点
 
 端口纪律（2026-12-31）：本脚本**只连接常驻的 9228**（`chrome-yun-profile`），
-绝不 `remove_lock` / 冷启 Chrome / `taskkill` / `terminate` / `closeTarget`，
+绝不 `remove_lock` / 冷启 Chrome / `taskkill` / `terminate`，
 避免与同一端口的腾讯云、阿里云发布链抢端口或抢登录态。端口未起时明确报错
-并给出常驻启动命令；结束时只关 WebSocket，保留列表 tab 供下次复用。
+并给出常驻启动命令；结束时先 `Target.closeTarget` 关本次列表 tab，再关 WebSocket。
 """
 import argparse
 import json
@@ -259,7 +259,7 @@ def main():
             "  请先启动：python scripts/_launch_cdp.py --port %d --name yun --headed"
             % (args.port, args.port))
     cdp = _CDP(args.port)
-    cdp.open(LIST_URL)
+    tid = cdp.open(LIST_URL)
     try:
         cdp.send("Page.enable")
         # 等列表卡片出来（原固定 sleep(9)；只认文章链接出现再开跑）
@@ -268,8 +268,11 @@ def main():
                   9.0, gap=0.25)
         return args.fn(cdp, args)
     finally:
-        # 2026-12-31：只关 WebSocket，不关浏览器、不 closeTarget；
-        # 保留列表 tab 供下一次查询复用（_CDP.open 按 origin 复用）。
+        # 先关本次列表 tab，再关 WebSocket；不关浏览器、不冷启、不抢端口。
+        try:
+            cdp.send_browser("Target.closeTarget", {"targetId": tid})
+        except Exception:                                  # noqa: BLE001
+            pass
         cdp.close()
 
 

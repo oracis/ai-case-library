@@ -403,7 +403,7 @@ class TestCDPOpenReuse(unittest.TestCase):
 # ---- tc_manage.py 不抢端口（2026-12-31「别让它再抢端口」）------
 
 class TestTCManageNoPortGrab(unittest.TestCase):
-    """锁住 tc_manage 只连常驻 9228：不冷启、不 remove_lock、不 closeTarget。"""
+    """锁住 tc_manage 只连常驻 9228：不冷启、不 remove_lock；finally 先关 tab 再关 WS。"""
 
     def test_main_refuses_when_port_down(self):
         import tc_manage as T
@@ -416,9 +416,13 @@ class TestTCManageNoPortGrab(unittest.TestCase):
             self.assertIn("_launch_cdp.py", str(cm.exception))
             cdp_cls.assert_not_called()
 
-    def test_main_reuses_tab_and_closes_ws_only(self):
+    def test_main_closes_tab_then_ws(self):
         import tc_manage as T
         cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
         with mock.patch.object(T, "port_up", return_value=True), \
              mock.patch.object(T, "_CDP", return_value=cdp) as cdp_cls, \
              mock.patch.object(T.W, "wait_js", return_value=(True, "ok")), \
@@ -427,8 +431,10 @@ class TestTCManageNoPortGrab(unittest.TestCase):
             self.assertEqual(T.main(), 0)
         cdp_cls.assert_called_once_with(9228)
         cdp.open.assert_called_once_with(T.LIST_URL)
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
         cdp.close.assert_called_once_with()
-        cdp.send_browser.assert_not_called()
+        self.assertEqual(order, ["closeTarget", "closeWS"])
         fn.assert_called_once()
 
 
@@ -474,6 +480,79 @@ class TestCSDNListDraftsPortGuard(unittest.TestCase):
             self.assertIn("9226", str(cm.exception))
             rm.assert_not_called()
             popen.assert_not_called()
+
+
+# ---- 查询/运维脚本 finally 顺序：先关 tab 再关 WS（2026-12-31）------
+
+class TestFinallyCloseTabThenWS(unittest.TestCase):
+    """锁住四支活跃脚本：finally 先 Target.closeTarget，再关 WebSocket。"""
+
+    def test_aliyun_retitle(self):
+        import aliyun_retitle as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.F, "_connect", return_value=(None, cdp)), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["aliyun_retitle.py", "--aid", "1",
+                                             "--title", "X", "--dry"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_aliyun_set_abstract(self):
+        import aliyun_set_abstract as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.F, "_connect", return_value=(None, cdp)), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["aliyun_set_abstract.py", "--aid", "1",
+                                             "--abstract", "摘要", "--dry"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_tc_ledger_reconcile(self):
+        import tc_ledger_reconcile as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.bws.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.Y, "_connect", return_value=(None, cdp)), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["tc_ledger_reconcile.py"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_probe_aliyun_render(self):
+        import probe_aliyun_render as M
+        cdp = mock.Mock()
+        cdp.open.return_value = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M, "_CDP", return_value=cdp), \
+             mock.patch.object(M.io, "open", mock.mock_open(read_data="md")), \
+             mock.patch.object(M.time, "sleep", side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["probe_aliyun_render.py"]):
+            with self.assertRaises(RuntimeError):
+                M.main()
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
 
 
 if __name__ == "__main__":

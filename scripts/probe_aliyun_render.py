@@ -31,8 +31,8 @@ def page_ws(cdp, needle):
 def main():
     md = io.open(MD_FILE, encoding="utf-8").read()
     cdp = _CDP(9223)
+    tid = cdp.open("https://developer.aliyun.com/article/new")
     try:
-        cdp.open("https://developer.aliyun.com/article/new")
         time.sleep(14)
         cdp.ws = page_ws(cdp, "article/new")
         if not cdp.ws:
@@ -77,6 +77,11 @@ def main():
             f.write(base64.b64decode(shot["result"]["data"]))
         print("截图 =", out)
     finally:
+        # 先关本次发文页 tab，再关 WebSocket。
+        try:
+            cdp.send_browser("Target.closeTarget", {"targetId": tid})
+        except Exception:                                  # noqa: BLE001
+            pass
         cdp.close()
     return 0
 
