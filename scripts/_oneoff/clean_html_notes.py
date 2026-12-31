@@ -6,7 +6,7 @@
 --------------
 11-10 那次批量清理的目标就是这些 `.html`（`tmp/batch_clean_log.json` 里
 「真改 36」的 case 集合与「至今仍带注记的 html」集合**完全相同**），
-但 `tmp/fix_zeroed_articles.py` 从 `3b69e9c^` 恢复的是 `.md`，
+但 `tmp/fix_zeroed_articles.py` 从 `3e46ae0^` 恢复的是 `.md`，
 `.html` 这边没被真正清掉 ⇒ **公众号 `build_one()` 读的正是 `.html`**，
 任何时候重建都会把注记原样带回草稿。
 （`.md` 已干净，`grep -rl 我去核了一遍 out/articles/*.md` → 0 命中）

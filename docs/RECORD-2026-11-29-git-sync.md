@@ -17,16 +17,16 @@
 ### 1. 提交与推送状态核实（用户「提交，推远端」）
 
 - `git status -sb` → `## main...origin/main`；`git diff --stat` 与 `git diff --cached --stat` 均无输出：工作区干净、无待提交内容。
-- `git log --oneline -3` → `972759b`（补记 B站二号补发）、`effdc5c`（11-29 发布记录）、`c9eee5a`（腾讯云 search1api）。
+- `git log --oneline -3` → `538135d`（补记 B站二号补发）、`1500566`（11-29 发布记录）、`865c2e5`（腾讯云 search1api）。
 - `git rev-parse HEAD` = `972759b976d16035f97a315c46ed278b7db10bcd`；`git ls-remote .../refs/heads/main` 同 SHA。**结论：本轮改动已在过程中逐笔提交并自动推送，无需再提交或推送。**
 
 ### 2. 会不会 pull 拉旧 / 远程分支盘点（用户「再查一次有没有远程分支」）
 
-- `git ls-remote --heads` → 仅 `refs/heads/data`（`c2ec76c…`）、`refs/heads/main`（`972759b…`）。
+- `git ls-remote --heads` → 仅 `refs/heads/data`（`c2ec76c…`）、`refs/heads/main`（`538135d…`）。
 - `git ls-remote --symref HEAD` → `ref: refs/heads/main HEAD`。
 - `git branch -r` → `origin/HEAD -> origin/main`、`origin/data`、`origin/main`。
 - `git branch -vv` → `main` 跟踪 `origin/main`；另有本地 `data` 与 worktree 分支 `workbuddy/main-45cc29aa`。
-- 三处 SHA（本地 HEAD / `refs/remotes/origin/main` / `ls-remote` 远端实况）同为 `972759b…`；`git rev-list --left-right --count main...origin/main` → `0 0`。**pull main 是空操作，不会拉旧。**
+- 三处 SHA（本地 HEAD / `refs/remotes/origin/main` / `ls-remote` 远端实况）同为 `538135d…`；`git rev-list --left-right --count main...origin/main` → `0 0`。**pull main 是空操作，不会拉旧。**
 - 附带发现：本地 `refs/remotes/origin/data` = `b0bfb66…`，而远端 data 实况 = `c2ec76c…`，tracking 过期（与 main 无关）。
 
 ### 3. data 分支同步到最新（用户「data 分支怎么同步到最新」）

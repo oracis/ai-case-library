@@ -83,14 +83,14 @@
 - **完整 selftest 实跑**（2 分 58 秒）：还原后 `sha256(data/ledger.db)` = `a6492185ec8ead59a43feef5073a3d99a806229cbd637285d69417fa7fc82470`，与跑前**逐字节一致**；`git status` 无 `data/` 脏 diff；`.selftest_backup/ledger.db.orig-bytes` 已生成；`data/secrets.json` 完好（`ai_model=Sage-A1.5-1124`、真 key 在位）。
 - **selftest 结果**：121 通过 / 1 失败。失败项为 `[10]` 假 key 任务等待 150 秒仍 `state=running`（联网异步任务等待超时，与本次改动无关；还原步骤已成功）。
 - **提交前七道闸**：全过（第 2 道行尾检查 4 个文本文件通过、1 个二进制跳过；第 5 道 B站回归因改动文件不在依赖闭包跳过）。
-- **远端回读**：`post-commit` 自动推送 `origin/main`；`git ls-remote` / `fetch` 均为 `2f0a645`；远端 `CHANGELOG.md` 含 `#367`；`rewrite_ledger.py --check` OK；工作区 clean。
+- **远端回读**：`post-commit` 自动推送 `origin/main`；`git ls-remote` / `fetch` 均为 `b180c5c`；远端 `CHANGELOG.md` 含 `#367`；`rewrite_ledger.py --check` OK；工作区 clean。
 
 ## 5. 风险与注意事项
 
 1. **WAL 与提交**：后续每次提交 `data/ledger.db` 前要确认没有未合并的 `-wal`（刚写过库先做 `wal_checkpoint(TRUNCATE)` 或确保写库连接都已正常关闭 checkpoint），否则提交的可能是旧页。
 2. **仓库体积**：`ledger.db` 为二进制大文件（约 6.8MB），每次修改提交都会新增一个 blob（git 会压缩/去重，但历史体积会随发布次数增长）。若后续过于频繁可改为定期快照而不每次发布都提交。
 3. **异常路径仍会留 diff**：selftest 若真的把逻辑改坏（固件未清、条数不符），`finish_db_restore` 不写回，`data/ledger.db` 会显示为已修改——这是有意的（防止污染被字节还原掩盖）。
-4. **回滚方法**：整体回退用 `git revert 2f0a645`；如只想恢复「不入库」：恢复 `.gitignore` 里的 `data/ledger.db` 行并执行 `git rm --cached data/ledger.db`（`selftest.py` 的保字节改动可保留，无害）。
+4. **回滚方法**：整体回退用 `git revert b180c5c`；如只想恢复「不入库」：恢复 `.gitignore` 里的 `data/ledger.db` 行并执行 `git rm --cached data/ledger.db`（`selftest.py` 的保字节改动可保留，无害）。
 
 ## 6. 涉及文件清单
 

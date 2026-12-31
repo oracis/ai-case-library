@@ -319,7 +319,7 @@ def _committed_out_artifacts():
 
     已发布真值只有 `_published_case_ids()`（ledger.db + *_published.json）。
     本集合仅用于「宁可跳过、不写盘」的保守保护：包含反向样本区等
-    已入库但从未发布的产物（如 2026-10-26 `3640f3b` 批量入库的
+    已入库但从未发布的产物（如 2026-10-26 `ed2db7d` 批量入库的
     ai-cover-music-video / dope-data / fit-it-on / flowy），
     不能据此补 published 台账。
     """

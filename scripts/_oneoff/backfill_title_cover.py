@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """补登 wx- 假 id 认回的真 case 到 wechat_title_overrides / cover_readback。
 
-承接 #247 / EDITORIAL_WEIGHT 补登（09b4202）：6 条 wx-<appmsgid> 独立稿认回
+承接 #247 / EDITORIAL_WEIGHT 补登（38ea627）：6 条 wx-<appmsgid> 独立稿认回
 5 个真 case 后，这两张按 case id 索引的表仍缺项。本次按「认回真 case 补缺」
 口径补齐，值一律取**线上已发表列表**现场证据，不照抄台账 title
 （台账 title 曾被证明存过线上从未用过的长标题，见 #247）。
@@ -36,7 +36,7 @@ COVER = os.path.join(ROOT, "data", "cover_readback.json")
 PUB = os.path.join(ROOT, "data", "wechat_published.json")
 REMOTE = os.path.join(ROOT, "tmp", "wx_publist_backfill_20261130.json")
 
-# 真 case → wx- 假 id（承接 09b4202 的认回结论）
+# 真 case → wx- 假 id（承接 38ea627 的认回结论）
 PAIRS = {
     "uplinked-b-v": "wx-100000267",
     "startclaw": "wx-100000212",

@@ -443,7 +443,7 @@ DELIVERY = {
     "kreapro": (4, NOTE_IN_LIBRARY),
     "toonthis": (3, NOTE_IN_LIBRARY),
     # ── 2026-10-27 批次漏补的两条（2026-10-29 补）──
-    # ⚠ 537b443 把 upvoty / flodesk 写进 cases.json 时只带了 replicability，
+    # ⚠ 696e756 把 upvoty / flodesk 写进 cases.json 时只带了 replicability，
     # 没跟 SOLO / CHINA 两张判断表 ⇒ test_fit_ready 的「不许缺判断」从 10-27
     # 起一直红（本地与 CI 同红，不是环境差异）。补的时候没套下面的通用文案：
     # 这两条都是自助订阅，但交付负担不同 —— 一条在集成维护，一条在送达率。

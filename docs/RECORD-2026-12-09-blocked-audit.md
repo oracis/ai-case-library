@@ -8,7 +8,7 @@
 
 - **活跃代码里没有漏改的静默 blocked 分支**：`publish_slot.decide()` 现在只在**冻结**（668 行）和**配额满**（672 行）两种情况下返回 `kind=None`，且都只写 `reason`、不写 `blocked`。所有「无稿」出口已改走 `need_draft` / `need_new_draft`。
 - **运行时核验**：十平台 `decide()` 产出带 `blocked` 字段的为 0；6 个当日已达上限的平台走的是 `kind=None + reason`（正确硬闸）。
-- **仅 3 处旧语义残留**（已清理，随 `#326` 从属提交 `c14809c` 入库）：`publish_slot.py` 两处注释 + 一段不可达的旧 `out["blocked"]` 兜底。
+- **仅 3 处旧语义残留**（已清理，随 `#326` 从属提交 `3318ade` 入库）：`publish_slot.py` 两处注释 + 一段不可达的旧 `out["blocked"]` 兜底。
 - **二次全仓扫描**（含 `data/*.json`、`docs/`、`_oneoff/`、`server.py`）：其余所有 `blocked` 命中均为无关概念——平台审核终止态、内容闸结果字段、历史审计文本、英文语料等，无误判、无需改动。
 - 工作区干净，`#326` 从属清理已推送，远端回读一致。
 
@@ -72,7 +72,7 @@
 
 ## 五、提交落账
 
-- `#326` 从属提交 `c14809c`：`publish_slot.py` + `docs/CHANGELOG.md`（+14/−9），在 #326 下追加 `### 从属 #326：旧 blocked 残留清理`（不新开号）。
+- `#326` 从属提交 `3318ade`：`publish_slot.py` + `docs/CHANGELOG.md`（+14/−9），在 #326 下追加 `### 从属 #326：旧 blocked 残留清理`（不新开号）。
 - 五道闸全过（tmp 下 11 个历史 html WARN 不拦；行尾/写入源/公众号回归 OK；B站回归按依赖闭包判定跳过）。
 - post-commit 自动推送；远端 `ls-remote` = 本地 HEAD `c14809c3bd6a223e6399c2e3b03676dd10243873`，`status ## main...origin/main`。
 - 编号复核：67 条、最大 326、#326 唯一、从属小节 1 处。

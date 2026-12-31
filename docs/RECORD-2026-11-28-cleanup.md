@@ -6,7 +6,7 @@
 
 ## 一、结论摘要
 
-- 已提交并推送：`2c82215` — `data: 补齐 10 个新 case 两轴评分并清洗 1 处黑话（全库 599 条）`。远端 `main` = 本地 HEAD = `2c82215a90c64befc8074cacacf2487c4c52141b`。
+- 已提交并推送：`5eab409` — `data: 补齐 10 个新 case 两轴评分并清洗 1 处黑话（全库 599 条）`。远端 `main` = 本地 HEAD = `2c82215a90c64befc8074cacacf2487c4c52141b`。
 - 未提交：6 个原改动文件 + 52 个 `drafts/*.md`；另有 1 个新脚本已 `git add`（因钩子要求修复脚本必须进仓库）。
 - 全量测试：**106 个文件 / 0 失败**，真值指纹零污染。
 - `scrub_jargon --verify` 判据已重定并通过；11-05 的 461 条旧基线**未迁、未覆盖**。
@@ -35,17 +35,17 @@
 
 - 用户「先提交数据/cases.json，其他几笔再说」。提交前 `git fetch origin main` → `HEAD...FETCH_HEAD = 0 0`、无分叉。
 - 只 `git add -- data/cases.json`（暂存区仅此 1 文件，+3698/-3058），钩子 `[OK]`（仅提醒有未提交改动，不挡闸）。普通 `git commit`（不带 pathspec、不 `--no-verify`）生成：
-  - `2c82215` — `data: 补齐 10 个新 case 两轴评分并清洗 1 处黑话（全库 599 条）`
-- 用户「推完把这次改动汇总进 CHANGELOG.md」后：`git push origin main` → `4f45744..2c82215`。回读本地 HEAD / `origin/main` / `git ls-remote origin main` 三者同为 `2c82215a90c64befc8074cacacf2487c4c52141b`，`git status -sb` 无 ahead/behind。
+  - `5eab409` — `data: 补齐 10 个新 case 两轴评分并清洗 1 处黑话（全库 599 条）`
+- 用户「推完把这次改动汇总进 CHANGELOG.md」后：`git push origin main` → `2f469d5..5eab409`。回读本地 HEAD / `origin/main` / `git ls-remote origin main` 三者同为 `2c82215a90c64befc8074cacacf2487c4c52141b`，`git status -sb` 无 ahead/behind。
 - CHANGELOG 新增 #240 汇总；随后按用户要求把 #238/#239 的「改动未提交、未推送。」改为「改动状态以 #240 为准。」，#240 内改「#238/#239 的改动状态均以本条为准」。
 
 ### 4. 历史措辞订正与全仓复扫（19:39–19:42）
 
 - 复查无别处引用 #238/#239 的旧措辞；`tmp/` 零命中；`.workbuddy/memory/` 里的同类句子是按时间追加的历史叙述（19:37 条目已覆盖），不回改。
 - 用户「那 3 条历史条目也一起订正」。先核落库证据再改：
-  - #142 → 代码与文档改动随 `9074b2e` 提交并推送（本仓 `origin/main` 祖先）。
+  - #142 → 代码与文档改动随 `f6e5432` 提交并推送（本仓 `origin/main` 祖先）。
   - #201 → 游戏仓改动已提交 `7866f35`（游戏仓 `origin/main` 祖先、工作区干净；游戏仓本地另有 1 笔未推送提交 `ea06a79`，与本稿无关）。
-  - #235 → 11-27 台账已提交并推送 `ad99687`。
+  - #235 → 11-27 台账已提交并推送 `9d1c851`。
 - 三条均注明原措辞已过期；顺手去掉 #142 行尾原有空格（否则改动该行会让 `git diff --check` 报 trailing whitespace）。复检 CHANGELOG「改动未提交」「未提交、未推送」零残留。
 - 全仓复扫结论：唯一待办是未提交/未推送的改动本身；preflight 正常、`ledger_health` 无待处理项、`case_store --check` 镜像与库一致（3,687,691 bytes）。2 条「非 published 却带 published_at」是历史行（`clawlink`、`magicslides-app`），note 已写明，不动。
 
@@ -76,20 +76,20 @@
 |---|---|
 | 远端 `main` | `8244cd933aaa8d19e9bf7214d1f1f55ca6d9876d` |
 | 本地 HEAD | 同上，无 ahead/behind |
-| 已提交并推送 | `8244cd9` — 本次收尾 60 文件（含本文与清理脚本）；`2c82215` — `data/cases.json` 补分/清洗 |
+| 已提交并推送 | `9104234` — 本次收尾 60 文件（含本文与清理脚本）；`5eab409` — `data/cases.json` 补分/清洗 |
 | 已暂存未提交 | 无 |
 | 未暂存 | `docs/CHANGELOG.md`（#241 补记实际 SHA）、本记录文件 `docs/RECORD-2026-11-28-cleanup.md`（本表更新本身） |
 | 未暂存统计 | 提交前为 60 files changed, 363 insertions(+), 149 deletions(-)（其中 drafts 52 files / 0 added / 104 deleted）；当前仅上述 2 个文档改动 |
 | 钩子 / diff | `[OK]` / `git diff --check` 0 |
 
-补记：`git add -A` → 暂存 60 文件 → `git commit` 生成 `8244cd9` → `git push origin main` 为 `2c82215..8244cd9`；本地 HEAD / `origin/main` / `git ls-remote origin main` 三者同为 `8244cd933aaa8d19e9bf7214d1f1f55ca6d9876d`。
+补记：`git add -A` → 暂存 60 文件 → `git commit` 生成 `9104234` → `git push origin main` 为 `5eab409..9104234`；本地 HEAD / `origin/main` / `git ls-remote origin main` 三者同为 `8244cd933aaa8d19e9bf7214d1f1f55ca6d9876d`。
 
 ## 四、备份与产物路径
 
 - `tmp/backup_cases_190713.json`、`tmp/backup_ledger_190713.db` — 补分/清洗前真值。
 - `_backups/jargon-2026-11-05/cases.json` — 11-05 清洗前基线，461 条，**未动、不可覆盖**。
 - `tmp/drafts_watermark_backup_20261128/20261128_194756/` — 52 个草稿原文件备份。
-- `scripts/_oneoff/clean_drafts_watermark.py` — 本次批量清理脚本，已随 `8244cd9` 提交并推送。
+- `scripts/_oneoff/clean_drafts_watermark.py` — 本次批量清理脚本，已随 `9104234` 提交并推送。
 - `docs/CHANGELOG.md` #238–#241 — 各轮实测记录与状态口径。
 - `.workbuddy/memory/2026-11-28.md` — 当日流水（按时间追加）。
 

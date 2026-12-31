@@ -200,7 +200,7 @@ _temp/
 
 # 12-02 案例库首页视觉重设计（dir-2 bento 骨架 + 黄铜配色）那一轮。
 # 成品已入库 docs/design-1202/（9 个文件；其中 final.html 的骨架**未**合入
-# static/index.html —— df2de20 只换了 style.css 的色值，别以为已上线）。
+# static/index.html —— 7e7d16f 只换了 style.css 的色值，别以为已上线）。
 # 这条规则只防将来在同一路径又生成一次性 demo；本机快照另在
 # .workbuddy/backups/design-demos-keep-20261204.tar.gz（随 .workbuddy/ 忽略）。
 /design-demos/

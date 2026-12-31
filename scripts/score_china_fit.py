@@ -679,7 +679,7 @@ SCORES = {
     "kreapro": dict(demand=3, payment=3, compliance=5, acquisition=3, localization=3, competition=3),
     "toonthis": dict(demand=3, payment=3, compliance=4, acquisition=3, localization=2, competition=2),
     # ── 2026-10-27 批次漏补的两条（2026-10-29 补）──
-    # 同 SOLO 表：537b443 入库时漏了这两条，CI 一直红。没有套下面的通用文案 ——
+    # 同 SOLO 表：696e756 入库时漏了这两条，CI 一直红。没有套下面的通用文案 ——
     # 这两条的形状差得远：一条是「需求在、但被免费替代」，一条是「渠道本身错位」。
     "upvoty": dict(
         demand=3, payment=4, compliance=4, acquisition=2, localization=3, competition=2,
