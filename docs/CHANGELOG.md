@@ -3071,3 +3071,9 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - 提交后发现回归闸自述文案「2 本台账」是写死的——实际 LEDGERS 已 3 本，改为 `len(LEDGERS)` 动态输出；复跑「3 本台账、归零」确认。
 - 更正本条验证段「standalone diff 中 13 行为 JSON 尾逗号规整」的表述：经逐块比对（备份 vs 现行）核实，13 行实为 **13 条新增 note 行**（这 13 条原条目无 note 字段：ep-003-freedoom、ep-008-mindustry、wx-wpconvert-clean、promptmonitor-io、vectosolve、ext-ep-006-nethack、picoo、medvi、mausbot、clawbox、ai-baby-generator、ext-ep-012-openra、bankstatemently），尾逗号规整是同批伴生效果（13 条对象原末行无逗号，插入新键后补上）。精确账目：28 处 appmsgid 改写（−28/+28）+ 15 处 note 改写（−15/+15）+ 13 处 note 新增（+13）+ 13 处尾逗号（−13/+13）= −56/+69，与 `git diff --stat` 吻合。键值内容零变化，验证结论不变。
+## #422 wechat_standalone 两条差异标题按 db 口径对齐 01-01（#421 标题核对二批）
+
+- **背景**：#421 后同口径核 standalone 非游戏 17 条标题——线上回读 4 MATCH、三源一致 1、db+台账一致 10；ai-baby-generator 发现真欠账（线上已是元叙述清洗轮新标题，台账+db 仍旧值）；vectosolve / clawbox 两头各有两源（db+manifest 短标题 vs 台账+成稿长标题），离线裁不了线上真值。
+- **本次动作（用户「先按 db 口径回填，台账跟线上别动」）**：仅 standalone 台账 2 条 title 对齐 db 值——vectosolve「VectoSolve：位图一键转可编辑 SVG」、clawbox「ClawBox：托管 AI 聊天机器人基础设施」（其 send_reason 本就记「标题未比上，以新记录为准」，与 db 值一致）；note 追加标记。db 不动（本来就是口径源）、线上不动、ai-baby-generator 不动（等 9222 线上复核后再一并裁决）。
+- **验证**：对齐后台账=db 2/2 MATCH；回归闸 3 本台账归零；diff 仅 4 行（2 title + 2 note）。备份 tmp/wechat_standalone.json.bak_20270101_001637。
+- **遗留**：① ai-baby-generator 台账/db 标题落后线上（等 9222 登录态裁决后再回填）；② vectosolve/clawbox 线上真值待 9222 `--live` 复核，若线上与 db 不同再单独回填；③ ext-ep-007-openttd 旧稿「待人工删除」仍在。

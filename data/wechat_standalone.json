@@ -301,7 +301,7 @@
     "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "vectosolve": {
-    "title": "VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具",
+    "title": "VectoSolve：位图一键转可编辑 SVG",
     "desc": "把位图转成可编辑矢量图的网页工具：支持 PNG、JPG、WEBP 输入，导出 SVG、DXF、G-code 及刺绣 DST/PES 等加工格式。按形态视角拆解它的转换流水线、格式门槛与一组可核验的付费数字。",
     "tag": "万物解释者",
     "published_at": "2026-12-10 20:02:44",
@@ -309,7 +309,7 @@
     "appmsgid": "2247485121",
     "file": "vectosolve.html",
     "published_appmsgid": "2247485121",
-    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）｜2027-01-01 台账标题按 db 口径对齐（线上待 9222 复核）"
   },
   "ext-ep-006-nethack": {
     "title": "NetHack：ASCII 画面下的规则引擎与状态管理",
@@ -397,7 +397,7 @@
     "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "clawbox": {
-    "title": "ClawBox：ClawBox 提供托管 AI 聊天机器人基础设施",
+    "title": "ClawBox：托管 AI 聊天机器人基础设施",
     "desc": "",
     "tag": "万物解释者",
     "published_at": "2026-12-26 16:28",
@@ -408,7 +408,7 @@
     "publish_type": "publish",
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
-    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）｜2027-01-01 台账标题按 db 口径对齐（线上待 9222 复核）"
   },
   "wx-100001569": {
     "title": "Cooldock 是一款让 Mac 程序坞支持深度个性化的桌面增强工具",
