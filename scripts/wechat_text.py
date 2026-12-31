@@ -47,7 +47,7 @@ def make_wechat_title(c, manual_title=None):
 
     `manual_title`：可调用的手工标题查询（`cid -> str|None`）。原文件把
     `wechat_publish._manual_title` 注入进来，保 `wp._manual_title` 的
-    monkeypatch 语义（`_oneoff/swap_wx_divine_to_nethack_1203.py` 在用）。
+    monkeypatch 语义（`_oneoff/swap_wx_divine_to_nethack.py` 在用）。
     """
     import make_article as _ma
     manual = manual_title(c.get("id")) if callable(manual_title) else None

@@ -77,8 +77,8 @@ title=?, updated_at=? WHERE ...`，rid 与 pt 与 state/note/title 在同一条 
 ② 丢掉 note/title 的人工裁定语义（红线 #9/#10/#26）；③ 让一条原子更新变成多次部分写，
 反而制造中间不一致态。代表脚本：
 
-`backfill_interrupted_ledger.py`、`backfill_bili_lancer.py`、`backfill_wx_nethack_1203.py`、
-`backfill_xhs_fastwrite_1203.py`、`fix_history_alerts.py`、`fix_tc_incident.py`、
+`backfill_interrupted_ledger.py`、`backfill_bili_lancer.py`、`backfill_wx_nethack.py`、
+`backfill_xhs_fastwrite.py`、`fix_history_alerts.py`、`fix_tc_incident.py`、
 `fix_xhs_chatsell.py`、`fix_xhs_duplicate.py`、`fix_xhs_staticrun.py`、
 `promote_wagiff.py`、`rebind_today.py`、`rebuild_vectosolve.py`、
 `repair_manifest_at_regression.py`、`wx_published_id_backfill.py`、`fix_pubrc_leftovers.py`、
@@ -133,9 +133,9 @@ title=?, updated_at=? WHERE ...`，rid 与 pt 与 state/note/title 在同一条 
 | `backfill_csdn_trustmrr.py` | note,remote_id,title,url | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
 | `backfill_title_cover.py` | (见脚本/参数化) | wechat_published.json | D | 混合原子写或语义不属于 A/B |
 | `backfill_wx_freedoom.py` | (见脚本/参数化) | backup_ledger_%s.db,backup_wx_publ | D | 混合原子写或语义不属于 A/B |
-| `backfill_wx_nethack_1203.py` | note,published_at,remote_id,state,titl | ledger.db,ledger_backup_wx_nethack | D | 混合原子写或语义不属于 A/B |
+| `backfill_wx_nethack.py` | note,published_at,remote_id,state,titl | ledger.db,ledger_backup_wx_nethack | D | 混合原子写或语义不属于 A/B |
 | `backfill_wx_orphans.py` | (见脚本/参数化) | ledger.db,publish_manifest.json,we | D | 混合原子写或语义不属于 A/B |
-| `backfill_xhs_fastwrite_1203.py` | published_at,state,title,updated_at | ledger.db,ledger_backup_xhs_fastwr | D | 混合原子写或语义不属于 A/B |
+| `backfill_xhs_fastwrite.py` | published_at,state,title,updated_at | ledger.db,ledger_backup_xhs_fastwr | D | 混合原子写或语义不属于 A/B |
 | `cleanup_draft_published_at.py` | note,published_at | ledger.db | D | 混合原子写或语义不属于 A/B |
 | `cleanup_title_batch.py` | note,title,updated_at | ledger_backup_title_cleanup_202611 | D | 混合原子写或语义不属于 A/B |
 | `fix_wechat_standalone_dangling.py` | note,published_at,state,updated_at | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
@@ -170,7 +170,7 @@ title=?, updated_at=? WHERE ...`，rid 与 pt 与 state/note/title 在同一条 
 | `repair_manifest_at_regression.py` | note,published_at,remote_id,state,upda | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
 | `sync_aliyun_manifest.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
 | `sync_tc_easymix_manifest.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
-| `verify_xhs_fastwrite_public_1203.py` | remote_id,updated_at,url | ledger.db,xhs_published.json | D | 混合原子写或语义不属于 A/B |
+| `verify_xhs_fastwrite_public.py` | remote_id,updated_at,url | ledger.db,xhs_published.json | D | 混合原子写或语义不属于 A/B |
 | `wx_published_id_backfill.py` | draft_id,note,remote_id,url | ledger.db,publish_manifest.json,we | D | 混合原子写或语义不属于 A/B |
 | `xhs_mirror_sync.py` | (见脚本/参数化) | ledger.db,xhs_published.json,xhs_p | C | 仅片段可迁/语义不同 |
 

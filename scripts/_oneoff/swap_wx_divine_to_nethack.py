@@ -2,9 +2,9 @@
 """把公众号草稿 100000255 的内容换成 NetHack（保留草稿编号，不断档）。
 
 用法：
-    python scripts/_oneoff/swap_wx_divine_to_nethack_1203.py swap   # 灌稿+保存+回读
-    python scripts/_oneoff/swap_wx_divine_to_nethack_1203.py send   # 发表（扫码）
-    python scripts/_oneoff/swap_wx_divine_to_nethack_1203.py all    # 一步到位
+    python scripts/_oneoff/swap_wx_divine_to_nethack.py swap   # 灌稿+保存+回读
+    python scripts/_oneoff/swap_wx_divine_to_nethack.py send   # 发表（扫码）
+    python scripts/_oneoff/swap_wx_divine_to_nethack.py all    # 一步到位
 
 只动这一条草稿，不新建、不删稿。发表仍走 send_one 的完整确认链。
 """

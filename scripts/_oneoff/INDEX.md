@@ -170,6 +170,21 @@
 | `wechat_risk_check.py` | `wechat_risk_check_20261125.py` | 2026-11-25 | -- | 公众号风控只读核查：打开后台，读标题/正文/告警条，截图存证。 |
 | `wx_published_id_backfill.py` | `wx_published_id_backfill_20261130.py` | 2026-11-30 | -- | 公众号已发台账：把「远程 id 还挂在草稿镜像上」的 12 条按线上真值回填。 |
 | `xhs_publish_medvi.py` | `xhs_publish_medvi_20261213.py` | 2026-12-13 | -- | 一次性补发：小红书 medvi（不在 cases.json，走覆盖表+注入 case 通道）。 |
+| `ab_models_benchmark.py` | `_ab_models_1220.py` | 2026-12-20 | #364 | 真实任务 A/B：现有主模型 vs 端砚新模型，三生产链路同源提示词（只读，结果落 tmp）。 |
+| `ab_deai_verify_extra.py` | `_ab2_1220.py` | 2026-12-20 | #366 | 补充 A/B：①带明显 AI 套话的固定输入测去 AI 味；②补测 deepseek/qwen 核验链路（只读）。 |
+| `ab_verify_raw_dump.py` | `_ab3_verify_1220.py` | 2026-12-20 | #366 | 核验链路细看：逐模型保存并打印原始 JSON 关键字段（只读，不写项目数据）。 |
+| `ab_pages_cache.py` | `_ab_pages_1220.py` | 2026-12-20 | #364 | 缓存 A/B 核验任务用的网页原文（只读，不写项目数据）。 |
+| `backfill_wx_nethack.py` | `backfill_wx_nethack_1203.py` | 2026-12-03 | -- | 单条补账：公众号草稿 100000255 换稿 NetHack 后真发表成功（divine-widgets 行三处字段一致）。 |
+| `backfill_xhs_fastwrite.py` | `backfill_xhs_fastwrite_1203.py` | 2026-12-03 | -- | 单条补账：小红书 fastwrite-io 发表成功但脚本没对上案例 id（db+JSON+manifest 单条改）。 |
+| `clean_tt_openra_dupes.py` | `clean_tt_openra_dupes_1203.py` | 2026-12-03 | -- | 只读清单→删 3 条头条草稿（2 旧 OpenRA + 1 探针稿），删后逐条 API 核对（用户裁定）。 |
+| `fix_tt_openra_footer.py` | `fix_tt_openra_footer_1203.py` | 2026-12-03 | -- | 原位修复已发表 OpenRA 正文混入的 AI case 页脚（gid 不变、不重发）。 |
+| `probe_wx_divine_menu.py` | `probe_wx_divine_menu_1203.py` | 2026-12-03 | -- | 只读探测：公众号已发表列表 Divine Widgets 的 more 菜单入口（dump 文本+截图）。 |
+| `probe_xhs_fifo.py` | `probe_xhs_fifo_1203.py` | 2026-12-03 | -- | 只读探针：小红书 send-draft 实际会挑哪篇（不打开编辑器、不发布）。 |
+| `probe_xhs_notes.py` | `probe_xhs_notes_1203.py` | 2026-12-03 | -- | 只读：小红书笔记管理已发布列表是否含 fastwrite.io（轻量）。 |
+| `swap_wx_divine_to_nethack.py` | `swap_wx_divine_to_nethack_1203.py` | 2026-12-03 | -- | 公众号草稿 100000255 内容换 NetHack（swap/send/all 三档，编号不断档）。 |
+| `toutiao_login_and_publish.py` | `toutiao_login_and_publish_1203.py` | 2026-12-03 | -- | 一体化：同进程有头 Chrome 等头条登录→直接 cmd_publish（防 login 退出收 Chrome）。 |
+| `verify_wx_nethack.py` | `verify_wx_nethack_1203.py` | 2026-12-03 | -- | 独立双回读：公众号 NetHack 真发表判据（列表命中且非「发表失败」等三重）。 |
+| `verify_xhs_fastwrite_public.py` | `verify_xhs_fastwrite_public_1203.py` | 2026-12-03 | -- | 小红书 fastwrite 公开页双回读 + note_id 单条回填（列表+公开页都命中才回填）。 |
 
 ## 附：根 scripts 下同步改名
 

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import _ab_models_1220 as AB                 # noqa: E402
+import ab_models_benchmark as AB                 # noqa: E402
 
 MODELS = ["Sage-A1.5", "Sage-A1.5-1124", "Sage-S2.1-Flash",
           "deepseek-v4.1-flash-1017", "qwen3.8-27b"]
