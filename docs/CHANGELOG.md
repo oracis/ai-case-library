@@ -3008,6 +3008,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **引用同步**：活代码与活文档（根 scripts、gui、server.py、selftest.py、admin、.githooks、docs/*.md、memory 的 MEMORY*/PLAYBOOK*）里的旧名引用统一更新；历史工作日志（YYYY-MM-DD.md）保持原样。
 - **闭合校验**：全部被改文件 = HEAD 原文 + 精确改名映射（126 个文件逐字节闭合，零偏差）；污染模式（`gen_thick_game_master`、`interrupted_ledger_*` 中缀等）全仓归零——中途两轮朴素字符串替换曾误伤主脚本（`gen_thick` import、`bili2_ledger_backfill` 等 26 个文件），已用「HEAD + 映射重生成 + 逐行丢弃插入段」全部还原修复。
 - **验收**：`compileall -q scripts` 全过、`check_eol.py` 全仓 0 警告、`check_tmp_leaks.py` [OK]；红线 #28 口径更新：新脚本禁日期（存量已治理），同类事故改既有脚本不开新文件。
+- 提交 `c6fc689`（186 项，+595/-409：165 改名 + INDEX.md 新增 + 20 引用更新；pre-commit 七道闸全过，B站回归闸当时按依赖闭包跳过、事后 `GATE_BILI=1` 补跑 195 项全过）。本条原两条补记（治理工具固化、引用收尾）后经用户要求分别升格为独立 #416、#417（升格记账见各条目下补记）。
 
 ## #416 gen_oneoff_index.py 固化 #415 INDEX 生成逻辑并登记进治理工具节（12-31，用户「把 #415 这个脚本也加进清单」；原记 #415 下补记，用户「#415 下也补记一升，保持编号连续」升格为独立条目）
 
