@@ -42,6 +42,7 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -312,6 +313,10 @@ def cmd_login(args):
         raise SystemExit("✗ 超时未检测到登录。")
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                # noqa: BLE001
             pass

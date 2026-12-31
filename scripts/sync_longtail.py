@@ -38,6 +38,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 # _probe_csdn_sync 已被 check_tmp_leaks.py --archive 搬进 scripts/_oneoff/，
 # 但本文件仍按顶层模块名导入 ⇒ 必须把该目录补进 sys.path，否则 ModuleNotFoundError。
 sys.path.insert(0, os.path.join(ROOT, "scripts", "_oneoff"))
@@ -255,6 +256,10 @@ def _run_via_cdp(args, case, title, body, cover_url):
                     results[plat] = {"ok": False, "err": err or "未知失败"}
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                       # noqa: BLE001
             pass
@@ -386,6 +391,10 @@ def main():
                          captcha_wait=getattr(args, "captcha_wait", 300))
         finally:
             try:
+                try:
+                    close_tab(cdp)
+                except Exception:                                  # noqa: BLE001
+                    pass
                 cdp.bws.close()
             except Exception:                                  # noqa: BLE001
                 pass

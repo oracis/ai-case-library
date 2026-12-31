@@ -57,7 +57,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from text_clean import clean_placeholders, strip_placeholders  # noqa: E402
 import db  # noqa: E402  SQLite 统一台账：wechat 发布记录写 platform_posts (platform='wechat')
 import ui_wait as W  # noqa: E402  条件等待：页面/接口就绪即继续（原固定 sleep(1) 轮询）
-from cdp_core import WS, CDP  # noqa: E402  re-export: 调用方经 wechat_publish 用基座
+from cdp_core import WS, CDP, close_tab  # noqa: E402  re-export: 调用方经 wechat_publish 用基座
 import wechat_text as _wt  # noqa: E402  纯函数层（P1-3），下方显式 re-export
 from wechat_text import (  # noqa: E402  re-export: 调用方经 wechat_publish 用纯函数层
     COVER_H, COVER_THEMES, COVER_W, WX_STYLE_DROP, WX_STYLE_KEEP,
@@ -2731,6 +2731,10 @@ def _publish_standalone(args):
         # 不关整个浏览器：留着用户的登录窗口，方便直接去后台点群发。
         if cdp.bws is not None:
             try:
+                try:
+                    close_tab(cdp)
+                except Exception:                                  # noqa: BLE001
+                    pass
                 cdp.bws.close()
             except Exception:
                 pass
@@ -2850,6 +2854,10 @@ def cmd_publish(args):
         # 保留你的登录窗口，方便直接去后台点「群发」。
         if cdp and cdp.bws is not None:
             try:
+                try:
+                    close_tab(cdp)
+                except Exception:                                  # noqa: BLE001
+                    pass
                 cdp.bws.close()
             except Exception:
                 pass

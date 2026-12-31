@@ -575,3 +575,20 @@ class CDP:
                 {"id": 9999, "method": "Browser.close", "params": {}}))
         except Exception:
             pass
+
+
+def close_tab(cdp):
+    """关掉 cdp 当前持有的页面 tab（单一源，兼容 cd_core.CDP 与 juejin_publish._CDP）。
+
+    两套客户端都在 open()/new_target() 时把 targetId 记在 `cdp.tid`，但关 tab
+    的方法名不同：CDP 有 close_target()，_CDP 只有 send_browser()。
+    调用方在 finally 里先调本函数、再关 WebSocket，保证「先关 tab 再关 WS」。
+    """
+    tid = getattr(cdp, "tid", None)
+    if not tid:
+        return False
+    if hasattr(cdp, "close_target"):
+        cdp.close_target(tid)
+    else:
+        cdp.send_browser("Target.closeTarget", {"targetId": tid})
+    return True

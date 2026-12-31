@@ -34,6 +34,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 YUN_FINALIZE = os.path.join(ROOT, "data", "yun_finalize.json")
 LONGTAIL = os.path.join(ROOT, "data", "longtail_sync.json")
@@ -118,6 +119,10 @@ fetch(%s, {credentials:"include"})
         return (str(max(aids)) if aids else ""), ""
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                   # noqa: BLE001
             pass

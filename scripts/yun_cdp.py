@@ -26,6 +26,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402  stdlib CDP 客户端
@@ -238,6 +239,10 @@ def cmd_login(args):
         return rc
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
             pass
@@ -255,6 +260,10 @@ def cmd_cookies(args):
         print("developer.aliyun.com 系: %s" % ", ".join(cookie_names(cdp, "aliyun.com")))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
             pass
@@ -802,6 +811,10 @@ JSON.stringify([...document.querySelectorAll('[class*=dialog i],[class*=modal i]
         shot(cdp, os.path.join(SHOT_DIR, "yun_tc_dialog.png"))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
             pass
@@ -863,6 +876,10 @@ def cmd_tc_extract(args):
         shot(cdp, os.path.join(SHOT_DIR, "yun_tc_extract.png"))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
             pass

@@ -555,5 +555,70 @@ class TestFinallyCloseTabThenWS(unittest.TestCase):
         self.assertEqual(order, ["closeTarget", "closeWS"])
 
 
+# ---- close_tab 单一源 + 发布链/自起 Chrome finally 顺序（2026-12-31）------
+
+class TestCloseTabHelper(unittest.TestCase):
+    """close_tab 兼容两套 CDP 客户端；发布链 finally 先关 tab 再关 WS。"""
+
+    def test_cdp_core_uses_close_target(self):
+        import cdp_core as C
+        cdp = mock.Mock(spec=["tid", "close_target"])
+        cdp.tid = "TAB1"
+        self.assertTrue(C.close_tab(cdp))
+        cdp.close_target.assert_called_once_with("TAB1")
+
+    def test_juejin_cdp_uses_send_browser(self):
+        import cdp_core as C
+        cdp = mock.Mock()
+        del cdp.close_target
+        cdp.tid = "TAB1"
+        self.assertTrue(C.close_tab(cdp))
+        cdp.send_browser.assert_called_once_with(
+            "Target.closeTarget", {"targetId": "TAB1"})
+
+    def test_no_tid_is_noop(self):
+        import cdp_core as C
+        cdp = mock.Mock()
+        cdp.tid = None
+        self.assertFalse(C.close_tab(cdp))
+        cdp.send_browser.assert_not_called()
+
+    def test_bilibili_cmd_settle_order(self):
+        import bilibili_publish as M
+        cdp = mock.Mock()
+        cdp.tid = "TAB1"
+        order = []
+        cdp.close_target.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M.wp, "CDP", return_value=cdp), \
+             mock.patch.object(M, "_api_tab", return_value="TAB1"), \
+             mock.patch.object(M, "settle_published",
+                               side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["bilibili_publish.py", "settle",
+                                             "--aid", "1"]):
+            with self.assertRaises(RuntimeError):
+                M.cmd_settle(mock.Mock(aid="1", title=""))
+        cdp.close_target.assert_called_once_with("TAB1")
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+    def test_yun_cdp_cmd_cookies_order(self):
+        import yun_cdp as M
+        cdp = mock.Mock()
+        del cdp.close_target          # _CDP 只有 send_browser，没有 close_target
+        cdp.tid = "TAB1"
+        order = []
+        cdp.send_browser.side_effect = lambda *a, **k: order.append("closeTarget")
+        cdp.bws.close.side_effect = lambda *a, **k: order.append("closeWS")
+        with mock.patch.object(M, "_CDP", return_value=cdp), \
+             mock.patch.object(M, "cookie_names",
+                               side_effect=RuntimeError("stop")), \
+             mock.patch.object(sys, "argv", ["yun_cdp.py", "cookies"]):
+            with self.assertRaises(RuntimeError):
+                M.cmd_cookies(mock.Mock())
+        cdp.send_browser.assert_called_once_with("Target.closeTarget",
+                                                 {"targetId": "TAB1"})
+        self.assertEqual(order, ["closeTarget", "closeWS"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -56,6 +56,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 for _k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY",
            "all_proxy", "ALL_PROXY"):
     os.environ.pop(_k, None)
@@ -276,6 +277,10 @@ def main():
                     pass
             try:
                 if cdp is not None and getattr(cdp, "bws", None) is not None:
+                    try:
+                        close_tab(cdp)
+                    except Exception:                                  # noqa: BLE001
+                        pass
                     cdp.bws.close()
             except Exception:                               # noqa: BLE001
                 pass
@@ -314,6 +319,10 @@ def main():
     finally:
         try:
             if cdp is not None and getattr(cdp, "bws", None) is not None:
+                try:
+                    close_tab(cdp)
+                except Exception:                                  # noqa: BLE001
+                    pass
                 cdp.bws.close()
         except Exception:                                   # noqa: BLE001
             pass

@@ -30,6 +30,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402
@@ -1724,6 +1725,10 @@ def run(case=None, file=None, tc_draft=None, al_draft=None, abstract=None,
         print("\n⚠ 红线：「确认发布」永远留给人工（要发表见 --publish 双门禁）。")
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
             pass

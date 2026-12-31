@@ -64,6 +64,7 @@ import uuid
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
+from cdp_core import close_tab  # noqa: E402  先关 tab 再关 WS 单一源
 
 import db  # noqa: E402  SQLite 统一台账：CSDN 发布记录写 platform_posts (platform='csdn')
 import ui_wait as W  # noqa: E402  条件等待：页面就绪即继续（原固定 sleep(5)）
@@ -683,6 +684,10 @@ def cmd_login(args):
                          "登录了 CSDN，再重跑一次。" % (args.wait, args.port))
     finally:
         try:
+            try:
+                close_tab(cdp)
+            except Exception:                                  # noqa: BLE001
+                pass
             cdp.bws.close()
         except Exception:                                # noqa: BLE001
             pass
