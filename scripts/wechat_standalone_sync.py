@@ -17,6 +17,8 @@
     draft      草稿还在草稿箱里（appmsgid 命中）      ⇒ 保持 draft
     missing    两边都没有                             ⇒ 标 missing（**不删记录**）
     unknown    任一侧接口没读成功                     ⇒ 不下结论，留给下次
+    skip       已删旧稿的留痕行（deleted_appmsgid 非空 / status=deleted）
+               ⇒ 一律跳过、不写回（2027-01-01，见 is_deleted_keep()）
 
 ⚠ 标题必须**精确匹配**（归一化后），因为系列文的标题前缀相同
    （「游戏厅：xxx」），做包含匹配会把 2048 认成 Mario —— 这条踩过。
@@ -78,6 +80,23 @@ def _remote(cdp, tok):
     return published, drafts, (pok and dok)
 
 
+def is_deleted_keep(rec):
+    """已删旧稿的留痕行 ⇒ 对账跳过（2027-01-01）。
+
+    为什么：旧稿被删后按红线 #6 不重发，台账里留一行「发过、已删」的留痕
+    （如 ext-ep-007-openttd 旧稿 2247485179，appmsgid/published_appmsgid 已
+    挪进 deleted_appmsgid；正稿是同标题的 rebuild 版 2247485204）。对账按
+    **标题精确匹配**，旧行标题与正稿一字不差 ⇒ 照常跑会把正稿 id 写回旧行
+    （published_appmsgid/url 复活），旧行变成指向正稿的重复记录。
+    所以带 deleted_appmsgid 或 status=deleted 的行一律跳过，既不更新也不标 missing。
+    """
+    if not isinstance(rec, dict):
+        return False
+    if str(rec.get("status") or "").strip().lower() == "deleted":
+        return True
+    return bool(rec.get("deleted_appmsgid"))
+
+
 def main():
     ap = argparse.ArgumentParser(description="独立稿台账 ⇄ 公众号远端 对账")
     ap.add_argument("--port", type=int, default=9222)
@@ -102,8 +121,14 @@ def main():
           % (len(published), len(drafts), "" if ok else "（⚠ 有一侧没读全）"))
 
     changed = []
+    skipped = []
     for slug, rec in sa.items():
         if only and slug not in only:
+            continue
+        if is_deleted_keep(rec):
+            skipped.append(slug)
+            print("  %-34s skip       已删旧稿留痕（deleted_appmsgid=%s）"
+                  % (slug, rec.get("deleted_appmsgid") or "-"))
             continue
         title = rec.get("title") or ""
         nt = ws.norm_title(title)
@@ -132,7 +157,11 @@ def main():
             print("  %-34s %s" % (slug, "missing" if ok else "unknown"))
 
     if not changed:
-        print("\n台账与远端一致，无需改动。")
+        if skipped:
+            print("\n台账与远端一致（跳过 %d 条已删旧稿留痕行），无需改动。"
+                  % len(skipped))
+        else:
+            print("\n台账与远端一致，无需改动。")
         return 0
     print("\n需改动 %d 条" % len(changed))
     if not args.apply:

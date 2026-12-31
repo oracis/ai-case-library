@@ -3109,3 +3109,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **背景**：全仓旧文引用清查发现 `data/wechat_standalone.json` 的 `ext-ep-007-openttd` 旧行是唯一 `status=published` 却仍把 `appmsgid` / `published_appmsgid` 指向已删旧文 `2247485179` 的台账行（note 说 status 故意保留 published 防重发，红线 #6 口径不变）。
 - **改动**：该行 `appmsgid`、`published_appmsgid` 两字段（值同 `2247485179`）移入 `deleted_appmsgid` 留痕，note 追加说明；`status=published` 保持不动（防重发），`url`/`content_url` 未动，db 该行 remote_id 本就是 rebuild 正稿 `2247485204` 无需改。
 - **验证**：`publish_guard.check_dupe('wechat','ext-ep-007-openttd')` 仍按 status 拦截（detail 的 appmsgid 显示 `?`，因 published_appmsgid 已移走，拦截逻辑不看该字段）；回归闸 3 本台账归零；test_publish_guard / test_publish_slot / test_check_wechat_regress / test_wechat_fifo 157 项全过；diff 仅该行 3 行（+2/−3）。备份 tmp/wechat_standalone.json.bak_20270101_0140。
+
+## #423 wechat_standalone_sync 对账跳过已删旧稿留痕行 01-01（防同标题正稿 id 写回旧行）
+
+- **背景**：`scripts/wechat_standalone_sync.py` 按标题精确匹配远端已发表列表、不检查状态；`ext-ep-007-openttd` 旧行（已删旧稿 2247485179 留痕，`deleted_appmsgid`，status=published 防重发）与 rebuild 正稿（2247485204）标题一字不差 ⇒ 一旦跑 `--apply` 会把正稿 id 写回旧行（`published_appmsgid`/`url` 复活），旧行变成指向正稿的重复记录（与 status 无关，移字段前就存在）。
+- **改动**：新增 `is_deleted_keep(rec)`（`deleted_appmsgid` 非空 或 `status=deleted` ⇒ True），main 循环命中即 `skip` 打印并 `continue`（不更新、不标 missing）；docstring 判定段补 `skip` 行。
+- **影响面**：当前台账 36 行中 5 行被跳过（4 条既有 deleted 行 + openttd 旧行），rebuild 正稿行不受影响（实测 False）。
+- **测试**：新增 `scripts/test_wechat_standalone_sync.py`（7 项：is_deleted_keep 5 例 + 模拟 main --apply 验证旧行不写回/正稿正常/普通行正常更新），全过；`check_wechat_regress.py` 3 本台账归零。
