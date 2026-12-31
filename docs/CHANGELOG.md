@@ -2997,4 +2997,5 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **单一源 `close_tab(cdp)`**：`scripts/cdp_core.py` 新增模块级函数，按 `cdp.tid` 关当前页面 tab，兼容两套客户端（`cdp_core.CDP.close_target` 与 `juejin_publish._CDP.send_browser("Target.closeTarget", ...)`），tid 为空直接 False。
 - **发布链与自起 Chrome 接入**：`bilibili_publish.py`（3 处）、`wechat_publish.py`（2）、`yun_finalize.py`（1）、`yun_draft_cdp.py`（1）、`sync_longtail.py`（2）、`ali_draft_ensure.py`（1）、`aliyun_publish_go.py`（2）、`csdn_publish.py`（1）、`zhihu_publish.py`（1）、`yun_cdp.py`（4）共 18 处 finally 先 `close_tab(cdp)` 再关 WS；`yun_cdp.py` 另 10 支命令原已在 try 内 `_close(cdp, tid)`，未重复添加。
 - **回归与验收**：`scripts/test_cdp_core.py` 新增 5 条用例（`close_tab` 两套分支 + 空 tid，以及 `bilibili_publish.cmd_settle` / `yun_cdp.cmd_cookies` 的 finally 顺序），`unittest scripts/test_cdp_core.py` 41 项全过；10 个脚本 `py_compile` 全过，`check_eol.py` 2316 文件 0 警告、`check_tmp_leaks.py` `[OK]`。
+- **补记（14:14，用户「按脚本顺序逐处补上 try-except 注释」）**：上述 10 个脚本 18 处 `try: close_tab(cdp) except Exception` 的 except 行尾统一补注释「先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭」（保留 `# noqa: BLE001`，仅注释行变更 18+/18-，行数与行号不变）；10 脚本 `py_compile`、`unittest scripts/test_cdp_core.py`、`check_eol.py` 2316 文件 0 警告全过。
 

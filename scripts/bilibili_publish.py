@@ -2246,7 +2246,7 @@ def cmd_settle(args):
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.close()
         except Exception:                                   # noqa: BLE001
@@ -2421,7 +2421,7 @@ def send_draft(cdp=None, dry=False, cid=None):
             try:
                 try:
                     close_tab(cdp)
-                except Exception:                                  # noqa: BLE001
+                except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                     pass
                 cdp.close()
             except Exception:                      # noqa: BLE001
@@ -2635,7 +2635,7 @@ def cmd_draft(args):
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.close()
         except Exception:                      # noqa: BLE001

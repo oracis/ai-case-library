@@ -943,7 +943,7 @@ def main():
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
         except Exception:                                     # noqa: BLE001

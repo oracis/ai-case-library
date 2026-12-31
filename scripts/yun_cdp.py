@@ -241,7 +241,7 @@ def cmd_login(args):
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
@@ -262,7 +262,7 @@ def cmd_cookies(args):
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
@@ -813,7 +813,7 @@ JSON.stringify([...document.querySelectorAll('[class*=dialog i],[class*=modal i]
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
@@ -878,7 +878,7 @@ def cmd_tc_extract(args):
         try:
             try:
                 close_tab(cdp)
-            except Exception:                                  # noqa: BLE001
+            except Exception:                                  # noqa: BLE001  先关 tab 再关 WS；关 tab 失败不阻断 WS 关闭
                 pass
             cdp.bws.close()
         except Exception:                                      # noqa: BLE001
