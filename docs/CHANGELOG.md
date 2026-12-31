@@ -3083,3 +3083,10 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **线上取证**：clawbox 经 `wechat_published.json` 的 `/s/` 链接直接回读公开页 `#activity-name` =「ClawBox：托管 AI 聊天机器人基础设施」= db 值，本条对齐方向正确、维持；vectosolve 全库无 `/s/` 链接（db url 空），搜索引擎索引的公众号文章卡（万物解释者，正文含 11-24 快照数字）标题 = **长标题**「VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具」，与本地成稿 h1 一致；CHANGELOG 无任何 vectosolve 改题记录，db 短标题溯源到 11-05 草稿轮（manifest 恢复批）——判定 db title 本身即错（草稿轮残留），本条对 vectosolve 的 db 口径对齐方向反了。
 - **回滚与修正**：`data/wechat_standalone.json` vectosolve title 回滚为长标题、note 标记改写为完整经过；`data/ledger.db` 该行 title 单条 UPDATE 为长标题（线上真值），updated_at 刷新。备份 tmp/wechat_standalone.json.bak_20270101_002440、tmp/ledger.db.bak_20270101_002440。
 - **验证**：台账=db=成稿 h1 三源逐字一致（长标题）；回归闸 3 本台账归零；diff 仅 vectosolve 2 行 + db 二进制。
+
+### 补记（01-01：ai-baby-generator 台账/db 标题回填线上实值，#422 遗留①清，用户「台账也回滚到线上长标题」）
+
+- **线上取证**：`#activity-name` 公开页实读（4.4MB 全文页）=「AI Baby Generator：把父母对未来宝宝的想象做成付费图像生成」，与 manifest 记录一致——即 12-21 元叙述清洗轮线上改题后的新标题，当时只改了 out/ 成稿与 manifest，standalone 台账与 db title 列漏回填（红线 #27 流程半截，#422 遗留①）。
+- **回填**：`data/wechat_standalone.json` 该条 title ← 线上实值、note 追加经过标记；`data/ledger.db` 该 wechat 行（remote_id=2247485311）title 单条 UPDATE 为线上实值，updated_at 刷新。
+- **验证**：台账=db=成稿 h1=线上实读四源逐字一致；回归闸 3 本台账归零；diff 仅 title+note 2 行 + db 二进制。备份 tmp/wechat_standalone.json.bak_20270101_002650、tmp/ledger.db.bak_20270101_002650。
+- **#422 遗留清点**：① ai-baby-generator 已清（本条）；② vectosolve/clawbox 已清（上一条补记）；仅剩 ext-ep-007-openttd 旧稿（2247485179）「待人工删除」。

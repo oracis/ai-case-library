@@ -440,7 +440,7 @@
     "note": "2026-12-28 20:47 删后重发（原重复 2247485252/2247485281 已于 20:39 删除，is_deleted 均 true）｜2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
   },
   "ai-baby-generator": {
-    "title": "AI Baby Generator：AI Baby Generator让父母通过上传照片预测未来宝宝的样子",
+    "title": "AI Baby Generator：把父母对未来宝宝的想象做成付费图像生成",
     "desc": "",
     "tag": "万物解释者",
     "published_at": "2026-12-29 12:12",
@@ -452,7 +452,7 @@
     "sent_via": "send",
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
     "url": "https://mp.weixin.qq.com/s/zpNnkRWig6TFTwqTD-fWZQ",
-    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
+    "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）｜2027-01-01 台账标题回填线上实值（12-21 元叙述清洗轮线上改题当时漏回填，#422 遗留清）"
   },
   "ext-ep-012-openra": {
     "title": "OpenRA，用 C# 重写的红警引擎",
