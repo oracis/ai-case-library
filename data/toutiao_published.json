@@ -502,5 +502,12 @@
     "evidence": "api_send_readback",
     "verified_at": "2026-12-30 13:47",
     "gid": "7724969720774279734"
+  },
+  {
+    "id": "ext-ep-023-thehumanbox",
+    "at": "2026-12-31 11:31",
+    "evidence": "api_send_readback",
+    "verified_at": "2026-12-31 11:31",
+    "gid": "7725305746803475007"
   }
 ]

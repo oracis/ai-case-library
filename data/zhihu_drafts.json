@@ -430,5 +430,12 @@
     "url": "https://zhuanlan.zhihu.com/p/2121601612233942238",
     "status": "published",
     "ts": "2026-12-30 13:40:43"
+  },
+  "ext-ep-022-openxcom": {
+    "article_id": "2121930972144853590",
+    "title": "OpenXcom，用 C++ 复刻 X-COM 战略游戏",
+    "url": "https://zhuanlan.zhihu.com/p/2121930972144853590",
+    "status": "published",
+    "ts": "2026-12-31 11:29:31"
   }
 }

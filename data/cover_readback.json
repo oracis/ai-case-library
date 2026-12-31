@@ -1228,6 +1228,22 @@
    "state": "ok"
   }
  },
+ "vid-ai": {
+  "aliyun": {
+   "at": "2026-12-31 12:05:12",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_afe4c8ce1bab44658d4be862a6c86f8e.png",
+   "remote_id": "1809529",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2026-12-31 12:02:41",
+   "evidence": "已发布 articleId=2826708，线上卡片缩略图为空：卡片读不到缩略图（状态=未知），抽屉里也没有封面：抽屉里也没有封面（src=(空)）",
+   "remote_id": "",
+   "source": "yun_finalize",
+   "state": "empty"
+  }
+ },
  "wpconvert-ai-convert-ai-sites-to-wordpress": {
   "aliyun": {
    "at": "2026-12-08 20:57:22",

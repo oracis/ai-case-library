@@ -1000,5 +1000,15 @@
     "verified_at": "2026-12-30 14:02",
     "published_appmsgid": "2247485326",
     "url": "https://mp.weixin.qq.com/s/vqylNMtZREjRu3cOYi4WkQ"
+  },
+  "bankstatemently": {
+    "title": "Bankstatemently：银行对账单结构化解析的工程约束",
+    "status": "published",
+    "published_at": "2026-12-31 11:29",
+    "appmsgid": "100001692",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485341；published_appmsgid=2247485341",
+    "verified_at": "2026-12-31 11:29",
+    "url": "https://mp.weixin.qq.com/s/k5QDF9yEPpA-eAqX2M7mZw",
+    "published_appmsgid": "2247485341"
   }
 }

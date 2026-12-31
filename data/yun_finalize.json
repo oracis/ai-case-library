@@ -1101,5 +1101,24 @@
     "updated": "2026-12-30 13:55:10",
     "published": "1808815",
     "published_at": "2026-12-30 13:55:10"
+  },
+  "__community__1787087": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_afe4c8ce1bab44658d4be862a6c86f8e.png",
+    "updated": "2026-12-31 12:05:12",
+    "state": "auditing",
+    "article": "1809529",
+    "published": null,
+    "published_at": null
+  },
+  "vid-ai": {
+    "title": "Vid.AI：把创意脚本转成批量短视频的工作流约束",
+    "tc_draft": "372917",
+    "tc_state": "blocked",
+    "tc_state_at": "2026-12-31 11:55",
+    "updated": "2026-12-31 11:55:39",
+    "al_draft": "1787087",
+    "al_state": "draft",
+    "al_state_at": "2026-12-31 11:55",
+    "tc_article": "2826708"
   }
 }
