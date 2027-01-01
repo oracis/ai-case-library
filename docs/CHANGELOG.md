@@ -3145,3 +3145,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **原地重提**：`scripts/_oneoff/resubmit_tc_rejected.py` 增 `ext-ep-025-openrct2` job（article=2827500 / draft=373450），走 `write-new/2827500?draftId=373450` 换正文/标题/摘要/封面后点「确认发布」；旧稿备份 `tmp/tc_rejected_backup_20261219/ext-ep-025-openrct2_2827500.json`。
 - **双回读**：`articleList` `hs=2, st=2, reason=""`、pic 换新 `yehe-12743977/902dd3f0a5f28515d5893ab71909fe44.jpg`；匿名 GET `https://cloud.tencent.com/developer/article/2827500` HTTP 200 / 58067 bytes / 新标题命中 / 无审核横幅 / 6 个工程关键词全中 ⇒ published，published_at=2027-01-01 13:24:36（平台 publishTime）。db 与 `data/yun_finalize.json` 单条回填，`ledger_mirror_check.py --check` 零差异。
 - **顺带入库**：`data/ledger.db` 受 git 跟踪，本轮连同今日全平台发布的 10 行差异一并提交，避免真值只留本地。
+
+### 补记：公众号 0 A.D. 扫码发表与真 appmsgid 回填（14:12，用户「打开公众号那篇的群发页，我扫码确认」）
+
+- **扫码发表**：`wechat_publish.py send --appmsgid 100001707 --timeout 480` 打开 9222 有头草稿编辑页，群发通知开关 True→False（发布模式，不推送不占额度），点「发表」+「继续发表」后弹「微信验证」；管理员/运营者扫码通过，草稿 100001707 消失，已发表列表 107→108 次，今天 14:12「0 A.D.，开源版帝国时代」命中，新 appmsgid=2247485356。
+- **双回读与三源回填**：已发表列表按标题命中并取原样短链 `https://mp.weixin.qq.com/s/PsCXunlGVmbpwaGJ0tA_Rg`；9222 登录态回读公开页 `#js_content` 2341 字、标题命中。按红线 #21 回填真 appmsgid=2247485356（cover 变脸后真 id），db `platform_posts.remote_id/url/note`、`data/wechat_published.json`、`data/wechat_standalone.json` 三源一致，`ledger_mirror_check.py --check` 全表零差异。

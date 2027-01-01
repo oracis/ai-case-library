@@ -487,9 +487,15 @@
     "title": "0 A.D.，开源版帝国时代",
     "desc": "",
     "tag": "万物解释者",
-    "published_at": "2027-01-01 12:57",
-    "status": "draft",
-    "appmsgid": "100001707",
-    "file": "ext-ep-013-0-a-d.html"
+    "published_at": "2027-01-01 14:12",
+    "status": "published",
+    "appmsgid": "2247485356",
+    "file": "ext-ep-013-0-a-d.html",
+    "published_appmsgid": "2247485356",
+    "publish_type": "publish",
+    "sent_via": "send",
+    "send_reason": "已发表列表出现新记录，标题一致",
+    "url": "https://mp.weixin.qq.com/s/PsCXunlGVmbpwaGJ0tA_Rg",
+    "note": "2027-01-01 真 appmsgid 回填（出自 published_appmsgid）+ 公开页回读 2341 字"
   }
 }

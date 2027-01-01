@@ -1014,5 +1014,15 @@
     "verified_at": "2026-12-31 11:29",
     "url": "https://mp.weixin.qq.com/s/k5QDF9yEPpA-eAqX2M7mZw",
     "published_appmsgid": "2247485341"
+  },
+  "ext-ep-013-0-a-d": {
+    "title": "0 A.D.，开源版帝国时代",
+    "status": "published",
+    "published_at": "2027-01-01 14:12",
+    "appmsgid": "2247485356",
+    "note": "｜publish模式自动发表，新 appmsgid=2247485356；published_appmsgid=2247485356｜2027-01-01 真 appmsgid 回填（出自 published_appmsgid；公开页回读 2341 字）",
+    "verified_at": "2027-01-01 14:12",
+    "published_appmsgid": "2247485356",
+    "url": "https://mp.weixin.qq.com/s/PsCXunlGVmbpwaGJ0tA_Rg"
   }
 }
