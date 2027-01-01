@@ -509,5 +509,12 @@
     "evidence": "api_send_readback",
     "verified_at": "2026-12-31 11:31",
     "gid": "7725305746803475007"
+  },
+  {
+    "id": "ai-smart-decor",
+    "at": "2027-01-01 12:47",
+    "evidence": "api_send_readback",
+    "verified_at": "2027-01-01 12:47",
+    "gid": "7725696337873732096"
   }
 ]

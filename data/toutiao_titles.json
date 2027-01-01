@@ -111,5 +111,9 @@
   "ext-ep-024-xonotic": {
     "summary": "DarkPlaces 引擎与 xonotic-data.pk3dir 双仓分层，CMake 六个 subproject 可裁剪，QuakeC 与 gmqcc 版本指纹进构建图。",
     "title": "Xonotic，DarkPlaces 驱动的开源 FPS"
+  },
+  "ext-ep-025-openrct2": {
+    "summary": "GPLv3+ 的 RCT2 开源重实现：CMake 3.24 拆出核心库/CLI/UI 三目标，assets.json 带 SHA256，CLI 自举生成图形数据。",
+    "title": "OpenRCT2，用 C++ 重实现过山车大亨 2"
   }
 }

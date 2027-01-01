@@ -2323,5 +2323,31 @@
   "cover": "https://case.ydtgo.top/covers/vid-ai.png",
   "via": "cdp-9228",
   "ts": "2026-12-31 11:55:39"
+ },
+ "ext-ep-024-xonotic-2027-01-01-1": {
+  "case": "ext-ep-024-xonotic",
+  "title": "Xonotic，DarkPlaces 驱动的开源 FPS",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1788876",
+    "url": "https://developer.aliyun.com/article/new?edit=1788876#/"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2027-01-01 13:09:11"
+ },
+ "ext-ep-025-openrct2-2027-01-01-1": {
+  "case": "ext-ep-025-openrct2",
+  "title": "OpenRCT2，用 C++ 重实现过山车大亨 2",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "373450",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=373450"
+   }
+  },
+  "via": "cdp-9228",
+  "ts": "2027-01-01 13:14:01"
  }
 }

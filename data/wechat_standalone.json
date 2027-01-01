@@ -482,5 +482,14 @@
     "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）",
     "url": "https://mp.weixin.qq.com/s/k5QDF9yEPpA-eAqX2M7mZw",
     "note": "2026-12-31 真 appmsgid 回填（出自 published_appmsgid）"
+  },
+  "ext-ep-013-0-a-d": {
+    "title": "0 A.D.，开源版帝国时代",
+    "desc": "",
+    "tag": "万物解释者",
+    "published_at": "2027-01-01 12:57",
+    "status": "draft",
+    "appmsgid": "100001707",
+    "file": "ext-ep-013-0-a-d.html"
   }
 }

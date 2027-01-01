@@ -1245,12 +1245,13 @@
   },
   "comp-ai": {
     "bilibili": {
-      "at": "2026-10-15 21:35",
+      "at": "2027-01-01 12:58 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342397",
       "note": "｜草稿同步(2026-10-15 21:35): title 认领 aid=342397",
-      "remote_id": "342397",
-      "state": "draft_saved",
+      "published_at": "2027-01-01 12:58",
+      "remote_id": "54659594",
+      "state": "published",
       "title": "Comp AI：帮公司过 SOC 2 / ISO 审计",
       "url": ""
     },
@@ -2749,6 +2750,15 @@
       "remote_id": "54627632",
       "state": "published",
       "title": "The Human Box：Rust 到 WASM 的文明沙盒"
+    }
+  },
+  "ext-ep-024-xonotic": {
+    "bilibili2": {
+      "at": "2027-01-01 13:07 草稿箱→发布（send-draft）",
+      "published_at": "2027-01-01 13:07",
+      "remote_id": "54659693",
+      "state": "published",
+      "title": "Xonotic，DarkPlaces 驱动的开源 FPS"
     }
   },
   "ext-top-arcade-78": {

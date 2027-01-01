@@ -3128,3 +3128,12 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - **用户**「把这次巡检结果整理成一份文档存下来」。新增 `docs/RECORD-2027-01-01-deleted-traces-audit.md`：2027-01-01 删稿留痕巡检结果（留痕行 21 条 OK 5 / WARN 16 / FAIL 0、db deleted 行 12、回归闸 3 本台账归零、rc=0）、四项判据表、OK 5 条与 WARN 16 条明细、按红线 #29 的存量边界说明（WARN 不再清理）、新删稿 5 步口径。
 - 巡检本身只读，未改动任何数据文件；本提交只新增文档 + 本 CHANGELOG 条目。
+
+## #426 全平台发布落账 2027-01-01（ep-024-xonotic / ep-025-openrct2）
+
+- **当日档期**：上次（12-31）发 AI case ⇒ 今日全平台轮到游戏；`publish_slot.py --draft-gaps` 收尾绿（无「无稿轮空」缺口）。
+- **真发并双回读（8 家）**：博客园 `quotedeck`→24138124（公开页回读）、知乎 `cometly`→2122310948971201282（已发表列表命中）、CSDN `stealth-rdp`→173374184（公开页+后台回读、remote_id 单行回填）、头条 `ai-smart-decor`→7725696337873732096（itemStatus=20 / visibilityLevel=40 / `CoverImage` 真实 URL，草稿箱同标题孤儿补封面 `66a97183…`）、B站一号 FIFO `comp-ai`→54659594（标题命中，aid 重分配）、小红书 `ext-ep-009-lichess`→6b373370000000001401aa5d（`user/posted?tab=0` 标题+时间精确配对，5 张专属卡，note.md/note.json 标题按标题表修正）、B站二号 `ext-ep-024-xonotic`→54659693（免费变体，封面 publish-time 回读，aid 独立回填）、公众号 `ext-ep-013-0-a-d`→草稿 appmsgid=100001707（API 注入正文 2338 字、封面入素材库并设封面成功，**群发仍待管理员扫码**，不计 published）。
+- **已提交待审（2 家）**：阿里云 `ext-ep-024-xonotic`→1810100（草稿 1788876、封面落库，匿名 GET 404 ⇒ auditing，published_at 留空，过审后 `yun_state.py` 复核）；51CTO `ext-ep-004-quake`→15222378（2329 字厚稿，匿名公开页拿不到正文 ⇒ auditing，不记 published）。
+- **平台驳回（1 家，如实记阻塞）**：腾讯云 `ext-ep-025-openrct2`→2827500 被平台驳回「部分内容格式有误」；按红线 #6 不重发、不改稿再发，台账记 `rejected` 并同步 `data/yun_finalize.json` 单条字段（镜像零差异）。
+- **补稿与游戏仓同步**：新增 `drafts/newbatch/{cnblogs/quotedeck,zhihu/cometly,csdn/stealth-rdp,51cto/ext-ep-004-quake,aliyun/ext-ep-024-xonotic,tencentcloud/ext-ep-025-openrct2}.md`；游戏仓补建 `content/ep-024-xonotic/`（从案例库总闸厚稿同步）与 `content/ep-025-openrct2/`（先过案例库总闸、标题表登记、官网专属封面，再同步游戏仓），`content/topics.json` 追加第 24/25 期；新增 `out/articles/ext-ep-024-xonotic-b2.html` 与 `out/toutiao/ext-ep-025-openrct2/cover.png`。
+- **验证**：`ledger_mirror_check.py --check` 零差异、`publish_slot.py --draft-gaps` 绿；CHANGELOG 编号连续（#425→#426）。
