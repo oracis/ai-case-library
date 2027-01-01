@@ -3150,3 +3150,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 
 - **扫码发表**：`wechat_publish.py send --appmsgid 100001707 --timeout 480` 打开 9222 有头草稿编辑页，群发通知开关 True→False（发布模式，不推送不占额度），点「发表」+「继续发表」后弹「微信验证」；管理员/运营者扫码通过，草稿 100001707 消失，已发表列表 107→108 次，今天 14:12「0 A.D.，开源版帝国时代」命中，新 appmsgid=2247485356。
 - **双回读与三源回填**：已发表列表按标题命中并取原样短链 `https://mp.weixin.qq.com/s/PsCXunlGVmbpwaGJ0tA_Rg`；9222 登录态回读公开页 `#js_content` 2341 字、标题命中。按红线 #21 回填真 appmsgid=2247485356（cover 变脸后真 id），db `platform_posts.remote_id/url/note`、`data/wechat_published.json`、`data/wechat_standalone.json` 三源一致，`ledger_mirror_check.py --check` 全表零差异。
+
+## #427 候选池 21 条全入库 615→636 2027-01-01（用户「入库」→「继续」）
+
+- **流水线**：`promote_to_candidates.py --write` 从 inbox 400 条晋升 21 条进候选池（拒绝 2 条：`scribbble` 实测门面收入 $163 低于 $300 门槛、`siteseeker` 实测 $1,858 与缓存 $1,357 偏差 +37% 需人工确认口径）；inbox 400→379，21 条移出留底 `inbox_archive.json`（未删除）。`verify_cookie.py --all` 走自签 cookie 做 AI 深核 21 条（Sage-A1.5-1124，抓官网 + TrustMRR 公开档案，逐条出 caliber / verification / sources / corrections / note，只存草稿不发布）。
+- **内容包**：`scripts/contentpack_ready.py` 新增 `BATCH_20270101` 21 份内容包与 `_sync_batch_metrics()`（从候选池读取已核实的 headline / metric_note 注入，杜绝手抄数字漂移）；`--check` 33 份（12 旧 + 21 新）0 问题，`--apply` 21 条 F/F/F → T/T/T，口径字段 `caliber / growth_30d / mrr_growth_30d / revenue_growth_30d` 全保留，格式保持 indent=2 / LF / 无末尾换行。
+- **正式入库**：`promote_ready.py --ready --dry` 21/21 预检通过；起 5053 管理后台，经唯一写入口 `/api/candidates/:id/promote` 晋升 21/21 成功、0 失败，全部 `tier=premium`、`verification=stripe`、`verified_at=2027-01-01`；15 条订阅制按 `mrr` 口径（advise-so / askstanley-ai / blort-ai / cutugc / deal-run / elyx-ai / field-bend / maybole-ai / miria-ai / saasunlock / taletok / corevia / heyron / online-jobs / reachfast-ai），6 条非订阅/买断制按 `last_30d` 口径（afrovibrations / beamx / bot-for-digital-solutions-limited / bteacher / loom-luxe / wpfunnels-llc），均带 `metric_note` 与来源纠错；草稿用完即清。
+- **验收**：`cases.json` 615→636、`db case_library` 636、`ledger_mirror_check.py --check` 全表零差异；候选池 21→0、`verifications.json` 49→28（清掉 21 份已用草稿）；`check_tmp_leaks.py` [OK]、`check_eol.py` 2331 文件 0 警告；WAL 已 `wal_checkpoint(TRUNCATE)` 合并进 `data/ledger.db` 后提交。
+- **范围/未做**：提交 4 个数据/脚本文件（`data/cases.json`、`data/ledger.db`、`data/verifications.json`、`scripts/contentpack_ready.py`）+ 本条 CHANGELOG；`data/inbox.json` 与 `data/inbox_archive.json` 按现行配置不受 git 跟踪，归档留底在本地；无留下批。被拒的 `scribbble` / `siteseeker` 留在 inbox 等人工裁定口径，未入库。
