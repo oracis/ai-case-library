@@ -3137,3 +3137,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **平台驳回（1 家，如实记阻塞）**：腾讯云 `ext-ep-025-openrct2`→2827500 被平台驳回「部分内容格式有误」；按红线 #6 不重发、不改稿再发，台账记 `rejected` 并同步 `data/yun_finalize.json` 单条字段（镜像零差异）。
 - **补稿与游戏仓同步**：新增 `drafts/newbatch/{cnblogs/quotedeck,zhihu/cometly,csdn/stealth-rdp,51cto/ext-ep-004-quake,aliyun/ext-ep-024-xonotic,tencentcloud/ext-ep-025-openrct2}.md`；游戏仓补建 `content/ep-024-xonotic/`（从案例库总闸厚稿同步）与 `content/ep-025-openrct2/`（先过案例库总闸、标题表登记、官网专属封面，再同步游戏仓），`content/topics.json` 追加第 24/25 期；新增 `out/articles/ext-ep-024-xonotic-b2.html` 与 `out/toutiao/ext-ep-025-openrct2/cover.png`。
 - **验证**：`ledger_mirror_check.py --check` 零差异、`publish_slot.py --draft-gaps` 绿；CHANGELOG 编号连续（#425→#426）。
+
+### 补记：腾讯云 2827500 改写重提过审（13:24，用户「腾讯云被驳回，那改写，重发」）
+
+- **裁定**：上条把「部分内容格式有误」按红线 #6 记 rejected 不重发；用户随后明确点名这篇要求改写重发，故按官方「立即修改」入口原地重提，不删旧建新。同时按历史口径修正自创的 `rejected` 态：db 落合法 `draft` 并清 `remote_id`（保留 2827500 作驳回证据），`data/yun_finalize.json` 单条 `tc_state` 对齐（红线 #6 所指「被拒不得重发」适用于用户明确否决/永久停手的稿，如 easymix/stan，不阻断用户点名授权的平台格式驳回稿）。
+- **改写**：`drafts/newbatch/tencentcloud/ext-ep-025-openrct2.md` 去 `**` 加粗列表、`$ORIGIN` shell 变量与书名号《》，首段摘要 251→100 字纯工程切入，标题改工程问题式「OpenRCT2 构建分层与资源校验：核心库、CLI 与图形界面怎么拆」（35 字，与历史已发 2793279 不同题）；净字 3430、meta_scrub 0、tone_issues 0、csdn_scan 0、scan_title 0。
+- **原地重提**：`scripts/_oneoff/resubmit_tc_rejected.py` 增 `ext-ep-025-openrct2` job（article=2827500 / draft=373450），走 `write-new/2827500?draftId=373450` 换正文/标题/摘要/封面后点「确认发布」；旧稿备份 `tmp/tc_rejected_backup_20261219/ext-ep-025-openrct2_2827500.json`。
+- **双回读**：`articleList` `hs=2, st=2, reason=""`、pic 换新 `yehe-12743977/902dd3f0a5f28515d5893ab71909fe44.jpg`；匿名 GET `https://cloud.tencent.com/developer/article/2827500` HTTP 200 / 58067 bytes / 新标题命中 / 无审核横幅 / 6 个工程关键词全中 ⇒ published，published_at=2027-01-01 13:24:36（平台 publishTime）。db 与 `data/yun_finalize.json` 单条回填，`ledger_mirror_check.py --check` 零差异。
+- **顺带入库**：`data/ledger.db` 受 git 跟踪，本轮连同今日全平台发布的 10 行差异一并提交，避免真值只留本地。

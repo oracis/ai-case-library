@@ -102,6 +102,15 @@ JOBS = {
         "old_titles": ["Vid.AI：批量短视频生成工作流的工程边界与资源约束"],
         "new_title": "端到端短视频生成流水线的工程拆解：依赖编排、一致性约束与失败边界",
     },
+    # 2027-01-01：2827500 驳回「部分内容格式有误」，去加粗列表/$ORIGIN/书名号，改工程问题式标题原地重提
+    "ext-ep-025-openrct2": {
+        "article": "2827500",
+        "draft": "373450",
+        "file": "drafts/newbatch/tencentcloud/ext-ep-025-openrct2.md",
+        "cover": "out/toutiao/ext-ep-025-openrct2/cover.png",
+        "old_titles": ["OpenRCT2，用 C++ 重实现过山车大亨 2"],
+        "new_title": "OpenRCT2 构建分层与资源校验：核心库、CLI 与图形界面怎么拆",
+    },
 }
 
 LIST_JS = """(async function(){

@@ -1130,7 +1130,8 @@
   "ext-ep-025-openrct2": {
     "tc_draft": "373450",
     "tc_article": "2827500",
-    "tc_state": "rejected",
-    "tc_state_at": "2027-01-01 13:16"
+    "tc_state": "published",
+    "tc_state_at": "2027-01-01 13:24",
+    "tc_url": "https://cloud.tencent.com/developer/article/2827500"
   }
 }
