@@ -4,7 +4,7 @@
 
 钉死两件事：
   1. 真正绕过 store 直写 `data/cases.json` / `data/candidates.json` 的写法必须抓得到
-     —— 12-08 `_oneoff/fix_picoo_metrics_20261208.py` 就是这么把库/镜像写分叉的；
+     —— 12-08 `_oneoff/fix_picoo_metrics.py` 就是这么把库/镜像写分叉的；
   2. 常见合法写法一个字都不许误报：`str.replace`、写到 out/ 或 tmp 的普通文件、
      `anti_cases.json`（名字里含 cases.json）、写了 `store-allow:` 的豁免行、
      已经 import store 的脚本。

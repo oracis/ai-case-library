@@ -11,9 +11,9 @@
 
 | 组 | 数量 | 代表 | 处置 |
 |---|---|---|---|
-| ① 只读 / 取真值 | 8 | `verify_number_adjudication_20261207.py`（读 cases.json 取真值，写的是 out/ 产物）、`_audit_platforms.py`、`eval_cover_desc.py` | **不收敛**，无 cases.json 写动作 |
-| ② 批量 ingest / 整表重建 / 封面生成 | 6 | `ingest_htm_official.py`（一次新增 8 条完整 case）、`ingest_htm_batch2/3`、`merge_c_tables.py`、`gen_case_covers_20261201.py` | **不迁工具 C**：动作是「造新 case / 批量」，不是「改已有 case 的字段」 |
-| ③ 单/多 case 字段修正 | 25 | `fix_picoo_metrics_20261208.py`、`patch_autoshorts_claims.py`、`backfill_campfire_caliber_20261130.py`、`patch_batch2_notes.py`、`fix_hn_name_money.py` | **动作级迁移**：只抽「字段修正」这一段，脚本里回源/裁定逻辑保留 |
+| ① 只读 / 取真值 | 8 | `verify_number_adjudication.py`（读 cases.json 取真值，写的是 out/ 产物）、`_audit_platforms.py`、`eval_cover_desc.py` | **不收敛**，无 cases.json 写动作 |
+| ② 批量 ingest / 整表重建 / 封面生成 | 6 | `ingest_htm_official.py`（一次新增 8 条完整 case）、`ingest_htm_batch2/3`、`merge_c_tables.py`、`gen_case_covers.py` | **不迁工具 C**：动作是「造新 case / 批量」，不是「改已有 case 的字段」 |
+| ③ 单/多 case 字段修正 | 25 | `fix_picoo_metrics.py`、`patch_autoshorts_claims.py`、`backfill_campfire_caliber.py`、`patch_batch2_notes.py`、`fix_hn_name_money.py` | **动作级迁移**：只抽「字段修正」这一段，脚本里回源/裁定逻辑保留 |
 
 ## 二、为什么需要新工具（现有接口不够在哪）
 
@@ -25,7 +25,7 @@
 - `case_store.save_case()` / `save_cases()` 已把上面两步封装成事务，另有展示名金额硬闸。
 
 **缺的是动作级封装**。代表脚本的实证：
-- `fix_picoo_metrics_20261208.py`：手写 `atomicio.update_json(CASES, …)` 改 JSON，
+- `fix_picoo_metrics.py`：手写 `atomicio.update_json(CASES, …)` 改 JSON，
   再手写 `UPDATE cases SET …`——写的是**历史归档表 `cases`**，不是真值 `case_library`，
   等于只改了镜像、db 真值没跟上（红线 #22 的活教材）。
 - `patch_autoshorts_claims.py` / `patch_batch2_notes.py`：只写 `cases.json`，**完全不碰 db**。

@@ -62,7 +62,8 @@ SHORT_LEN = 22
 DRAFT_ID = re.compile(r"^1000\d{5}$")
 PUBLISHED_STATES = ("published", "auditing", "审核中")
 
-LEDGERS = ("data/wechat_published.json", "data/publish_manifest.json")
+LEDGERS = ("data/wechat_published.json", "data/publish_manifest.json",
+           "data/wechat_standalone.json")
 
 # 反模式要两个记号同时出现才算（分开写是为了本文件不自撞）
 NEEDLE_CONTAINER = "#js_" + "editor"
@@ -226,7 +227,7 @@ def main(argv=None):
                          ensure_ascii=False, indent=1))
         return 0 if not bad else 1
 
-    print("[wechat 回归闸] 查了 %d 个 .py、2 本台账" % len(files))
+    print("[wechat 回归闸] 查了 %d 个 .py、%d 本台账" % (len(files), len(LEDGERS)))
     if code_bad:
         print("\n✗ ① 有人把 `#js_editor` 整个容器当正文读/写：")
         for b in code_bad:

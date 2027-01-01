@@ -803,6 +803,20 @@
   }
  },
  "ext-ep-024-xonotic": {
+  "aliyun": {
+   "at": "2027-01-01 13:10:02",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_76fb2c17e86447d89a29f5bf55088811.png",
+   "remote_id": "1810100",
+   "source": "yun_finalize",
+   "state": "ok"
+  },
+  "bilibili2": {
+   "at": "2027-01-01 13:07:18",
+   "evidence": "aid=384405 image_urls=http://article.biliimg.com/bfs/article/337b7f6fcf6e7d17cccc07debf0438141b1e564c.png",
+   "remote_id": "",
+   "source": "publish-time",
+   "state": "ok"
+  },
   "tencentcloud": {
    "at": "2026-12-30 13:53:52",
    "evidence": "线上文章 2825674 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/c57fe0abd3f3c7a5fb80326983767550.jpg",

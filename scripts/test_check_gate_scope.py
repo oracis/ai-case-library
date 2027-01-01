@@ -49,7 +49,7 @@ class TestImports(unittest.TestCase):
     def test_deep_才看得到懒加载(self):
         deep = C._imports_of(HERE / "wechat_publish.py", deep=True)
         self.assertIn("wechat_sync", deep)
-        # P1-3（#329 从属，3fcda9f）把 `_editor_ui_residue` 及懒加载
+        # P1-3（#329 从属，4f9528b）把 `_editor_ui_residue` 及懒加载
         # `import publish_guard` 抽到了 wechat_text.py；wechat_publish 顶层
         # `import wechat_text as _wt` 并 re-export。因此断言跟着判据的真实
         # 所在走，同时钉死 re-export 链路，避免把旧位置写回生产代码。

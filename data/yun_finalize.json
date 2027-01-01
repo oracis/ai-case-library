@@ -1120,5 +1120,18 @@
     "al_state": "draft",
     "al_state_at": "2026-12-31 11:55",
     "tc_article": "2826708"
+  },
+  "__community__1788876": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_76fb2c17e86447d89a29f5bf55088811.png",
+    "updated": "2027-01-01 13:10:02",
+    "published": "1810100",
+    "published_at": "2027-01-01 13:10:02"
+  },
+  "ext-ep-025-openrct2": {
+    "tc_draft": "373450",
+    "tc_article": "2827500",
+    "tc_state": "published",
+    "tc_state_at": "2027-01-01 13:24",
+    "tc_url": "https://cloud.tencent.com/developer/article/2827500"
   }
 }

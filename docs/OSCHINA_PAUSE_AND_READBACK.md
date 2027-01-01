@@ -1,11 +1,11 @@
 # 开源中国暂缓排期与回读确认说明
 
-> 依据：`docs/CHANGELOG.md` #407、提交 `239e20c`、台账 `data/ledger.db`、9333 调试窗口登录态回读（2026-12-26 20:09 / 22:20 更正）。
+> 依据：`docs/CHANGELOG.md` #407、提交 `951d3df`、台账 `data/ledger.db`、9333 调试窗口登录态回读（2026-12-26 20:09 / 22:20 更正）。
 > 口径：红线 #18（双回读才算成功）、#20（被平台拒如实记阻塞，不删旧建新绕路）、#29（一次变更一个 CHANGELOG 号）。
 
 ## 一、结论
 
-1. **开源中国已从自动排期暂缓**：用户 2026-12-26 明确要求「下次先不发了」，代码单一源落点 `scripts/publish_slot.py:PAUSED_PLATFORMS`，已提交 `239e20c` 并推至远端；此后不再自动投该平台、不再重复点复审、不改稿重发。
+1. **开源中国已从自动排期暂缓**：用户 2026-12-26 明确要求「下次先不发了」，代码单一源落点 `scripts/publish_slot.py:PAUSED_PLATFORMS`，已提交 `951d3df` 并推至远端；此后不再自动投该平台、不再重复点复审、不改稿重发。
 2. **手动通道保留**：平台登记与 `--platform` 选项仍是 13 入口；显式 `--platform oschina` 查询与补发不受影响，过审后可单点恢复。
 3. **当前线上状态（22:20 回读更正）**：文章 `19860537`《osu! 的规则集分层与帧级判定管线》仍显示「未通过：系统检测到您的内容中可能包含违规或敏感信息」。22:20 再次点击「一键提交人工复审>>」，接口 `POST apiv1.oschina.net/oschinapi/check/urge` 返回 `code=500 / success=false / "内容已在人工审核队列中，请耐心等待"` ⇒ **19:55 的复审一直仍在人工队列，并未审结驳回，也无法重复提交**；20:09 看到的回执消失与按钮恢复只是前端刷新，不代表队列处理完成。12-26 为周六，官方口径「非工作日提交将在下一个工作日处理」，故最早周一 12-28 才出结果。
 4. **台账口径**：`osu-ruleset-pipeline / oschina` 记 `state=auditing`、`remote_id=19860537`、`published_at=NULL`，**不计入 12-26 真发数**（当日仍为 11 家 / 11 篇新发）。
@@ -61,7 +61,7 @@
 
 - `ledger_mirror_check.py --check`：全表零差异；`data/ledger.db` 中 `osu-ruleset-pipeline / oschina` 为 `auditing / 19860537 / published_at=NULL`
 - 新稿 `drafts/newbatch/oschina/osu-ruleset-pipeline.md` 落盘，3735 净字、`oschina_rules_issues` 零命中、`longtail_publish.preflight` PASS
-- 提交 `239e20c` 后，`post-commit` 自动推送并同步 main/data；独立 `git ls-remote origin` 回读：
+- 提交 `951d3df` 后，`post-commit` 自动推送并同步 main/data；独立 `git ls-remote origin` 回读：
   - `main` = `239e20cecc4a808df5a997c00e28e2fe50f53677`，本地 = tracking = 远端，`0/0`
   - `data` = `ac031634a2dee6f32c7c6f43b19f9a0e209c873f`，本地 = tracking = 远端，`0/0`
   - 工作区干净；`rewrite_ledger.py --check` OK（11 条无遗漏）

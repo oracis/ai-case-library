@@ -14,7 +14,7 @@
 
 修法
 ----
-1. 原文从 git 取（`3b69e9c^`）—— 36/36 都能取回，不依赖任何残留副本；
+1. 原文从 git 取（`3e46ae0^`）—— 36/36 都能取回，不依赖任何残留副本；
 2. **先把全文读进内存**，再算新文本，再写；
 3. 写前逐条验：注记消失、体积 ≥ 原体积 60%、行数减少恰为 2；
 4. 原子落盘（atomicio），失败即回滚该文件。
@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import atomicio  # noqa: E402
 
 MARK = "我去核了一遍"
-BASE = "3b69e9c^"
+BASE = "3e46ae0^"
 
 
 def git_show(path):

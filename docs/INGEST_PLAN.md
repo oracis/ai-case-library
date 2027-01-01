@@ -14,7 +14,7 @@
 | `ingest_htm_batch3.py` | 6 条同上 | `atomicio.write_json(cases.json)`（只写镜像） | ✅ 迁 |
 | `ingest_htm_trustmrr_gone.py` | 2 条同上（源已下线、降级 partial） | `atomicio.write_text(cases.json)`（只写镜像） | ✅ 迁 |
 | `merge_c_tables.py` | 读 tmp 提案 + cases.json 做校验 → **生成/改 Python 源码文件**（分数表/delivery note 段） | 写 `.py` 源码，**不写 cases.json** | ❌ 动作是代码生成，不迁 |
-| `gen_case_covers_20261201.py` | 读 cases.json → 产出封面 PNG 到 out/、比对 md5 | 写 `out/*/cover.png`，**不写 cases.json** | ❌ 动作是封面生成，不迁 |
+| `gen_case_covers.py` | 读 cases.json → 产出封面 PNG 到 out/、比对 md5 | 写 `out/*/cover.png`，**不写 cases.json** | ❌ 动作是封面生成，不迁 |
 
 （`htm_backlog_screen.py` 明确「只读整理、不写 cases.json」，属第①组只读，不在本方案内。）
 

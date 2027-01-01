@@ -31,8 +31,8 @@ def refs(line):
 class TestTmpRefs(unittest.TestCase):
     def test_plain_tmp_ref_is_leak(self):
         self.assertEqual(
-            refs("证据见 `tmp/fix_coral_title_20261111.py` 的输出"), 
-            [("tmp", "tmp/fix_coral_title_20261111.py")],
+            refs("证据见 `tmp/fix_coral_title.py` 的输出"), 
+            [("tmp", "tmp/fix_coral_title.py")],
         )
 
     def test_tmp_subdir_ref_is_leak(self):

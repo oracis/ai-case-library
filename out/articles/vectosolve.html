@@ -1,6 +1,6 @@
 <section style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;">
 <!-- 收入核验来源：TrustMRR 公开档案 https://trustmrr.com/startup/vectosolve.md ，支付网关 Stripe API 直读，2026-11-24T16:22:41Z 同步快照 -->
-<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">VectoSolve：把位图转成可编辑矢量图并导出工业格式的工具</h1>
+<h1 style="font-size:22px;font-weight:700;line-height:1.4;margin:0 0 18px;">VectoSolve：位图一键转可编辑 SVG</h1>
 <p style="font-size:17px;line-height:1.8;margin:0 0 18px;">本文按形态视角拆解这款工具：它把一次转换做成了什么、为什么急活比难事更好收费、导出格式列表为什么是一种门槛、一组稳定的小数字怎么读，以及能搬走什么。全文只依据产品描述与支付网关公开数字，不补写内部实现与运营细节。</p>
 <h2 style="font-size:17px;font-weight:700;margin:26px 0 12px;padding-left:10px;border-left:3px solid #e5b567;">它把一次转换做成了一条格式流水线</h2>
 <p style="font-size:17px;line-height:1.8;color:rgba(0,0,0,0.9);margin:0 0 14px;">VectoSolve 做的事，是把 PNG、JPG、WEBP 这样的位图转成可编辑的 SVG 矢量图。位图放大就糊，矢量图无论放大多少都清晰，还能拆解成一条条路径单独编辑——这是两者最根本的差别。它把这条转换链做成了网页服务：上传一张图，得到一份可编辑的矢量结果。</p>

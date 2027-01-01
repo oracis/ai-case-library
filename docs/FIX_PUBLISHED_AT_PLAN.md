@@ -12,14 +12,14 @@
 | 写 db（`UPDATE … published_at` / `set published_at=` 等） | 13 | 多数同时改 state/note/remote_id |
 | 写 manifest（`patch_manifest_one` / `save_manifest_obj` / 直接改 `at`） | 19 | 与上一组交叉 |
 | 只读探针/校验（probe/verify/sim） | 4 | 无写动作 |
-| 其余（顺带读取或文本级插入，正则未识别） | 29 | 如 `apply_published_at_batch_20261112.py` 按行插字段 |
+| 其余（顺带读取或文本级插入，正则未识别） | 29 | 如 `apply_published_at_batch.py` 按行插字段 |
 
 **结论：和工具 A 一样，必须按动作收敛，不能按脚本收敛。** 工具 B 只做一件事：
 把**被陈旧建稿 `at` 打回的真实发表时点**按输入的已核验真值**向前恢复**，db 单条 UPDATE + manifest 单条 patch。
 
 ## 二、两类动作明确不归工具 B（否则会踩红线）
 
-1. **公开页真时点比台账早的回拨修正**——`fix_wx_orphan_published_at_20261130.py`
+1. **公开页真时点比台账早的回拨修正**——`fix_wx_orphan_published_at.py`
    里 `upvoty 13:52→13:48`、`ep-002-2048 23:00→22:56` 是**人工开公开页读到的真值**，
    属「数字裁定需用户点头」（红线 #10）。工具 B 的设计不变量是**只前进不回退**
    （复用 #330 `db._later_ts` 口径，挡的正是陈旧 JSON 打回真时点），

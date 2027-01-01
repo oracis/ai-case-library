@@ -106,7 +106,7 @@ candidate_store             retone / make_article          *_reconcile / pub_rec
    已接 `.githooks/pre-commit` 第 6 道闸（共七道）+ CI `store_bypass` 步（`continue-on-error: true`）。
    确需绕过（如 e2e 探针故意造脏数据）：在该写入行或上方 3 行写 `store-allow: 原因`，
    单测 `scripts/test_check_store_bypass.py` 钉死「真绕过必抓、合法写法不误报」。
-   背景：12-08 `_oneoff/fix_picoo_metrics_20261208.py` 直写 `data/cases.json` 改了两条
+   背景：12-08 `_oneoff/fix_picoo_metrics.py` 直写 `data/cases.json` 改了两条
    指标没进库，之后任何走 `case_store` 的写库都会把它们冲回旧值。
 3. **通用层显式传 `path=`**：`server.load_json/save_json`、`harvest`、`ai_verify` 等带 `name`
    的通用层，测试替换 `ROOT`/`DATA_DIR` 后必须靠显式 `path` 引到临时目录——

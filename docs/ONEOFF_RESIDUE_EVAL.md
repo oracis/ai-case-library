@@ -38,9 +38,9 @@
 
 | 脚本 | 可迁段 | 迁后仍留在脚本的部分 |
 |---|---|---|
-| `fix_xhs_vectosolve_20261215.py` | `update ... set remote_id=? where ... (remote_id is null or remote_id='')` + rowcount + 零漂移（与工具 A 模板同构） | 线上 time / 镜像 at / published_at 三方一致的证据核对、`xhs_published.json` 镜像 note |
-| `fix_xhs_backfill_11_20261216.py` | 9 条 `set remote_id` 补空（工具 A 参照模板本身）；2 条 db 已有同值只补镜像的部分 A 会自动幂等跳过 | 11 条锚点/时间/唯一性裁定、`xhs_published.json` 补 note_id/title/evidence/url/note（**专用镜像不是 publish_manifest，A 不覆盖**） |
-| `fix_ledger_round2_20261111.py` | `set remote_id=?` 单字段那段 | `state='published'` 恢复（另一动作，A 不碰）、时点断言 |
+| `fix_xhs_vectosolve.py` | `update ... set remote_id=? where ... (remote_id is null or remote_id='')` + rowcount + 零漂移（与工具 A 模板同构） | 线上 time / 镜像 at / published_at 三方一致的证据核对、`xhs_published.json` 镜像 note |
+| `fix_xhs_backfill_11.py` | 9 条 `set remote_id` 补空（工具 A 参照模板本身）；2 条 db 已有同值只补镜像的部分 A 会自动幂等跳过 | 11 条锚点/时间/唯一性裁定、`xhs_published.json` 补 note_id/title/evidence/url/note（**专用镜像不是 publish_manifest，A 不覆盖**） |
+| `fix_ledger_round2.py` | `set remote_id=?` 单字段那段 | `state='published'` 恢复（另一动作，A 不碰）、时点断言 |
 
 > 注：`fix_xhs_backfill_11` 的专用镜像段（`xhs_published.json`）A 不写，仍需脚本自己保留——
 > 所以它是"db 段可迁、镜像段不可迁"的**部分迁移**，不要误以为整脚本能删。
@@ -51,10 +51,10 @@
 
 | 脚本 | 可迁段 | 备注 |
 |---|---|---|
-| `fix_aliyun_published_at_20261125.py` | 6 条 `set published_at=?, updated_at=...` + 回读断言 | 根因是 `record_publish()` 用 now 覆盖真时点——正是 B 的"陈旧 at 打回真时点"场景；manifest at 单条 patch 亦属 B |
-| `fix_ledger_round_20261111.py` | published_at 单字段段（另一段 `state/url/remote_id` 不可切） | 部分迁移 |
+| `fix_aliyun_published_at.py` | 6 条 `set published_at=?, updated_at=...` + 回读断言 | 根因是 `record_publish()` 用 now 覆盖真时点——正是 B 的"陈旧 at 打回真时点"场景；manifest at 单条 patch 亦属 B |
+| `fix_ledger_round.py` | published_at 单字段段（另一段 `state/url/remote_id` 不可切） | 部分迁移 |
 
-**明确不可迁 B**：`fix_wx_orphan_published_at_20261130.py` 的 `published_at` 是**公开页真时点
+**明确不可迁 B**：`fix_wx_orphan_published_at.py` 的 `published_at` 是**公开页真时点
 比台账早**的回拨修正（见脚本 docstring 引 #246）——工具 B 只前进、拒绝回拨，这个动作必须
 留在脚本里人工裁定（红线：数字裁定需用户点头）。
 
@@ -62,12 +62,12 @@
 
 | 脚本 | 可迁的片段 | 不可迁的部分 |
 |---|---|---|
-| `record_cnblogs_manifest_20261125.py` | manifest 单条写 `remote_id`/`at`/`published_at`（≈A+B 的 manifest 落点） | 无 db 段（纯 manifest），且 rid/at 由命令行传入——要迁需 caller 先补 db |
-| `mark_tc_easymix_rejected2_20261125.py` | 无（见下） | `set remote_id=''` 是**清空**（配合改判 draft 让发布槽可复用），A 只补空不清空 → 不可迁 |
-| `backfill_bili_lancer_public_url_20261201.py` | 无 | 只 `set url`，A/B 都不覆盖 url |
+| `record_cnblogs_manifest.py` | manifest 单条写 `remote_id`/`at`/`published_at`（≈A+B 的 manifest 落点） | 无 db 段（纯 manifest），且 rid/at 由命令行传入——要迁需 caller 先补 db |
+| `mark_tc_easymix_rejected2.py` | 无（见下） | `set remote_id=''` 是**清空**（配合改判 draft 让发布槽可复用），A 只补空不清空 → 不可迁 |
+| `backfill_bili_lancer_public_url.py` | 无 | 只 `set url`，A/B 都不覆盖 url |
 | `xhs_mirror_sync.py` | 无 | remote_id 只作**读取校验**，实际写的是 `xhs_published.json` 镜像，不写 db 真值 |
 | `repair_ledger_field_drop.py` | 无 | remote_id 用于**交叉校验** url 反解，写的是 `csdn_drafts.json`/`wechat_published.json` |
-| `sync_aliyun_manifest_20261125.py` / `sync_tc_easymix_manifest_20261125.py` | manifest 段形态接近，但 rid 来自状态同步而非"补空回填" | 主目的是 manifest↔db 状态对齐，非 A 的回填动作 |
+| `sync_aliyun_manifest.py` / `sync_tc_easymix_manifest.py` | manifest 段形态接近，但 rid 来自状态同步而非"补空回填" | 主目的是 manifest↔db 状态对齐，非 A 的回填动作 |
 
 ### D 档：不可迁（大头，38 个）—— rid/pt 是混合原子写的一部分
 
@@ -77,14 +77,14 @@ title=?, updated_at=? WHERE ...`，rid 与 pt 与 state/note/title 在同一条 
 ② 丢掉 note/title 的人工裁定语义（红线 #9/#10/#26）；③ 让一条原子更新变成多次部分写，
 反而制造中间不一致态。代表脚本：
 
-`backfill_20261116.py`、`backfill_bili_lancer_20261201.py`、`backfill_wx_nethack_1203.py`、
-`backfill_xhs_fastwrite_1203.py`、`fix_history_alerts_20261123.py`、`fix_tc_incident_20261111.py`、
-`fix_xhs_chatsell_20261130.py`、`fix_xhs_duplicate_20261125.py`、`fix_xhs_staticrun_20261128.py`、
-`promote_wagiff_20261128.py`、`rebind_today_20261125.py`、`rebuild_vectosolve_20261210.py`、
-`repair_manifest_at_regression.py`、`wx_published_id_backfill_20261130.py`、`fix_pubrc_leftovers.py`、
-`mark_tc_rejected_20261125.py`、`mark_tc_easymix_rejected4_20261126.py`、
-`fix_tc_easymix_state_rejected_20261126.py`、`fix_20261112_ledger.py`、
-`fix_csdn_trustmrr_deleted.py`、`cleanup_draft_published_at.py`、`fix_zhihu_ledger_status_20261130.py`
+`backfill_interrupted_ledger.py`、`backfill_bili_lancer.py`、`backfill_wx_nethack.py`、
+`backfill_xhs_fastwrite.py`、`fix_history_alerts.py`、`fix_tc_incident.py`、
+`fix_xhs_chatsell.py`、`fix_xhs_duplicate.py`、`fix_xhs_staticrun.py`、
+`promote_wagiff.py`、`rebind_today.py`、`rebuild_vectosolve.py`、
+`repair_manifest_at_regression.py`、`wx_published_id_backfill.py`、`fix_pubrc_leftovers.py`、
+`mark_tc_rejected.py`、`mark_tc_easymix_rejected4.py`、
+`fix_tc_easymix_state_rejected.py`、`fix_wechat_standalone_dangling.py`、
+`fix_csdn_trustmrr_deleted.py`、`cleanup_draft_published_at.py`、`fix_zhihu_ledger_status.py`
 等（完整 49 项信号表见附言，按上表口径归类）。
 
 其中几类**语义上就不属于 A/B**：
@@ -126,52 +126,52 @@ title=?, updated_at=? WHERE ...`，rid 与 pt 与 state/note/title 在同一条 
 |---|---|---|---|---|
 | `aliyun_3cases_fix.py` | note | aliyun_3cases_evidence_v2.json,ali | D | 混合原子写或语义不属于 A/B |
 | `aliyun_audit_backfill.py` | note | ledger.db,ledger_backup_aliyun_aud | D | 混合原子写或语义不属于 A/B |
-| `backfill_20261116.py` | draft_id,note,published_at,remote_id,s | bili_published.json,ledger.db,wech | D | 混合原子写或语义不属于 A/B |
-| `backfill_bili2_cooldock_20261204.py` | attempt,draft_id,note,published_at,rem | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `backfill_bili_lancer_20261201.py` | draft_id,note,published_at,remote_id,s | bili_published.json,ledger.db,publ | D | 混合原子写或语义不属于 A/B |
-| `backfill_bili_lancer_public_url_20261201.py` | url | ledger.db,publish_manifest.json | C | 仅片段可迁/语义不同 |
-| `backfill_csdn_trustmrr_20261120.py` | note,remote_id,title,url | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `backfill_title_cover_20261130.py` | (见脚本/参数化) | wechat_published.json | D | 混合原子写或语义不属于 A/B |
-| `backfill_wx_freedoom_20261128.py` | (见脚本/参数化) | backup_ledger_%s.db,backup_wx_publ | D | 混合原子写或语义不属于 A/B |
-| `backfill_wx_nethack_1203.py` | note,published_at,remote_id,state,titl | ledger.db,ledger_backup_wx_nethack | D | 混合原子写或语义不属于 A/B |
-| `backfill_wx_orphans_20261130.py` | (见脚本/参数化) | ledger.db,publish_manifest.json,we | D | 混合原子写或语义不属于 A/B |
-| `backfill_xhs_fastwrite_1203.py` | published_at,state,title,updated_at | ledger.db,ledger_backup_xhs_fastwr | D | 混合原子写或语义不属于 A/B |
+| `backfill_interrupted_ledger.py` | draft_id,note,published_at,remote_id,s | bili_published.json,ledger.db,wech | D | 混合原子写或语义不属于 A/B |
+| `backfill_bili2_cooldock.py` | attempt,draft_id,note,published_at,rem | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
+| `backfill_bili_lancer.py` | draft_id,note,published_at,remote_id,s | bili_published.json,ledger.db,publ | D | 混合原子写或语义不属于 A/B |
+| `backfill_bili_lancer_public_url.py` | url | ledger.db,publish_manifest.json | C | 仅片段可迁/语义不同 |
+| `backfill_csdn_trustmrr.py` | note,remote_id,title,url | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
+| `backfill_title_cover.py` | (见脚本/参数化) | wechat_published.json | D | 混合原子写或语义不属于 A/B |
+| `backfill_wx_freedoom.py` | (见脚本/参数化) | backup_ledger_%s.db,backup_wx_publ | D | 混合原子写或语义不属于 A/B |
+| `backfill_wx_nethack.py` | note,published_at,remote_id,state,titl | ledger.db,ledger_backup_wx_nethack | D | 混合原子写或语义不属于 A/B |
+| `backfill_wx_orphans.py` | (见脚本/参数化) | ledger.db,publish_manifest.json,we | D | 混合原子写或语义不属于 A/B |
+| `backfill_xhs_fastwrite.py` | published_at,state,title,updated_at | ledger.db,ledger_backup_xhs_fastwr | D | 混合原子写或语义不属于 A/B |
 | `cleanup_draft_published_at.py` | note,published_at | ledger.db | D | 混合原子写或语义不属于 A/B |
 | `cleanup_title_batch.py` | note,title,updated_at | ledger_backup_title_cleanup_202611 | D | 混合原子写或语义不属于 A/B |
-| `fix_20261112_ledger.py` | note,published_at,state,updated_at | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `fix_aliyun_published_at_20261125.py` | published_at,updated_at | (无文件写) | B | 陈旧 at 段可迁 B |
+| `fix_wechat_standalone_dangling.py` | note,published_at,state,updated_at | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
+| `fix_aliyun_published_at.py` | published_at,updated_at | (无文件写) | B | 陈旧 at 段可迁 B |
 | `fix_csdn_trustmrr_deleted.py` | note,published_at,state,updated_at | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `fix_health_two_tc_20261214.py` | (见脚本/参数化) | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `fix_history_alerts_20261123.py` | note,published_at,remote_id,state,titl | toutiao_published.json,xhs_publish | D | 混合原子写或语义不属于 A/B |
-| `fix_ledger_round2_20261111.py` | remote_id,state | ledger.db,ledger_backup_round2_%s. | A | rid 补空段可迁 A |
-| `fix_ledger_round_20261111.py` | note,published_at,remote_id,state,url, | ledger.db | B | 陈旧 at 段可迁 B |
+| `fix_health_two_tc.py` | (见脚本/参数化) | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
+| `fix_history_alerts.py` | note,published_at,remote_id,state,titl | toutiao_published.json,xhs_publish | D | 混合原子写或语义不属于 A/B |
+| `fix_ledger_round2.py` | remote_id,state | ledger.db,ledger_backup_round2_%s. | A | rid 补空段可迁 A |
+| `fix_ledger_round.py` | note,published_at,remote_id,state,url, | ledger.db | B | 陈旧 at 段可迁 B |
 | `fix_prd_214.py` | (见脚本/参数化) | (无文件写) | D | 混合原子写或语义不属于 A/B |
 | `fix_pubrc_leftovers.py` | draft_id,note,remote_id,state,updated_ | publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `fix_tc_dup_ledger_20261214.py` | note,state | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `fix_tc_easymix_state_rejected_20261126.py` | note,remote_id,state,updated_at | ledger.db,ledger_backup_easymix_20 | D | 混合原子写或语义不属于 A/B |
-| `fix_tc_incident_20261111.py` | note,published_at,remote_id,state,upda | ledger.db | D | 混合原子写或语义不属于 A/B |
-| `fix_tc_sleek_draft_20261130.py` | draft_id,note | ledger.db,ledger_backup_tc_sleek_% | D | 混合原子写或语义不属于 A/B |
-| `fix_wechat_ledger_betting_tips_20261125.py` | (见脚本/参数化) | wechat_published.json | D | 混合原子写或语义不属于 A/B |
-| `fix_wx_orphan_published_at_20261130.py` | published_at,updated_at | ledger.db,publish_manifest.json,we | C | 仅片段可迁/语义不同 |
-| `fix_xhs_backfill_11_20261216.py` | remote_id | ledger.db,ledger_backfill11_bak_%s | A | rid 补空段可迁 A |
-| `fix_xhs_chatsell_20261130.py` | note,published_at,remote_id,state,titl | ledger.db,ledger_backup_xhsfix_%s. | D | 混合原子写或语义不属于 A/B |
-| `fix_xhs_duplicate_20261125.py` | published_at,remote_id,state,title,upd | xhs_published.json | D | 混合原子写或语义不属于 A/B |
-| `fix_xhs_staticrun_20261128.py` | note,published_at,remote_id,state,titl | ledger.db,xhs_published.json | D | 混合原子写或语义不属于 A/B |
-| `fix_xhs_vectosolve_20261215.py` | remote_id | ledger.db,ledger_vectosolve_bak_%s | A | rid 补空段可迁 A |
-| `fix_zhihu_ledger_status_20261130.py` | (见脚本/参数化) | ledger.db | D | 混合原子写或语义不属于 A/B |
-| `mark_tc_easymix_rejected2_20261125.py` | remote_id | (无文件写) | C | 仅片段可迁/语义不同 |
-| `mark_tc_easymix_rejected4_20261126.py` | draft_id,note,remote_id,state,updated_ | ledger.db,ledger_backup_easymix_re | D | 混合原子写或语义不属于 A/B |
-| `mark_tc_rejected_20261125.py` | note,published_at,remote_id,state,upda | (无文件写) | D | 混合原子写或语义不属于 A/B |
-| `promote_wagiff_20261128.py` | draft_id,note,published_at,remote_id,s | bili_published.json,ledger.db | D | 混合原子写或语义不属于 A/B |
-| `rebind_today_20261125.py` | draft_id,note,published_at,remote_id,s | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `rebuild_vectosolve_20261210.py` | note,published_at,remote_id,state,titl | ledger.db,wechat_published.json | D | 混合原子写或语义不属于 A/B |
-| `record_cnblogs_manifest_20261125.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
+| `fix_tc_dup_ledger.py` | note,state | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
+| `fix_tc_easymix_state_rejected.py` | note,remote_id,state,updated_at | ledger.db,ledger_backup_easymix_20 | D | 混合原子写或语义不属于 A/B |
+| `fix_tc_incident.py` | note,published_at,remote_id,state,upda | ledger.db | D | 混合原子写或语义不属于 A/B |
+| `fix_tc_sleek_draft.py` | draft_id,note | ledger.db,ledger_backup_tc_sleek_% | D | 混合原子写或语义不属于 A/B |
+| `fix_wechat_ledger_betting_tips.py` | (见脚本/参数化) | wechat_published.json | D | 混合原子写或语义不属于 A/B |
+| `fix_wx_orphan_published_at.py` | published_at,updated_at | ledger.db,publish_manifest.json,we | C | 仅片段可迁/语义不同 |
+| `fix_xhs_backfill_11.py` | remote_id | ledger.db,ledger_backfill11_bak_%s | A | rid 补空段可迁 A |
+| `fix_xhs_chatsell.py` | note,published_at,remote_id,state,titl | ledger.db,ledger_backup_xhsfix_%s. | D | 混合原子写或语义不属于 A/B |
+| `fix_xhs_duplicate.py` | published_at,remote_id,state,title,upd | xhs_published.json | D | 混合原子写或语义不属于 A/B |
+| `fix_xhs_staticrun.py` | note,published_at,remote_id,state,titl | ledger.db,xhs_published.json | D | 混合原子写或语义不属于 A/B |
+| `fix_xhs_vectosolve.py` | remote_id | ledger.db,ledger_vectosolve_bak_%s | A | rid 补空段可迁 A |
+| `fix_zhihu_ledger_status.py` | (见脚本/参数化) | ledger.db | D | 混合原子写或语义不属于 A/B |
+| `mark_tc_easymix_rejected2.py` | remote_id | (无文件写) | C | 仅片段可迁/语义不同 |
+| `mark_tc_easymix_rejected4.py` | draft_id,note,remote_id,state,updated_ | ledger.db,ledger_backup_easymix_re | D | 混合原子写或语义不属于 A/B |
+| `mark_tc_rejected.py` | note,published_at,remote_id,state,upda | (无文件写) | D | 混合原子写或语义不属于 A/B |
+| `promote_wagiff.py` | draft_id,note,published_at,remote_id,s | bili_published.json,ledger.db | D | 混合原子写或语义不属于 A/B |
+| `rebind_today.py` | draft_id,note,published_at,remote_id,s | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
+| `rebuild_vectosolve.py` | note,published_at,remote_id,state,titl | ledger.db,wechat_published.json | D | 混合原子写或语义不属于 A/B |
+| `record_cnblogs_manifest.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
 | `repair_ledger_field_drop.py` | (见脚本/参数化) | csdn_drafts.json,ledger.db,wechat_ | C | 仅片段可迁/语义不同 |
 | `repair_manifest_at_regression.py` | note,published_at,remote_id,state,upda | ledger.db,publish_manifest.json | D | 混合原子写或语义不属于 A/B |
-| `sync_aliyun_manifest_20261125.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
-| `sync_tc_easymix_manifest_20261125.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
-| `verify_xhs_fastwrite_public_1203.py` | remote_id,updated_at,url | ledger.db,xhs_published.json | D | 混合原子写或语义不属于 A/B |
-| `wx_published_id_backfill_20261130.py` | draft_id,note,remote_id,url | ledger.db,publish_manifest.json,we | D | 混合原子写或语义不属于 A/B |
+| `sync_aliyun_manifest.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
+| `sync_tc_easymix_manifest.py` | (见脚本/参数化) | publish_manifest.json | C | 仅片段可迁/语义不同 |
+| `verify_xhs_fastwrite_public.py` | remote_id,updated_at,url | ledger.db,xhs_published.json | D | 混合原子写或语义不属于 A/B |
+| `wx_published_id_backfill.py` | draft_id,note,remote_id,url | ledger.db,publish_manifest.json,we | D | 混合原子写或语义不属于 A/B |
 | `xhs_mirror_sync.py` | (见脚本/参数化) | ledger.db,xhs_published.json,xhs_p | C | 仅片段可迁/语义不同 |
 
 ## 附：可复现的扫描口径

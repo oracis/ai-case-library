@@ -91228,5 +91228,1718 @@
       "threshold": 70.0,
       "scored_at": "2026-12-02"
     }
+  },
+  {
+    "id": "advise-so",
+    "name": "Advise.so",
+    "name_en": "Advise.so",
+    "origin": "加拿大",
+    "one_liner": "Vibrant and active community of marketers",
+    "category": "community",
+    "industry": "社群 / 营销人",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 19476.0,
+      "last_30d_revenue": 28920.0,
+      "all_time": 1104395.0,
+      "subscriptions": 188,
+      "growth_30d": -4.3,
+      "mrr_growth_30d": -4.3,
+      "revenue_growth_30d": -33.5,
+      "headline": "MRR $19,476，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $19,476（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $28,920、累计 $1,104,395、付费订阅 188 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -4.3%。⚠ 同期收入增速为 -33.5%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $469,690、倍数 2.70x（要价不等于收入）。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $21,142），本次核对为 $19,476，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "值钱的是人群密度与信息位置，不是社群功能；但 MRR 近 30 天小幅回落，要把它当永恒现金牛还得看续费能不能稳住。",
+    "what_it_does": "面向资深营销人的付费社群，按月收取会员费，提供同行交流、生意买卖信息与实操讨论。创始人同时做一百万美元以下在线生意的收购，社群与收购信息流彼此供血。",
+    "how_it_makes_money": "会员制订阅，官网定价 $169/月，经 Stripe 订阅计费；挂牌出售的 $469,690 是收购要价，不是收入也不是成交价。",
+    "why_it_works": [
+      "支付侧直读的 MRR $19,476、188 户活跃订阅、累计收入 $1,104,395，说明它靠稳定续费而非一次性活动撑住收入",
+      "社群的定位是资深营销人而非泛流量，会员付的是同行密度与信息质量，这类价值不随平台算法波动",
+      "收购在线生意的创始人本身就站在交易信息节点上，社群能提供别处拿不到的买卖与估值线索"
+    ],
+    "playbook": [
+      "先选一个「信息差比工具更值钱」的窄人群，把会员费定在能筛掉羊毛党、又不妨碍同行进来的档位",
+      "把自己原本就在做的交易或业务放进社群，让会员费之外还能沉淀真实案例与供需信息",
+      "对外只报支付网关直读的经常性收入，不要把挂牌要价或一次性入账混进经营数字"
+    ],
+    "signals": [
+      "Stripe API 直读 MRR $19,476、188 户活跃订阅、累计收入 $1,104,395（2027-01-01 同步）",
+      "近 30 天 MRR 增速 -4.3%，与近 30 天收入增速 -33.5% 背离，讲趋势只能用 MRR 口径"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "挂牌 $469,690、倍数 2.70x",
+        "truth": "TrustMRR 档案实际挂牌 $469,690、收入倍数 1.4x（2027-01-01 快照）",
+        "source": "https://trustmrr.com/startup/advise-so.md"
+      },
+      {
+        "claim": "队列缓存值 $21,142（2026-12-15 采集）",
+        "truth": "本次核对以 2027-01-01 同步的 $19,476 MRR 为准，两者不同时点",
+        "source": "https://trustmrr.com/startup/advise-so.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/advise-so.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Advise.so 官网",
+        "url": "https://advise.so/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "advise-so",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "付费社群",
+      "Stripe验证",
+      "信息差",
+      "挂牌出售"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 55,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "heyron",
+    "name": "Heyron",
+    "name_en": "Heyron",
+    "origin": "美国",
+    "one_liner": "A hosted AI agent that runs your one person company, plus a community that helps you launch apps that make money.",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 独立开发者服务",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 13667.0,
+      "last_30d_revenue": 12402.0,
+      "all_time": 337158.0,
+      "subscriptions": 469,
+      "growth_30d": -10.7,
+      "mrr_growth_30d": -10.7,
+      "revenue_growth_30d": -18.5,
+      "headline": "MRR $13,667，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $13,667（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $12,402、累计 $337,158、付费订阅 469 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -10.7%。⚠ 同期收入增速为 -18.5%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $17,508），本次核对为 $13,667，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "订阅制"
+    ],
+    "replicability": {},
+    "verdict": "单人运营做到月经常性一万多美元的代表案例，产品与社区的组合有复制价值；但 MRR 正在回落，不能只用累计三十多万美元讲成绩。",
+    "what_it_does": "Robby Houston 一人运营的托管 AI agent 订阅服务，价格 $49/月，帮单人公司跑日常运营，并附赠 Solo Software Studio 社区教用户上线能赚钱的小应用。",
+    "how_it_makes_money": "$49/月托管 AI agent 订阅，经 Stripe 直读 MRR $13,667、469 户付费订阅。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $13,667、469 户活跃订阅、累计收入 $337,158，是本批单人盘里体量最大的一档",
+      "把「托管 agent」和「一个人做软件的社区」绑在一起，用户买的既是执行能力也是同伴与方法",
+      "$49/月对个人创作者与独立开发者是可自购价位，绕开企业采购，扩张靠人数而非大客户"
+    ],
+    "playbook": [
+      "把交付拆成「替你跑的 agent + 教你自己做的社区」，同时覆盖不想动手和想动手的两类用户",
+      "用个人可自购的月费定价做规模化，别把独立开发者当企业客户去卖",
+      "订阅规模上去后重点盯 MRR 环比：本次核对相比缓存已有回落，累计收入会掩盖这一点"
+    ],
+    "signals": [
+      "Stripe API 直读 MRR $13,667、469 户订阅、累计 $337,158（2027-01-01 同步）",
+      "核实草稿记录缓存值 $17,508 与本次 $13,667 不同时点，近 30 天 MRR 增速 -10.7%"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "近 30 天收入增速 -18.5% 与 MRR 增速 -10.7% 相同",
+        "truth": "两者口径不同：近 30 天收入含一次性入账/退款等，MRR 是经常性收入；讲增长应以 MRR 口径为准。",
+        "source": "https://trustmrr.com/startup/heyron.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/heyron.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Heyron 官网",
+        "url": "https://heyron.ai/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "heyron",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "单人自举",
+      "托管AI Agent",
+      "社区捆绑",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 80,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "field-bend",
+    "name": "Field Bend",
+    "name_en": "Field Bend",
+    "origin": "美国",
+    "one_liner": "An electrician focused mobile app that solves one of the most common and frustrating challenges of the trade: accurately bending metal piping used to route and protect electrical wiring. Traditionally",
+    "category": "Utilities",
+    "industry": "工具类 / 电工现场",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 2879.0,
+      "last_30d_revenue": 13235.0,
+      "all_time": 167374.0,
+      "subscriptions": 1725,
+      "growth_30d": 11.2,
+      "mrr_growth_30d": 11.2,
+      "revenue_growth_30d": -29.5,
+      "headline": "MRR $2,879，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $2,879（TrustMRR 从支付网关 API 直读，2027-01-01 同步，RevenueCat (API key)）。近 30 天收入 $13,235、累计 $167,374、付费订阅 1725 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +11.2%。⚠ 同期收入增速为 -29.5%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $215,000、倍数 1.10x（要价不等于收入）。⚠ 队列缓存值是 2026-12-17 采集时的快照（当时 $2,745），本次核对为 $2,879，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "最容易被低估的一类样本：不性感、无 AI 故事，却靠一手艺痛点做到近两千活跃订阅，单人可维护性极强。",
+    "what_it_does": "给电工用的移动端金属穿线管弯折计算 App，把过去靠口诀、查表和试弯的活变成输入角度与尺寸就出结果的现场工具，由单人 bootstrapped 运营。",
+    "how_it_makes_money": "App 内买断 $29.99（Lifetime）与年付 $19.99 订阅并行，经 RevenueCat 直读；挂牌 $215,000 为要价。",
+    "why_it_works": [
+      "RevenueCat API 直读 MRR $2,879、1,725 户活跃订阅、累计收入 $167,374，说明蓝领手艺人对「少返工一次」愿意反复付费",
+      "买断 $29.99 与年付 $19.99 并列，让偶尔用到的电工买断、天天用的电工续订，覆盖两种使用频率",
+      "工具解决的是有明确物理答案的计算题，不依赖内容或社交供给，单人维护成本极低"
+    ],
+    "playbook": [
+      "去现场找「老师傅靠经验反复试错」的具体动作，把它做成一个能当场出准确答案的小工具",
+      "同时提供一次性买断与低价年订，按使用频率分层，而不是强行把所有人都塞进月费",
+      "注意买断收入会把近 30 天流水拉高，衡量订阅盘必须单独看 MRR 与增速"
+    ],
+    "signals": [
+      "RevenueCat API 直读 MRR $2,879、1,725 户订阅、近 30 天收入 $13,235、累计 $167,374",
+      "近 30 天 MRR 增速 +11.2%，与近 30 天流水增速 -29.5% 背离，判断增长须用 MRR 口径"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "近 30 天收入 $13,235 可视为经常性收入或 MRR",
+        "truth": "近 30 天收入 $13,235 是滚动 30 天流水，混合了 Lifetime 买断（$29.99）与 Yearly 订阅（$19.99），不等于 MRR；MRR 口径为 $2,879（据 TrustMRR 档案）",
+        "source": "https://trustmrr.com/startup/fieldbend.md"
+      },
+      {
+        "claim": "收入增速 +11.2% 代表整体业务增长",
+        "truth": "+11.2% 是 MRR 增速；同期近 30 天收入增速为 -29.5%，两者背离，因一次性买断/退款等造成，讲增长必须用 MRR 口径（据 TrustMRR 档案）",
+        "source": "https://trustmrr.com/startup/fieldbend.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（RevenueCat API 直读）",
+        "url": "https://trustmrr.com/startup/fieldbend.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Apple App Store 产品页",
+        "url": "https://apps.apple.com/us/app/field-bend/id6755055291?uo=4",
+        "kind": "official"
+      }
+    ],
+    "published_from": "field-bend",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "蓝领工具",
+      "单人自举",
+      "买断+订阅",
+      "RevenueCat验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 60,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "cutugc",
+    "name": "CutUGC",
+    "name_en": "CutUGC",
+    "origin": "加拿大",
+    "one_liner": "CutUGC is an all-in-one AI-powered content creation platform that helps creators go from idea to finished video in one app. Discover high-performing hooks, generate scripts, record with a built-in tel",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 短视频",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 7193.0,
+      "last_30d_revenue": 6524.0,
+      "all_time": 36167.0,
+      "subscriptions": 301,
+      "growth_30d": -6.2,
+      "mrr_growth_30d": -6.2,
+      "revenue_growth_30d": -21.3,
+      "headline": "MRR $7,193，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $7,193（TrustMRR 从支付网关 API 直读，2026-12-31 同步，RevenueCat (API key)）。近 30 天收入 $6,524、累计 $36,167、付费订阅 301 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -6.2%。⚠ 同期收入增速为 -21.3%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $370,000、倍数 3.94x（要价不等于收入）。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $7,957），本次核对为 $7,193，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "单人自举、几个月做到几千美元 MRR 的移动端案例；增长已出现小幅回落，价值主要在一站式流程设计而非护城河。",
+    "what_it_does": "把 UGC 短视频从找高转化开头、生成脚本、内置提词器录制到成片剪好收进一个 iOS App，由加拿大开发者单人自举运营。",
+    "how_it_makes_money": "App 内订阅制，经 RevenueCat 支付侧直读；挂牌 $370,000 是收购要价，不等于收入也不等于成交价。",
+    "why_it_works": [
+      "RevenueCat API 直读 MRR $7,193、301 户活跃订阅、累计收入 $36,167，且成立于 2026-09-16，起量速度不慢",
+      "UGC 广告素材是持续消耗品，创作者和商家需要不断产出新钩子，天然适合订阅而不是一次性买断",
+      "把「找钩子—写脚本—录制」串成一个 App，省掉在多个工具间倒腾的摩擦"
+    ],
+    "playbook": [
+      "选一个高频消耗的素材品类，用「一条流水线」替代用户手里的三四个工具，付费理由就会变简单",
+      "移动端优先切入录制环节：提词器与拍摄在同一台设备上，比纯网页生成更贴真实拍摄场景",
+      "用订阅制承接持续产出需求，判断健康度时只看 MRR 增速，不拿滚动流水增速替代"
+    ],
+    "signals": [
+      "RevenueCat API 直读 MRR $7,193、301 户订阅、累计 $36,167（2026-12-31 同步）",
+      "核实草稿确认单人 bootstrapped，近 30 天 MRR 增速 -6.2% 与流水增速 -21.3% 口径不同"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "近 30 天收入增速 -21.3% 与 MRR 增速 -6.2% 相同，可据此判断整体增长",
+        "truth": "两者口径不同：近 30 天收入为滚动流水（含一次性入账/退款），MRR 为经常性收入；讲增长必须用 MRR 口径（-6.2%），不能用流水增速替代。",
+        "source": "https://trustmrr.com/startup/cutugc.md"
+      },
+      {
+        "claim": "挂牌价 $370,000 可视为收入或估值依据",
+        "truth": "$370,000 是要价（挂牌价），对应约 4.7x 收入倍数，不等于实际收入，也不等于成交价。",
+        "source": "https://trustmrr.com/startup/cutugc.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开营收档案（RevenueCat API 直读）",
+        "url": "https://trustmrr.com/startup/cutugc.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Apple App Store 产品页",
+        "url": "https://apps.apple.com/us/app/cutugc/id6813825283?uo=4",
+        "kind": "official"
+      }
+    ],
+    "published_from": "cutugc",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "单人自举",
+      "UGC视频",
+      "RevenueCat验证",
+      "移动端"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 80,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "askstanley-ai",
+    "name": "AskStanley AI",
+    "name_en": "AskStanley AI",
+    "origin": "美国",
+    "one_liner": "[Combined Stripe accounts: $8.1K MRR and $150K+ all-time. The verified figures below are from our main account only]. AI-powered finance recruiting prep used by thousands of students across 250+ schoo",
+    "category": "AI 工具",
+    "industry": "教育 / 金融求职",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 6918.0,
+      "last_30d_revenue": 6823.0,
+      "all_time": 87379.0,
+      "subscriptions": 374,
+      "growth_30d": 2.4,
+      "mrr_growth_30d": 2.4,
+      "revenue_growth_30d": 5.8,
+      "headline": "MRR $6,918，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $6,918（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $6,823、累计 $87,379、付费订阅 374 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +2.4%。挂牌 $500,000、倍数 5.90x（要价不等于收入）。⚠ 队列缓存值是 2026-12-19 采集时的快照（当时 $6,480），本次核对为 $6,918，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "典型的垂直求职训练生意：需求刚性、客单清晰，但增长天花板受目标人群规模约束，目前以主账户口径看仍是小体量稳定盘。",
+    "what_it_does": "面向投行与金融求职学生的 AI 面试准备订阅平台，覆盖 250 所以上学校，把案例面试、技术题与行为面训练做成可反复练习的在线产品。",
+    "how_it_makes_money": "面向学生的订阅制收费；TrustMRR 核实的是主账户 Stripe 流水，挂牌价 $500,000 属于收购要价，不代表收入或估值。",
+    "why_it_works": [
+      "主账户 Stripe API 直读 MRR $6,918、374 户活跃订阅、累计收入 $87,379，是实打实的付费需求而非免费注册量",
+      "求职准备有明确的时间窗与付费意愿：一次面试失败的代价远高于订阅费，学生愿意为针对性练习买单",
+      "学校名单与金融岗位口径明确，产品不需要服务所有人就能形成口碑传播"
+    ],
+    "playbook": [
+      "挑一个「结果代价高、准备周期短」的考试或求职场景，按练习次数或订阅收费",
+      "把成功案例按学校与目标岗位归类，让潜在用户一眼看到与自己同背景的人怎么过",
+      "多账户经营时对外只用一个核实口径，别把卖家自述的合并数字混进支付侧直读值"
+    ],
+    "signals": [
+      "Stripe 直读主账户 MRR $6,918、374 户订阅、累计 $87,379（2027-01-01 同步）",
+      "核实草稿指出自述的合并多账户 $8.1K MRR / $150K+ 非本档案核实值，需与主账户严格区分"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "描述里写「Combined Stripe accounts: $8.1K MRR and $150K+ all-time」，容易被当成该档案的核实数字",
+        "truth": "档案明确注明「The verified figures below are from our main account only」，Stripe API 直读的核实数字是主账户 MRR $6,918、近 30 天收入 $6,823、累计 $87,379；$8.1K/$150K+ 是卖家自述的合并多账户口径，非本档案核实值。",
+        "source": "https://trustmrr.com/startup/askstanley-llc.md"
+      },
+      {
+        "claim": "挂牌价 $500,000、倍数 6.1x 可被误读为收入或估值依据",
+        "truth": "要价与倍数是收购挂牌信息，不等于收入；且档案中倍数在 5.90x 与 6.1x 间有出入，属卖家/平台展示口径，不应作为收入口径引用。",
+        "source": "https://trustmrr.com/startup/askstanley-llc.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/askstanley-llc.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "AskStanley 官网",
+        "url": "https://www.askstanley.ai",
+        "kind": "official"
+      }
+    ],
+    "published_from": "askstanley-ai",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "求职训练",
+      "AI工具",
+      "Stripe验证",
+      "垂直人群"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 55,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "blort-ai",
+    "name": "Blort AI",
+    "name_en": "Blort AI",
+    "origin": "美国",
+    "one_liner": "Blort AI is a visual canvas where content creators connect social media posts to top AI models (Claude, GPT, Gemini, Grok). AI models can't watch Instagram Reels, TikToks or YouTube videos, so Blort d",
+    "category": "创作者经济",
+    "industry": "AI 工具 / 内容创作",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 6485.0,
+      "last_30d_revenue": 6455.0,
+      "all_time": 312257.0,
+      "subscriptions": 167,
+      "growth_30d": -25.8,
+      "mrr_growth_30d": -25.8,
+      "revenue_growth_30d": -24.3,
+      "headline": "MRR $6,485，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $6,485（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $6,455、累计 $312,257、付费订阅 167 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -25.8%。挂牌 $40,000、倍数 0.46x（要价不等于收入）。⚠ 队列缓存值是 2026-12-17 采集时的快照（当时 $7,062），本次核对为 $6,485，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "切口精准的创作者工具，但近 30 天 MRR 下滑超过四分之一，适合当「如何找模型断点」的样本，不适合当稳定增长样本。",
+    "what_it_does": "给内容创作者用的可视化画布，把 Instagram Reels、TikTok、YouTube 视频连到 Claude、GPT、Gemini、Grok 等模型，让模型「看懂」视频并据此生成脚本与内容建议。",
+    "how_it_makes_money": "面向创作者的订阅制 SaaS；核实口径为 Stripe 直读 MRR $6,485，挂牌 $40,000 只是要价，不是收入。",
+    "why_it_works": [
+      "切中了 AI 模型看不了社媒视频这个具体缺口，解决的不是「要不要用 AI」而是「素材怎么喂进去」",
+      "Stripe API 直读 MRR $6,485、167 户订阅、累计收入 $312,257，说明创作者愿意为省下的拆解时间付费",
+      "多模型聚合在同一画布里，用户不必自己维护多套 API 与提示词流程"
+    ],
+    "playbook": [
+      "找大模型能力边界与现有工作流之间的那一小段断点，用画布或连接器把它补上，而不是重做一个大模型",
+      "把多个模型放在同一个界面里，让用户按成本与效果自己切换，降低单一供应商依赖",
+      "盯住 MRR 环比而不是累计收入：累计会一直涨，环比才会告诉你产品还在不在被续费"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $6,485、167 户订阅、累计收入 $312,257（2027-01-01 同步）",
+      "近 30 天 MRR 增速 -25.8%，是明显的收缩信号，不能只拿累计收入判断现状"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/blort-ai.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Blort AI 官网（定价与产品页）",
+        "url": "https://getblort.com",
+        "kind": "official"
+      }
+    ],
+    "published_from": "blort-ai",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "创作者工具",
+      "多模型画布",
+      "Stripe验证",
+      "MRR下滑"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 20,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "beamx",
+    "name": "BeamX",
+    "name_en": "BeamX",
+    "origin": "VC",
+    "one_liner": "A ridesharing application that enables safe, affordable & reliable rides throughout the Caribbean.",
+    "category": "travel",
+    "industry": "出行 / 本地服务",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 5124.0,
+      "all_time": 121659.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": 10.5,
+      "headline": "近 30 天收入 $5,124，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "实测口径：近 30 天已验证收入 $5,124（非订阅制/买断制业务，MRR 恒 0，本条门面口径为近 30 天流水，含一次性与用量收入，别当经常性收入引用；TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $5,124、累计 $121,659、付费订阅 0 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 +10.5%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $4,370），本次核对为 $5,124，两者不同；本条以本次核对为准。",
+      "caliber": "last_30d"
+    },
+    "models": [],
+    "replicability": {},
+    "verdict": "区域型按次交易案例，收入可核对但不属于经常性订阅；价值在于展示小市场也能做成被支付侧记录的真生意。",
+    "what_it_does": "面向加勒比地区（圣文森特和格林纳丁斯群岛）的网约车应用，主打安全、可负担、可靠的本地出行，按次计费而非会员订阅。",
+    "how_it_makes_money": "按次出行收费，经 Stripe 直读；非订阅制，MRR 为 $0，门面数字取近 30 天已验证收入 $5,124。",
+    "why_it_works": [
+      "Stripe API 直读近 30 天收入 $5,124、累计 $121,659，说明小岛市场也能撑起按次出行的真实交易",
+      "网约车是高频刚需，每单即时结算，不需要教育用户接受订阅模式",
+      "本地化运营解决的是岛屿上的具体出行痛点，通用大厂未必愿意覆盖这种小市场"
+    ],
+    "playbook": [
+      "看大厂不愿覆盖的小地理市场，先把本地高频交易跑通，而不是一上来就做多国扩张",
+      "按次计费的生意把核对重心放在滚动流水与订单频次上，不要硬套 MRR 指标",
+      "面向本地出行要优先解决安全与可靠性，价格只是其中一个变量"
+    ],
+    "signals": [
+      "Stripe 直读近 30 天收入 $5,124、累计 $121,659（2027-01-01 同步，MRR 恒 0）",
+      "核实草稿明确纠正：该数字按次/用量流水，不可当 MRR 或折算 ARR"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "将 $5,124 当作 MRR 或经常性收入引用",
+        "truth": "该数字是近 30 天已验证流水，含一次性与用量收入，MRR 为 $0，不可作为经常性收入引用",
+        "source": "https://trustmrr.com/startup/beamx.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 官方营收档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/beamx.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "beamx",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "网约车",
+      "区域市场",
+      "非订阅制",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 15,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "miria-ai",
+    "name": "Miria AI",
+    "name_en": "Miria AI",
+    "origin": "法国",
+    "one_liner": "Helps coaches, consultants, and creators turn their expertise and existing content into a branded, monetizable AI twin that answers their audience in their voice.",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 知识服务",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 4231.0,
+      "last_30d_revenue": 4777.0,
+      "all_time": 98321.0,
+      "subscriptions": 38,
+      "growth_30d": -51.1,
+      "mrr_growth_30d": -51.1,
+      "revenue_growth_30d": 14.8,
+      "headline": "MRR $4,231，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $4,231（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $4,777、累计 $98,321、付费订阅 38 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -51.1%。⚠ 同期收入增速为 +14.8%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $50,000、倍数 0.81x（要价不等于收入）。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $4,150），本次核对为 $4,231，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "AI 分身赛道里证据扎实的团队型案例，不是单人盘；MRR 近 30 天腰斩，说明「分身收费」的留存比想象中难。",
+    "what_it_does": "给教练、顾问和创作者用的 AI 分身平台：把本人已有内容与表达风格变成带品牌、可回答受众问题并收费的 AI 助手。",
+    "how_it_makes_money": "向教练与创作者收订阅费并抽佣，经 Stripe 直读 MRR $4,231；挂牌 $50,000 是要价而非收入。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $4,231、38 户订阅、累计收入 $98,321，说明高客单的知识服务者愿意试付费分身",
+      "素材来自用户自己的既有内容，省掉从零建知识库的工作，交付路径比通用聊天机器人短",
+      "订阅加佣金把平台收入与客户自身的变现绑在一起，客户做得好平台才做得好"
+    ],
+    "playbook": [
+      "让客户拿现成内容当燃料，产品只负责结构化与风格对齐，降低冷启动门槛",
+      "把收费方式与客户收益挂上钩，但注意佣金口径要能和订阅收入分开核对",
+      "看增长必须用 MRR：本例近 30 天 MRR 增速 -51.1%，而流水增速 +14.8%，方向完全相反"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $4,231、38 户订阅、累计 $98,321（2027-01-01 同步）",
+      "核实草稿标注 gates_denied 含 solo_possible：团队为 2–5 人且获 VC 支持，不宜当单人自举样本"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "近 30 天收入增速 +14.8% 与 MRR 增速 -51.1% 一致",
+        "truth": "两者口径不同：近 30 天收入含一次性入账/退款，MRR 为经常性收入，增速背离属正常，讲增长应使用 MRR 口径",
+        "source": "https://trustmrr.com/startup/miria-ai.md"
+      },
+      {
+        "claim": "挂牌价 $50,000 等于收入",
+        "truth": "挂牌价是收购要价，非收入；收入口径为 MRR $4,231",
+        "source": "https://trustmrr.com/startup/miria-ai.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/miria-ai.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Miria AI 官网",
+        "url": "https://miria.ai",
+        "kind": "official"
+      }
+    ],
+    "published_from": "miria-ai",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "AI分身",
+      "知识付费",
+      "团队运作",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 35,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "taletok",
+    "name": "taletok",
+    "name_en": "taletok",
+    "origin": "英国",
+    "one_liner": "Ai Video Generator for Faceless Channels",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 内容创作",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 4072.0,
+      "last_30d_revenue": 4610.0,
+      "all_time": 20783.0,
+      "subscriptions": 104,
+      "growth_30d": 54.5,
+      "mrr_growth_30d": 54.5,
+      "revenue_growth_30d": 30.8,
+      "headline": "MRR $4,072，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $4,072（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $4,610、累计 $20,783、付费订阅 104 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +54.5%。⚠ 同期收入增速为 +30.8%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $112,000、倍数 2.60x（要价不等于收入）。⚠ 队列缓存值是 2026-12-19 采集时的快照（当时 $3,253），本次核对为 $4,072，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "本批里少数还在明显爬坡的单人订阅产品，切入无脸频道这个具体产量场景很准；挂牌价高但那是要价，不能当成绩。",
+    "what_it_does": "面向无脸频道（faceless channel）的 AI 视频生成 SaaS，由英国单人自举运营，给做自动化内容频道的创作者提供成片产出流程。",
+    "how_it_makes_money": "面向创作者的 SaaS 订阅，经 Stripe 直读 MRR $4,072；挂牌 $192,000 属于收购要价。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $4,072、104 户订阅、累计收入 $20,783，付费用户数与 MRR 同步",
+      "无脸频道是持续消耗视频素材的生意，订阅制与客户的内容产量天然匹配",
+      "近 30 天 MRR 增速 +54.5%，在本批候选里属于少数环比明显向上的订阅盘"
+    ],
+    "playbook": [
+      "服务「靠产量吃饭」的内容经营者，工具价值直接折算成他们每周能多发几条",
+      "单人自举先做窄场景（无脸频道）而不是通用视频生成，避开与大厂的正面竞争",
+      "监控 MRR 增速而非累计流水：本例 MRR +54.5% 与流水 +30.8% 并不一致"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $4,072、104 户订阅、累计 $20,783（2027-01-01 同步）",
+      "核实草稿纠正挂牌值：档案为 $192,000 / 3.5x，候选缓存 $112,000 / 2.60x 不成立"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "挂牌价 $112,000、倍数 2.60x",
+        "truth": "TrustMRR 档案实际挂牌价为 $192,000、收入倍数 3.5x（首次挂售 2026-12-18）",
+        "source": "https://trustmrr.com/startup/taletok.md"
+      },
+      {
+        "claim": "队列缓存值 $3,253（2026-12-19 采集）",
+        "truth": "本次核对快照为 $4,072（2027-01-01 同步），两者不同时点，以本次核对为准",
+        "source": "https://trustmrr.com/startup/taletok.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/taletok.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "taletok",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "无脸频道",
+      "AI视频",
+      "单人自举",
+      "MRR增长"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 45,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "online-jobs",
+    "name": "Online.jobs",
+    "name_en": "Online.jobs",
+    "origin": "",
+    "one_liner": "Online.jobs is a global remote hiring marketplace connecting businesses with remote talent worldwide. Post a job for free, review AI-ranked applicants and hire virtual assistants, customer support spe",
+    "category": "Recruiting & HR",
+    "industry": "招聘 / 远程用工",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 3584.0,
+      "last_30d_revenue": 3535.0,
+      "all_time": 13075.0,
+      "subscriptions": 66,
+      "growth_30d": 52.2,
+      "mrr_growth_30d": 52.2,
+      "revenue_growth_30d": 35.5,
+      "headline": "MRR $3,584，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $3,584（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $3,535、累计 $13,075、付费订阅 66 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +52.2%。⚠ 同期收入增速为 +35.5%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-16 采集时的快照（当时 $2,748），本次核对为 $3,584，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "订阅制"
+    ],
+    "replicability": {},
+    "verdict": "免费发帖 + 雇主订阅的远程招聘小盘，近期 MRR 爬升明显；但 66 户订阅离形成双边网络效应还有距离。",
+    "what_it_does": "全球远程招聘市场，雇主可免费发布职位，查看 AI 排序后的申请人，再按 $49 / $99 月费订阅筛选并雇用虚拟助理、客服等远程人才。",
+    "how_it_makes_money": "雇主侧 $49 / $99 月费订阅，经 Stripe 直读 MRR $3,584、66 户付费订阅。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $3,584、66 户订阅、累计收入 $13,075，付费来自雇主侧而非求职者",
+      "免费发帖降低入场门槛，付费放在「筛人与扩量」环节，符合招聘方先试后付的心理",
+      "近 30 天 MRR 增速 +52.2%，在本批订阅盘里属于环比向上的一类"
+    ],
+    "playbook": [
+      "双边市场先让需求侧免费进场，把付费点放在筛选、曝光或扩量这类价值可感知的动作上",
+      "用 AI 排序解决简历过载，但收费理由要落在「帮雇主省时间」而不是「用了 AI」",
+      "判断平台是否真在增长看雇主侧 MRR 与付费户数，别拿注册职位数当收入"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $3,584、66 户订阅、累计 $13,075（2027-01-01 同步）",
+      "缓存值 $2,748 为 2026-12-16 快照；本次 MRR 增速 +52.2% 与流水增速 +35.5% 不同口径"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/online-jobs.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "online-jobs",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "远程招聘",
+      "雇主付费",
+      "免费引流",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 0,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "loom-luxe",
+    "name": "Loom & Luxe",
+    "name_en": "Loom & Luxe",
+    "origin": "",
+    "one_liner": "Your go to place for luxury fragrances, watches, handbags and beauty care products",
+    "category": "电商",
+    "industry": "电商 / 奢侈品零售",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 3074.0,
+      "all_time": 10659.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": 217.0,
+      "headline": "近 30 天收入 $3,074，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "实测口径：近 30 天已验证收入 $3,074（非订阅制/买断制业务，MRR 恒 0，本条门面口径为近 30 天流水，含一次性与用量收入，别当经常性收入引用；TrustMRR 从支付网关 API 直读，2026-12-31 同步，Shopify (OAuth connection)）。近 30 天收入 $3,074、累计 $10,659、付费订阅 0 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 +217.0%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $1,815），本次核对为 $3,074，两者不同；本条以本次核对为准。",
+      "caliber": "last_30d"
+    },
+    "models": [],
+    "replicability": {},
+    "verdict": "普通买断制电商样本，证据可核对但暂时看不出可复制的产品壁垒；收录价值主要在于把「近 30 天流水 ≠ MRR」的口径边界钉清楚。",
+    "what_it_does": "美国 Shopify 买断制电商，经营奢侈香水、腕表、手袋与美妆护理产品，靠单品销售而非会员订阅产生收入。",
+    "how_it_makes_money": "单品买断销售，经 Shopify OAuth 直读；非订阅制，MRR 为 $0，门面数字取近 30 天已验证收入 $3,074。",
+    "why_it_works": [
+      "Shopify OAuth 直读近 30 天收入 $3,074、累计 $10,659，交易真实但没有经常性订阅",
+      "选品集中在高客单的奢侈品与美妆，靠商品周转而不是订阅续费赚钱",
+      "Shopify 的支付与订单数据可被直读核对，收入口径清晰、不靠卖家截图"
+    ],
+    "playbook": [
+      "买断制电商要以订单与滚动流水核对经营，不要硬套 SaaS 的 MRR 或年化框架",
+      "低基数下的高百分比增速意义有限，看绝对流水与累计额比看倍数更实在",
+      "用可直读的电商平台收款，保证台账里的数字能回到支付侧验证"
+    ],
+    "signals": [
+      "Shopify OAuth 直读近 30 天收入 $3,074、累计 $10,659（2026-12-31 同步，MRR 恒 0）",
+      "近 30 天收入增速 +217% 是低基数下的流水波动，与 MRR 增速 0.0% 不可混为一谈"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "把 $3,074 当作 MRR 或经常性收入引用",
+        "truth": "这是近 30 天已验证流水（买断制，MRR 恒 $0、订阅 0 户），含一次性收入，不能当经常性收入或年化",
+        "source": "https://trustmrr.com/startup/loom-luxe.md"
+      },
+      {
+        "claim": "用 +217% 的收入增速描述增长",
+        "truth": "该增速为近 30 天收入增速，与 MRR 增速（0.0%）背离，系一次性入账/退款所致；讲增长应使用 MRR 口径",
+        "source": "https://trustmrr.com/startup/loom-luxe.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Shopify OAuth 直读）",
+        "url": "https://trustmrr.com/startup/loom-luxe.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Loom & Luxe 官网",
+        "url": "https://loomluxeshop.com/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "loom-luxe",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "买断制电商",
+      "Shopify验证",
+      "非订阅制",
+      "低基数"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 35,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "wpfunnels-llc",
+    "name": "WPFunnels LLC",
+    "name_en": "WPFunnels LLC",
+    "origin": "美国",
+    "one_liner": "A visual WordPress funnel builder that helps marketers and digital creators generate leads and increase sales with conversion-optimized funnels, upsells, analytics, and automated email campaigns.",
+    "category": "营销工具",
+    "industry": "营销工具 / WordPress 生态",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 3004.0,
+      "all_time": 589897.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": -23.0,
+      "headline": "近 30 天收入 $3,004，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "实测口径：近 30 天已验证收入 $3,004（非订阅制/买断制业务，MRR 恒 0，本条门面口径为近 30 天流水，含一次性与用量收入，别当经常性收入引用；TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $3,004、累计 $589,897、付费订阅 0 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 -23.0%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $3,668），本次核对为 $3,004，两者不同；本条以本次核对为准。",
+      "caliber": "last_30d"
+    },
+    "models": [],
+    "replicability": {},
+    "verdict": "生态型买断插件的老牌样本，累计近六十万美元、当期仍在产生流水；但近 30 天收入回落且无经常性订阅，应按买断制口径评价。",
+    "what_it_does": "可视化 WordPress 漏斗构建插件，帮营销人员与数字创作者在自有站点里搭落地页、销售漏斗、追加销售、数据分析与自动化邮件流程。",
+    "how_it_makes_money": "WordPress 插件买断/用量收费，经 Stripe 直读；非订阅制，MRR 为 $0，门面数字取近 30 天已验证收入 $3,004。",
+    "why_it_works": [
+      "Stripe API 直读近 30 天收入 $3,004、累计收入 $589,897，累计量级说明它服务过大量 WordPress 站点",
+      "WordPress 存量巨大，插件形态直接复用用户已有站点与域名，不必迁移到 SaaS 平台",
+      "把漏斗、upsell 与邮件串在站点内部，比把流量导去第三方工具少一层流失"
+    ],
+    "playbook": [
+      "寄生在已有大生态（WordPress）里做插件，能省掉获客与建站迁移两笔最大成本",
+      "买断制产品要把累计收入与当期流水分开陈述，累计高不代表当下还在增长",
+      "插件生态里维护多模块（漏斗、upsell、邮件）能提高单站点价值，但要注意版本兼容成本"
+    ],
+    "signals": [
+      "Stripe API 直读近 30 天收入 $3,004、累计 $589,897（2027-01-01 同步，MRR 恒 0）",
+      "非订阅制买断/用量收费，付费订阅 0 户；近 30 天收入增速 -23.0%"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "把 $3,004 当 MRR 或经常性收入引用",
+        "truth": "该生意非订阅制，MRR 恒为 $0，$3,004 是近 30 天已验证流水（含一次性/用量收入），不能当经常性收入",
+        "source": "https://trustmrr.com/startup/wpfunnels-llc.md"
+      },
+      {
+        "claim": "用 $3,004 × 12 估算年收入",
+        "truth": "近 30 天流水是滚动快照且含一次性收入，不能年化；累计收入 $589,897 是跨年累计，两者口径不同，不可互相折算",
+        "source": "https://trustmrr.com/startup/wpfunnels-llc.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开营收档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/wpfunnels-llc.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "WPFunnels 官网",
+        "url": "https://getwpfunnels.com/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "wpfunnels-llc",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "WordPress插件",
+      "买断制",
+      "漏斗构建",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 15,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "bot-for-digital-solutions-limited",
+    "name": "BOT FOR DIGITAL SOLUTIONS LIMITED",
+    "name_en": "BOT FOR DIGITAL SOLUTIONS LIMITED",
+    "origin": "英国",
+    "one_liner": "Let's Bot is a company specialized in providing innovative chatbot solutions for companies. We help businesses unify communication channels and improve customer experience using powerful and reliable APIs, including the WhatsApp Chatbot and",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 企业沟通",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 2677.0,
+      "all_time": 67674.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": 131.0,
+      "headline": "近 30 天收入 $2,677，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "实测口径：近 30 天已验证收入 $2,677（非订阅制/买断制业务，MRR 恒 0，本条门面口径为近 30 天流水，含一次性与用量收入，别当经常性收入引用；TrustMRR 从支付网关 API 直读，2026-05-27 同步，Stripe (API key)）。近 30 天收入 $2,677、累计 $67,674、付费订阅 0 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 +131.0%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。队列缓存值与本次核对一致（均 $2,677）；数据是截至 2026-05-27 的支付侧缓存快照，不是实时值。",
+      "caliber": "last_30d"
+    },
+    "models": [
+      "订阅制"
+    ],
+    "replicability": {},
+    "verdict": "通道型 B2B 服务样本，产品定位清楚；但支付侧快照停在 2026-05-27 且无经常性订阅，解读时必须带上时点与口径两重限定。",
+    "what_it_does": "英国注册的 LetsBot，为企业提供 WhatsApp 商务 API 与 AI 聊天机器人，把多通道客户沟通、AI 代理与 CRM/ERP 对接打包，主要面向中东及全球企业客户。",
+    "how_it_makes_money": "面向企业的 WhatsApp API 与聊天机器人服务，按用量与一次性入账收费；近 30 天已验证收入 $2,677，MRR 为 $0。",
+    "why_it_works": [
+      "Stripe API 直读近 30 天收入 $2,677、累计 $67,674，说明企业确实在为 WhatsApp 自动化通道付钱",
+      "WhatsApp 是中东与拉美大量企业的主力客服通道，切入口比再做一个通用聊天机器人更具体",
+      "把沟通渠道与后台 CRM/ERP 连起来，客户一旦接通就不只是买一个机器人"
+    ],
+    "playbook": [
+      "做企业沟通自动化时，优先绑定客户已经在用的消息通道，而不是要求他们换平台",
+      "官网写了月费套餐不等于支付侧产生了订阅收入，口径要以支付网关直读为准",
+      "遇到陈旧快照要明确标出同步日期，不能把几个月前的流水当当下经营状况"
+    ],
+    "signals": [
+      "Stripe 直读近 30 天收入 $2,677、累计 $67,674（截至 2026-05-27 的缓存快照，非实时值）",
+      "核实草稿纠正候选 models 字段：支付侧 MRR $0.00、活跃订阅 0 户，实际应按非订阅制口径看"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "候选资料 models 字段标注为「订阅制」",
+        "truth": "实际为非订阅制业务：TrustMRR 档案显示当前 MRR 为 $0.00、活跃订阅 0 户，近 30 天收入 $2,677 为一次性/用量收入，不应归类为订阅制。官网虽列出月费套餐（480/670/1000 SAR），但支付侧未产生经常性订阅收入。",
+        "source": "https://trustmrr.com/startup/bot-for-digital-solutions-limited.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/bot-for-digital-solutions-limited.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "LetsBot 官网",
+        "url": "https://letsbot.net/ar/home.html",
+        "kind": "official"
+      }
+    ],
+    "published_from": "bot-for-digital-solutions-limited",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "WhatsApp API",
+      "企业客服",
+      "非订阅制",
+      "陈旧快照"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 35,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "afrovibrations",
+    "name": "AfroVibrations",
+    "name_en": "AfroVibrations",
+    "origin": "德国",
+    "one_liner": "Parties and entertainment service in Germany for African in Diaspora",
+    "category": "Entertainment",
+    "industry": "娱乐 / 线下社区活动",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 2436.0,
+      "all_time": 41317.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": 86.8,
+      "headline": "近 30 天收入 $2,436，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "实测口径：近 30 天已验证收入 $2,436（非订阅制/买断制业务，MRR 恒 0，本条门面口径为近 30 天流水，含一次性与用量收入，别当经常性收入引用；TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $2,436、累计 $41,317、付费订阅 0 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 +86.8%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-19 采集时的快照（当时 $3,291），本次核对为 $2,436，两者不同；本条以本次核对为准。",
+      "caliber": "last_30d"
+    },
+    "models": [],
+    "replicability": {},
+    "verdict": "文化社群线下服务的真实样本，但它是按次流水而非经常性订阅，拿它对比 SaaS 的 MRR 会得出完全错误的量级判断。",
+    "what_it_does": "在德国科隆为非洲侨民社区组织音乐派对与娱乐活动，靠售票与活动消费变现，由创始人 Babajide 运营，属于线下社区活动服务而非软件订阅。",
+    "how_it_makes_money": "按次售卖派对与活动入场，经 Stripe 直读；非订阅制，MRR 恒 0，门面数字只能取近 30 天已验证收入 $2,436。",
+    "why_it_works": [
+      "Stripe API 直读近 30 天收入 $2,436、累计收入 $41,317，证明线下文化社群有真实、持续的付费活动需求",
+      "服务的是具体城市里的具体人群，活动口碑与熟客复购比线上投放更管用",
+      "支付侧直读把每场活动的流水记清楚，收入口径虽非订阅，但可核对性不打折"
+    ],
+    "playbook": [
+      "先在一个城市里把同文化人群聚起来，用高频可复购的线下活动验证付费，再谈规模化",
+      "买断与按次消费的生意要单独标注「近 30 天流水」口径，绝不折算成 MRR 或年化",
+      "把每场活动的报名与收款都走可核对的支付渠道，别让现金流水变成一笔糊涂账"
+    ],
+    "signals": [
+      "Stripe API 直读近 30 天收入 $2,436、累计 $41,317（2027-01-01 同步，MRR 恒 0）",
+      "非订阅制，付费订阅 0 户；近 30 天收入增速 +86.8% 不能套用 MRR 口径解读"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/afrovibrations.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "afrovibrations",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "线下活动",
+      "社区生意",
+      "非订阅制",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 0,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "elyx-ai",
+    "name": "Elyx AI",
+    "name_en": "Elyx AI",
+    "origin": "法国",
+    "one_liner": "Elyx is a B2B SaaS Excel add-in powered by an autonomous AI agent. It helps finance professionals — CFOs, controllers, financial analysts — at French mid-market companies automate spreadsheet workflows through natural language.",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 财务办公",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 2096.0,
+      "last_30d_revenue": 552.0,
+      "all_time": 76100.0,
+      "subscriptions": 120,
+      "growth_30d": -12.6,
+      "mrr_growth_30d": -12.6,
+      "revenue_growth_30d": -25.1,
+      "headline": "MRR $2,096，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $2,096（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $552、累计 $76,100、付费订阅 120 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -12.6%。⚠ 同期收入增速为 -25.1%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $79,000、倍数 1.10x（要价不等于收入）。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $2,706），本次核对为 $2,096，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "「AI agent 进 Excel」的务实形态，入口选得准；近 30 天 MRR 回落，说明付费获取与续费仍需打磨。",
+    "what_it_does": "面向法国中型企业财务人员的 Excel 插件，用自主 AI agent 通过自然语言完成公式编写、数据清洗、透视表与图表，让 CFO、财务主管和分析师不必离开表格。",
+    "how_it_makes_money": "€12 / €29 月费订阅，经 Stripe 计费；挂牌价 $79,000 是要价，不是收入。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $2,096、120 户订阅、累计收入 $76,100，验证了财务人员愿意为表格自动化付费",
+      "Excel 是财务工作的底座，把 agent 装进既有文件比让用户迁移到新平台阻力小得多",
+      "€12 / €29 的月费档位落在企业个人可自购区间，绕开长采购流程"
+    ],
+    "playbook": [
+      "别要求用户换工具：把 AI 能力做成现有软件里的插件，复用用户已有文件与操作习惯",
+      "定价压在个人报销或直接刷卡就能过的区间，先跑通自下而上的付费",
+      "近 30 天流水与 MRR 背离时，以支付侧直读的 MRR 判断经常性收入，别混用两个口径"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $2,096、120 户订阅、累计收入 $76,100（2027-01-01 同步）",
+      "近 30 天收入 $552 与 MRR $2,096 属不同口径，不能把二者当矛盾或互相折算"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "挂牌价 $79,000 可视为收入或估值依据",
+        "truth": "$79,000 是卖家在 TrustMRR 上的要价（asking price），不是收入；档案中收入倍数为 11.9x，要价不等于实际成交或收入。",
+        "source": "https://trustmrr.com/startup/elyx-ai.md"
+      },
+      {
+        "claim": "近 30 天收入 $552 与 MRR $2,096 矛盾，说明数据有误",
+        "truth": "两者口径不同：$552 是近 30 天实际流水（含一次性入账、退款等），$2,096 是经常性月收入（MRR）。档案明确标注近 30 天收入增速 -25.1% 与 MRR 增速 -12.6% 不一致，属正常背离。",
+        "source": "https://trustmrr.com/startup/elyx-ai.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/elyx-ai.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Elyx AI 官网",
+        "url": "https://getelyxai.com/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "elyx-ai",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "Excel插件",
+      "AI Agent",
+      "B2B财务",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 55,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "reachfast-ai",
+    "name": "Reachfast.ai",
+    "name_en": "Reachfast.ai",
+    "origin": "美国",
+    "one_liner": "Find professional phone numbers/emails of 385 Million+ Professionals just by using their linkedin urls. We're a b2b data provider",
+    "category": "AI 工具",
+    "industry": "B2B 数据 / 销售工具",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 2020.0,
+      "last_30d_revenue": 786.0,
+      "all_time": 30989.0,
+      "subscriptions": 12,
+      "growth_30d": 3.1,
+      "mrr_growth_30d": 3.1,
+      "revenue_growth_30d": -70.3,
+      "headline": "MRR $2,020，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $2,020（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $786、累计 $30,989、付费订阅 12 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +3.1%。⚠ 同期收入增速为 -70.3%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。队列缓存值与本次核对一致（均 $2,020）；数据是截至 2027-01-01 的支付侧缓存快照，不是实时值。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "订阅制"
+    ],
+    "replicability": {},
+    "verdict": "输入极简、客单分档清楚的 B2B 数据工具；12 户订阅说明客户集中度高，稳定性取决于这几家的续费。",
+    "what_it_does": "美国 B2B 数据服务商，只需输入 LinkedIn 个人主页链接，就能查出三亿八千五百万以上职业人士的电话与邮箱，按 $29.99–$259.99/月订阅售卖线索数据。",
+    "how_it_makes_money": "$29.99–$259.99/月订阅制，经 Stripe 直读 MRR $2,020；累计 $30,989 是 lifetime 口径，不可与 MRR 折算。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $2,020、12 户订阅、累计收入 $30,989，高价位档位对应少量企业客户",
+      "把 LinkedIn URL 直接当查询键，输入简单、结果即时，省掉销售团队人工翻找联系方式的时间",
+      "线索数据是销售流程的上游刚需，客户只要还在做外联就会持续用"
+    ],
+    "playbook": [
+      "把查询输入压缩到用户手里现成的唯一标识（如主页链接），比让他们填一堆字段更容易转化",
+      "按数据量或查次分档定价，让小团队与重度销售各取所需",
+      "高客单、少客户的订阅盘要看 MRR 与户数一起判断，单次流水波动会非常剧烈"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $2,020、12 户订阅、近 30 天收入 $786、累计 $30,989（2027-01-01 同步）",
+      "近 30 天 MRR 增速 +3.1%，而流水增速 -70.3%；门面数字为 MRR，不可与流水互算"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "把近 30 天收入 $786 或累计 $30,989 当作当期经常性收入/年化收入",
+        "truth": "门面数字是 MRR $2,020（Stripe API 直读）；近 30 天 $786 是滚动流水（含一次性入账/退款，增速 -70.3%），累计 $30,989 是 lifetime，三者口径不同，不可互相折算或当年化。",
+        "source": "https://trustmrr.com/startup/briahsoft-technologies-llc.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/briahsoft-technologies-llc.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "reachfast-ai",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "B2B数据",
+      "销售线索",
+      "高客单",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 15,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "bteacher",
+    "name": "Bteacher",
+    "name_en": "Bteacher",
+    "origin": "",
+    "one_liner": "¿Buscas trabajo como profesor o maestro? Envía tu currículum a colegios de toda España con Bteacher. Encontrar trabajo como profesor. Enviar CV a colegios. Enviar curriculum a colegios para ser maestro. Colaboramos con más de 10.000 colegio",
+    "category": "垂直行业 SaaS",
+    "industry": "垂直行业 SaaS / 教育求职",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "last_30d",
+    "metrics": {
+      "mrr": 0.0,
+      "last_30d_revenue": 1712.0,
+      "all_time": 199701.0,
+      "subscriptions": 0,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": -20.1,
+      "headline": "近 30 天收入 $1,712，TrustMRR 核对（非订阅制，MRR 恒 0）",
+      "metric_note": "实测口径：近 30 天已验证收入 $1,712（非订阅制/买断制业务，MRR 恒 0，本条门面口径为近 30 天流水，含一次性与用量收入，别当经常性收入引用；TrustMRR 从支付网关 API 直读，2026-12-31 同步，Shopify (OAuth connection)）。近 30 天收入 $1,712、累计 $199,701、付费订阅 0 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 -20.1%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-19 采集时的快照（当时 $2,885），本次核对为 $1,712，两者不同；本条以本次核对为准。",
+      "caliber": "last_30d"
+    },
+    "models": [],
+    "replicability": {},
+    "verdict": "典型的买断制效率工具，累计近二十万美元、单人可运转；近 30 天流水回落，说明季节性与一次性变现的问题都要如实交代。",
+    "what_it_does": "西班牙单人自举的教师求职工具：教师按自治区 €20 或全国 €99 一次性付费，把简历批量投递给平台对接的一万多所私立与公立补助学校。",
+    "how_it_makes_money": "€20/自治区或 €99/全国的一次性投递收费，经 Shopify OAuth 直读；非订阅制，MRR 为 $0，门面数字取近 30 天收入 $1,712。",
+    "why_it_works": [
+      "Shopify OAuth 直读近 30 天收入 $1,712、累计收入 $199,701，累计量级证明这个一次性投递需求长期成立",
+      "求职教师面对的是分散在各地的学校名单，手工逐一投递耗时极长，一次买断的性价比很清楚",
+      "按自治区与全国分层定价，让只想在本地找工作的老师不必为全国覆盖付钱"
+    ],
+    "playbook": [
+      "把「名单收集 + 重复投递」这种纯体力活做成一次性付费工具，用户算得清省下的时间",
+      "按地理范围或覆盖量分档定价，比统一高价更容易转化预算有限的个人用户",
+      "买断制业务千万不要把近 30 天流水乘 12，累计收入与当期流水也要分开陈述"
+    ],
+    "signals": [
+      "Shopify OAuth 直读近 30 天收入 $1,712、累计 $199,701（2026-12-31 同步，MRR 恒 0）",
+      "核实草稿指出缓存值 $2,885 为 2026-12-19 快照，近 30 天收入增速 -20.1%"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "把 $1,712 当作 MRR 或经常性收入引用",
+        "truth": "该业务非订阅制，MRR 恒为 $0、活跃订阅 0 户；$1,712 是近 30 天已验证流水（含一次性/用量收入），不是经常性收入，不能按月×12 年化。",
+        "source": "https://trustmrr.com/startup/bteacher.md"
+      },
+      {
+        "claim": "用早期缓存值 $2,885 作为当前收入",
+        "truth": "该值为 2026-12-19 采集时的快照，本次核对（2026-12-31 同步）为 $1,712，且近 30 天收入增速为 -20.1%，应以本次核对为准并标注时点。",
+        "source": "https://trustmrr.com/startup/bteacher.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Shopify OAuth 直读）",
+        "url": "https://trustmrr.com/startup/bteacher.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Bteacher 官网",
+        "url": "https://bteacher.es/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "bteacher",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "买断制",
+      "教师求职",
+      "单人自举",
+      "Shopify验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 80,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "deal-run",
+    "name": "Deal Run",
+    "name_en": "Deal Run",
+    "origin": "美国",
+    "one_liner": "Deal Run is a deal analysis and selling app for real estate wholesalers. Drop in an address and it runs the numbers: sold comps, an AI repair estimate from photos and a max offer. Then it helps sell t",
+    "category": "垂直行业 SaaS",
+    "industry": "垂直行业 SaaS / 房地产",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 1474.0,
+      "last_30d_revenue": 1395.0,
+      "all_time": 14815.0,
+      "subscriptions": 20,
+      "growth_30d": -21.2,
+      "mrr_growth_30d": -21.2,
+      "revenue_growth_30d": -16.0,
+      "headline": "MRR $1,474，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $1,474（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $1,395、累计 $14,815、付费订阅 20 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 -21.2%。⚠ 同期收入增速为 -16.0%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $50,000、倍数 2.36x（要价不等于收入）。⚠ 队列缓存值是 2026-12-15 采集时的快照（当时 $1,829），本次核对为 $1,474，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "垂直行业里「算价 + 转售」 chained 起来的小工具样本，付费意愿真实，但 20 户订阅的规模仍处在早期验证阶段。",
+    "what_it_does": "给美国房产批发商用的 deal 分析与转售工具：输入地址就跑出成交可比价、基于照片的 AI 维修估价与最高出价，再帮用户找本地现金买家并群发邮件。",
+    "how_it_makes_money": "面向房产批发商的 SaaS 订阅；核实口径为 Stripe 直读 MRR $1,474，档案挂牌 $30,000 属于收购要价。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $1,474、20 户付费订阅、累计收入 $14,815，单客价值与垂直度都高于泛工具",
+      "房产批发商每一笔 deal 都要算可比价和维修成本，这是重复发生且直接影响利润的环节",
+      "从算价到找买家、发邮件都在一个流程里，工具省的是整条作业链而不是某一个按钮"
+    ],
+    "playbook": [
+      "挑一个「每单都赚得到钱、但每单都要重复算」的线下行业环节，先把计算做成输入即出结果",
+      "把下游动作（找买家、发邮件）接进同一产品，让工具从计算器变成作业系统",
+      "不要拿挂牌要价当收入证明；对外只引用支付侧直读的 MRR 与订阅户数"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $1,474、20 户订阅、累计 $14,815（2027-01-01 同步）",
+      "核实草稿纠正挂牌信息：档案为 $30,000 / 1.8x，候选缓存 $50,000 / 2.36x 不成立"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "挂牌价 $50,000、倍数 2.36x",
+        "truth": "TrustMRR 档案 Acquisition 部分显示 Asking price $30,000、Revenue multiple 1.8x，与候选资料中的 $50,000 / 2.36x 不一致，以 TrustMRR 档案为准。",
+        "source": "https://trustmrr.com/startup/dealrun.md"
+      },
+      {
+        "claim": "近 30 天收入增速 -16.0% 与 MRR 增速 -21.2% 相同",
+        "truth": "两者口径不同：近 30 天收入含一次性入账/退款，MRR 为经常性收入，增速背离属正常，讲增长应使用 MRR 口径。",
+        "source": "https://trustmrr.com/startup/dealrun.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/dealrun.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Deal Run 官网",
+        "url": "https://dealrun.ai",
+        "kind": "official"
+      }
+    ],
+    "published_from": "deal-run",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "垂直SaaS",
+      "房产批发",
+      "单人自举",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 95,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "saasunlock",
+    "name": "SaasUnlock",
+    "name_en": "SaasUnlock",
+    "origin": "法国",
+    "one_liner": "SaaSUnlock helps French-speaking beginners launch their first SaaS. A 22-question quiz matches each user with 3 ideas from a curated bank, then unlocks a ready-to-paste prompt that has Claude write th",
+    "category": "垂直行业 SaaS",
+    "industry": "教育 / 创业工具",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 734.0,
+      "last_30d_revenue": 997.0,
+      "all_time": 3405.0,
+      "subscriptions": 38,
+      "growth_30d": 9.6,
+      "mrr_growth_30d": 9.6,
+      "revenue_growth_30d": -52.4,
+      "headline": "MRR $734，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $734（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Whop (API key)）。近 30 天收入 $997、累计 $3,405、付费订阅 38 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +9.6%。⚠ 同期收入增速为 -52.4%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $12,000、倍数 0.81x（要价不等于收入）。⚠ 队列缓存值是 2026-12-19 采集时的快照（当时 $776），本次核对为 $734，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "面向新手的轻量启动包，产品逻辑清楚、单人可复用；当前体量仍小，价值在于选卡点与交付形式。",
+    "what_it_does": "帮法语初学者启动第一个 SaaS：22 题问卷匹配 3 个精选点子，再解锁一段让 Claude 生成 Next.js、Supabase、Stripe 整站代码的提示词与 30 天上线计划。",
+    "how_it_makes_money": "通过 Whop 收取订阅费，核实口径 MRR $734；挂牌 $12,000 为收购要价。",
+    "why_it_works": [
+      "Whop API 直读 MRR $734、38 户订阅、累计收入 $3,405，验证了「点子 + 提示词 + 计划」这种轻交付有人付钱",
+      "目标用户是第一次做 SaaS 的人，卡点不是写代码而是不知道做什么、从哪开始，产品正好打在这个卡点上",
+      "单人 bootstrapped，交付物是标准化问卷与提示词，边际成本接近零"
+    ],
+    "playbook": [
+      "把「不知道从哪开始」拆成可交互的问卷，输出具体选项而不是励志建议，用户才愿意付费",
+      "交付生成代码用的提示词与上线节奏表，让新手在一天内看到可运行的东西",
+      "用 Whop 这类轻量平台先收订阅费，别一开始就自建支付与后台"
+    ],
+    "signals": [
+      "Whop 支付侧直读 MRR $734、38 户订阅、累计收入 $3,405（2027-01-01 同步）",
+      "近 30 天 MRR 增速 +9.6%，流水增速 -52.4%，两者背离，判断趋势须用 MRR 口径"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "近 30 天收入增速 -52.4% 与 MRR 增速 +9.6% 不一致，若直接引用收入增速会误判增长",
+        "truth": "两者背离由一次性入账/退款造成，讲增长必须用 MRR 口径（+9.6%），不能用近 30 天收入增速",
+        "source": "https://trustmrr.com/startup/saasunlock.md"
+      },
+      {
+        "claim": "挂牌价 $12,000 可被当作收入或估值依据",
+        "truth": "$12,000 是要价，对应收入倍数约 1.0x，要价不等于收入，不能当收入口径引用",
+        "source": "https://trustmrr.com/startup/saasunlock.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（支付网关 API 直读）",
+        "url": "https://trustmrr.com/startup/saasunlock.md",
+        "kind": "stripe"
+      }
+    ],
+    "published_from": "saasunlock",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "SaaS启动包",
+      "提示词交付",
+      "单人自举",
+      "Whop验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（stripe），按默认政策进精品池",
+    "quality_score": 60,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "corevia",
+    "name": "corevia",
+    "name_en": "corevia",
+    "origin": "",
+    "one_liner": "Corevia is a SaaS development company building affordable, high-performance software for global users. We create streamlined, cost-effective alternatives to expensive enterprise tools—helping founders",
+    "category": "AI 工具",
+    "industry": "AI 工具 / 社媒自动化",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 415.0,
+      "last_30d_revenue": 656.0,
+      "all_time": 3366.0,
+      "subscriptions": 83,
+      "growth_30d": 0.0,
+      "mrr_growth_30d": 0.0,
+      "revenue_growth_30d": -8.1,
+      "headline": "MRR $415，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $415（TrustMRR 从支付网关 API 直读，2027-01-01 同步，razorpay (API key)）。近 30 天收入 $656、累计 $3,366、付费订阅 83 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +0.0%。⚠ 同期收入增速为 -8.1%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。⚠ 队列缓存值是 2026-12-17 采集时的快照（当时 $434），本次核对为 $415，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "订阅制"
+    ],
+    "replicability": {},
+    "verdict": "「产品工作室多线并行」的形态样本，不是单一爆款案例；当前 MRR 横盘，适合看组织方式而不是看规模。",
+    "what_it_does": "印度一家 2–5 人的 bootstrapped 产品工作室，同时运营 Repli、TierPing、DM Kite、Samvadify 等五个在跑的社媒与 WhatsApp 自动化 SaaS，用轻量产品替代昂贵企业工具。",
+    "how_it_makes_money": "多个社媒/WhatsApp 自动化 SaaS 的订阅费，经 Razorpay API 直读 MRR $415；五款产品合计 83 户订阅。",
+    "why_it_works": [
+      "Razorpay API 直读 MRR $415、83 户活跃订阅、累计收入 $3,366，五款产品合计仍是早期体量",
+      "小团队用多个低价 SaaS 并行试错，比把全部资源押在单一产品上更适合低成本验证",
+      "社媒与 WhatsApp 自动化在印度中小企业里需求密集，本地支付渠道 razorpay 降低了收款门槛"
+    ],
+    "playbook": [
+      "小团队可以同时维护几条更窄的产品线，用真实付费订阅筛出值得加码的那一条",
+      "选本地企业已经在用的支付网关收款，减少跨境收款与结算摩擦",
+      "多条产品线合计看 MRR 时更要按支付侧统一口径，别把一次性流水混进来"
+    ],
+    "signals": [
+      "Razorpay API 直读 MRR $415、83 户订阅、近 30 天收入 $656、累计 $3,366（2027-01-01 同步）",
+      "近 30 天 MRR 增速 0.0%，而流水增速 -8.1%，两者口径不同"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "近 30 天收入 $656 可代表经常性收入或用于判断增长",
+        "truth": "近 30 天收入 $656 是滚动 30 天流水快照，含一次性入账与退款，与 MRR $415 口径不同；同期收入增速 -8.1% 与 MRR 增速 0.0% 背离，讲增长必须用 MRR 口径。",
+        "source": "https://trustmrr.com/startup/razorpay-business-36.md"
+      },
+      {
+        "claim": "队列缓存值 $434 为当前 MRR",
+        "truth": "$434 是 2026-12-17 采集时的快照，本次核对（2027-01-01 同步）为 $415，以本次核对为准。",
+        "source": "https://trustmrr.com/startup/razorpay-business-36.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（razorpay API 直读）",
+        "url": "https://trustmrr.com/startup/razorpay-business-36.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Corevia 官网",
+        "url": "https://corevia.in/",
+        "kind": "official"
+      }
+    ],
+    "published_from": "corevia",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "产品工作室",
+      "多线并行",
+      "小团队",
+      "Razorpay验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 55,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
+  },
+  {
+    "id": "maybole-ai",
+    "name": "Maybole.ai",
+    "name_en": "Maybole.ai",
+    "origin": "美国",
+    "one_liner": "Maybole helps students find professionals at target firms, get verified work emails, and draft personalized outreach for internships and full-time roles.",
+    "category": "垂直行业 SaaS",
+    "industry": "垂直行业 SaaS / 求职",
+    "status": "curated",
+    "verification": "stripe",
+    "caliber": "mrr",
+    "metrics": {
+      "mrr": 538.0,
+      "last_30d_revenue": 354.0,
+      "all_time": 1183.0,
+      "subscriptions": 28,
+      "growth_30d": 55.1,
+      "mrr_growth_30d": 55.1,
+      "revenue_growth_30d": -2.9,
+      "headline": "MRR $538，TrustMRR 核对",
+      "metric_note": "实测口径：MRR $538（TrustMRR 从支付网关 API 直读，2027-01-01 同步，Stripe (API key)）。近 30 天收入 $354、累计 $1,183、付费订阅 28 户。月度时间线不足两个月，不给环比结论。近 30 天 MRR 增速 +55.1%。⚠ 同期收入增速为 -2.9%，与 MRR 增速不一致（一次性入账/退款等会造成背离）—— 讲增长必须用 MRR 口径。挂牌 $8,000、倍数 1.36x（要价不等于收入）。⚠ 队列缓存值是 2026-12-19 采集时的快照（当时 $816），本次核对为 $538，两者不同；本条以本次核对为准。",
+      "caliber": "mrr"
+    },
+    "models": [
+      "交易市场"
+    ],
+    "replicability": {},
+    "verdict": "还在很早期的定向求职小工具，MRR 增速为正但绝对额不大；作为「单人验证细分需求」的过程样本比作为成熟案例更合适。",
+    "what_it_does": "帮学生找目标公司里的专业人士，取得可验证的工作邮箱，并起草针对具体岗位与背景的外联邮件，把求职从海投变成定向联系。",
+    "how_it_makes_money": "订阅制收费，经 Stripe 直读 MRR $538；档案挂牌 $8,000 为收购要价，不是收入。",
+    "why_it_works": [
+      "Stripe API 直读 MRR $538、28 户订阅、累计收入 $1,183，体量虽小但已有真实付费转化",
+      "求职窗口期短、结果价值高，学生愿意为「找到对的人 + 写对第一封信」付一笔订阅费",
+      "单人 bootstrapped 的轻产品，不需要自建招聘数据库也能靠数据与提示词串起流程"
+    ],
+    "playbook": [
+      "把求职这种高焦虑场景拆成「找对人、拿到联系方式、写第一封信」三段，逐段替用户省时间",
+      "起步阶段用低固定成本的单人产品验证付费，不必先铺团队和渠道",
+      "早期 MRR 波动大，只以支付侧直读的当期 MRR 为准，别把一次性流水当趋势"
+    ],
+    "signals": [
+      "Stripe 直读 MRR $538、28 户订阅、近 30 天收入 $354、累计 $1,183（2027-01-01 同步）",
+      "近 30 天 MRR 增速 +55.1%，而近 30 天流水增速 -2.9%，两者口径不同"
+    ],
+    "founder": "",
+    "traffic_sources": [],
+    "corrections": [
+      {
+        "claim": "挂牌价 $8,000、收入倍数 1.36x",
+        "truth": "TrustMRR 档案实际挂牌价为 $8,000、收入倍数 1.9x（首次挂牌 2026-12-19）；1.36x 为早期缓存快照值，本次核对以 1.9x 为准。",
+        "source": "https://trustmrr.com/startup/maybole-ai.md"
+      },
+      {
+        "claim": "近 30 天收入增速与 MRR 增速一致",
+        "truth": "近 30 天收入增速为 -2.9%，而 MRR 增速为 +55.1%，两者背离（一次性入账/退款所致），讲增长必须用 MRR 口径。",
+        "source": "https://trustmrr.com/startup/maybole-ai.md"
+      }
+    ],
+    "sources": [
+      {
+        "label": "TrustMRR 公开档案（Stripe API 直读）",
+        "url": "https://trustmrr.com/startup/maybole-ai.md",
+        "kind": "stripe"
+      },
+      {
+        "label": "Maybole 官网",
+        "url": "https://maybole.ai",
+        "kind": "official"
+      }
+    ],
+    "published_from": "maybole-ai",
+    "verified_at": "2027-01-01",
+    "updated_at": "2027-01-01",
+    "tags": [
+      "求职外联",
+      "早期验证",
+      "单人自举",
+      "Stripe验证"
+    ],
+    "tier": "premium",
+    "tier_reason": "有一手来源（official/stripe），按默认政策进精品池",
+    "quality_score": 80,
+    "needs_review": false,
+    "human_read": false,
+    "human_read_at": ""
   }
 ]

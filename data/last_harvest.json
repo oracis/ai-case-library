@@ -1,77 +1,77 @@
 {
-  "ran_at": "2026-12-31 07:35:29",
-  "added": 54,
+  "ran_at": "2027-01-01 07:48:05",
+  "added": 59,
   "by_source": {
-    "hn": 42,
-    "trustmrr": 12
+    "hn": 48,
+    "trustmrr": 11
   },
   "inbox_total": 400,
-  "archived_this_run": 54,
-  "archive_total": 4674,
+  "archived_this_run": 59,
+  "archive_total": 4733,
   "top": [
     {
-      "name": "PolyPick",
-      "headline": "MRR $11,214，TrustMRR 第 1198 名",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/polypick"
-    },
-    {
-      "name": "BeatMotion",
-      "headline": "近 30 天收入 $397",
-      "heat": 0,
-      "category": "AI 工具",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/beatmotion"
-    },
-    {
-      "name": "Reimagine",
-      "headline": "近 30 天收入 $1,281",
-      "heat": 0,
-      "category": "移动应用",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/reimagine"
-    },
-    {
-      "name": "IndieTools",
-      "headline": "近 30 天收入 $127",
+      "name": "TRACKLY LLC",
+      "headline": "近 30 天收入 $186,635",
       "heat": 0,
       "category": "营销工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/indietools"
+      "url": "https://trustmrr.com/startup/trackly-llc"
     },
     {
-      "name": "Bible Saga",
-      "headline": "近 30 天收入 $4,520",
+      "name": "so-me.studio",
+      "headline": "近 30 天收入 $1,722",
+      "heat": 0,
+      "category": "AI 工具",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/so-me-studio"
+    },
+    {
+      "name": "Krilliard",
+      "headline": "近 30 天收入 $2,231",
+      "heat": 0,
+      "category": "Games",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/stealth-company-137"
+    },
+    {
+      "name": "HorseWhale",
+      "headline": "近 30 天收入 $159",
       "heat": 0,
       "category": "垂直行业 SaaS",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/bible-saga"
+      "url": "https://trustmrr.com/startup/horsewhale"
     },
     {
-      "name": "SUPERSTORE SEVEN TECHNOLOGY SOL LLP",
-      "headline": "近 30 天收入 $3,601",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/superstore-seven-technology-sol-llp"
-    },
-    {
-      "name": "Prestige UI",
-      "headline": "近 30 天收入 $461",
-      "heat": 0,
-      "category": "创作者经济",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/prestige-ui"
-    },
-    {
-      "name": "EITC cliff calculator",
+      "name": "AgentHire",
       "headline": "未获取",
       "heat": 1,
       "category": "未分类",
       "source": "hn",
-      "url": "https://abacvia.com/calculators/eitc-cliff-calculator"
+      "url": "https://agenthire.cc"
+    },
+    {
+      "name": "Lunal",
+      "headline": "近 30 天收入 $179",
+      "heat": 0,
+      "category": "未分类",
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/lunal"
+    },
+    {
+      "name": "PhotoBomb3D",
+      "headline": "未获取",
+      "heat": 18,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://henrygetz.github.io/PhotoBomb3D/"
+    },
+    {
+      "name": "Convert raster images to editable SVGs in the browser – VectorRabbit",
+      "headline": "未获取",
+      "heat": 12,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://off-by-some.github.io/VectorRabbit/"
     }
   ]
 }

@@ -404,5 +404,11 @@
     "title": "Xonotic，DarkPlaces 驱动的开源 FPS",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/173336901",
     "ts": "2026-12-31 11:31:21"
+  },
+  "stealth-rdp": {
+    "article_id": null,
+    "title": "Windows/Linux 双系统 VPS 托管：从镜像到远程访问要过哪几道工程关（Stealth RDP）",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/173374184",
+    "ts": "2027-01-01 12:41:13"
   }
 }

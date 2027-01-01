@@ -1141,42 +1141,6 @@
     "human_read_at": "",
     "updated_at": "2026-10-26 21:56"
   },
-  "heyron": {
-    "gates": [
-      "still_alive",
-      "is_business"
-    ],
-    "gates_denied": [],
-    "musts": [
-      "caliber_consistent"
-    ],
-    "bonus": [],
-    "caliber": "mrr",
-    "caliber_reason": "2026-11-05 回源 TrustMRR 官方 .md：Current MRR $17,508、Last 30 days $17,390、All-time $311,655 与库内快照六项一致；口径为 MRR（月经常性收入），不是近 30 天流水、不是累计收入、不是 ARR。支付源 Stripe，Revenue last synced 2026-11-05。数字是当日缓存快照，引用须带时点与口径。 峰值留存 0.29（峰值月 2026-04 $62,946 → 最近完整月 2026-10 $18,225），数字可信但不宜写成增长案例、不自动晋升；caliber_decided 留待人工终裁，本条登记不等于放行。",
-    "caliber_consistent_ai": true,
-    "verification": "stripe",
-    "source_kinds": [
-      "homepage",
-      "stripe"
-    ],
-    "sources": [
-      {
-        "label": "TrustMRR 官方 .md 档案（Stripe；站点级声明支付商 API 直读）",
-        "url": "https://trustmrr.com/startup/heyron.md",
-        "kind": "stripe"
-      },
-      {
-        "label": "官网首页（仅证产品存在，不证明收入数字）",
-        "url": "https://heyron.ai/",
-        "kind": "homepage"
-      }
-    ],
-    "irrelevant_sources_dropped": 0,
-    "corrections": [],
-    "note": "2026-11-05 一手回源登记（非 AI 自动核验）：16 份 TrustMRR 官方 .md 档案（llms.txt 指定入口）+ 16 个官网首页（13 可访问）+ 3 条大额外部检索（第三方汇编，只登记不采信）。裁定 `gated_retention`。库内数字与 .md 六项一致，但 data_freshness 与 Revenue last synced 完全相同 ⇒ 同一份缓存快照，不构成独立第二源。Stripe 证据等级按支付源分档；TrustMRR 的 Verification Sources 是站点级声明，不许据此上调到 official；官网只以 homepage 登记。 备注：峰值留存 0.29。 可引用：Current MRR $17,508｜时点 2026-11-05｜口径 MRR｜支付侧 API 直读（Stripe）。 登记不等于放行：晋升/发布前须人工裁定产品身份、时点与口径。",
-    "human_read_at": "",
-    "updated_at": "2026-11-05 16:19"
-  },
   "stud-finder-wall-detector-tool": {
     "gates": [
       "still_alive",
