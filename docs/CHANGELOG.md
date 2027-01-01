@@ -3123,3 +3123,8 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **脚本**：只读扫三本 JSON 台账（wechat_published / wechat_standalone / publish_manifest）+ ledger.db `platform_posts`；留痕行 = status/state ∈ deleted/removed 或带 `deleted_appmsgid` / `superseded_appmsgid`。四项判据：①留痕字段（旧式 status=deleted 行给 WARN）②活字段（appmsgid/published_appmsgid/remote_id）不与 deleted_* id 重叠（FAIL）③同标题正稿存在时 wechat_standalone 留痕行须能被 `wechat_standalone_sync.is_deleted_keep` 跳过（FAIL）④db 一致（remote_id 仍指已删 id → FAIL；db 无对应行 → WARN）。支持 `--json`；退出码 0 无 FAIL / 1 有 FAIL / 2 读盘失败；复用 `is_deleted_keep` 单一源，norm 规则与 publish_guard.norm_id / wechat_sync.norm_title 同口径。
 - **测试**：新增 `scripts/test_check_deleted_traces.py`（12 项：9 项 scan 判据 + 3 项退出码），全过。
 - **当前台账实跑**：留痕行 21 条（OK 5 / WARN 16 / FAIL 0）｜db deleted 行 12；16 条 WARN 全是旧式 status=deleted 行（历史格式，可选清理），openttd 旧行与 vectosolve/promptmonitor 等 5 条 OK。
+
+## #425 新增 docs/RECORD-2027-01-01-deleted-traces-audit.md 巡检记录落档 01-01
+
+- **用户**「把这次巡检结果整理成一份文档存下来」。新增 `docs/RECORD-2027-01-01-deleted-traces-audit.md`：2027-01-01 删稿留痕巡检结果（留痕行 21 条 OK 5 / WARN 16 / FAIL 0、db deleted 行 12、回归闸 3 本台账归零、rc=0）、四项判据表、OK 5 条与 WARN 16 条明细、按红线 #29 的存量边界说明（WARN 不再清理）、新删稿 5 步口径。
+- 巡检本身只读，未改动任何数据文件；本提交只新增文档 + 本 CHANGELOG 条目。
