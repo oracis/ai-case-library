@@ -499,12 +499,16 @@
     "note": "2027-01-01 真 appmsgid 回填（出自 published_appmsgid）+ 公开页回读 2341 字"
   },
   "fit-it-on": {
-    "title": "Fit It On：把商品图变成模特上身图的 AI 时尚平台",
+    "title": "Fit It On：提供基于AI的时尚平台",
     "desc": "",
     "tag": "万物解释者",
-    "published_at": "2027-01-02 12:40",
-    "status": "draft",
+    "published_at": "2027-01-02 18:18",
+    "status": "published",
     "appmsgid": "100001722",
-    "file": "fit-it-on.html"
+    "file": "fit-it-on.html",
+    "published_appmsgid": "2247485371",
+    "publish_type": "masssend",
+    "sent_via": "send",
+    "send_reason": "草稿已消失且出现新记录（标题未比上，以新记录为准）"
   }
 }

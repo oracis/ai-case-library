@@ -1024,5 +1024,13 @@
     "verified_at": "2027-01-01 14:12",
     "published_appmsgid": "2247485356",
     "url": "https://mp.weixin.qq.com/s/PsCXunlGVmbpwaGJ0tA_Rg"
+  },
+  "fit-it-on": {
+    "title": "Fit It On：提供基于AI的时尚平台",
+    "status": "published",
+    "published_at": "2027-01-02 18:18",
+    "appmsgid": "100001722",
+    "note": "｜masssend模式自动发表，新 appmsgid=2247485371",
+    "verified_at": "2027-01-02 18:18"
   }
 }
