@@ -100,8 +100,11 @@ def harvest_cookies(port=None, opener=None):
     ws = WS(ver["webSocketDebuggerUrl"])
     try:
         ws.sock.settimeout(5)
+        # Chrome 154 实测：browser 级 Network.getAllCookies 恒返回空（已废弃），
+        # 新 API 是 Storage.getCookies；保留旧调用做老版本兜底。
         ws.send_text(json.dumps({"id": 1, "method": "Network.enable"}))
         ws.send_text(json.dumps({"id": 2, "method": "Network.getAllCookies"}))
+        ws.send_text(json.dumps({"id": 3, "method": "Storage.getCookies"}))
         cks = None
         for _ in range(30):
             try:
@@ -109,7 +112,11 @@ def harvest_cookies(port=None, opener=None):
             except Exception:                              # noqa: BLE001
                 break
             if m.get("id") == 2:
-                cks = (m.get("result") or {}).get("cookies")
+                cks = (m.get("result") or {}).get("cookies") or None
+            elif m.get("id") == 3:
+                new = (m.get("result") or {}).get("cookies")
+                if new:                                    # 新 API 有货则覆盖
+                    cks = new
                 break
     finally:
         try:
