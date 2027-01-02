@@ -3189,3 +3189,7 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **Chrome 154 cookie 采集 API 失效修复（cto_http_read.harvest_cookies，提交 dbe8aff4）**：browser 级 `Network.getAllCookies` 在 Chrome 154 恒返回空（已废弃），登录明明有效却报「9333 未取得 51cto.com 登录」12+ 小时。改法：同一次 WS 会话先发 `Network.getAllCookies`(id=2) 再发 `Storage.getCookies`(id=3)，id=3 有货则覆盖，老 Chrome 兜底不破。
 - **连带排障**：①五端口 CDP 随早间保活任务结束被回收 ⇒ publish_one 通用健康检查连不上 9223 也会挡 longtail 平台，重起 9222/9223 后解除；②`passport.51cto.com` 已 NXDOMAIN（阿里/腾讯公共 DNS 亦然）——登录入口挂 `blog.51cto.com/creative-center/manager`，profile cookie 有效时免登录直达；③与另一会话并行开发撞号：#430 已被 case_to_epub 补记占用，本条顺延 #431。
 - **#429 剩余人工道清零**：今日 9 入口 + 51CTO 补账共 10 项全部落地；仅剩腾讯云 ep-026（Mari0）物化后补篇。
+
+### 补记（#431 编号说明）
+
+- **dbe8aff4 提交信息中的「#430」为取号时点旧号**：该提交信息定型于撞号发现之前，其 CHANGELOG 内容实际编入本条 #431（撞号说明见上「连带排障 ③」）；从 `6e4f0094`（#431 台账补记）与 dbe8aff4 自身 diff（CHANGELOG 增行落在本段）均可对上，无指错条目风险。为提交信息一处旧号不改写历史，以此补记留痕（2027-01-02）。
