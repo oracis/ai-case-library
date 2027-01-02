@@ -330,6 +330,11 @@
     "case_id": "ext-ep-013-0-a-d",
     "kind": "game",
     "at": "2027-01-01 12:57"
+   },
+   {
+    "case_id": "fit-it-on",
+    "kind": "ai",
+    "at": "2027-01-02 12:40"
    }
   ],
   "bilibili": [
@@ -508,6 +513,12 @@
     "case_id": "comp-ai",
     "kind": "ai",
     "at": "2027-01-01 12:58",
+    "note": "send-draft FIFO 最久草稿"
+   },
+   {
+    "case_id": "gojiberryai",
+    "kind": "ai",
+    "at": "2027-01-02 11:49",
     "note": "send-draft FIFO 最久草稿"
    }
   ],

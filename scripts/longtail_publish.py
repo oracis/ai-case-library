@@ -137,9 +137,24 @@ def body_probe(body):
 def readback(platform, case, title, url="", probe=""):
     """红线 #18 双回读：匿名公开页标题命中 + 正文探针命中 + 无驳回/审核横幅。
 
+    **51CTO 例外（2027-01-02）**：匿名公开页被 EdgeOne JS 挑战挡住，改用
+    `cto_http_read` 的创作中心纯 HTTP 读（标题唯一命中 + 待审核=0/未通过=0
+    + type/is_hide 辅助判态），不占 9333 tab、不进串行 lane。未过一律
+    `auditing`（async_settle=True），不写 published_at，由下一轮
+    `audit_pending_recheck` 批量补回读推进。
+
     返回 {ok, state, detail, url, remote_id}。未过一律 `auditing`，不写 published。
     """
     row = _post_row(case, platform)
+    if platform == "51cto":
+        import cto_http_read as C
+        j = C.judge(title)
+        return {"ok": j["ok"], "state": j["state"],
+                "url": j.get("url") or row.get("url") or url or "",
+                "remote_id": j.get("remote_id") or row.get("remote_id") or "",
+                "detail": j["detail"],
+                "async_settle": j["state"] == "auditing",
+                "manual": bool(j.get("manual"))}
     url = url or row.get("url") or ""
     html = _fetch_public(url)
     rid = row.get("remote_id") or ""
@@ -249,6 +264,12 @@ def main(argv=None):
     finally:
         db.close_conn()
     print("回读：%s（%s）" % (v["state"], v["detail"]))
+    if v.get("async_settle"):
+        # 与 bilibili_publish / yun_finalize 同一退出码口径（publish_one.EXIT_AUDITING=8）：
+        # 已提交待审，非失败、不阻塞、别重发；下一轮审核态复核补回读。
+        print("⏳ 已提交待审核：不阻塞、别重发；下一轮 "
+              "`audit_pending_recheck.py --apply` 自动补回读推进")
+        return 8
     return 0 if v["ok"] else 1
 
 

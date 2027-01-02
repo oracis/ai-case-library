@@ -402,119 +402,128 @@
   {
     "id": "aeo-engine",
     "at": "2026-12-18 22:12",
-    "evidence": "api_send_readback",
+    "gid": "7720646578012160531",
     "verified_at": "2026-12-18 22:12",
-    "gid": "7720646578012160531"
+    "evidence": "api_send_readback"
   },
   {
     "id": "uizze",
     "at": "2026-12-19 20:45",
-    "evidence": "send_existing_draft",
+    "gid": "7720994994164630067",
     "verified_at": "2026-12-19 20:45",
-    "gid": "7720994994164630067"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ext-ep-018-the-powder-toy",
     "at": "2026-12-20 15:47",
-    "evidence": "send_existing_draft",
+    "gid": "7721282163069338148",
     "verified_at": "2026-12-20 15:47",
-    "gid": "7721282163069338148"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "berace",
     "at": "2026-12-20 15:55",
-    "evidence": "send_existing_draft:已发表列表按标题命中BERACE",
-    "verified_at": "2026-12-20 15:55"
+    "verified_at": "2026-12-20 15:55",
+    "evidence": "send_existing_draft:已发表列表按标题命中BERACE"
   },
   {
     "id": "mausbot",
     "at": "2026-12-20 15:57",
-    "evidence": "send_existing_draft:已发表列表按标题命中MausBot",
-    "verified_at": "2026-12-20 15:57"
+    "verified_at": "2026-12-20 15:57",
+    "evidence": "send_existing_draft:已发表列表按标题命中MausBot"
   },
   {
     "id": "upvoty",
     "at": "2026-12-20 16:20",
-    "evidence": "api_send_readback",
+    "gid": "7721298078892655147",
     "verified_at": "2026-12-20 16:20",
-    "gid": "7721298078892655147"
+    "evidence": "api_send_readback"
   },
   {
     "id": "betting-tips",
     "at": "2026-12-20 16:25",
-    "evidence": "send_existing_draft:草稿箱旧稿 gid=7700268447338447410 原地更新标题+正文+封面后发表; 已发表列表按新标题命中",
+    "gid": "7700268447338447410",
     "verified_at": "2026-12-20 16:25",
-    "gid": "7700268447338447410"
+    "evidence": "send_existing_draft:草稿箱旧稿 gid=7700268447338447410 原地更新标题+正文+封面后发表; 已发表列表按新标题命中"
   },
   {
     "id": "ext-ep-019-vvvvvv",
     "at": "2026-12-22 08:55",
-    "evidence": "api_send_readback",
-    "verified_at": "2026-12-22 08:55",
     "gid": "7721925694279647786",
-    "title": "VVVVVV，没有跳跃键的跳跃游戏"
+    "title": "VVVVVV，没有跳跃键的跳跃游戏",
+    "verified_at": "2026-12-22 08:55",
+    "evidence": "api_send_readback"
   },
   {
     "id": "100percentmarket",
     "at": "2026-12-23 09:04",
-    "evidence": "api_send_readback",
+    "gid": "7722298948240605711",
     "verified_at": "2026-12-23 09:04",
-    "gid": "7722298948240605711"
+    "evidence": "api_send_readback"
   },
   {
     "id": "ext-ep-020-endless-sky",
     "at": "2026-12-25 12:19",
-    "evidence": "send_existing_draft",
+    "gid": "7723090960611164708",
     "verified_at": "2026-12-25 12:19",
-    "gid": "7723090960611164708"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ai-voice-calls",
     "at": "2026-12-26 14:16",
-    "evidence": "send_existing_draft",
+    "gid": "7723492209430577690",
     "verified_at": "2026-12-26 14:16",
-    "gid": "7723492209430577690"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "ext-ep-021-veloren",
     "at": "2026-12-27 11:21",
-    "evidence": "send_existing_draft",
+    "gid": "7723817986448048676",
     "verified_at": "2026-12-27 11:21",
-    "gid": "7723817986448048676"
+    "evidence": "send_existing_draft"
   },
   {
     "id": "demopolish",
     "at": "2026-12-28 21:40",
-    "evidence": "api_send_readback_after_review",
+    "gid": "7724349330454348326",
     "verified_at": "2026-12-28 21:57",
-    "gid": "7724349330454348326"
+    "evidence": "api_send_readback_after_review"
   },
   {
     "id": "ext-ep-022-openxcom",
     "at": "2026-12-29 12:11",
-    "evidence": "api_send_readback",
+    "gid": "7724573723528839689",
     "verified_at": "2026-12-29 12:11",
-    "gid": "7724573723528839689"
+    "evidence": "api_send_readback"
   },
   {
     "id": "changelogfy",
     "at": "2026-12-30 13:47",
-    "evidence": "api_send_readback",
+    "gid": "7724969720774279734",
     "verified_at": "2026-12-30 13:47",
-    "gid": "7724969720774279734"
+    "evidence": "api_send_readback"
   },
   {
     "id": "ext-ep-023-thehumanbox",
     "at": "2026-12-31 11:31",
-    "evidence": "api_send_readback",
+    "gid": "7725305746803475007",
     "verified_at": "2026-12-31 11:31",
-    "gid": "7725305746803475007"
+    "evidence": "api_send_readback"
   },
   {
     "id": "ai-smart-decor",
     "at": "2027-01-01 12:47",
-    "evidence": "api_send_readback",
+    "gid": "7725696337873732096",
     "verified_at": "2027-01-01 12:47",
-    "gid": "7725696337873732096"
+    "evidence": "api_send_readback"
+  },
+  {
+    "id": "ext-ep-024-xonotic",
+    "at": "2027-01-02 12:10",
+    "gid": "7726056119684170275",
+    "title": "Xonotic，DarkPlaces 驱动的开源 FPS",
+    "verified_at": "2027-01-02 12:20",
+    "evidence": "audit_recheck",
+    "note": "[2027-01-02 审核复核] 已发列表标题命中 ⇒ auditing→published（published_at 沿用提交时点 2027-01-02 12:10）"
   }
 ]

@@ -222,6 +222,15 @@
    "state": "ok"
   }
  },
+ "check-id": {
+  "bilibili2": {
+   "at": "2027-01-02 13:42:50",
+   "evidence": "http://article.biliimg.com/bfs/article/b997e0564a2089d6b9f5b0c2cb3d6da（发布链路上传回显）",
+   "remote_id": "54671027",
+   "source": "publish-time",
+   "state": "ok"
+  }
+ },
  "checkvibe": {
   "tencentcloud": {
    "at": "2026-11-15 12:05:17",
@@ -251,6 +260,15 @@
    "at": "2026-12-23 16:45:31",
    "evidence": "线上文章 2819109 卡片缩略图 background-image=https://developer.qcloudimg.com/http-save/yehe-12743977/3787f4a8e8adc09fa5c5285a901777a5.jpg",
    "remote_id": "2819109",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
+ "cometly": {
+  "aliyun": {
+   "at": "2027-01-02 13:13:11",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_f0cc9538103e404d8798c32d13a44ae9.png",
+   "remote_id": "1810408",
    "source": "yun_finalize",
    "state": "ok"
   }
@@ -1120,6 +1138,13 @@
    "remote_id": "1805549",
    "source": "yun_finalize",
    "state": "ok"
+  },
+  "tencentcloud": {
+   "at": "2027-01-02 13:20:43",
+   "evidence": "已提交 articleId=2828104（卡片状态=审核中、封面=无）⇒ 封面待过审后复核（异步 settle，不阻塞本次发布）",
+   "remote_id": "2828104",
+   "source": "yun_finalize",
+   "state": "unknown"
   }
  },
  "rareui": {

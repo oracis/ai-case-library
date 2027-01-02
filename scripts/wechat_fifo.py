@@ -242,7 +242,10 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="打印剔重后的前 10 条候选")
     ap.add_argument("--notify", action="store_true",
                     help="群发模式（推粉丝、占每日额度；默认发布模式不推送）")
-    ap.add_argument("--timeout", type=int, default=300, help="等待扫码秒数")
+    ap.add_argument("--timeout", type=int,
+                    default=int(os.environ.get("CASE_LIB_SCAN_WAIT", "300")
+                                or 300),
+                    help="等待扫码秒数（默认 300；环境变量 CASE_LIB_SCAN_WAIT 可覆盖）")
     a = ap.parse_args(argv)
 
     # 真发必须有头窗口才看得见「微信验证」二维码；只读对账沿用无头即可。

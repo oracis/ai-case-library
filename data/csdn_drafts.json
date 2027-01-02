@@ -410,5 +410,17 @@
     "title": "Windows/Linux 双系统 VPS 托管：从镜像到远程访问要过哪几道工程关（Stealth RDP）",
     "url": "https://blog.csdn.net/sinat_32396037/article/details/173374184",
     "ts": "2027-01-01 12:41:13"
+  },
+  "ext-ep-025-openrct2": {
+    "article_id": "173406214",
+    "title": "OpenRCT2，用 C++ 重实现过山车大亨 2",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/173406214",
+    "ts": "2027-01-02 11:56:25"
+  },
+  "pet-plus-us": {
+    "article_id": null,
+    "title": "AI 生成宠物与主人个性化肖像：工程上要过哪几道关（Pet Plus Us）",
+    "url": "https://blog.csdn.net/sinat_32396037/article/details/173406644",
+    "ts": "2027-01-02 12:58:53"
   }
 }

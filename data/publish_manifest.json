@@ -912,6 +912,15 @@
       "title": "Chatsell：网店 AI 导购"
     }
   },
+  "check-id": {
+    "bilibili2": {
+      "at": "2027-01-02 12:48 草稿箱→发布（send-draft）",
+      "published_at": "2027-01-02 12:48",
+      "remote_id": "54671027",
+      "state": "published",
+      "title": "Check ID：南非身份证号快速核验 API"
+    }
+  },
   "checkvibe": {
     "bilibili": {
       "at": "2026-10-10 01:15",
@@ -3010,12 +3019,13 @@
       "url": "https://developer.aliyun.com/article/1781420"
     },
     "bilibili": {
-      "at": "2026-10-15 21:28",
+      "at": "2027-01-02 11:49 草稿箱→发布（send-draft）",
       "attempt": 0,
       "draft_id": "342401",
       "note": "｜草稿同步(2026-10-15 21:28): title 认领 aid=342401",
-      "remote_id": "342401",
-      "state": "draft_saved",
+      "published_at": "2027-01-02 11:49",
+      "remote_id": "54670467",
+      "state": "published",
       "title": "GojiberryAI：B2B 团队的 AI GTM 平台",
       "url": ""
     },

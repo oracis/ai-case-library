@@ -586,5 +586,19 @@
     "url": "https://www.cnblogs.com/thing-explainer/p/24138124",
     "status": "published",
     "ts": "2027-01-01 12:37:26"
+  },
+  "ext-ep-025-openrct2": {
+    "post_id": "24143114",
+    "title": "OpenRCT2，用 C++ 重实现过山车大亨 2",
+    "url": "https://www.cnblogs.com/thing-explainer/p/24143114",
+    "status": "published",
+    "ts": "2027-01-02 11:54:33"
+  },
+  "betting-tips": {
+    "post_id": "24143268",
+    "title": "读 Betting Tips：为足球、篮球、网球 的形态与边界",
+    "url": "https://www.cnblogs.com/thing-explainer/p/24143268",
+    "status": "published",
+    "ts": "2027-01-02 12:54:48"
   }
 }

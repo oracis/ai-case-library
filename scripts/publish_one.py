@@ -225,9 +225,10 @@ VERIFY_HINT = {
                "账号级风控需人工申诉后复核），双回读通过才记 published",
     "segmentfault": "登录态专栏文章页按标题命中且正文可见 + 匿名公开页正文回读"
                     "（匿名 404/410 多为审核态或 WAF，按红线 #18 保持 auditing）",
-    "51cto": "创作中心文章管理『公开』列表按标题命中、待审核(0)/未通过(0) + "
-             "匿名公开页正文回读（匿名页遇 EdgeOne JS 挑战时须如实记挑战，"
-             "不可把 200 当正文证据）",
+    "51cto": "创作中心纯 HTTP 读（scripts/cto_http_read.py，不占 9333 lane）："
+             "公开列表按标题唯一命中 + 待审核(0)/未通过(0) + type/is_hide 辅助判态；"
+             "匿名页 EdgeOne JS 挑战不作判据，未过记 auditing 由 "
+             "audit_pending_recheck 下一轮自动补回读",
 }
 
 MONEY_WORDS = ("MRR", "mrr", "月入", "月收入", "营收", "ARR", "美金", "美元",
@@ -1020,6 +1021,12 @@ def upload_remote(platform, case, dry=False, pack=None):
 #    同名 + 按 update_time 挑最久），不是 send-draft，见 FIFO 分支与脚本模块头。
 FIFO_PLATFORMS = ("bilibili", "xhs", "bilibili2", "wechat")
 
+# 子进程「已提交待审核」退出码（单一源：bilibili_publish.EXIT_AUDITING）。
+# 发布脚本点完发布、短探未命中却已提交 ⇒ 退 8：**不是失败、不许重发**，
+# 本层把它当「已提交」继续批次（不阻塞），发布状态由下一轮
+# audit_pending_recheck 按匿名公开页/公开列表补回读推进。
+EXIT_AUDITING = 8
+
 # 二号账号的进程环境（与 `cover_verify` 的能力表、`_launch_cdp.py --name bili2` 同值）。
 # `bilibili_publish.PUB_PORT` 读 `CDP_BILI_PORT`，profile 读 `CDP_PLAT_PROFILE`。
 BILI2_ENV = {
@@ -1150,7 +1157,17 @@ def gen_pack(platform, case):
     return pack_path(platform, case) if rc == 0 else None
 
 
-def _run_fifo(platform, cn, d, yes=False, as_json=False):
+def _human_heads_up(msg):
+    """人工闸（扫码/滑块）前置提醒：打印 + 响一声（静默失败，不阻断发布）。"""
+    print(msg)
+    try:
+        import human_alert
+        human_alert.beep(1)
+    except Exception:                                          # noqa: BLE001
+        pass
+
+
+def _run_fifo(platform, cn, d, yes=False, as_json=False, scan_wait=0):
     """FIFO 分支：发草稿箱里存入最久的一条（send-draft 默认），返回退出码。
 
     从 `run()` 抽出来的（2026-12-14 P0-3）：`d` 是调用方已经算好的
@@ -1199,7 +1216,12 @@ def _run_fifo(platform, cn, d, yes=False, as_json=False):
         # 要发箱里哪一条；真发加 --go，最后一步仍需管理员扫码。
         cmd = [PY, "-X", "utf8", os.path.join(SCRIPTS, "wechat_fifo.py"),
                "--list"] + (["--go"] if yes else [])
+        if yes and scan_wait:
+            cmd += ["--timeout", str(int(scan_wait))]
         print("  ⚠ 终点=发表（发布模式不推送、不占额度）；扫码框出现后需管理员微信扫")
+        if yes:
+            _human_heads_up("👤 公众号即将走发表：请留意 9222 浏览器窗口，"
+                            "弹出「微信验证」二维码后需管理员微信扫码（会响铃+置前）")
         rc = subprocess.call(cmd, cwd=ROOT, env=_fifo_env(platform))
         if rc == 0 and yes:
             fifo_note(platform)
@@ -1217,6 +1239,12 @@ def _run_fifo(platform, cn, d, yes=False, as_json=False):
     rc = subprocess.call([PY, "-X", "utf8",
                           os.path.join(SCRIPTS, script), "send-draft"],
                          cwd=ROOT, env=_fifo_env(platform))
+    if rc == EXIT_AUDITING:
+        print("\n⏳ send-draft 已提交待审核（退出码 %d）：不阻塞、**别重发**；"
+              "下一轮发布前 `audit_pending_recheck --apply` 自动补回读"
+              "推进 auditing→published。" % rc)
+        fifo_note(platform)
+        return 0
     if rc != 0:
         print("\n✗ send-draft 未成功。两种常见情形：")
         if platform == "bilibili2":
@@ -1236,7 +1264,8 @@ def _run_fifo(platform, cn, d, yes=False, as_json=False):
 
 def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         as_json=False, gen=False, new=False, force=False,
-        allow_same_kind=False, draft_override=None, captcha_wait=0):
+        allow_same_kind=False, draft_override=None, captcha_wait=0,
+        scan_wait=0):
     # ⛔ 永久停发闸（单一源 publish_slot.RETIRED_PLATFORMS）：自动排期已不选它，
     # 这里再拦显式 `--platform segmentfault`——「不要再发了」不是只停自动排期。
     rs = SLOT.retired_reason(platform)
@@ -1265,7 +1294,8 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
     if _ai2:
         print("  ⓘ 二号今天轮到 AI case ⇒ 走档期选稿 + publish-ai（不进游戏 FIFO 箱）")
     if d is not None and not _ai2:
-        return _run_fifo(platform, cn, d, yes=yes, as_json=as_json)
+        return _run_fifo(platform, cn, d, yes=yes, as_json=as_json,
+                         scan_wait=scan_wait)
 
     # 知乎积压消化（2026-11-19 用户裁定：终点=发表，每天一篇消化积压）：
     # 轮到知乎（无显式 --case）时优先发表台账里**最久**的 draft；草稿积压 0
@@ -1484,6 +1514,9 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
         print("\n⚠ --force 只绕过 dedupe 闸；title / template / cover / remote 照常硬拦。")
     cmd = build_cmd(platform, case, pack, True, draft_override, captcha_wait)
     print("\n执行：%s\n" % " ".join(_q(c) for c in cmd))
+    if platform == "aliyun":
+        _human_heads_up("👤 阿里云即将发表：请留意 9228 浏览器窗口，"
+                        "弹出滑块验证码时需人工拖一次（会响铃+置前）")
     t0 = time.time()
     # ⚠ 子进程必须带二号账号环境（CDP_BILI_PORT=9224 + bili2 profile）。
     #   档期路径以前不传 env，二号 AI 命令会在默认 9223 的一号浏览器里建草稿
@@ -1491,6 +1524,14 @@ def run(platform, case=None, yes=False, timeout=900, day=None, upload=False,
     rc = subprocess.call(cmd, cwd=ROOT, env=_fifo_env(platform))
     dt = time.time() - t0
     print("\n%s 退出码 %d，用时 %.0fs" % (cn, rc, dt))
+    if rc == EXIT_AUDITING:
+        print("⏳ %s 已提交待审核（退出码 %d）：不阻塞、**别重发** —— 下一轮发布前"
+              "`audit_pending_recheck --apply` 自动按匿名公开页/公开列表补回读推进。"
+              % (cn, rc))
+        _note_kind(platform, case)
+        if _check_mirror_after_publish(platform, case):
+            return 1
+        return 0
     if rc == 0:
         print("复核：%s" % VERIFY_HINT.get(platform, "—"))
         _note_kind(platform, case)
@@ -1610,6 +1651,8 @@ def main(argv=None):
                     help="腾讯云：显式指定要发布的草稿 draftId（同上）")
     ap.add_argument("--captcha-wait", type=int, default=0, metavar="SEC",
                     help="阿里云滑块人工等待秒数（缺省 0 = 用 yun_finalize 的 300s）")
+    ap.add_argument("--scan-wait", type=int, default=0, metavar="SEC",
+                    help="公众号扫码人工等待秒数（缺省 0 = 用 wechat_fifo 的 300s）")
     ap.add_argument("--no-recheck-audit", action="store_true",
                     help="跳过发布前的审核态复核（默认每次真发前复核并推进过审稿）")
     a = ap.parse_args(argv)
@@ -1672,6 +1715,10 @@ def main(argv=None):
                 extra.append("--force")
             if a.allow_same_kind:
                 extra.append("--allow-same-kind")
+            if a.captcha_wait:
+                extra += ["--captcha-wait", str(a.captcha_wait)]
+            if a.scan_wait:
+                extra += ["--scan-wait", str(a.scan_wait)]
             rc, _ = PP.run(todo, yes=a.yes, workers=a.parallel or None,
                            extra=extra, timeout=a.timeout)
             return rc
@@ -1680,7 +1727,8 @@ def main(argv=None):
         rc = 0
         for k in todo:
             rc |= run(k, None, True, a.timeout, a.day, a.upload, a.json, a.gen,
-                      a.new, a.force, a.allow_same_kind)
+                      a.new, a.force, a.allow_same_kind, None,
+                      a.captcha_wait, a.scan_wait)
         return rc
     if not a.platform:
         return plan(a.day, None, a.json, allow_same_kind=a.allow_same_kind)
@@ -1691,7 +1739,7 @@ def main(argv=None):
         rc |= run(k, a.case, a.yes, a.timeout, a.day, a.upload, a.json, a.gen,
                   a.new, a.force, a.allow_same_kind,
                   a.al_draft if k == "aliyun" else a.tc_draft,
-                  a.captcha_wait)
+                  a.captcha_wait, a.scan_wait)
     return rc
 
 

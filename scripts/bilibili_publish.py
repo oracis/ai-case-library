@@ -60,6 +60,32 @@ CASES = os.path.join(ROOT, "data", "cases.json")
 # 抢同一个端口会连上别人的浏览器，症状是「被重定向到登录页」。
 PUB_PORT = int(os.environ.get("CDP_BILI_PORT", 9223))
 
+# ---- 异步 settle（2027-01-02）-------------------------------------------
+# 发布后**不再阻塞**等已发表列表刷新（原默认 420s）：点完发布+成功 toast 后
+# 只短探一小段，命中就照旧记 published；没命中就按红线记 `auditing`
+# （published_at 留空、不写 published、不写游戏仓 published），由下一轮
+# `audit_pending_recheck.py --apply` 按标题在公开列表补回读推进。
+# 退出码 8 = 「已提交待审核」：不是失败，更**不许重发**（publish_one 认得它）。
+EXIT_AUDITING = 8
+#: 发布后短探窗口（秒）。env BILI_ASYNC_PROBE_TIMEOUT 可覆盖；0 = 只探一次。
+ASYNC_PROBE_TIMEOUT = 20
+
+
+def async_probe_timeout():
+    """发布后短探窗口（秒）：默认 ASYNC_PROBE_TIMEOUT，可用环境变量覆盖。"""
+    try:
+        raw = str(os.environ.get("BILI_ASYNC_PROBE_TIMEOUT", "")).strip()
+        return max(0, int(raw)) if raw else ASYNC_PROBE_TIMEOUT
+    except ValueError:
+        return ASYNC_PROBE_TIMEOUT
+
+
+#: 最近一次 `ui_publish_draft()` 的结局（给 `send_draft` / CLI 判退出码用）。
+#: 为什么不改返回值：返回 (ok, why) 的二元组被单测与发布链路大量解包，
+#: 加第三个元素会静默改变解包行为（同 yun_finalize.LAST_COVER 的取舍）。
+#: status ∈ {"", "published", "auditing"}；"auditing" = 已提交、待下一轮回读。
+LAST_UI_RESULT = {"status": "", "cid": "", "aid": "", "published_id": ""}
+
 # ---- 标题去金额（2026-10-02）-------------------------------------------
 # 封面已经统一成「项目名 + 一句话介绍」，标题再挂着「月收$xxx」就自相矛盾；
 # 而且金额是抓取当天的快照，站点自己会变，印在标题里等于印一个会过期的数字。
@@ -329,12 +355,11 @@ def _kv_blockquote(kv):
     lines = []
     for k, v in kv:
         gap = max(0, slot - _display_width(k))
-        if gap % 2 == 0:
-            # 偶数（纯中文标签的常态）⇒ 整除为 U+3000，宽度确定
-            pad = "\u3000" * (gap // 2)
-        else:
-            # 含半角字符导致除不尽 ⇒ 退回半角空格，并保证至少 1 格间隔
-            pad = "\u3000" * (gap // 2) + " " * (1 + gap % 2)
+        # 奇隙也只用 U+3000（向上取整）：半角空格在比例字体下宽度浮动，
+        # 含半角标签（ext-ep-024-xonotic-b2 的 DAEMON / DP / DATA 三行）
+        # 会因此触发「标签列不用半角空格补齐」。向上取整最多多出半格，
+        # 比退回半角补齐稳；偶隙仍是精确对齐。
+        pad = "\u3000" * ((gap + 1) // 2)
         lines.append("<p>%s%s ｜ <strong>%s</strong></p>"
                      % (k, pad, v) if v else "<p>%s</p>" % k)
     return "<blockquote>" + "".join(lines) + "</blockquote>"
@@ -1684,6 +1709,60 @@ def _mark_manifest_published(cid, remote_id, title=""):
         print("    二号 AI case 不写游戏仓台账（本仓 db 已记 published）")
 
 
+def _mark_manifest_auditing(cid, aid, title="", diag=""):
+    """发布后短探未命中 ⇒ 记 `auditing`（已提交、待下一轮回读），**不阻塞**。
+
+    红线（同两朵云 / 头条的 auditing 口径）：
+      · 不写 `published_at`、不写 `url`、不写游戏仓 `published`；
+      · 已 published 的行**绝不降级**（直接返回 False）；
+      · 下一轮 `audit_pending_recheck.py --apply` 按标题在公开列表命中后才推进
+        `published`（届时 remote_id 换成线上真 id、published_at 沿用本次提交时点）。
+
+    `remote_id` / `draft_id` 先记草稿 aid：发布后 aid 会重分配，它只是
+    「当时提交的是哪条草稿」的留证，判据不许按它认亲。
+    """
+    platform, base = ledger_slot(cid)
+    cid = base
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    note = ("[%s 已提交待审] 草稿 %s 点发布并见成功提示，短探未在已发表列表命中"
+            "（%s）⇒ 记 auditing（published_at 留空）；下一轮 audit_pending_recheck"
+            " 按标题在公开列表补回读" % (stamp[:10], aid, str(diag or "未命中")[:120]))
+    conn = db.get_conn()
+    try:
+        row = conn.execute(
+            "select state,note from platform_posts where case_id=? and platform=?",
+            (cid, platform)).fetchone()
+        if row and (row["state"] or "") == "published":
+            print("    ⚠ 台账已 published，不降级为 auditing（忽略本次提交记录）")
+            return False
+        old_note = (row["note"] if row else "") or ""
+        if old_note and note not in old_note:
+            note = old_note + "｜" + note
+        db.upsert_post(conn, cid, platform, {
+            "state": "auditing", "remote_id": str(aid), "url": "",
+            "title": title or "", "draft_id": str(aid), "attempt": 0,
+            "published_at": None, "updated_at": stamp, "note": note,
+        })
+    except Exception as e:                             # noqa: BLE001
+        print("    ⚠ 记 auditing 失败（台账未写）：%s" % str(e)[:100])
+        return False
+    finally:
+        db.close_conn()
+
+    p = os.path.join(ROOT, "data", "publish_manifest.json")
+    try:
+        from multiplatform.state import patch_manifest_one
+        fields = {"state": "auditing", "remote_id": str(aid),
+                  "draft_id": str(aid),
+                  "at": stamp + " 已提交待审（auditing）"}
+        if title:
+            fields["title"] = title
+        patch_manifest_one(cid, platform, fields, p)
+    except Exception as e:                             # noqa: BLE001
+        sys.stderr.write("⚠ manifest JSON（auditing）写失败(%s)：%s\n" % (cid, e))
+    return True
+
+
 # --------------------------------------------------------------------------
 # 编辑器 UI 真发布（2026-10-20 实测定案：这才是 B站唯一的发布通道）
 # --------------------------------------------------------------------------
@@ -2072,7 +2151,7 @@ def settle_published(cdp, aid, title="", before_ids=None, timeout=None,
 
 
 def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
-                     keep_tab=False):
+                     keep_tab=False, async_settle=True):
     """**真发布**一条已有草稿（编辑器 UI 点「发布」）。返回 (ok, 说明)。
 
     这是 B站唯一的发布通道。全流程：
@@ -2081,7 +2160,11 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
       3. `publish_btn_state` + `publish_verdict` 判能不能点
          （投稿上限 / 按钮灰 都在这里中止，**不假装成功**）
       4. 点发布 → 可能有二次确认 → 等「提交成功」toast
-      5. **回读已发表列表**确认这篇文章真出现了，才记账（清单 + ledger）
+      5. **短探已发表列表**：命中就记账（清单 + ledger）返回 ok=True；
+         没命中（审核/列表延迟）**不阻塞**：LAST_UI_RESULT.status 记为
+         "auditing"，由 `send_draft` 记 auditing 台账、退出码 8 交下一轮
+         `audit_pending_recheck` 按标题补回读（`async_settle=False` 退回
+         旧的阻塞等满 420s，逃生口）。
 
     🚨 第 5 步不能只认建稿时的 aid（2026-11-07 实测踩过）：B站草稿一发表就
     会**重分配专栏 cvid**（草稿 aid=376917 → 已发表 id=53797678），只按 aid
@@ -2089,13 +2172,15 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
     现在两路认亲：aid 原样命中，或「标题精确命中 + 列表里新出现的 id」。
     发布前先给已发表列表拍快照，是为了把「这次新发的」与「本来就有的同标题
     旧文」分开 —— 否则按标题匹配会伪造成功（假绿）。快照抓不到时退回只认
-    aid，宁可报失败也不假绿。记账一律用**回读到的真实 id**，不是草稿 aid。
+    aid，宁可报待定也不假绿。记账一律用**回读到的真实 id**，不是草稿 aid。
 
     ok=True 只在第 5 步命中时返回。返回 False 时说明里会写清卡在哪一步。
     """
     own = cdp is None
     cdp = cdp or wp.CDP(PUB_PORT)
     tid = None
+    LAST_UI_RESULT.update(status="", cid=cid or "", aid=str(aid or ""),
+                          published_id="")
     try:
         # 1) 远端草稿信息（封面判据用）
         _api_tab(cdp)
@@ -2162,23 +2247,36 @@ def ui_publish_draft(cdp=None, aid=None, cid=None, title="", dry=False,
             print("    编辑器提示：%s" % hint)
 
         # 5) 回读：aid 原样命中，或「标题精确 + 列表里新出现的 id」命中。
-        #    2026-12-04：窗口从 40s 改成 settle_published 的分档退避（默认
-        #    420s），并且**草稿回 47030 不再当失败** —— 那是「已提交、等列表
-        #    出结果」的信号。二号两次同型误判（12-02 mausbot、12-04 cooldock）
-        #    都死在这 40s 上：等不到 → 报没发出去 → 人工复核看到草稿 47030
-        #    → 记成「渠道静默扣稿」。
+        #    2027-01-02 异步 settle：默认只短探 `async_probe_timeout()` 秒
+        #    （env BILI_ASYNC_PROBE_TIMEOUT，默认 20s），不再阻塞等满 420s ——
+        #    二号列表延迟可达十几分钟，旧路径把「已发」拖成 7 分钟空等。
+        #    短探没命中 ⇒ LAST_UI_RESULT.status="auditing"，由 send_draft 记
+        #    `auditing`（不写 published_at / url / 游戏仓 published），
+        #    下一轮 `audit_pending_recheck --apply` 按标题在公开列表补回读。
+        #    `async_settle=False` 退回旧窗口（逃生口）。
         _api_tab(cdp)
         published_id, how, settle_diag = settle_published(
-            cdp, aid, title=title, before_ids=before_ids)
+            cdp, aid, title=title, before_ids=before_ids,
+            timeout=(async_probe_timeout() if async_settle else None))
         if not published_id:
             hint = ("bilibili_publish.py settle --aid %s" % aid)
             if title:
                 hint += " --title %s" % json.dumps(title, ensure_ascii=False)
+            if async_settle:
+                LAST_UI_RESULT["status"] = "auditing"
+                return False, ("待定：%s —— **不记账为 published、别原地重发**。"
+                               "已提交待审的由下一轮 audit_pending_recheck 按标题"
+                               "在公开列表补回读推进 auditing→published；"
+                               "也可手工复核 `%s`（草稿已失效 + 旧 aid -404 就说明"
+                               "已经提交发布，只是列表还没出）"
+                               % (settle_diag, hint))
             return False, ("待定：%s —— **不记账、别原地重发**。"
                            "复核跑 `%s`（草稿已失效 + 旧 aid -404 就说明"
                            "已经提交发布，只是列表还没出）" % (settle_diag, hint))
 
         # ⚠ 记账用回读到的真实 id：草稿 aid 在发表后已作废（2026-11-07 实测）。
+        LAST_UI_RESULT["status"] = "published"
+        LAST_UI_RESULT["published_id"] = str(published_id)
         _mark_manifest_published(cid, published_id, title)
         # 🚨 本仓 `ledger` 的 PLATFORMS 只有 `bilibili`（一号专属的
         #    bili_published.json），压根没有 `bilibili2`。此前这里写死一号，
@@ -2413,6 +2511,14 @@ def send_draft(cdp=None, dry=False, cid=None):
             # why 里带的是**回读到的真实 cvid**（发布后 aid 会重分配），
             # 别只打印草稿 aid —— 否则日志看着像「发的是旧稿」。
             print("  ✓ 《%s》已发布（草稿 aid=%s）：%s" % (title, aid, why))
+        elif LAST_UI_RESULT.get("status") == "auditing":
+            # 异步 settle：短探未命中 ⇒ 记 auditing（不写 published_at / url /
+            # 游戏仓 published），进程按「已提交待审」退出，不阻塞批次。
+            _mark_manifest_auditing(target, aid, title, diag=why)
+            print("  ⏳ 《%s》已提交待审核（记 auditing，published_at 留空）：%s"
+                  % (title, why))
+            print("     不阻塞：下一轮发布前 audit_pending_recheck --apply 按标题"
+                  "在公开列表补回读；⛔ 别原地重发")
         else:
             print("  ✗ 《%s》没发出去：%s" % (title, why))
         return (ok, target, aid, title)
@@ -3273,6 +3379,20 @@ def cover_status():
 
 
 # --------------------------------------------------------------------------
+def exit_code_after_publish(ok, dry=False):
+    """CLI 退出码：0=已发布且回读命中 / 8=已提交待审核（不阻塞）/ 1=失败。
+
+    干跑不产生任何提交 ⇒ 永远 0（答案在打印里）；`--timeout` 之类的真失败
+    仍是 1。退出码 8 与不阻塞配套：publish_one 认得它，不会把「已提交待审」
+    打印成「失败先别重跑」再去误重发。
+    """
+    if ok or dry:
+        return 0
+    if LAST_UI_RESULT.get("status") == "auditing":
+        return EXIT_AUDITING
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser(description="B站专栏发布")
     sub = ap.add_subparsers(dest="cmd")
@@ -3451,8 +3571,10 @@ def main():
             dry=args.dry, cid=getattr(args, "case", None))
         # --dry 是「问今天能不能发」，不是一次尝试 —— 答案已经在打印里了，
         # 再退 1 会把「额度用完」和「脚本崩了」混成一回事。
-        if not ok and not args.dry:
-            sys.exit(1)
+        # 已提交待审退 8（不是失败、也不许重发），publish_one 认得这个码。
+        rc_send = exit_code_after_publish(ok, dry=args.dry)
+        if rc_send:
+            sys.exit(rc_send)
     elif args.cmd == "draft":
         # 外部稿入口（2026-10-30）：只建草稿，不发。失败必须退非零，
         # 上游 bridge.py 靠它判断「草稿真的建了」。
@@ -3471,6 +3593,12 @@ def main():
             print("  [dry] 只探了建草稿入口，未建草稿、未发布")
         else:
             ok, _c, _aid, _title = send_draft(cid=args.case)
+            if not ok and LAST_UI_RESULT.get("status") == "auditing":
+                print("  ⏳ 草稿已提交待审核（auditing，published_at 留空）⇒ "
+                      "不阻塞、退出码 %d；下一轮 audit_pending_recheck 按标题"
+                      "在公开列表补回读。**别原地重跑**（会再建一篇/撞幂等闸）。"
+                      % EXIT_AUDITING)
+                sys.exit(EXIT_AUDITING)
             if not ok:
                 print("  ✗ 草稿已建但没回读到已发表记录：**别原地重跑**。")
                 print("    先复核一次（草稿 47030 已失效 = 已提交，只是列表延迟）：")

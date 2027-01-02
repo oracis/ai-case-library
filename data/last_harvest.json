@@ -1,77 +1,77 @@
 {
-  "ran_at": "2027-01-01 07:48:05",
-  "added": 59,
+  "ran_at": "2027-01-02 07:24:34",
+  "added": 54,
   "by_source": {
-    "hn": 48,
-    "trustmrr": 11
+    "hn": 47,
+    "trustmrr": 7
   },
   "inbox_total": 400,
-  "archived_this_run": 59,
-  "archive_total": 4733,
+  "archived_this_run": 54,
+  "archive_total": 4787,
   "top": [
     {
-      "name": "TRACKLY LLC",
-      "headline": "近 30 天收入 $186,635",
+      "name": "Oranti: Glow up & Face Shape",
+      "headline": "近 30 天收入 $754",
       "heat": 0,
-      "category": "营销工具",
+      "category": "移动应用",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/trackly-llc"
+      "url": "https://trustmrr.com/startup/oranti"
     },
     {
-      "name": "so-me.studio",
-      "headline": "近 30 天收入 $1,722",
+      "name": "Notk: Study Buddy",
+      "headline": "MRR $4,217，TrustMRR 第 1207 名",
       "heat": 0,
       "category": "AI 工具",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/so-me-studio"
+      "url": "https://trustmrr.com/startup/notetakerai"
     },
     {
-      "name": "Krilliard",
-      "headline": "近 30 天收入 $2,231",
+      "name": "BLASTED",
+      "headline": "近 30 天收入 $27,226",
       "heat": 0,
-      "category": "Games",
+      "category": "移动应用",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/stealth-company-137"
+      "url": "https://trustmrr.com/startup/blasted"
     },
     {
-      "name": "HorseWhale",
-      "headline": "近 30 天收入 $159",
-      "heat": 0,
-      "category": "垂直行业 SaaS",
-      "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/horsewhale"
-    },
-    {
-      "name": "AgentHire",
-      "headline": "未获取",
-      "heat": 1,
+      "name": "Tico",
+      "headline": "疑似金额 $100M",
+      "heat": 3,
       "category": "未分类",
       "source": "hn",
-      "url": "https://agenthire.cc"
+      "url": "https://tico.dev/"
     },
     {
-      "name": "Lunal",
-      "headline": "近 30 天收入 $179",
+      "name": "Evenrow",
+      "headline": "TrustMRR 收录（收入未公开）",
       "heat": 0,
       "category": "未分类",
       "source": "trustmrr",
-      "url": "https://trustmrr.com/startup/lunal"
+      "url": "https://trustmrr.com/startup/evenrow"
     },
     {
-      "name": "PhotoBomb3D",
-      "headline": "未获取",
-      "heat": 18,
+      "name": "Reeled",
+      "headline": "TrustMRR 收录（收入未公开）",
+      "heat": 0,
       "category": "未分类",
-      "source": "hn",
-      "url": "https://henrygetz.github.io/PhotoBomb3D/"
+      "source": "trustmrr",
+      "url": "https://trustmrr.com/startup/reeledio"
     },
     {
-      "name": "Convert raster images to editable SVGs in the browser – VectorRabbit",
+      "name": "Big Wide",
       "headline": "未获取",
-      "heat": 12,
+      "heat": 133,
       "category": "未分类",
       "source": "hn",
-      "url": "https://off-by-some.github.io/VectorRabbit/"
+      "url": "https://bigwide.net/"
+    },
+    {
+      "name": "I built a local-first typesetting studio, Manicule",
+      "headline": "未获取",
+      "heat": 33,
+      "category": "未分类",
+      "source": "hn",
+      "url": "https://vnymay.github.io/Manicule/"
     }
   ]
 }
