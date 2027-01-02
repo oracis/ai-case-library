@@ -103,8 +103,8 @@ LANE_NOTE = {
 # 需要人动手的平台：扫码 / 拖滑块。同一时刻只放一个（全局人工道）。
 HUMAN_PLATFORMS = ("wechat", "aliyun")
 HUMAN_NOTE = {
-    "wechat": "公众号群发前需管理员扫码",
-    "aliyun": "阿里云提交需人工拖滑块（有头窗口）",
+    "wechat": "公众号发表需管理员扫码（9222 窗口）",
+    "aliyun": "阿里云提交需人工拖滑块（9228 有头窗口）",
 }
 
 # lane 的固定顺序：人工平台放最后，避免一上来就弹窗抢人。
@@ -210,6 +210,14 @@ def _run_lane(lane, platforms, yes, extra, timeout):
             import atomicio
             with _human_lock:
                 with atomicio.file_lock(HUMAN_LOCK, timeout=float(timeout) + 600):
+                    if yes:
+                        _emit(p, "👤 %s —— 请留意对应浏览器窗口（弹窗会出现"
+                                 "置前+响铃提醒）" % HUMAN_NOTE[p])
+                        try:
+                            import human_alert
+                            human_alert.beep(1)
+                        except Exception:          # noqa: BLE001  提醒失败不阻断发布
+                            pass
                     out.append(_run_platform(p, yes, extra, timeout))
         else:
             out.append(_run_platform(p, yes, extra, timeout))

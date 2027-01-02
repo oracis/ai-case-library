@@ -1133,5 +1133,16 @@
     "tc_state": "published",
     "tc_state_at": "2027-01-01 13:24",
     "tc_url": "https://cloud.tencent.com/developer/article/2827500"
+  },
+  "cometly": {
+    "title": "给 SaaS 公司的营销归因与数据分析：负载形状怎么反过来约束架构（Cometly）",
+    "al_draft": "1790434",
+    "al_state": "draft",
+    "al_state_at": "2027-01-02 13:06",
+    "updated": "2027-01-02 13:06:58"
+  },
+  "__community__1790434": {
+    "uploaded_img": "https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_20bb156b77d94896a7e15024d2b3356e.png",
+    "updated": "2027-01-02 13:09:20"
   }
 }

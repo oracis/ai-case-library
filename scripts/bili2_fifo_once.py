@@ -98,6 +98,24 @@ def readback(before_ids):
     return True
 
 
+def pending_auditing(before_ids):
+    """这次新增的 auditing 行（异步 settle：已提交待审、published 待下一轮回读）。"""
+    try:
+        import db
+        conn = db.get_conn()
+        try:
+            rows = conn.execute(
+                "select case_id,state,updated_at from platform_posts "
+                "where platform='bilibili2' and state='auditing' "
+                "order by updated_at").fetchall()
+        finally:
+            db.close_conn()
+        new = [r["case_id"] for r in rows if r["case_id"] not in before_ids]
+        return new[-1] if new else ""
+    except Exception:                                      # noqa: BLE001
+        return ""
+
+
 def main():
     ap = argparse.ArgumentParser(description="二号 FIFO 一次跑（起浏览器 + 发布 + 回读）")
     ap.add_argument("--go", action="store_true", help="真发（默认干跑）")
@@ -133,6 +151,13 @@ def main():
     if rc == 0 and good:
         print("\n✓ 二号 FIFO 首跑完成（已发表列表回读 + 游戏仓台账双命中）")
         return 0
+    if rc == 0:
+        pend = pending_auditing(before)
+        if pend:
+            print("\n⏳ 已提交待审核（auditing，published_at 留空）：%s" % pend)
+            print("   不阻塞：下一轮 `audit_pending_recheck.py --apply` 按标题在"
+                  "公开列表补回读推进 published；⛔ 别原地重发")
+            return 0
     print("\n✗ 没跑通：先按标题查已发表列表，别原地重跑（B站日上限 1 篇）")
     return 1
 

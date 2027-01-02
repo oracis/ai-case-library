@@ -966,9 +966,10 @@ class TestScanDialogWait(unittest.TestCase):
             def sleep(self, _s):
                 pass
 
+        alerts = []
         orig = (W._open_draft_editor_for_send, W._click_by_text, W._set_notify,
                 W._click_in_dialog, W._scan_dialog_text, W._send_dialog_text,
-                W._list_from_home, W.make_wechat_title, W.time)
+                W._list_from_home, W.make_wechat_title, W.time, W._human_alert)
         W._open_draft_editor_for_send = (
             lambda cdp, aid, tok, timeout=30: ("ready", "t1", ""))
         W._click_by_text = lambda cdp, t: "CLICKED"
@@ -979,17 +980,19 @@ class TestScanDialogWait(unittest.TestCase):
         W._list_from_home = fake_list
         W.make_wechat_title = lambda c: "T"
         W.time = _FakeTime()
+        W._human_alert = lambda cdp=None, times=1: alerts.append(times)
         try:
             r = W.send_one(FakeCdp(), {"id": "meerkats-ai"}, "100000526",
                            "tok", timeout=30)
         finally:
             (W._open_draft_editor_for_send, W._click_by_text, W._set_notify,
              W._click_in_dialog, W._scan_dialog_text, W._send_dialog_text,
-             W._list_from_home, W.make_wechat_title, W.time) = orig
+             W._list_from_home, W.make_wechat_title, W.time, W._human_alert) = orig
         self.assertEqual(r["status"], "timeout")
         self.assertIn("一直在等扫码", r["reason"])
         self.assertEqual(clicks, ["发表", "继续发表"],
                          "两层确认各点一次；扫码框不能被点上")
+        self.assertTrue(alerts, "扫码框出现必须置前+响铃提醒（不能只打 stdout）")
 
 
 class TestSendTodoOrder(unittest.TestCase):

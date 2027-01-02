@@ -58,6 +58,20 @@ from text_clean import clean_placeholders, strip_placeholders  # noqa: E402
 import db  # noqa: E402  SQLite 统一台账：wechat 发布记录写 platform_posts (platform='wechat')
 import ui_wait as W  # noqa: E402  条件等待：页面/接口就绪即继续（原固定 sleep(1) 轮询）
 from cdp_core import WS, CDP, close_tab  # noqa: E402  re-export: 调用方经 wechat_publish 用基座
+try:                                              # 人工闸提醒（置前+响铃），失败不影响发布
+    import human_alert as HA                      # noqa: E402
+except Exception:                                 # noqa: BLE001
+    HA = None
+
+
+def _human_alert(cdp=None, times=1):
+    """扫码等人工动作时：把 9222 窗口提到最前 + 响铃。任何异常都吞掉。"""
+    if HA is None:
+        return False
+    try:
+        return HA.alert(cdp, times)
+    except Exception:                             # noqa: BLE001
+        return False
 import wechat_text as _wt  # noqa: E402  纯函数层（P1-3），下方显式 re-export
 from wechat_text import (  # noqa: E402  re-export: 调用方经 wechat_publish 用纯函数层
     COVER_H, COVER_THEMES, COVER_W, WX_STYLE_DROP, WX_STYLE_KEEP,
@@ -3925,15 +3939,20 @@ def send_one(cdp, c, appmsgid, tok, home_tid=None, dry=False, notify=False,
                 now = time.time()
                 if not hinted:
                     hinted = True
+                    # 置前 + 响铃：9222 常驻窗口可能被挡住/人在看别的屏；
+                    # 只打 stdout（还会被 publish_parallel 加前缀）等于没提醒。
+                    _human_alert(cdp, 2)
                     print("  [等待扫码] 页面弹出「微信验证」：%s"
-                          % scan.replace("\n", " "))
-                    print("  ⇒ 请用**管理员/运营者微信**扫页面上的二维码；"
+                          % scan.replace("\n", " "), flush=True)
+                    print("  ⇒ 请切到 9222 浏览器窗口，用**管理员/运营者微信**"
+                          "扫页面上的二维码（窗口已置前并响铃）；"
                           "非管理员微信扫了还要管理员那边通过。"
-                          "扫完发布自动继续，我在这儿等着。")
+                          "扫完发布自动继续，我在这儿等着。", flush=True)
                 if now - last_nag > 60:              # 每分钟提醒一次还剩多久
                     last_nag = now
-                    print("    …还在等扫码（还剩 %ds）"
-                          % int(deadline - now))
+                    _human_alert(cdp, 1)
+                    print("    …还在等扫码（9222 窗口，还剩 %ds）"
+                          % int(deadline - now), flush=True)
                 continue
             if _eval_through_ctx_loss(lambda: _send_dialog_text(cdp)) is not None and clicks < 2:
                 for txt in ("继续发表", "发表", "确认"):
@@ -4725,9 +4744,12 @@ def main():
     psend.add_argument("--notify", action="store_true",
                        help="群发模式：推送粉丝、占每日 1 次额度。不加就是发布模式。"
                             "⚠ 两种模式都要管理员扫码")
-    psend.add_argument("--timeout", type=int, default=300,
-                       help="单条等待落库的秒数。扫码是人工动作，默认给 300s；"
-                            "扫码框出现后会每分钟提醒剩余时间")
+    psend.add_argument("--timeout", type=int,
+                       default=int(os.environ.get("CASE_LIB_SCAN_WAIT", "300")
+                                   or 300),
+                       help="单条等待落库的秒数。扫码是人工动作，默认 300s"
+                            "（环境变量 CASE_LIB_SCAN_WAIT 可覆盖）；"
+                            "扫码框出现后会置前+响铃并每分钟提醒剩余时间")
     psend.add_argument("--dry", action="store_true",
                        help="只打印将发表哪些，不打开浏览器")
     args = ap.parse_args()

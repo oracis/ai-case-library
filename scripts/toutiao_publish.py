@@ -2641,6 +2641,11 @@ def cmd_cover(args):
         if r.startswith("ok"):
             ok += 1
     if ctid:
+        # grab_anti_token 会留一条 `__probe_tok*` 探针草稿，用完立即删
+        try:
+            cleanup_probe_draft(capi)
+        except Exception:                              # noqa: BLE001  清探针失败不阻断收尾
+            pass
         try:
             capi.close_target(ctid)
         except Exception:                              # noqa: BLE001
@@ -2779,6 +2784,12 @@ def cmd_send_draft(args):
         if not r.startswith("ok"):
             raise SystemExit(1)
     finally:
+        # grab_anti_token 会留一条 `__probe_tok*` 探针草稿，用完立即删
+        # （以前不在这里删，只能等下一次 open_api_session 开头再扫）
+        try:
+            cleanup_probe_draft(cdp)
+        except Exception:                              # noqa: BLE001  清探针失败不阻断收尾
+            pass
         try:
             cdp.close_target(tid)
         except Exception:                              # noqa: BLE001  关 tab 失败不阻断清理

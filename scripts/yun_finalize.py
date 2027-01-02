@@ -36,6 +36,21 @@ import chrome_cdp_launch as L                     # noqa: E402
 from juejin_publish import _CDP                   # noqa: E402
 import ui_wait as W                               # noqa: E402
 
+try:                                              # 人工闸提醒（置前+响铃），失败不影响发布
+    import human_alert as HA                      # noqa: E402
+except Exception:                                 # noqa: BLE001
+    HA = None
+
+
+def _human_front(cdp, times=1):
+    """把 9228 窗口提到最前并响铃；任何异常都吞掉（提醒不该阻断发布）。"""
+    if HA is None:
+        return False
+    try:
+        return HA.alert(cdp, times)
+    except Exception:                             # noqa: BLE001
+        return False
+
 # 「去发布」按钮定位表达式（finalize_tencent / _open_publish_drawer 共用；
 # 轮询就绪条件也拿它当判据 —— 按钮出现=编辑器渲染完成，比固定 sleep 可靠）
 _JS_GO_PUBLISH = """[].filter.call(document.querySelectorAll('button,[role=button],a,span,div'),
@@ -881,8 +896,60 @@ def _tc_existing_article(cdp, title, pages=4):
         str(hit.get("why") or "")[:120]
 
 
+def _env_int(name, default):
+    """读正整数环境变量（坏值退回 default，不抛异常）。"""
+    try:
+        raw = str(os.environ.get(name, "")).strip()
+        return int(raw) if raw else int(default)
+    except (TypeError, ValueError):
+        return int(default)
+
+
+def _tc_cover_wait(cover_wait=None):
+    """腾讯云封面复核：0 = 异步（只短读一次卡片，不等 180s 审核）。
+
+    `CASE_LIB_TC_COVER_WAIT` 设成正整数 ⇒ 退回旧的阻塞复核（等满该秒数，
+    内部就是 `verify_cover_after_submit(timeout=N)`）。
+    """
+    if cover_wait is None:
+        cover_wait = _env_int("CASE_LIB_TC_COVER_WAIT", 0)
+    try:
+        return max(0, int(cover_wait))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _quick_cover_card(cdp, article_id, timeout=5.0):
+    """提交后**短读一次**创作中心卡片（≤timeout）：已发布 + 封面才 (True, url)。
+
+    异步 settle 用：新文提交后卡片通常恒为「审核中」、没有缩略图，旧路径
+    会在这里等满 180s。这里只读一次，读不到就返回 (False, 状态描述)，
+    留给下一轮 `audit_pending_recheck` 推进 published 时再复核封面
+    （`verify_tencent_cover`），或 `--fix-cover` 人工兜底。
+    """
+    try:
+        cdp.open("https://cloud.tencent.com/developer/creator/article")
+    except Exception as e:                                 # noqa: BLE001
+        return False, "打开创作中心失败：%s" % str(e)[:80]
+    box = {"v": ("", "")}
+
+    def _ready():
+        box["v"] = _card_of(cdp, article_id)
+        return bool(box["v"][0] or box["v"][1])
+
+    try:
+        W.wait_until(_ready, timeout, gap=0.3)
+    except Exception:                                      # noqa: BLE001
+        pass
+    cover, state = box["v"]
+    if str(cover or "").startswith("http") and state == "已发布":
+        return True, cover
+    return False, "卡片状态=%s、封面=%s" % (state or "未知",
+                                          "有" if cover else "无")
+
+
 def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设计",),
-                    require_cover=True):
+                    require_cover=True, cover_wait=None):
     """腾讯云发表：一次会话内填完 4 个必填项再提交。返回 (ok, 说明)。
 
     🚨 为什么必须「一次填完」（2026-11-03 实测，白折腾近一小时）：
@@ -1057,15 +1124,39 @@ def publish_tencent(cdp, draft_id, abstract="", cover_file="", tags=("架构设�
             return True, ("%s%s\n    封面：已随提交上传，但没抓到 articleId，未能线上复核"
                           "（用 tc_manage.py status 或文章页 og:image 复查）"
                           % (url[:80], idline))
-        ok, info = verify_cover_after_submit(cdp, aid, timeout=180)
-        if ok:
-            _set_cover("ok", "线上文章 %s 卡片缩略图 background-image=%s" % (aid, info))
-            return True, "%s%s\n    封面已落库：%s" % (url[:70], idline, str(info)[:80])
-        _set_cover("empty", "已发布 articleId=%s，线上卡片缩略图为空：%s" % (aid, info))
-        return False, ("已提交(articleId=%s)、但封面没落库（%s）。"
-                       "⛔ 文章已生成，禁止重跑本命令（会产生第二篇）；"
-                       "跑 `--fix-cover %s --cover <图>` 补封面即可。"
-                       % (aid, info, aid))
+        # 2027-01-02 异步 settle：默认**不再**等 180s 审核转「已发布」。
+        # 新文提交后创作中心卡片恒为「审核中」、没有缩略图 ⇒ 旧路径必等满
+        # 180s 再走抽屉兜底（实测一次发布 199s，其中约 180s 就是这段空等）。
+        # 现在：短读一次卡片（≤5s）；读到已发布+封面 → ok；否则记 unknown，
+        # 立刻返回成功提交，封面复核并入下一轮 audit_pending_recheck 推进
+        # published 时（verify_tencent_cover）或 `--fix-cover` 兜底。
+        wait_s = _tc_cover_wait(cover_wait)
+        if wait_s > 0:
+            ok, info = verify_cover_after_submit(cdp, aid, timeout=wait_s)
+            if ok:
+                _set_cover("ok", "线上文章 %s 卡片缩略图 background-image=%s"
+                           % (aid, info))
+                return True, "%s%s\n    封面已落库：%s" % (
+                    url[:70], idline, str(info)[:80])
+            _set_cover("empty", "已发布 articleId=%s，线上卡片缩略图为空：%s"
+                       % (aid, info))
+            return False, ("已提交(articleId=%s)、但封面没落库（%s）。"
+                           "⛔ 文章已生成，禁止重跑本命令（会产生第二篇）；"
+                           "跑 `--fix-cover %s --cover <图>` 补封面即可。"
+                           % (aid, info, aid))
+        okq, infoq = _quick_cover_card(cdp, aid, timeout=5.0)
+        if okq:
+            _set_cover("ok", "线上文章 %s 卡片缩略图 background-image=%s"
+                       % (aid, infoq))
+            return True, "%s%s\n    封面已落库：%s" % (
+                url[:70], idline, str(infoq)[:80])
+        _set_cover("unknown",
+                   "已提交 articleId=%s（%s）⇒ 封面待过审后复核（异步 settle，"
+                   "不阻塞本次发布）" % (aid, infoq))
+        return True, ("%s%s\n    封面：已随提交上传，%s ⇒ 不阻塞；过审后由"
+                      "下一轮审核态复核补封面验证（或 `--fix-cover %s --cover <图>`）。"
+                      "⛔ 已提交，禁止重跑（会产生第二篇）。"
+                      % (url[:70], idline, infoq, aid))
     return True, url + idline
 
 
@@ -1328,18 +1419,6 @@ def _aliyun_fill_content(cdp, body_md, title=""):
     return ok
 
 
-_CAPTCHA_VISIBLE_JS = r"""
-(function(){
-  var e = document.querySelector('.aliyunCaptcha-top');
-  if (!e) return 'none';
-  var r = e.getBoundingClientRect();
-  var st = getComputedStyle(e);
-  if (st.display === 'none' || st.visibility === 'hidden') return 'hidden';
-  if (r.width < 5 || r.height < 5) return 'hidden';
-  return 'visible';
-})()"""
-
-
 def _wait_captcha(cdp, captcha_wait=300, where=""):
     """等用户人工拖过阿里云滑块。返回 True=已通过（或本来就没有）。
 
@@ -1354,8 +1433,19 @@ def _wait_captcha(cdp, captcha_wait=300, where=""):
 
     现在：原地轮询等待，拖过即自动继续；脚本不退出、不重复点发布。
     """
+    _js_cap = r"""
+(function(){
+  var e = document.querySelector('.aliyunCaptcha-top');
+  if (!e) return 'none';
+  var r = e.getBoundingClientRect();
+  var st = getComputedStyle(e);
+  if (st.display === 'none' || st.visibility === 'hidden') return 'hidden';
+  if (r.width < 5 || r.height < 5) return 'hidden';
+  return 'visible';
+})()"""
     deadline = time.time() + captcha_wait
     warned = False
+    last_nag = 0.0
     while True:
         try:
             # ⚠ 2026-11-04 修：`.aliyunCaptcha-top` 是**常驻挂载**的容器，
@@ -1364,7 +1454,7 @@ def _wait_captcha(cdp, captcha_wait=300, where=""):
             #   旧写法只判「元素存在」⇒ 永远认为滑块在挡路，原地空等到超时
             #   （实测 300s / 240s 两次全卡这里，用户看到的却是一个没有滑块
             #   的空白编辑器）。必须判**可见 + 有尺寸**。
-            cap = cdp.eval(_CAPTCHA_VISIBLE_JS) == "visible"
+            cap = cdp.eval(_js_cap) == "visible"
         except Exception:                                      # noqa: BLE001
             cap = False
         if not cap:
@@ -1377,11 +1467,21 @@ def _wait_captcha(cdp, captcha_wait=300, where=""):
         except Exception:                                      # noqa: BLE001
             pass
         if not warned:
-            print("  ⚠ 阿里云弹滑块验证码（.aliyunCaptcha-top）%s" % where)
-            print("    👉 请在 9228 浏览器窗口**人工拖一次滑块**"
-                  "（脚本会一直等，不会退出、不会重复点发布）")
-            print("    最多等 %d 秒；拖过即自动继续。" % captcha_wait)
+            # 置前 + 响铃：9228 常驻窗口可能被挡住，只打 stdout 等于没提醒
+            _human_front(cdp, 2)
+            print("  ⚠ 阿里云弹滑块验证码（.aliyunCaptcha-top）%s" % where,
+                  flush=True)
+            print("    👉 请切到 9228 浏览器窗口（chrome-yun-profile）人工拖一次滑块"
+                  "（窗口已置前并响铃；脚本原地等、不退出、不重复点发布）",
+                  flush=True)
+            print("    最多等 %d 秒；拖过即自动继续。" % captcha_wait, flush=True)
             warned = True
+            last_nag = time.time()
+        elif time.time() - last_nag >= 30:
+            last_nag = time.time()
+            _human_front(cdp, 1)
+            print("    …还在等滑块（9228 窗口，还剩约 %ds）"
+                  % max(0, int(deadline - time.time())), flush=True)
         if time.time() > deadline:
             raise SystemExit(
                 "阿里云发表：等滑块 %d 秒仍未通过（.aliyunCaptcha-top）。"
@@ -1425,6 +1525,8 @@ def publish_aliyun(cdp, draft_id, community=None, cover_file="",
         _close_disclaimer(cdp)
     # ⚠ 2026-11-03：滑块在**开页面时**就弹，且挡在草稿读取之前 ⇒
     #   必须先过验证，等草稿回填，再做后面的社区/传图/发布。
+    # 先置前 + 轻响一声：9228 窗口常驻在后台，用户常常看不到滑块。
+    _human_front(cdp, 1)
     _wait_captcha(cdp, captcha_wait, where="（开草稿页时）")
     # 草稿回填检查：过了验证仍空 ⇒ 说明草稿没读回来，用本地稿兜底注入
     # ⚠ 2026-11-04：回填是**异步**的。页面刚打开就查/注入，会在回填响应回来
@@ -1658,6 +1760,59 @@ def first_paragraph(body, limit=300):
     return ""
 
 
+def sync_publish_mirrors(case, platform, row, ledger_path=None,
+                         manifest_path=None):
+    """把 db 里的发布态结果同步回两份 JSON 镜像（yun_finalize.json / manifest）。
+
+    `ledger_mirror_check` 以 db 为真值比对 JSON，`publish_one` 发表后自动跑
+    `_check_mirror_after_publish()`。`yun_state.record_publish()` 只写 db；
+    不补这两份镜像，异步 settle 推进出来的状态会让下一次发布被判「镜像漂移」。
+    只改单键、保持 indent=2 + LF + 末尾换行；失败返回 False 不抛。
+    """
+    if not case or platform not in ("tencentcloud", "aliyun"):
+        return False
+    row = row or {}
+    state = row.get("state") or ""
+    if not state:
+        return False
+    prefix = "tc_" if platform == "tencentcloud" else "al_"
+    stamp = str(row.get("published_at") or row.get("updated_at") or "")[:16]
+    try:
+        import atomicio
+        p = ledger_path or LEDGER
+        with open(p, encoding="utf-8", newline="") as f:
+            d = json.load(f) or {}
+        entry = d.get(case) if isinstance(d.get(case), dict) else {}
+        entry[prefix + "state"] = state
+        entry[prefix + "article"] = str(row.get("remote_id") or "")
+        entry[prefix + "draft"] = str(row.get("draft_id") or "")
+        if not entry.get(prefix + "state_at") and stamp:
+            entry[prefix + "state_at"] = stamp
+        d[case] = entry
+        atomicio.write_text(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n",
+                            newline="")
+    except Exception as e:                                 # noqa: BLE001
+        print("  ⚠ yun_finalize.json 镜像同步失败（%s）：%s"
+              % (case, str(e)[:100]))
+    try:
+        # manifest 只为**已有 tencentcloud/aliyun 子对象**的 case 对齐（不新建）
+        mp = manifest_path or os.path.join(ROOT, "data", "publish_manifest.json")
+        with open(mp, encoding="utf-8") as f:
+            pm = json.load(f) or {}
+        ent = pm.get(case) if isinstance(pm.get(case), dict) else {}
+        if isinstance(ent.get(platform), dict):
+            from multiplatform.state import patch_manifest_one
+            patch_manifest_one(case, platform, {
+                "state": state,
+                "remote_id": str(row.get("remote_id") or ""),
+                "draft_id": str(row.get("draft_id") or ""),
+            }, mp)
+    except Exception as e:                                 # noqa: BLE001
+        print("  ⚠ publish_manifest.json 镜像同步失败（%s）：%s"
+              % (case, str(e)[:100]))
+    return True
+
+
 def _record_publish_state(case, draft_id, article_id, title,
                           platform="aliyun"):
     """发布后按**匿名公开页**三态落 `platform_posts`（唯一写入口 `yun_state`）。
@@ -1679,6 +1834,12 @@ def _record_publish_state(case, draft_id, article_id, title,
     try:
         import yun_state as YS                                # noqa: PLC0415
         r = YS.record_publish(platform, case, draft_id, article_id, title)
+        # db 落库后立刻补镜像（yun_finalize.json / manifest）：不然发表后
+        # `_check_mirror_after_publish()` 会把本次发布判成台账漂移。
+        try:
+            sync_publish_mirrors(case, platform, r.get("after") or {})
+        except Exception as _e:                              # noqa: BLE001
+            print("  ⚠ 镜像同步异常（db 已写）：%s" % str(_e)[:100])
         print("  台账：%s → state=%s ｜ %s" % (case, r["state"], r["evidence"]))
         if r["state"] == "published":
             print("  台账：remote_id=%s、published_at=%s"
@@ -1757,8 +1918,10 @@ if __name__ == "__main__":
                     help="给已发布文章补/换封面（7 位 articleId），需同时给 --cover")
     ap.add_argument("--i-said-publish",
                     help="发表确认口令，值必须 = 用户原话 i-said-publish")
-    ap.add_argument("--captcha-wait", type=int, default=300,
-                    help="弹滑块时原地等用户人工拖的秒数（默认 300）")
+    ap.add_argument("--captcha-wait", type=int,
+                    default=_env_int("CASE_LIB_CAPTCHA_WAIT", 300),
+                    help="弹滑块时原地等用户人工拖的秒数（默认 300；"
+                         "可用环境变量 CASE_LIB_CAPTCHA_WAIT 覆盖）")
     ap.add_argument("--force-body", action="store_true",
                     help="改稿重发：无视草稿回填，强制用 --file 正文覆盖编辑器内容"
                          "（阿里云被驳回文章的改稿重发专用，腾讯云不支持）")

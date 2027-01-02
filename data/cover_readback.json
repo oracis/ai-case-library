@@ -255,6 +255,15 @@
    "state": "ok"
   }
  },
+ "cometly": {
+  "aliyun": {
+   "at": "2027-01-02 13:10:00",
+   "evidence": "文章首图 firstImg=https://ucc.alicdn.com/pic/developer-ecology/32o2bc7dqh5k6_20bb156b77d94896a7e15024d2b3356e.png",
+   "remote_id": "",
+   "source": "yun_finalize",
+   "state": "ok"
+  }
+ },
  "coral": {
   "tencentcloud": {
    "at": "2026-11-17 10:36:57",

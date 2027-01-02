@@ -444,5 +444,12 @@
     "url": "https://zhuanlan.zhihu.com/p/2122310948971201282",
     "status": "published",
     "ts": "2027-01-01 12:39:23"
+  },
+  "ext-ep-023-thehumanbox": {
+    "article_id": "2122661027330511275",
+    "title": "The Human Box，用 Rust 写一场文明模拟",
+    "url": "https://zhuanlan.zhihu.com/p/2122661027330511275",
+    "status": "published",
+    "ts": "2027-01-02 11:50:28"
   }
 }

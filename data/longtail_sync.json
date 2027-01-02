@@ -2349,5 +2349,20 @@
   },
   "via": "cdp-9228",
   "ts": "2027-01-01 13:14:01"
+ },
+ "cometly-2027-01-02-1": {
+  "case": "cometly",
+  "title": "给 SaaS 公司的营销归因与数据分析：负载形状怎么反过来约束架构（Cometly）",
+  "platforms": {
+   "aliyun": {
+    "ok": true,
+    "draftId": "1790434",
+    "url": "https://developer.aliyun.com/article/new?edit=1790434#/"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/cometly.png",
+  "via": "cdp-9228",
+  "ts": "2027-01-02 13:06:58"
  }
 }
