@@ -17,10 +17,10 @@ case_to_epub.py — 案例库 md → 标准 EPUB3（电子书版）
 python -X utf8 scripts/case_to_epub.py drafts/bilibili/headshotpro.md \\
     --title "HeadshotPro" -o headshotpro.epub
 
-# 合集书：按变现模式自动分部，部→案例两级目录
+# 合集书：按变现模式自动分部，部→案例两级目录，--pdf 一键双出 PDF 版
 python -X utf8 scripts/case_to_epub.py drafts/bilibili/*.md --by-model \\
     --title "海外软件生意案例集" --author "oracis" \\
-    --cover cover.jpg -o case-book.epub
+    --cover cover.jpg --pdf -o case-book.epub
 
 依赖：无（仅 Python 标准库）
 """
@@ -30,6 +30,8 @@ import datetime as _dt
 import html as _html
 import mimetypes
 import re
+import shutil
+import subprocess
 import sys
 import uuid
 import zipfile
@@ -482,6 +484,72 @@ def build_ncx(uid, title, toc_nested):
 
 
 # ============================================================
+# PDF 双出（--pdf：EPUB 内容按 spine 顺序用 Edge/Chrome 无头打印）
+# ============================================================
+BROWSER_CANDIDATES = [
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+]
+
+
+def find_browser():
+    for p in BROWSER_CANDIDATES:
+        if Path(p).exists():
+            return p
+    for name in ("msedge", "chrome", "chromium"):
+        w = shutil.which(name)
+        if w:
+            return w
+    return None
+
+
+def export_pdf(flow, css, book_title, pdf_path, lang="zh-CN"):
+    """flow: spine 顺序 [(kind, file_name, xhtml)]；kind ∈ part/chap。
+    拼成单页 HTML（每部/每章强制换页）后用浏览器无头打印成 PDF。
+    临时 HTML 与 PDF 同目录同名（.tmp.html），打完即删。"""
+    browser = find_browser()
+    if not browser:
+        print("  ⚠ 未找到 Edge/Chrome，跳过 PDF 导出", file=sys.stderr)
+        return None
+
+    sections = []
+    for kind, _fn, x in flow:
+        body = x.split("<body>")[1].rsplit("</body>")[0]
+        cls = "pdf-part" if kind == "part" else "pdf-chap"
+        sections.append(f'<section class="{cls}">{body}</section>')
+    html_doc = (
+        '<!DOCTYPE html>\n<html lang="' + lang + '">'
+        '<head><meta charset="utf-8">'
+        f"<title>{_esc(book_title)}</title>"
+        "<style>" + css +
+        "section.pdf-part{page-break-before:always;}"
+        "section.pdf-chap{page-break-before:always;}"
+        "section.pdf-chap h1{page-break-before:auto;}"
+        "section:first-child{page-break-before:auto;}"
+        "@page{margin:18mm 16mm;}"
+        "</style></head><body>"
+        + "".join(sections) + "</body></html>")
+
+    tmp_html = pdf_path.with_suffix(".tmp.html")
+    tmp_html.write_text(html_doc, encoding="utf-8")
+    try:
+        cmd = [browser, "--headless", "--disable-gpu",
+               "--no-pdf-header-footer",
+               f"--print-to-pdf={pdf_path.resolve()}",
+               tmp_html.resolve().as_uri()]
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              timeout=120)
+        if not pdf_path.exists():
+            tail = (proc.stderr or "")[-300:]
+            print(f"  ⚠ PDF 未产出：{tail}", file=sys.stderr)
+            return None
+        return pdf_path
+    finally:
+        tmp_html.unlink(missing_ok=True)
+
+
+# ============================================================
 # 组书主流程
 # ============================================================
 def render_chapter(md_path, lookup, pool, images_dir=None, keep_refs=False,
@@ -529,6 +597,10 @@ def main():
                     help="保留「参考资料」一节（默认裁掉，红线）")
     ap.add_argument("--force", action="store_true",
                     help="红线闸命中后仍强行转换（默认拒绝）")
+    ap.add_argument("--pdf", action="store_true",
+                    help="一键双出：同时用 Edge/Chrome 无头打印一份 PDF 版"
+                         "（与 epub 同名 .pdf）")
+    ap.add_argument("--pdf-output", help="PDF 输出路径（默认与 epub 同名）")
     args = ap.parse_args()
 
     md_files = [Path(f) for f in args.md_files]
@@ -574,6 +646,7 @@ def main():
     chapters = []          # [(title, file_name, xhtml_str)]
     part_pages = []        # [(file_name, xhtml_str)]
     toc_nested = []        # [(part_label, part_title, [(title, file_name)])]
+    flow = []              # spine 顺序（PDF 双出用）: (kind, file_name, xhtml)
     n = 0
     print("\n=== 渲染章节 ===")
     for gi, (model, mds) in enumerate(groups, 1):
@@ -586,6 +659,7 @@ def main():
                 f'<p class="part-title">{_esc(model)}</p></div>',
                 args.lang)
             part_pages.append((part_fn, part_x))
+            flow.append(("part", part_fn, part_x))
         for md in mds:
             n += 1
             override = case_chapter_title(md, lookup) if args.title else None
@@ -596,6 +670,7 @@ def main():
                                        lang=args.lang)
             fn = f"chap_{n:02d}.xhtml"
             chapters.append((ctitle, fn, x))
+            flow.append(("chap", fn, x))
             group_entries.append((ctitle, fn))
             print(f"  ✓ {md.name} → {fn}  {ctitle}")
         toc_nested.append((f"第 {gi} 部" if model else "", model or "",
@@ -636,8 +711,19 @@ def main():
                cover=cover, toc_nested=toc_nested)
 
     size_kb = output.stat().st_size / 1024
-    print(f"\n✨ 完成 · {output}  ({size_kb:.1f} KB · "
+    print(f"\n✨ epub 完成 · {output}  ({size_kb:.1f} KB · "
           f"{len(chapters)} 章 · {len(part_pages)} 部 · {len(images)} 图)")
+
+    # ---- PDF 双出 ----
+    if args.pdf:
+        pdf_output = (Path(args.pdf_output) if args.pdf_output
+                      else output.with_suffix(".pdf"))
+        print(f"\n=== 导出 PDF ===")
+        pdf_done = export_pdf(flow, EPUB_CSS, book_title, pdf_output,
+                              lang=args.lang)
+        if pdf_done:
+            pdf_kb = pdf_done.stat().st_size / 1024
+            print(f"✨ pdf 完成 · {pdf_done}  ({pdf_kb:.1f} KB)")
 
 
 if __name__ == "__main__":
