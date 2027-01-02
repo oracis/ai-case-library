@@ -2364,5 +2364,20 @@
   "cover": "https://case.ydtgo.top/covers/cometly.png",
   "via": "cdp-9228",
   "ts": "2027-01-02 13:06:58"
+ },
+ "publbee-2027-01-02-1": {
+  "case": "publbee",
+  "title": "给自助出版作者的关键词工具箱：KDP 生态里搜索数据怎么变成可执行选题（Publbee）",
+  "platforms": {
+   "tencentcloud": {
+    "ok": true,
+    "draftId": "373813",
+    "url": "https://cloud.tencent.com/developer/article/write-new?draftId=373813"
+   }
+  },
+  "category": "人工智能",
+  "cover": "https://case.ydtgo.top/covers/publbee.png",
+  "via": "cdp-9228",
+  "ts": "2027-01-02 13:19:23"
  }
 }
