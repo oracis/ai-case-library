@@ -3181,3 +3181,11 @@ cod-dex 标题改回破折号式（违反红线 #9），本轮未引入；32 篇
 - **剩余人工道**：公众号 fit-it-on 草稿就绪（appmsgid 100001722，正文注入 2197 字 + 原创声明 + 赞赏开关）**群发待管理员扫码**；51CTO ext-ep-004-quake 阻塞（9333 未取得 51cto.com 登录）；腾讯云配额还剩 2 但游戏源稿 25 期全发尽 ⇒ 须物化新期次 ep-026（series 461 Mari0）再发，今日未启动。
 - **公众号 fit-it-on 群发完成（18:18，#429 剩余人工道清零）**：用户不在电脑旁，改走「我这边触发群发 + 手机端识别二维码」——首跑踩坑：早间 9222 有头实例随保活任务结束被回收，脚本 autostart 拉起 headless 实例拿不到 token（公众号链路必开窗的既有判据再次验证）⇒ 重起有头 9222 后 `send --appmsgid 100001722 --notify` 全自动走到「微信验证」弹窗；因会话 cookie 仍有效，`send` 的 login 流程点「登录」按钮直接拿 token=2019211367 无需扫码。管理员手机扫码验证通过，新 appmsgid=2247485371，remote_id 按红线 #21 从草稿 id 回填为已发表 id。
 - **case_to_epub 加 `--pdf` 一键双出（#430）**：渲染循环顺手记 spine 顺序 `flow`（kind∈part/chap + xhtml），PDF 版按 spine 拼单页 HTML（每部/每章 `page-break-before`、章内 h1 关闭再分页、`@page` 18mm/16mm 版心），自动探测 Edge/Chrome（三个常见安装路径 + `which` 兜底）无头 `--no-pdf-header-footer --print-to-pdf`；临时 `.tmp.html` 在 `finally` 兜底删除，PDF 缺失时打 stderr 尾巴不静默。实测 5 篇 3 部 → epub 12.9KB + pdf 13 页 271KB；单独抽 `export_pdf()` 重跑同页数同大小。零新增依赖（上游同能力需 pandoc+ebooklib，本机都没有）。
+
+## #431 51CTO ext-ep-004-quake 推进 published 01-02（cto_http_read cookie 采集修复）
+
+- **01-01 遗留 auditing 行真相**：《Quake，1999 年开源的雷神之锤》当天实际已提交成功（创作中心 add_time 1798780253 = 01-01 13:10），当时因「匿名公开页拿不到正文」不敢记 published。今日重检：后台列表标题唯一命中 blog_id=15222378、待审核=0/未通过=0/公开=9/is_hide=0、pv=8 ⇒ `cto_http_read.judge()` 全绿，推进 published（remote_id=15222378、url 回填；落库见提交 dbe8aff4）。
+- **EdgeOne 人机验证挡匿名公开页**：公开 URL 对 HTTP 直取（SPA/WAF 壳 2KB）与 9333 真实浏览器渲染（「Security Verification」页不自动放行）都不可达——51CTO 平台公开页回读事实不可行，`judge()` 判据注释已明确「匿名页 EdgeOne 挑战不作判据」，以后 51CTO 以创作中心列表 + judge() 为准。
+- **Chrome 154 cookie 采集 API 失效修复（cto_http_read.harvest_cookies，提交 dbe8aff4）**：browser 级 `Network.getAllCookies` 在 Chrome 154 恒返回空（已废弃），登录明明有效却报「9333 未取得 51cto.com 登录」12+ 小时。改法：同一次 WS 会话先发 `Network.getAllCookies`(id=2) 再发 `Storage.getCookies`(id=3)，id=3 有货则覆盖，老 Chrome 兜底不破。
+- **连带排障**：①五端口 CDP 随早间保活任务结束被回收 ⇒ publish_one 通用健康检查连不上 9223 也会挡 longtail 平台，重起 9222/9223 后解除；②`passport.51cto.com` 已 NXDOMAIN（阿里/腾讯公共 DNS 亦然）——登录入口挂 `blog.51cto.com/creative-center/manager`，profile cookie 有效时免登录直达；③与另一会话并行开发撞号：#430 已被 case_to_epub 补记占用，本条顺延 #431。
+- **#429 剩余人工道清零**：今日 9 入口 + 51CTO 补账共 10 项全部落地；仅剩腾讯云 ep-026（Mari0）物化后补篇。
